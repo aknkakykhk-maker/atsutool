@@ -496,6 +496,46 @@ body.example{padding-top:60px}
 body.example .top{top:calc(var(--sat) + 22px)}
 body.example .sheet{max-height:min(88vh,calc(100vh - 64px - var(--sat)));max-height:min(88dvh,calc(100dvh - 64px - var(--sat)))}
 body.example [data-hpick]{display:none}
+/* 手持ちの詳細から、親・祖父・祖母をひと続きで見る */
+#hsd .trioOpen{width:100%;margin:6px 0 10px}
+#hsd .trioOpen svg{width:19px;height:19px}
+.gim button{display:block;width:100%;cursor:zoom-in}
+#trio{position:fixed;inset:0;z-index:70;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:var(--sat) max(8px,env(safe-area-inset-right,0px)) calc(8px + var(--sab)) max(8px,env(safe-area-inset-left,0px));color:var(--ink);background:var(--page);border:0;overflow:hidden}
+#trio:not([open]){display:none}
+#trio[open]{display:flex;flex-direction:column}
+#trio::backdrop{background:var(--page)}
+.trioBar{display:flex;flex:none;align-items:center;gap:8px;width:100%;max-width:680px;margin:0 auto;padding:6px 0 10px}
+.trioBar b{margin-right:auto;font-size:17px}
+.trioBar button{font-size:14px;min-height:44px;padding:0 12px}
+#trioView{overflow:hidden;display:flex;flex:1;min-height:0;overscroll-behavior:contain;width:100%;max-width:680px;margin:auto}
+#trio.large #trioView{overflow:auto}
+#trioFrame{position:relative;overflow:hidden;flex:none;margin:auto}
+#trioPage{position:absolute;left:0;top:0;transform-origin:top left;display:flex;flex-direction:column;gap:10px}
+.trioPart{border-radius:14px;overflow:hidden;background:var(--bg);border:1.5px solid var(--bd)}
+.trioLabel{display:flex;align-items:center;gap:8px;color:white;background:linear-gradient(var(--wood1),var(--wood2));padding:5px 10px;font-size:16px}
+.trioLabel .hic{width:36px;height:36px;border-radius:50%;border:2px solid var(--rim1)}
+.trioLabel strong{font-size:14px;color:var(--rim1);white-space:nowrap;flex:none}
+.trioLabel b{line-height:1.3;overflow-wrap:anywhere}
+.trioLabel small{white-space:nowrap;margin-left:auto;flex:none}
+.trioGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:6px;padding:8px}
+.trioGrid:has(>.kc:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.trioGrid .kc{min-height:64px;padding:18px 5px 4px}
+.trioGrid .kc.nob i{display:none}
+.trioGrid .kc.nob{padding-top:4px}
+.trioKey{display:flex;gap:7px;justify-content:center}
+.trioKey .hcp{background:var(--bg);font-size:14px}
+.trioGrid .kc b{font-size:13.5px}
+.trioGrid .kc i{font-size:11px}
+.trioGrid p{margin:6px;text-align:center;font-size:14px;color:var(--sub)}
+.trioShots{display:flex;justify-content:center;gap:3px;max-width:var(--shotW);margin:auto;padding:3px}
+.trioShots img{min-width:0;flex:1;width:0;object-fit:contain;align-self:center}
+#trio.large .trioGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#trio.large .kc{min-height:80px;padding-top:23px}
+#trio.large .kc b{font-size:18px}
+#trio.large .kc i,#trio.large .kc em{font-size:15px}
+#trio.large .trioShots{display:block;max-width:none}
+#trio.large .trioShots img{width:100%;display:block;margin-top:3px}
+
 /* 1枠ずつなら今の親側、3列なら両方の入口を並べる。 */
 .pickHeading,.pickDoors{display:flex;align-items:center;gap:8px;margin-bottom:7px}
 .pickHeading h2{flex:1;line-height:1.35}
@@ -516,6 +556,20 @@ body.example [data-hpick]{display:none}
  #hl .hrb .hic{width:40px;height:40px}
  #hl [data-hput]{padding-inline:6px}
 }
+
+.faceTag{padding:3px 6px;background:#e6f4dc;color:#305622;border-radius:6px;font-size:12px}
+.faceCandidates{margin:5px 0;font-size:13px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.faceCandidates .tb{padding:3px 6px;gap:6px;white-space:normal}
+.faceCandidates .hic{width:32px;height:32px}
+[data-facebulk]{min-height:44px;margin-bottom:10px;gap:6px}
+[data-facegroup]{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+[data-facegroup] .hmt{gap:10px;overflow-wrap:anywhere}
+[data-facegroup] summary{cursor:pointer;font-size:13px;padding:8px}
+[data-facegroup] .hf{margin:0}
+[data-facegroup] .unitTypes{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-facealso]{width:100%;margin-top:8px;min-height:44px;font-size:14px}
+[data-facealso][aria-pressed=true]{background:var(--sel);color:var(--g)}
+#sh_faces .shf button{flex:1}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -556,6 +610,7 @@ body.example [data-hpick]{display:none}
  <section id="hvl">
   <div class="hqr"><input id="hq" type="search" placeholder="名前で探す" aria-label="手持ちを名前で探す"><button class="tb" id="hfb" data-sheet="hflt">絞り込み</button></div>
   <div class="hsb" id="hsbar"><button class="tb hso" id="hsob" data-sheet="hsort" aria-label="並び替えを選ぶ"></button><button class="tb hsd" id="hsdb" data-hsd="1" aria-label="並びの向きを変える"></button><div class="sg hvw" id="hvwg" role="group" aria-label="見方"><button data-hgv="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="3.4"/><circle cx="17" cy="7" r="3.4"/><circle cx="7" cy="17" r="3.4"/><circle cx="17" cy="17" r="3.4"/></svg><span>顔</span></button><button data-hgv="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span>行</span></button></div></div>
+  <button class="gb wide" data-facebulk hidden>種類をまとめて設定</button>
   <div class="hsr" id="hcnt" hidden></div>
   <div class="hl" id="hl"></div>
  </section>
@@ -664,6 +719,10 @@ body.example [data-hpick]{display:none}
 
 <div class="actb pad" id="actb" hidden></div>
 
+<dialog id="trio" aria-labelledby="trioTitle">
+ <div class="trioBar"><b id="trioTitle">3体の秘伝</b><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
+ <div id="trioView"><div id="trioFrame"><div id="trioPage"></div></div></div>
+</dialog>
 <div class="shbg" id="shbg" data-sheet="" hidden></div>
 <div class="sheet" id="sh_sub" role="dialog" aria-modal="true" aria-labelledby="subTitle" hidden>
  <div class="shh"><b id="subTitle"></b><button class="shx" data-sheet="">閉じる</button></div>
@@ -682,6 +741,11 @@ body.example [data-hpick]{display:none}
  <details class="rd" data-od="f4"><summary>細かい設定<span class="sm" id="fs4"></span></summary><div class="rdb"><div class="fr"><span class="fl">親②の祖父母</span><select id="gm2" aria-label="親②の祖父母"><option value="auto">自由に選ぶ</option><option value="same">親①側と同じにする</option></select></div><div class="fr"><span class="fl">補正</span><div class="f3"><div><label for="x1">片親①</label><input id="x1" type="text" step="0.5" value="0"></div><div><label for="x2">片親②</label><input id="x2" type="text" step="0.5" value="0"></div><div><label for="xt">両親</label><input id="xt" type="text" step="0.5" value="0"></div></div></div><label class="chk"><input type="checkbox" id="infoOn">3列の時に「→相手」の列も出す</label></div></details>
  </div><div class="shf"><button class="gb" data-freset="1">条件を全部外す</button><button class="mb" data-sheet="">この条件で見る</button></div></div>
 <div class="sheet" id="sh_ed" role="dialog" aria-modal="true" aria-label="枠の内訳" hidden><div class="shh"><b>枠の内訳</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><div class="edp" id="edp"></div></div></div>
+<div class="sheet" id="sh_faces" role="dialog" aria-modal="true" aria-label="種類をまとめて設定" hidden>
+ <div class="shh"><b>種類をまとめて設定</b><button class="shx" data-sheet="">閉じる</button></div>
+ <div class="shb" id="faceList"></div>
+ <div class="shf"><button class="mb" data-faceapply id="faceSave" disabled>選んだ種類を入れる</button></div>
+</div>
 <div class="sheet" id="sh_set" role="dialog" aria-modal="true" aria-label="手持ちのセット" hidden><div class="shh"><b id="seth"></b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><div id="hsd"></div><div id="hed" hidden></div></div><div class="shf" id="setf"></div></div>
 <div class="sheet" id="sh_hflt" role="dialog" aria-modal="true" aria-label="手持ちの絞り込み" hidden><div class="shh"><b>手持ちを絞り込む</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb" id="hfs"></div><div class="shf"><button class="gb" data-hfc="1">条件を外す</button><button class="mb" data-sheet="" id="hfg">見る</button></div></div>
 
@@ -1208,6 +1272,8 @@ window.addEventListener('popstate',event=>{
  const {level,tab,sub}=event.state;
  navMoving=true;
  try{
+  // 詳細に重ねて見ている時は、最初の「戻る」で3体表示だけを閉じる。
+  if(trio.open){closeTrio();if(level===1)return}
   SHT='';S.ed='';SETID='';PAIR=null;
   if(level===0&&S.view==='hold'&&S.pick){endPick();return}
   if(level===0){openTab('home',1);return}
@@ -1225,8 +1291,9 @@ window.addEventListener('popstate',event=>{
 });
 
 function syncSheet(){if(S.ed)SHT='ed';else if(SHT==='ed')SHT='';if(SHT==='set'&&!SETID&&!HE)SHT='';
+ if(trio.open&&(SHT!=='set'||HE||!hby(SETID)))closeTrio();
  if(SHT==='set')renderSet();if(SHT==='hflt')renderHF();if(SHT==='hsort')renderSort();
- ['ex','flt','ed','set','hflt','hsort','sub'].forEach(k=>$('sh_'+k).hidden=SHT!==k);$('shbg').hidden=!SHT;document.documentElement.classList.toggle('lock',!!SHT);syncNavigation()}
+ ['ex','flt','ed','set','hflt','hsort','sub','faces'].forEach(k=>$('sh_'+k).hidden=SHT!==k);$('shbg').hidden=!SHT;document.documentElement.classList.toggle('lock',!!SHT);syncNavigation()}
 const closeSheet=()=>{if(HE){flash('「保存」か「やめる」を押してください');return}SHT='';SETID='';S.ed='';render()};
 // 順位の行へ同じ画像データを何度も埋め込まず、種族ごとに1回だけ指定する。
 const rankIcons=document.createElement('style');
@@ -1789,6 +1856,351 @@ if(!S.unit||typeof S.unit!=='object')S.unit={a:'',b:''};
 // サブがない旧セットや控えは、手持ちの保存内容を書き換えずにレア等として扱う。
 const unitSub=(u,i)=>M.includes(u.sub?.[i])?u.sub[i]:RARE;
 const unitSubs=u=>[0,1,2].map(i=>unitSub(u,i));
+// 顔の中央だけを比較する。丸枠と上の左右に載るハート・グレードを避ける。
+const faceEngine=(()=>{
+ const tiles=[];
+ for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)if(x*x+y*y<=5)
+  tiles.push({x:28+x*8,y:28+y*8,r:x*x+y*y});
+ tiles.sort((a,b)=>a.r-b.r);
+ const row=tiles.length*3,count=row*64,limit=count*50*50;
+ const starts=tiles.map(t=>4*(64*t.y+t.x));
+ // ずれは相対的に縦横それぞれ±3px。両画像に分配して比較する順序の影響を避ける。
+ const positions=[];
+ for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){
+  const ax=-Math.ceil(x/2),ay=-Math.ceil(y/2),bx=Math.floor(x/2),by=Math.floor(y/2);
+  positions.push({i:row*(12+ax+ay*5),j:row*(12+bx+by*5),a:4*(ax+ay*64),b:4*(bx+by*64),r:x*x+y*y})
+ }
+ positions.sort((a,b)=>a.r-b.r);
+ const costs=new Float64Array(positions.length),prefix=new Int32Array(65*65);
+ function describe(rgb){
+  // 各位置の8×8の合計は1色につき16ビットで収まる。作業用の累積和だけ使い回す。
+  const sums=new Uint16Array(25*row);
+  let variance=0,opaque=0;
+  for(let k=0;k<3;k++){
+   for(let y=0;y<64;y++){
+    let sum=0,i=y*256+k,j=y*65+66;
+    for(let x=0;x<64;x++,i+=4,j++){sum+=rgb[i];prefix[j]=prefix[j-65]+sum}
+   }
+   let i=k;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)for(const t of tiles){
+    const p=65*(t.y+dy)+t.x+dx;
+    sums[i]=prefix[p]+prefix[p+528]-prefix[p+8]-prefix[p+520];i+=3
+   }
+   let m=0,v=0;
+   for(let p=12*row+k;p<13*row;p+=3){const x=sums[p]/64;m+=x;v+=x*x}
+   variance+=v-m*m/tiles.length
+  }
+  for(const p of starts)for(let y=0;y<2048;y+=256)for(let x=3;x<32;x+=4)opaque+=rgb[p+y+x]>220;
+  return {rgb,sums,info:variance>row*12*12&&opaque>tiles.length*64*.9}
+ }
+ // 外部URLやSVGは受け付けない。端末内の画像の種類を確認してからデコードする。
+ const signatures={png:'iVBORw0KGgo',jpeg:'/9j/',webp:'UklGR'};
+ let ctx;
+ async function decode(ic){
+  if(typeof ic!=='string'||!ic||ic.length>2097152)return null;
+  const tag=/^data:image\/(png|jpeg|webp);base64,/i.exec(ic);
+  if(!tag||!ic.startsWith(signatures[tag[1].toLowerCase()],tag[0].length))return null;
+  try{
+   const img=new Image();
+   await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=ic});
+   if(!img.naturalWidth||!img.naturalHeight)return null;
+   if(!ctx){
+    const c=document.createElement('canvas');c.width=c.height=64;
+    ctx=c.getContext('2d',{willReadFrequently:true})
+   }
+   ctx.drawImage(img,0,0,64,64);
+   const rgba=ctx.getImageData(0,0,64,64).data;ctx.clearRect(0,0,64,64);
+   return describe(rgba)
+  }catch{return null}
+ }
+ function exact(a,b,s,best,bound,A,B){
+  // 測定済みの誤差と、未測定区画の下限の合計で途中でも打ち切る。
+  let err=0;
+  for(let t=0;t<starts.length;t++){
+   const start=starts[t];
+   for(let y=start;y<start+2048;y+=256)for(let x=y;x<y+32;x+=4){
+    const i=x+s.a,j=x+s.b,r=a[i]-b[j],g=a[i+1]-b[j+1],d=a[i+2]-b[j+2];
+    err+=r*r+g*g+d*d
+   }
+   const i=s.i+3*t,j=s.j+3*t,r=A[i]-B[j],g=A[i+1]-B[j+1],d=A[i+2]-B[j+2];
+   bound-=r*r+g*g+d*d;
+   if(64*err+bound>=64*best)return best
+  }
+  return err
+ }
+ // 位置合わせ後、全体の色か一部分の色合いが明らかに異なるなら候補に留める。
+ function similarColor(a,b,s){
+  let r=0,g=0,d=0;
+  for(let k=0;k<row;k+=3){
+   const i=s.i+k,j=s.j+k,x=a[i]-b[j],y=a[i+1]-b[j+1],z=a[i+2]-b[j+2];
+   if(Math.max(x,y,z)-Math.min(x,y,z)>64*18||Math.max(Math.abs(x),Math.abs(y),Math.abs(z))>64*30)return false;
+   r+=x;g+=y;d+=z
+  }
+  const n=64*tiles.length;
+  return Math.max(Math.abs(r),Math.abs(g),Math.abs(d))<=n*7&&Math.max(r,g,d)-Math.min(r,g,d)<=n*5
+ }
+ function compare(a,b){
+  if(!a||!b)return {score:Infinity,auto:false};
+  if(a===b)return {score:0,auto:a.info};
+  const A=a.sums,B=b.sums;
+  // 各区画の「差の合計の2乗÷64」は実際の2乗誤差の下限。最小の位置から確かめる。
+  let best=limit,first=-1,minBound=limit*64;
+  for(let n=0;n<positions.length;n++){
+   const s=positions[n];let bound=0;
+   for(let i=s.i,j=s.j;i<s.i+row;i++,j++){
+    const diff=A[i]-B[j];bound+=diff*diff;
+    if(bound>=limit*64)break
+   }
+   costs[n]=bound;
+   if(bound<minBound){minBound=bound;first=n}
+  }
+  if(first<0)return {score:Infinity,auto:false};
+  let pos=positions[first];
+  best=exact(a.rgb,b.rgb,pos,best,costs[first],A,B);
+  for(let n=0;n<positions.length&&best>0;n++){
+   if(n===first||costs[n]>=best*64)continue;
+   const v=exact(a.rgb,b.rgb,positions[n],best,costs[n],A,B);
+   if(v<best){best=v;pos=positions[n]}
+  }
+  return {score:best>=limit?Infinity:Math.sqrt(best/count),auto:best<count*400&&a.info&&b.info&&similarColor(A,B,pos)}
+ }
+ return {decode,compare}
+})();
+
+// 照合結果は端末のメモリだけ。保存済みの sp / sub は自分で決めた種類のままにする。
+// 自動で提案した顔を次の見本に使わず、元の見本を訂正・削除した場合も次の照合で反映する。
+const facePixels=new Map(),faceEdits=new WeakMap();
+let faceIndex=null;
+const pauseFace=()=>new Promise(done=>setTimeout(done,0));
+function faceRows(list){
+ return list.flatMap(u=>ROLE3.flatMap((_,i)=>u.ic?.[i]?[{u,i,ic:u.ic[i]}]:[]))
+}
+const untyped=(u,i)=>!u.sp?.[i]&&unitSub(u,i)===RARE;
+function currentFaces(){
+ if(faceIndex?.list!==HL){
+  const all=faceRows(HL),known=all.filter(({u,i})=>u.sp?.[i]);
+  faceIndex={list:HL,all,known,pending:all.filter(({u,i})=>untyped(u,i)),lookup:new Map()};
+  const keep=new Set(all.map(r=>r.ic));
+  for(const k of facePixels.keys())if(!keep.has(k))facePixels.delete(k)
+ }
+ return faceIndex
+}
+async function loadFaces(icons){
+ const needed=[...new Set(icons.filter(Boolean))];
+ for(let i=0;i<needed.length;i+=10){
+  await Promise.all(needed.slice(i,i+10).map(ic=>{
+   if(!facePixels.has(ic))facePixels.set(ic,faceEngine.decode(ic));
+   return facePixels.get(ic)
+  }));
+  if(i+10<needed.length)await pauseFace()
+ }
+}
+function faceQuery(ic,index=currentFaces()){
+ if(!ic||!index.known.length)return;
+ let result=index.lookup.get(ic);if(result)return result;
+ result={};
+ index.lookup.set(ic,result);
+ result.ready=(async()=>{
+  if(!index.loaded)index.loaded=loadFaces(index.known.map(r=>r.ic));
+  await Promise.all([index.loaded,loadFaces([ic])]);
+  const src=await facePixels.get(ic);
+  const choices=new Map();let time=performance.now();
+  if(src?.info)for(const {ic:image,u,i} of index.known){
+   const target=await facePixels.get(image);if(!target?.info)continue;
+   const {score,auto}=faceEngine.compare(src,target);
+   if(score<50){
+    const sp=u.sp[i],sub=unitSub(u,i),key=sp+'|'+sub;
+    if(!choices.has(key)||choices.get(key).score>score)choices.set(key,{sp,sub,score,auto,ic:image})
+   }
+   if(performance.now()-time>7){await pauseFace();time=performance.now()}
+  }
+  result.choices=[...choices.values()].sort((a,b)=>a.score-b.score);
+  const [first,next]=result.choices;
+  if(first?.auto&&(!next||next.score>=20))result.auto=first;
+  result.done=true
+ })();
+ return result
+}
+function faceResults(u,i){
+ return untyped(u,i)?currentFaces().lookup.get(u.ic?.[i]):null
+}
+function inferred(u){
+ if(!u)return u;
+ let copy=u;
+ for(const i of [0,1,2]){
+  const suggestion=faceResults(u,i)?.auto;
+  if(!suggestion)continue;
+  if(copy===u)copy={...u,sp:[...u.sp],sub:unitSubs(u)};
+  copy.sp[i]=suggestion.sp;copy.sub[i]=suggestion.sub
+ }
+ return copy
+}
+function prepareUnit(u){
+ const todo=u?.ic?.map((ic,i)=>untyped(u,i)&&faceQuery(ic)).filter(q=>q&&!q.done);
+ if(todo?.length)return Promise.all(todo.map(q=>q.ready))
+}
+function scannedFaces(s,old=hby(s.dup)){
+ return {...reviewTypes(s,old),ic:s.m.map((m,i)=>m.ic||old?.ic?.[i]||'')}
+}
+function prepareReview(items){
+ const queue=items.flatMap(s=>s.joinPending?[]:[prepareUnit(scannedFaces(s))]).filter(Boolean);
+ if(queue.length)return Promise.all(queue)
+}
+function inferredLine(u,i){
+ const pick=faceResults(u,i)?.auto;
+ return `<span>メイン ${esc(pick?.sp||u.sp[i]||'未設定')}</span><span>サブ ${esc(pick?.sub||unitSub(u,i))}</span><b>${pick||u.sp[i]?'変更':'種類を選ぶ'}</b>${pick?'<small class="faceTag">前に選んだ種類</small>':''}`
+}
+function faceHint(u,i,si){
+ const r=faceResults(u,i);if(!r?.choices?.length)return '';
+ if(r.auto)return '<small class="faceTag">前に選んだ種類</small>';
+ const title=r.choices.filter(v=>v.score<20).length>1?'同じ顔に別の種類があります':'これかも';
+ return `<div class="faceCandidates"><b>${title}</b>${r.choices.map((v,j)=>`<button class="tb" data-facechoice="${si??'e'}-${i}-${j}"><img class="hic" alt="" src="${esc(v.ic)}">${esc(v.sp)}／${esc(v.sub)}</button>`).join('')}</div>`
+}
+function faceEditor(u,i,si){
+ // 自分でどちらかを変更した後は、その選択を優先する。
+ const edited=faceEdits.get(si==null?HE:RV.items[si])?.[i];
+ const v=edited?u:inferred(u);
+ return (edited?'':faceHint(u,i,si))+typeFields(v,i,si)+
+  `<div class="also" data-faceoffer="${si??'e'}-${i}">${offerButton(edited)}</div>`
+}
+const sameMembers=(a,b)=>faceEngine.compare(a,b).auto;
+function offerButton(rec){
+ return rec?.matches?.length?`<button class="gb" data-facealso aria-pressed="${!!rec.apply}">${rec.apply?'✓ ':''}同じ顔の${rec.matches.length}体にも入れる</button>`:''
+}
+function showOffer(owner,i,si){
+ const key=(si??'e')+'-'+i,el=document.querySelector(`[data-faceoffer="${key}"]`);
+ const rec=faceEdits.get(owner)?.[i];if(el)el.innerHTML=offerButton(rec)
+}
+async function offerFaces(owner,i,si,types){
+ let edits=faceEdits.get(owner);if(!edits){edits={};faceEdits.set(owner,edits)}
+ const ic=types.ic?.[i],sp=types.sp[i],sub=unitSub(types,i);
+ const prev=edits[i],rec=edits[i]={ic,sp,sub,apply:!!(sp&&prev?.apply&&prev.ic===ic)};
+ if(!sp||!ic)return;
+ if(prev?.ic===ic&&prev.matches)rec.matches=prev.matches;
+ const index=currentFaces();
+ const drafts=si==null?[]:RV.items.filter(s=>s.use&&!s.joinPending);
+ const updating=new Set(drafts.filter(s=>s.mode==='over').map(s=>s.dup));
+ const possible=index.pending.filter(r=>!updating.has(r.u.id)&&(si!=null||r.u.id!==owner.id||r.i!==i));
+ // 同時に確認中の未設定の顔も対象。更新するセットを二重に数えない。
+ for(const draft of drafts){
+  const v=scannedFaces(draft);
+  v.ic.forEach((image,j)=>{
+   if(image&&(draft!==owner||j!==i)&&untyped(v,j))possible.push({draft,i:j,ic:image})
+  })
+ }
+ if(!possible.length)return;
+ await loadFaces([ic,...possible.map(v=>v.ic)]);
+ const f=await facePixels.get(ic);
+ if(!f?.info||edits[i]!==rec)return;
+ const matches=[];let time=performance.now();
+ for(const entry of possible){
+  const target=await facePixels.get(entry.ic);
+  if(target?.info&&sameMembers(f,target))matches.push(entry);
+  if(performance.now()-time>7){await pauseFace();time=performance.now()}
+ }
+ if(index.list!==HL||edits[i]!==rec)return;
+ rec.matches=matches;showOffer(owner,i,si)
+}
+// 同時に直す分をひとつにまとめ、通常の保存・競合確認・取り消しに渡す。
+function addTypeChange(changes,entry,sp,sub,owners){
+ const {u,i,ic,draft}=entry;
+ const changeIndex=draft?owners.indexOf(draft):-1;
+ if(draft&&changeIndex<0)return;
+ let change=draft?changes[changeIndex]:changes.find(c=>c.before?.id===u.id);
+ if(!change){change={before:u,after:u};changes.push(change)}
+ const v=change.after;
+ if(!v||v.ic[i]!==ic||!untyped(v,i))return;
+ const next={...v,sp:[...v.sp],sub:unitSubs(v)};
+ next.sp[i]=sp;next.sub[i]=sub;change.after=next
+}
+function spreadTypes(changes,owners){
+ for(const owner of owners)for(const rec of Object.values(faceEdits.get(owner)||{})){
+  if(rec.apply&&rec.matches)for(const row of rec.matches)addTypeChange(changes,row,rec.sp,rec.sub,owners)
+ }
+ return changes
+}
+function chooseType(si,i,sp,sub){
+ const editing=si==null,owner=editing?HE:RV.items[si];
+ if(!owner)return;
+ const base=editing?owner:scannedFaces(owner),v=inferred(base);
+ const main=sp??v.sp[i],second=sub??unitSub(v,i);
+ (owner.sp??=[])[i]=main;
+ if(editing)owner.sub=unitSubs(owner);
+ (owner.sub??=[])[i]=second;
+ offerFaces(owner,i,si,editing?owner:scannedFaces(owner));
+ if(editing){renderEdit();return}
+ match(RV.items);draft();renderRev();
+ const panel=document.querySelector(`[data-types="${si}"]`);
+ if(panel)panel.open=true
+}
+let faceBatch=null;
+async function groupFaces(){
+ const index=currentFaces(),batch=faceBatch={list:HL,groups:[],shown:0};
+ $('faceList').innerHTML='<p role="status">端末の中で顔を比べています…</p>';
+ $('faceSave').disabled=true;
+ $('faceSave').textContent='選んだ種類を入れる';
+ SHT='faces';render();
+ await loadFaces(index.pending.map(r=>r.ic));
+ let start=performance.now();
+ for(const row of index.pending){
+  if(performance.now()-start>7){await pauseFace();start=performance.now()}
+  if(faceBatch!==batch||SHT!=='faces')return;
+  if(index.list!==HL){$('faceList').textContent='手持ちが変わりました。開き直してください。';return}
+  const face=await facePixels.get(row.ic);
+  if(!face?.info)continue;
+  let found=null;
+  // 似ている顔を経由して色違いまでまとめないよう、グループの全種類の画像と照合する。
+  for(const g of batch.groups){
+   if(g.faces.every(f=>sameMembers(f,face))){found=g;break}
+   if(performance.now()-start>7){await pauseFace();start=performance.now()}
+  }
+  if(!found){found={rows:[],faces:[]};batch.groups.push(found)}
+  found.rows.push(row);
+  if(!found.faces.includes(face))found.faces.push(face)
+ }
+ if(faceBatch!==batch||SHT!=='faces')return;
+ if(index.list!==HL){$('faceList').textContent='手持ちが変わりました。開き直してください。';return}
+ batch.groups.sort((a,b)=>b.rows.length-a.rows.length);
+ $('faceList').innerHTML=batch.groups.length?'<p class="note">メインが未設定の顔を、体数の多い順に表示します。種類を選んだ行だけ登録します。</p>':'<p>まとめて設定できる顔はありません。顔の画像がない場合は、セットの詳細から種類を選べます。</p>';
+ moreGroups();
+ $('faceList').scrollTop=0
+}
+function moreGroups(){
+ const {groups,shown}=faceBatch;
+ const end=Math.min(groups.length,shown+12);
+ $('faceMore')?.remove();
+ for(let k=shown;k<end;k++){
+  const g=groups[k],{u,i}=g.rows[0];
+  const options=names=>names.map(n=>`<option>${esc(n)}</option>`).join('');
+  const names=g.rows.map(r=>esc(r.u.n)+'・'+ROLE3[r.i]).join('、');
+  $('faceList').insertAdjacentHTML('beforeend',`<section data-facegroup="${k}"><div class="hmt">${mico(u,i)}
+    <b>${esc(u.m[i].n||u.n)}　${g.rows.length}体</b></div>
+    <details><summary>対象のセットを見る</summary><p class="note">${names}</p></details>
+    <div class="unitTypes"><label class="hf">メイン<select data-group-main><option value="">選ぶ</option>${options([...M,RARE])}</select></label>
+    <label class="hf">サブ<select data-group-sub>${options([RARE,...M])}</select></label></div></section>`)
+ }
+ faceBatch.shown=end;
+ if(end<groups.length)$('faceList').insertAdjacentHTML('beforeend',`<button class="gb wide" id="faceMore">続きを見る（残り${groups.length-end}件）</button>`)
+}
+function groupChanged(t){
+ const group=faceBatch.groups[+t.closest('[data-facegroup]').dataset.facegroup];
+ if(t.hasAttribute('data-group-main'))group.sp=t.value;else group.sub=t.value;
+ const n=faceBatch.groups.reduce((n,g)=>n+(g.sp?g.rows.length:0),0);
+ $('faceSave').disabled=!n;
+ $('faceSave').textContent=n?n+'体に入れる':'選んだ種類を入れる'
+}
+async function applyGroups(){
+ if(!faceBatch||faceBatch.list!==HL){flash('手持ちが変わりました。開き直してください。');return}
+ const changes=[];let n=0;
+ for(const g of faceBatch.groups)if(g.sp){
+  for(const row of g.rows)addTypeChange(changes,row,g.sp,g.sub||RARE);
+  n+=g.rows.length
+ }
+ const bk=await hCommit(changes);if(!bk)return;
+ faceBatch=null;closeSheet();undoH(bk,n+'体に種類を入れました')
+}
+
+
 if(oldSelection)for(const k of ['a','b']){
  const u=hby(S.unit[k]);
  if(u)hSide(k).forEach((slot,i)=>{if(!S.sub[slot])S.sub[slot]=unitSub(u,i)})
@@ -1812,9 +2224,9 @@ const BMK=['キジン','ムー','イブリース','イルミネ','ヒノトリ',
 const ldShort=n=>(n||'').replace(/の先導者$/,'');
 const blChip=(t,e)=>`<span class="hcp ${t}">${BLN[t]} ${esc(e.n||'？')}${e.s?`<b>★${e.s}</b>`:''}</span>`;
 function applyUnit(k,id){ // k: 'a' (①) or 'b' (②)
- const old=hby(S.unit[k]),P=hSide(k);
+ const old=inferred(hby(S.unit[k])),P=hSide(k);
  if(old)old.sp.forEach((v,i)=>{if(v)delete S.lk[P[i]]});
- S.unit[k]=id||'';const u=hby(id);
+ S.unit[k]=id||'';const u=inferred(hby(id));
  P.forEach((slot,i)=>{if(u)S.sub[slot]=unitSub(u,i);else delete S.sub[slot]});
  const H={};let st=[0,0,0];
  if(u){TA.forEach(t=>{const f=u.m.map(x=>x.t.includes(t)?1:0);if(f.some(Boolean))H[t]=f});st=u.m.map(x=>x.nb);
@@ -1885,6 +2297,7 @@ function renderHold(){
  if(S.hv!=='boss')renderBL(true);
  if(S.hv==='reg'){renderRev();transferStatus();return}
  if(S.hv==='boss'){renderBL();return}
+ document.querySelector('[data-facebulk]').hidden=!!S.pick||!HL.length;
  const n=hfN(),L=matchingUnits();
  $('hfb').innerHTML=`絞り込み${n?` <b>${n}</b>`:''}`;$('hfb').classList.toggle('has',!!n);
  const all=!n&&!$('hq').value.trim();$('hcnt').hidden=all;$('hcnt').innerHTML=all?'':`<span>当てはまる <b>${L.length}セット</b></span><button class="lk" data-hfc="1">条件を外す</button>`;
@@ -1909,8 +2322,9 @@ function renderSet(){const u=HE||hby(SETID);if(!u){SHT='';SETID='';return}
  $('hsd').innerHTML=`<label class="hqpw"><span>総合力</span><input id="hqpw" data-hqpw="${esc(u.id)}" value="${esc(u.pw)}" inputmode="numeric" placeholder="未入力" maxlength="7"></label>
  <div class="sum3"><span>共通秘伝<b><i class="r3">Ⅲ${C.III.length}</i>・<i class="r2">Ⅱ${C.II.length}</i></b><small>＋${f(v)}</small></span><span>ノーブル<b>★${C.nb}</b><small>＋${f(nv(C.nb))}</small></span><span>合わせて<b>＋${f(xval(u))}</b><small>相性に足す分</small></span></div>
  <div class="sg wide hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
+ <button class="gb trioOpen" data-trio="${sv}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg>3体をまとめて見る</button>
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
- :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更"><span>メイン ${esc(u.sp[i]||'未設定')}</span><span>サブ ${esc(unitSub(u,i))}</span><b>${u.sp[i]?'変更':'種類を選ぶ'}</b></button>${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
+ :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
  :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${u.sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u);
  $('setf').innerHTML=`<button class="gb" data-hedit="${esc(u.id)}">直す</button>`+(S.pick?putButton(u,true):`<button class="${inA?'gb':'mb'}" data-hput="a" data-id="${esc(u.id)}">${inA?'①から外す':'①に入れる'}</button><button class="${inB?'gb':'mb'}" data-hput="b" data-id="${esc(u.id)}">${inB?'②から外す':'②に入れる'}</button>`)}
 function typeFields(u,i,si){
@@ -1924,7 +2338,7 @@ function typeFields(u,i,si){
 function renderEdit(){const u=HE,op=u.op==null?0:u.op;
  $('hed').innerHTML=`<label class="hf">セットの名前<input id="he_n" data-hn="1" value="${esc(u.n)}" maxlength="40"></label>
  <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="7" placeholder="ゲームに出ている数字"></label>
- ${[0,1,2].map(i=>{const x=u.m[i],o=op===i;return`<section class="acc${o?' op':''}"><button class="ach" data-heo="${i}" aria-expanded="${o}"><span class="hrl">${ROLE3[i]}</span>${mico(u,i)}<b>${esc(x.n||'名前なし')}</b><small>★${x.nb}・秘伝${x.t.length}</small><i>${o?'▲':'▼'}</i></button>${o?`<div class="acb"><label class="hf">名前<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label>${typeFields(u,i)}
+ ${[0,1,2].map(i=>{const x=u.m[i],o=op===i;return`<section class="acc${o?' op':''}"><button class="ach" data-heo="${i}" aria-expanded="${o}"><span class="hrl">${ROLE3[i]}</span>${mico(u,i)}<b>${esc(x.n||'名前なし')}</b><small>★${x.nb}・秘伝${x.t.length}</small><i>${o?'▲':'▼'}</i></button>${o?`<div class="acb"><label class="hf">名前<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label>${faceEditor(u,i)}
   <div class="hf">ノーブル★<span class="st"><button data-hnb="${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${x.nb}</b><button data-hnb="${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>
   <div class="hf">大会秘伝（持っているものをタップ）${tourList('ht'+i,n=>x.t.includes(n),t=>`<button class="${x.t.includes(t)?'on':''}" aria-pressed="${x.t.includes(t)}" data-ht="${i}" data-tn="${esc(t)}">${esc(t)}</button>`)}</div>
   <div class="hf">ボスモン・ロード${blEditor('he',i,x)}</div></div>`:''}</section>`}).join('')}
@@ -2196,7 +2610,7 @@ function reviewTypes(s,old){
 }
 function buildReviewedUnit(s,old){
  return hnorm({id:old?.id,n:s.n||old?.n||s.m[0].n||'名前なし',...reviewTypes(s,old),
-  pw:powerDigits(s.pw)||old?.pw||'',ic:s.m.map((x,i)=>x.ic||old?.ic[i]||''),
+  pw:powerDigits(s.pw)||old?.pw||'',ic:s.m.map((x,i)=>old?.sp[i]&&old.ic[i]&&!s.sp?.[i]?old.ic[i]:x.ic||old?.ic[i]||''),
   m:s.m.map((x,i)=>reviewedMember(x,old?.m[i]))})
 }
 // 画面にない情報には減点をつけず、写った情報の一致で同名候補を比較する。
@@ -2482,6 +2896,8 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,kee
  const ls=left.map(sl=>({pw:sl.pw,ic:sl.ic,pwi:pi(sl),c:HL.map(u=>[u.id,SHOT.vsim(sl.vec,HV[u.id])]).filter(x=>x[1]>-1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}));
  // 名前の自動補正は、続きの判断を済ませたセットだけで行う。
  cand.forEach(it=>it.m.forEach(x=>{if(x.nT){x.raw0=x.n}}));snapNames(cand);cand.forEach(it=>it.m.forEach(x=>{if(x.nT){x.n=x.raw0;x.sug='';x.snap=''}}));match(all);
+ const pendingFaces=prepareReview(all);
+ if(pendingFaces){step(.98,'前に選んだ種類を確認しています');await pendingFaces;if(run!==RUN)return}
  openReview(all);
  RV={busy:false,items:all,slots:(keep?keep.slots:[]).concat(ls),bad:(keep?keep.bad:[]).concat(bad),noOcr:!SHOT.ocrOK()};draft();render();
  if(S.view!=='hold'||S.hv!=='reg')flash('スクショの読み取りが終わりました',()=>goHold('reg'),'確認する')}
@@ -2534,6 +2950,8 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
  if(RV.busy){const p=Math.round(RV.p*100);el.innerHTML=`<div class="rvb"><h2>読み取っています</h2><div class="pbar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(4,p)}%"></i></div><b>${esc(RV.msg)}</b><p class="note">初回だけ、読み取りの部品（約6MB）を用意するので少し長くかかります。待つ間、ほかの画面を見ていても続きます。</p><button class="gb" data-rvstop="1">読み取りをやめる</button></div>`;return}
  if(RV.joinBusy){el.innerHTML='<p role="status">スクショをつないでいます</p>';return}
  const it=RV.items;match(it);
+ const pending=prepareReview(it);
+ if(pending)pending.then(()=>{if(RV?.items===it&&!$('hrev').contains(document.activeElement))renderRev()});
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}
  <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>タップで開いて直せます。`:it.length?'続きの画像を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
@@ -2587,15 +3005,17 @@ function reviewUnseen(x,o,key){
  return parts.length?`<div class="wbox"><b>今回は写っていない物</b><p>そのままなら残ります。消したい物だけタップしてください。</p><div class="hrow">${parts.join('')}</div></div>`:''
 }
 function reviewTypeFields(s,si,old){
- const types=reviewTypes(s,old),count=types.sp.filter(Boolean).length;
+ const types=scannedFaces(s,old),count=inferred(types).sp.filter(Boolean).length;
  return `<details class="rvTypes" data-types="${si}"><summary>メイン・サブを設定<small>メイン ${count}/3</small></summary>
- <p class="note">種類は手で選びます。メインを選ぶと組み合わせにも入ります。サブは初めはレアです。</p>
- ${s.m.map((x,i)=>`<div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:''}<b>${esc(x.n||old?.m[i].n||'名前なし')}</b></div>${typeFields(types,i,si)}`).join('')}
+ <p class="note">同じ顔の種類を前の登録から表示します。違うときは選び直せます。</p>
+ ${s.m.map((x,i)=>`<div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:''}<b>${esc(x.n||old?.m[i].n||'名前なし')}</b></div>${faceEditor(types,i,si)}`).join('')}
  </details>`
 }
 function revItem(s,si){const old=hby(s.dup),R=todo(s),st=s.mode==='pick'?'<span class="tgw">更新先を選ぶ</span>':s.same?'<span class="tg0">同じセットの重なり</span>':s.dup&&s.mode==='over'?(s.diff.length?'<span class="tg2x">登録済みを更新</span>':'<span class="tg0">登録済み（変わりなし）</span>'):s.asNew?'<span class="tg1">名前が同じ別のセット</span>':'<span class="tg1">新しいセット</span>';
  const brief=R.length&&!fullReview.has(s);
- return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.n||'名前なし')}</b><span class="tgs">${st}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力</small><span class="lk">入力</span>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
+ const types=scannedFaces(s,old),fromFaces=ROLE3.map((_,i)=>faceResults(types,i));
+ const label=fromFaces.some(q=>q?.auto)?'前に選んだ種類':fromFaces.some(q=>q?.choices?.length)?'種類の候補あり':'';
+ return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.n||'名前なし')}</b><span class="tgs">${st}${label?`<small class="faceTag">${label}</small>`:''}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力</small><span class="lk">入力</span>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
  ${s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join('')}
  ${s.op?`<div class="acb"><p class="wbox" data-rvtodo${R.length?'':' hidden'}>確かめる所：${R.map(esc).join('／')}</p>
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
@@ -2623,8 +3043,9 @@ async function saveRev(){
   changes.push({before,after});
   s.m.forEach((x,i)=>{if(x.gk)images.push({from:x.gk,to:after.id+':'+i})});
  }
- const bk=await hCommit(changes,{review:true,images});if(!bk)return;
  const a=changes.filter(x=>!x.before).length,b=changes.length-a;
+ spreadTypes(changes,RV.items.filter(s=>s.use));
+ const bk=await hCommit(changes,{review:true,images});if(!bk)return;
  changes.forEach(x=>{if(!x.before)NEWID.add(x.after.id)});
  const rest=RV.slots.length;
  RV=rest?{busy:false,items:[],slots:RV.slots,bad:[]}:null;
@@ -2703,8 +3124,92 @@ const gN=u=>[0,1,2].filter(i=>GK.has(u.id+':'+i)).length;
 const gReady=demo?Promise.resolve():gTx('readonly',s=>s.getAllKeys()).then(ks=>{ks.forEach(k=>GK.add(k));const live=new Set(HL.map(u=>u.id)),rv=new Set(RV&&RV.items?RV.items.flatMap(it=>it.m.map(x=>x.gk)):[]);
  if(HL.length)gDel(ks.filter(k=>/^rv-/.test(k)?!rv.has(k)&&Date.now()-+k.split('-')[1]>1728e5:!live.has(k.slice(0,k.lastIndexOf(':')))));if(SHT==='set'&&!HE)renderSet()},()=>{});
 // 詳細に出す
-const gFill=async u=>{if(!GIM||GIM.id!==u.id||GIM.n!==gN(u)){const im=await Promise.all([0,1,2].map(i=>GK.has(u.id+':'+i)?gGet(u.id+':'+i):null));GIM={id:u.id,n:gN(u),im}}
- if(SETID!==u.id||HE)return;document.querySelectorAll('#hsd [data-gi]').forEach(e=>{const v=GIM.im[+e.dataset.gi];e.innerHTML=(v||[]).map(s=>`<img src="${s}" alt="ゲームの秘伝一覧（${ROLE3[+e.dataset.gi]}）">`).join('')})};
+const gImages=async u=>{if(!GIM||GIM.id!==u.id||GIM.n!==gN(u)){const im=await Promise.all([0,1,2].map(i=>GK.has(u.id+':'+i)?gGet(u.id+':'+i):null));GIM={id:u.id,n:gN(u),im}}
+ return GIM.im
+};
+const shotUrls=v=>Array.isArray(v)?v.filter(s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,/i.test(s)):[];
+const gFill=async u=>{
+ const images=await gImages(u);
+ if(SETID!==u.id||HE)return;
+ document.querySelectorAll('#hsd [data-gi]').forEach(e=>{
+  const i=+e.dataset.gi,shots=shotUrls(images[i]);
+  if(shots.length)e.innerHTML=shots.map(s=>`<button data-trio="g" aria-haspopup="dialog" aria-label="${ROLE3[i]}の画面から3体をまとめて見る"><img src="${esc(s)}" alt="ゲームの秘伝一覧（${ROLE3[i]}）"></button>`).join('')
+ })
+};
+
+// 元の詳細のスクロール位置とモードは変えず、表示中だけ大きさを合わせる。
+const trio=$('trio'),trioView=$('trioView'),trioPage=$('trioPage');
+let trioRequest=0;
+function fitTrio(){
+ if(!trio.open||!trioPage.children.length)return;
+ const w=trioView.clientWidth,h=trioView.clientHeight-1;
+ if(!w||h<=0)return;
+ const large=trio.classList.contains('large'),frame=$('trioFrame');
+ const width=large&&trioPage.querySelector('.trioShots')?Math.ceil(w*1.5):w;
+ trioPage.style.setProperty('--shotW',w+'px');
+ // 幅を広げて札を折り返し直し、3体が入る最大の倍率を探す。
+ const height=z=>{
+  trioPage.style.width=Math.floor(width/z)+'px';
+  return Math.ceil(trioPage.offsetHeight*z)
+ };
+ let z=1;
+ if(!large&&height(1)>h){
+  let lo=0,hi=1;
+  for(let i=0;i<10;i++){const mid=(lo+hi)/2;if(height(mid)<=h)lo=mid;else hi=mid}
+  z=lo||1/1024
+ }
+ frame.style.width=width+'px';frame.style.height=height(z)+'px';
+ trioPage.style.transform=`scale(${z})`
+}
+function zoomTrio(large){
+ trio.classList.toggle('large',large);
+ $('trioZoom').textContent=large?'全体':'拡大';
+ $('trioZoom').setAttribute('aria-pressed',String(large));
+ trioView.scrollLeft=trioView.scrollTop=0;fitTrio()
+}
+function closeTrio(){
+ if(!trio.open)return;
+ ++trioRequest;trio.close();trioPage.replaceChildren()
+}
+function trioCards(x,C){
+ return (x.nb?kc('nob','ノーブル','ノーブル',x.nb):'')+
+  x.t.map(t=>kc('t','大会',esc(t),0,C.III.includes(t)?' III':C.II.includes(t)?' II':'')).join('')+
+  ['bm','ld'].map(k=>(x[k]||[]).map(b=>kc(k,BLN[k],esc(b.n||'？'),b.s)).join('')).join('')||
+  '<p>秘伝の登録がありません</p>'
+}
+async function openTrio(game){
+ const u=hby(SETID);if(!u||HE||SHT!=='set'||trio.open)return;
+ const ticket=++trioRequest,C=ucnt(u);
+ trio.showModal();zoomTrio(false);
+ const show=images=>{
+  trioPage.innerHTML=u.m.map((x,i)=>`<section class="trioPart">
+   <div class="trioLabel">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b>${!i&&u.pw?`<small>総合力 ${esc(u.pw)}</small>`:''}</div>
+   ${images[i]?.length?'<div class="trioShots"></div>':`<div class="trioGrid">${trioCards(x,C)}</div>`}
+   </section>`).join('');
+  images.forEach((a,i)=>{if(a.length)trioPage.children[i].querySelector('.trioShots').append(...a)});
+  if(trioPage.querySelector('.trioGrid .III,.trioGrid .II'))trioPage.insertAdjacentHTML('afterbegin','<div class="trioKey"><span class="hcp III">3体共通</span><span class="hcp II">2体共通</span></div>');
+  fitTrio()
+ };
+ show([]);
+ if(!game)return;
+ const data=await gImages(u);
+ const images=await Promise.all([0,1,2].map(async i=>{
+  const out=await Promise.all(shotUrls(data[i]).map(async (src,j)=>{
+   const img=new Image();img.alt=`${ROLE3[i]}の秘伝一覧 ${j+1}枚目`;img.src=src;
+   try{await img.decode();return img}catch{return null}
+  }));
+  return out.filter(Boolean)
+ }));
+ if(trio.open&&trioRequest===ticket&&SETID===u.id)show(images)
+}
+$('trioZoom').onclick=()=>zoomTrio(!trio.classList.contains('large'));
+$('trioClose').onclick=closeTrio;
+trioView.onclick=()=>trio.classList.contains('large')?zoomTrio(false):closeTrio();
+trio.oncancel=e=>{e.preventDefault();closeTrio()};
+if(window.ResizeObserver)new ResizeObserver(fitTrio).observe(trioView);
+else window.addEventListener('resize',fitTrio);
+document.fonts?.ready.then(fitTrio);
+
 // ===== どの画面を出すか＋計算の内訳・早引き相性表 =====
 function views(o){const V=S.view;
  ['home','plan','hold','ref'].forEach(k=>$('v'+k).hidden=V!==k);
@@ -2788,7 +3293,21 @@ document.addEventListener('click',async e=>{
   catch(e){const t=box.querySelector('textarea');t.hidden=false;t.value=txt;t.focus();t.select();box.querySelector('span').textContent='下の文字をすべてコピーしてメモに貼り付けてください。編集中の内容は含みません。'}
   return
  }
- if(hWriting&&q('#hrev,#setf,#hed,#transfer'))return;
+ if(hWriting&&q('#hrev,#setf,#hed,#transfer,#sh_faces'))return;
+ if(q('[data-facebulk]')){groupFaces();return}
+ if(q('[data-faceapply]')){applyGroups();return}
+ if(q('#faceMore')){moreGroups();return}
+ if(el=q('[data-facealso]')){
+  const [ss,k]=el.closest('[data-faceoffer]').dataset.faceoffer.split('-'),si=ss==='e'?null:+ss;
+  const owner=si==null?HE:RV.items[si],rec=faceEdits.get(owner)?.[k];
+  if(rec){rec.apply=!rec.apply;showOffer(owner,+k,si)}
+  return
+ }
+ if(el=q('[data-facechoice]')){
+  const [ss,k,j]=el.dataset.facechoice.split('-'),si=ss==='e'?null:+ss;
+  const pick=faceResults(si==null?HE:scannedFaces(RV.items[si]),+k)?.choices?.[+j];
+  if(pick)chooseType(si,+k,pick.sp,pick.sub);return
+ }
  if(el=q('[data-toast]')){const fn=FA;FA=null;$('toast').classList.remove('on');if(fn)fn();return}
  // 用途と手順
  if(q('[data-restore-hint]')){
@@ -2860,7 +3379,11 @@ document.addEventListener('click',async e=>{
  }
  if(el=q('[data-hpickx]')){endPick();return}
  if(el=q('[data-hput]')){
-  const k=el.dataset.hput,id=el.dataset.id,o=k==='a'?'b':'a',u=hby(id),went=!!S.pick;
+  const k=el.dataset.hput,id=el.dataset.id,o=k==='a'?'b':'a',went=!!S.pick;
+  const toLoad=prepareUnit(hby(id));
+  if(toLoad)await toLoad;
+  if(!el.isConnected)return;
+  const u=inferred(hby(id));
   if(went){
    if(!u||k!==S.pick){flash('一覧からもう一度選んでください');return}
    const blocked=u.sp.find((n,i)=>M.includes(n)&&!(i?G():pool()).includes(n));
@@ -2881,10 +3404,15 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-hso]')){if(S.hsrt!==el.dataset.hso)S.hsr=false;S.hsrt=el.dataset.hso;SHT='';render();return}
  if(el=q('[data-hsd]')){S.hsr=!S.hsr;save();renderHold();return}
  if(el=q('[data-hgv]')){S.hgv=el.dataset.hgv;save();renderHold();return}
+ if(el=q('[data-trio]')){openTrio(el.dataset.trio==='g');return}
  if(el=q('[data-hsv]')){S.hsv=el.dataset.hsv;save();renderSet();return}
  if(el=q('[data-hfp]')){S.hfp=!S.hfp;render();return}
  if(el=q('[data-hfc]')){S.hf=[];S.hfp=false;$('hq').value='';render();return}
- if(el=q('[data-hopen]')){SETID=el.dataset.hopen;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
+ if(el=q('[data-hopen]')){
+  const id=el.dataset.hopen,view=S.view,toLoad=prepareUnit(hby(id));
+  if(toLoad)await toLoad;
+  if(S.view!==view||!el.isConnected||!hby(id))return;
+  SETID=id;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
  if(el=q('[data-hadd]')){editBase=undefined;HE=hnorm({n:' ',sub:[]});HE.n='';HE.isNew=true;HE.op=0;SHT='set';render();return}
  if(el=q('[data-hedit]')){editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));
   HE.op=el.dataset.species==null?-1:+el.dataset.species;render();
@@ -2895,7 +3423,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-hcancel]')){const nw=HE.isNew;HE=null;if(nw){SHT='';SETID=''}render();return}
  if(el=q('[data-hsave]')){
   const nw=HE.isNew,u=hnorm({...HE,n:HE.n.trim()?HE.n:HE.m[0].n||'名前なし'});
-  const bk=await hCommit([{before:editBase,after:u}]);if(!bk)return;
+  const bk=await hCommit(spreadTypes([{before:editBase,after:u}],[HE]));if(!bk)return;
   HE=null;if(nw){NEWID.add(u.id);SHT='';SETID='';S.hv='list'}
   render();undoH(bk,`「${u.n}」を保存しました`);return}
  if(el=q('[data-hdel]')){
@@ -2966,7 +3494,7 @@ document.addEventListener('click',async e=>{
 // 使わないモンスターを変えた時：固定していない枠だけ計算し直す（固定した枠が対象なら render が外す）
 const clrU=()=>SK.forEach(k=>{if(!S.lk[k])S[k]=''});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.od;if(!k)return;if(!!S.od[k]!==e.target.open){S.od[k]=e.target.open;save()}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT&&!trio.open)closeSheet()});
 // 窓は、上の帯を下へ払っても閉じる
 {let y0=null;document.addEventListener('touchstart',e=>{y0=e.target.closest&&e.target.closest('.shh')?e.touches[0].clientY:null},{passive:true});document.addEventListener('touchend',e=>{if(y0!=null&&SHT&&e.changedTouches[0].clientY-y0>50)closeSheet();y0=null},{passive:true})}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
@@ -2980,6 +3508,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
  if(RV&&!RV.busy&&t.closest('#hrev')){if(d.rvn!=null){RV.items[+d.rvn].n=t.value;RV.items[+d.rvn].nTouched=true}if(d.rvpw!=null){const it=RV.items[+d.rvpw];it.pw=powerDigits(t.value);it.pwT=!!it.pw;it.pwGuess=false}
   if(d.rvmn){const [a,b]=d.rvmn.split('-').map(Number),it=RV.items[a],x=it.m[b];x.n=t.value;x.nT=true;x.sug='';if(x.missing)refreshMissingName(t,it,x);if(b===0&&!it.nTouched){it.n=t.value;const g=document.querySelector(`[data-rvn="${a}"]`);if(g)g.value=t.value}}draft()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
+ if(t.matches('[data-group-main],[data-group-sub]')){groupChanged(t);return}
  if(RV&&!RV.busy&&d.cupfix&&t.value){resolveCard(...d.cupfix.split('-').map(Number),t.value);return}
  if(RV&&!RV.busy&&d.slotpw!=null){t.value=powerDigits(t.value);return}
  if(HE&&d.hpw){HE.pw=finishPower(t,editBase?.pw);return}
@@ -2989,14 +3518,11 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
  if(RV&&!RV.busy&&d.rvtype!=null){
   const [si,i]=d.rvtype.split('-').map(Number),s=RV.items[si],key=d.field;
   if(!s||!['sp','sub'].includes(key))return;
-  (s[key]??=[])[i]=t.value;
-  match(RV.items);draft();renderRev();
-  const panel=document.querySelector(`[data-types="${si}"]`);
-  if(panel){panel.open=true;panel.querySelector(`[data-rvtype="${si}-${i}"][data-field="${key}"]`).focus({preventScroll:true})}
+  chooseType(si,i,key==='sp'?t.value:null,key==='sub'?t.value:null);
   return
  }
- if(HE&&d.hsub!=null){HE.sub=unitSubs(HE);HE.sub[+d.hsub]=t.value;return}
- if(HE&&d.hsp!=null){HE.sp[+d.hsp]=t.value;renderEdit();return}
+ if(HE&&d.hsub!=null){chooseType(null,+d.hsub,null,t.value);return}
+ if(HE&&d.hsp!=null){chooseType(null,+d.hsp,t.value,null);return}
  if(HE&&d.hmn!=null){const b=document.querySelector(`[data-heo="${d.hmn}"] b`);if(b)b.textContent=t.value||'名前なし';return}
  if(d.rvslotsel!=null&&t.value&&RV){putSlot(+d.rvslotsel,t.value);return}
  if(d.hqpw){
