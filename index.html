@@ -830,8 +830,6 @@ main h2,.sheet h3{color:#4a2609}
 }
 .diffBrief{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;border-top:1px solid var(--line);color:var(--g);font-size:13px;text-align:left}
 .diffBrief b{flex:none}.diffBrief span{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--ink)}
-.zanNote{font-size:13px;color:var(--sub);margin:-10px 0 13px}
-:is([data-c="ザン"],[data-subval="ザン"],[data-kind="ザン"],.chip[data-rm="ザン"])>span:last-child::after,.rankIcon.zan+.nm::after{content:"(推定)";font-size:.84em}
 @media(min-width:320px) and (max-width:409px){
  #speciesGrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
  #speciesGrid button{font-size:12px;min-height:48px}
@@ -1140,8 +1138,8 @@ main h2,.sheet h3{color:#4a2609}
 
 <main class="pad" id="vref" hidden><div class="wrap">
  <div id="qTools"><button class="mb g" data-qopen id="qOpen">子・親①・親②を比べる</button><button class="tb" type="button" id="mxzoom" aria-controls="mx" aria-pressed="false">拡大</button></div>
- <section data-rs="mon"><p class="lead">相性のいい順に並びます。相手を押すと親②まで比べられます。≈ はザンと他血統の推定値です。</p><div id="rpick"></div><div id="rmon"></div></section>
- <section data-rs="all" hidden><p class="lead">左が子、上が親。数字を押すと組み合わせに入れられます。≈ はザンと他血統の推定値です。</p><div class="mxbar"><div class="lgd" id="mxl"></div></div><div class="mxw"><table class="mx" id="mx"></table></div><p class="note">人が調べた値なので±2ほどのズレがあります。ワーム・ピクシー・ハム・モッチー・ニャーまわりは最新のツールより1.5〜3.5低い可能性があります。直した値（✎）はここにも反映されます。名前をタップすると、1体ずつの表に移ります。</p></section>
+ <section data-rs="mon"><p class="lead">相性のいい順に並びます。相手を押すと親②まで比べられます。</p><div id="rpick"></div><div id="rmon"></div></section>
+ <section data-rs="all" hidden><p class="lead">左が子、上が親。数字を押すと組み合わせに入れられます。</p><div class="mxbar"><div class="lgd" id="mxl"></div></div><div class="mxw"><table class="mx" id="mx"></table></div><p class="note">人が調べた値なので±2ほどのズレがあります。ワーム・ピクシー・ハム・モッチー・ニャーまわりは最新のツールより1.5〜3.5低い可能性があります。直した値（✎）はここにも反映されます。名前をタップすると、1体ずつの表に移ります。</p></section>
  <section data-rs="conv" hidden>
   <h2>判定の線</h2><div id="rline"></div>
   <h2>ノーブル★の値</h2><p class="lead">★の合計が、相性にいくつ足されるか。<span class="hl1">①</span><span class="hl2">②</span><span class="hl6">6体</span>は今の組み合わせの値です。</p><div class="nb" id="nb"></div>
@@ -1156,9 +1154,9 @@ main h2,.sheet h3{color:#4a2609}
    <li><b>両親</b><em>片親① ＋ 片親② ＋ 親①×親② ＋ ノーブル ＋ 補正</em>片親①と②はノーブル抜きの合計を使い、ノーブルは6体分の★で計算します。</li>
    <li><b>判定</b>片親：○161〜 ◎211〜 ☆261〜 王冠311〜<br>両親：○375〜 ◎491〜 ☆612〜 王冠660.5〜<br>親①×親②：○55〜 ◎71〜 ☆87〜<br>王冠の下限は仮です。</li>
   </ol>
-  <h2>ザンの相性値（推定範囲）</h2>
+  <h2>ザンの相性値（調査範囲）</h2>
   <div class="scroll"><table class="zt"><thead><tr><th>ザン ×</th><th>子がザン</th><th>親がザン</th></tr></thead><tbody id="zan"></tbody></table></div>
-  <p class="note">相性値検証チーム（2026/12/27 01:50）の推定範囲です。（ ）は計算に使う中点で、0.5刻みに切り下げます。ザン同士の20だけは確定です。</p>
+  <p class="note">相性値検証チーム（2026/12/27 01:50）の調査範囲です。（ ）は計算に使う中点で、0.5刻みに切り下げます。ザン同士の20だけは確定です。</p>
  </section>
 </div></main>
 
@@ -1183,7 +1181,7 @@ main h2,.sheet h3{color:#4a2609}
  <div class="shb">
   <div id="qTop" aria-live="polite"></div>
   <div id="qGrid"></div>
-  <p class="note" id="qWarn">ザンと他血統の相性は推定です。</p>
+  <p class="note" id="qWarn">サブと祖父母は組み合わせで計算します。</p>
  </div>
  <div class="shf"><button class="gb" data-qclear>やり直す</button><button class="mb" id="qUse">組み合わせに入れる</button></div>
 </div>
@@ -1225,7 +1223,7 @@ const NB=[6.5,12,18,23.5,29.5,35,41,46.5,52.5,58,64,69.5,75.5,81,87,92.5,98.5,10
 const ZR={"ピクシー":[[34.5,38.5],[34,38]],"ドラゴン":[[36,40],[32.5,36.5]],"ケンタウロス":[[34,36],[30.5,32.5]],"ヘンガー":[[27,28.5],[27,28.5]],"ゴーレム":[[26.5,28],[27.5,30.5]],"ディノ":[[31.5,34.5],[28,30]],"アローヘッド":[[28,30],[31.5,34]],"ライガー":[[30,32.5],[28.5,30.5]],"ハム":[[30,33.5],[29,33]],"ガリ":[[24,26.5],[25,26]],"グジラ":[[28,30.5],[27.5,30.5]],"ニャー":[[24.5,26.5],[25,26]],"ヒノトリ":[[30.5,33.5],[28.5,30]],"スエゾー":[[31,35],[31,34.5]],"モッチー":[[30.5,33.5],[32,34.5]],"ジョーカー":[[26.5,28.5],[26.5,28]],"ネンドロ":[[29.5,33],[29.5,32]],"ゲル":[[26.5,28.5],[26.5,28]],"ウンディーネ":[[27.5,30.5],[26,28.5]],"プラント":[[28,30],[28.5,30]],"モノリス":[[25,26.5],[24,26]],"ワーム":[[28,31.5],[28,31]],"ナーガ":[[26.5,28],[27.5,30.5]],"カワズモー":[[30,33.5],[29.5,32]],"キュービ":[[25,26.5],[25,26.5]],"シンリュウ":[[35.5,37.5],[32,36]],"デュラハン":[[24.5,26],[28.5,30]],"ユグドラシル":[[30,33.5],[31,34.5]],"キジン":[[30,33.5],[30.5,34.5]],"メタルナー":[[23.5,24],[23,25]],"ゴースト":[[34,38],[33.5,36]],"イルミネ":[[27,31],[26.5,30]],"アーク":[[30,33.5],[21.5,22.5]]};
 const zr=(a,b)=>a===b?null:a==='ザン'?ZR[b]?.[0]:b==='ザン'?ZR[a]?.[1]:null;
 const rg=r=>r[0]+'〜'+r[1];
-const zanValue=(a,b)=>(zr(a,b)&&S.ov[a+'>'+b]==null?'≈':'')+String(f(w(a,b)));
+const zanValue=(a,b)=>String(f(w(a,b)));
 const M=D.m,T=D.t,RARE='レア等';
 const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,b)=>{const k=a+'>'+b;return S.ov&&S.ov[k]!=null?S.ov[k]:w0(a,b)};
 const $=id=>document.getElementById(id);
@@ -1644,7 +1642,7 @@ function pickHeading(rank,sel,sub){
  return `<div class="pickHeading"><div class="phx">${label}${note}</div>${handDoor(k)}</div>`
 }
 
-// ザンを選んだときは、候補と結果にも推定であることを示す。
+// ザンを含む組の判別（画面では他血統と同様に表示）。
 const usesZan=o=>o.c==='ザン'||subSetting('c')==='ザン'||SK.some(k=>(o.SH(k)&&o.n(k)==='ザン')||subSetting(k)==='ザン');
 function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=>!SH(k));LASTO=o;
  head(o);strip(o);
@@ -1654,7 +1652,7 @@ function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=
  // 候補の見出し
  if(pickPage){const g=act[0]==='g',sel=!rank&&SH(act),n=fltN();
   const sortLabel=S.rev?(n?`${n}件`:'条件なし'):(S.srt==='kid'?'相性順':'合計順')+(n?`・${n}件`:'');
-  const sub=(usesZan(o)?'≈ はザンと他血統の推定値です。':'')+(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'子ごとの、いちばん高い合算です。')+'子をタップすると組み合わせに進みます。':!c?'子との相性が高い順':S.cols?'横にすべらせて見比べます。':o.ALL?'入れ替え後の合計':any?'数字は相性の増加分':'数字は子との相性');
+  const sub=(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'子ごとの、いちばん高い合算です。')+'子をタップすると組み合わせに進みます。':!c?'子との相性が高い順':S.cols?'横にすべらせて見比べます。':o.ALL?'入れ替え後の合計':any?'数字は相性の増加分':'数字は子との相性');
   $('ph').innerHTML=`<div class="pht">${pickHeading(rank,sel,sub)}</div>
   ${rank?`<div class="pt tools">${subBtn('c')}</div>`:`<div class="pt tools"><button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>${S.rev?'絞り込み':'並び・絞り込み'}</small><b>${sortLabel}</b></span></button>${subBtn(S.rev?'c':'mode')}<div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div></div>`}
   ${subBar()}
@@ -1685,7 +1683,7 @@ function result(o){const {c,SH}=o;
  $('res').innerHTML=`<div class="hero"><div class="heroTop">${ico(c,'ci')}<div class="htx"><div class="hr1"><span>${esc(c)}</span>${subMark('c',c,subSetting('c')===RARE?true:'name')}</div>${o.ALL?`<b class="hv">${f(o.tot)}${mk(j2(o.tot),1)}</b>`:'<b class="hv no">まだ決まっていません</b>'}</div></div>
  ${o.ALL?`<div class="meter" role="img" aria-label="判定 ${cur}、${nxt(o.tot)}"><div class="mtb">${seg.map(([a,b,m])=>`<i class="${(m==='冠'?'王冠':m)===cur?'on':''}" style="flex:${b-a}">${m}</i>`).join('')}</div><div class="mtp"><span style="left:${pos.toFixed(1)}%"></span></div></div><p class="mts"><b>${nxt(o.tot)}</b>${o.best?'<span class="bst">この子でいちばん高い組み合わせ</span>':''}</p></div>`
  :`</div><p class="lead">空いている枠があと${nk.length}つあります。</p><div class="row2"><button class="mb g" data-act="${nk[0]}">${NMK[nk[0]]}を選ぶ</button><button class="mb gold" data-opt="1">残りを最適化</button></div>`}
- ${usesZan(o)?'<p class="zanNote">≈ ザンと他血統の値は推定です。合計と判定は前後します。</p>':''}
+ 
  <div class="resHead"><h2>家系図</h2><span class="hsm">タップで内訳</span></div>
  <div class="t2"><div class="tg2">${tile('p1')}<div class="tgp">${tile('g1')}${tile('g2')}</div></div><div class="tg2">${tile('p2')}<div class="tgp">${tile('g3')}${tile('g4')}</div></div></div>${o.pp?`<p class="tpp">${o.pp}</p>`:''}
  ${subBar()}
@@ -1889,7 +1887,7 @@ function render(){
    g1:['親①の祖父 '+S.g1,[[c,S.g1],[S.p1,S.g1]],0,''],g2:['親①の祖母 '+S.g2,[[c,S.g2],[S.p1,S.g2]],1,''],
    g3:['親②の祖父 '+G3,[[c,G3],[S.p2,G3]],5,''],g4:['親②の祖母 '+G4,[[c,G4],[S.p2,G4]],6,'']}[E];
   if(!def)$('edp').innerHTML='';
-  if(def){const rows=def[1].map(([a,b])=>{const k=a+'>'+b,fix=a===RARE||b===RARE,ov=S.ov[k]!=null;return `<div class="edr${ov?' ov':''}"><span class="edl">${ico(a,'pi')}→${ico(b,'pi')}<span>${esc(a)}→${esc(b)}</span></span>${fix?'<span class="edf">32固定</span>':`<span class="st"><button data-ov="${esc(k)}" data-d="-0.5">−</button><input value="${f(w(a,b))}" data-ovi="${esc(k)}" type="text" inputmode="decimal" aria-label="${esc(a)}→${esc(b)}"><button data-ov="${esc(k)}" data-d="0.5">＋</button></span><span class="edt">${zr(a,b)?`推定${rg(zr(a,b))}`:`表${f(w0(a,b))}`}${ov?` <button data-ovr="${esc(k)}">戻す</button>`:''}</span>`}</div>`}).join('');
+  if(def){const rows=def[1].map(([a,b])=>{const k=a+'>'+b,fix=a===RARE||b===RARE,ov=S.ov[k]!=null;return `<div class="edr${ov?' ov':''}"><span class="edl">${ico(a,'pi')}→${ico(b,'pi')}<span>${esc(a)}→${esc(b)}</span></span>${fix?'<span class="edf">32固定</span>':`<span class="st"><button data-ov="${esc(k)}" data-d="-0.5">−</button><input value="${f(w(a,b))}" data-ovi="${esc(k)}" type="text" inputmode="decimal" aria-label="${esc(a)}→${esc(b)}"><button data-ov="${esc(k)}" data-d="0.5">＋</button></span><span class="edt">${zr(a,b)?`範囲${rg(zr(a,b))}`:`表${f(w0(a,b))}`}${ov?` <button data-ovr="${esc(k)}">戻す</button>`:''}</span>`}</div>`}).join('');
    const D1=E==='p1'||E==='g1'||E==='g2',sv=D1?s1:R2b,P=D1?S.p1:S.p2,GA=D1?S.g1:G3,GB=D1?S.g2:G4,n=D1?n1:n2,k3=D1?c13:c23,k2=D1?c13*0+c12:c22,xc=num(D1?'x1':'x2'),tt=D1?t1:r2[2],pre=D1?'an':'bn';
    const tr=(l,d,v,cl)=>`<tr${cl?` class="${cl}"`:''}><th>${l}</th><td>${d}</td><td class="v">${v}</td></tr>`;
    let det='';
@@ -4377,7 +4375,7 @@ let quickM=[],quickAt=0;
 function openQuick(){
  quickM=PAIR?[...PAIR,'']:[(S.rt==='mon'&&S.rm)||S.c||S.lastC||'',S.lk.p1?S.p1:'',S.lk.p2?S.p2:''];
  quickAt=Math.max(0,quickM.indexOf(''));
- $('qGrid').innerHTML=M.map(n=>`<button data-qname="${esc(n)}">${rankIcon(n)}<span>${esc(n)}${n==='ザン'?'（推定）':''}</span></button>`).join('');
+ $('qGrid').innerHTML=M.map(n=>`<button data-qname="${esc(n)}">${rankIcon(n)}<span>${esc(n)}</span></button>`).join('');
  SHT='quick';syncSheet();drawQuick();
  document.querySelector('#sh_quick .shb').scrollTop=0
 }
@@ -4396,7 +4394,7 @@ function drawQuick(){
  const outside=ready&&quickM.slice(1).some(n=>!pool().includes(n));
  $('qUse').disabled=!ready;
  $('qUse').textContent=outside?'絞り込みを外して入れる':'組み合わせに入れる';
- $('qWarn').textContent=(quickM.includes('ザン')?'ザンと他血統の相性は推定です。':'サブと祖父母は組み合わせで計算します。')+
+ $('qWarn').textContent='サブと祖父母は組み合わせで計算します。'+
   (ready&&S.c&&S.c!==quickM[0]&&SK.some(k=>S.lk[k])?'子を変えると、今の組み合わせと入れ替わります。':'')
 }
 function setQuick(n){
