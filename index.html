@@ -164,7 +164,27 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}
 .gt b{font-size:12.5px;line-height:1.35;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;max-width:100%}
 /* 詳細：ゲームの秘伝一覧に似せた並び */
 .unitTypes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.unitTypes select{min-height:44px;font-size:16px;padding-inline:5px}
+.typePick{display:flex;width:100%;min-height:46px;margin-top:4px;padding:4px 6px;background:var(--bg);border:1.5px solid var(--bd);border-radius:10px;gap:5px;font-size:14px;line-height:1.2;overflow-wrap:anywhere;justify-content:flex-start}
+.typePick::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--wood1);border-bottom:2px solid var(--wood1);transform:rotate(-45deg);margin:0 3px 0 auto}
+.typePick .ic{width:28px;height:28px;border-radius:50%}
+html.typeOpen{overflow:hidden}
+#speciesDialog{color:var(--ink);background:var(--page);width:min(100%,540px);max-width:none;max-height:100vh;max-height:100dvh;padding:0;border:0;border-radius:14px;overflow:hidden;overscroll-behavior:contain}
+#speciesDialog[open]{display:flex;flex-direction:column}
+#speciesDialog::backdrop{background:rgba(48,24,6,.6)}
+.speciesHead{display:flex;align-items:center;justify-content:space-between;flex:none;padding:calc(6px + var(--sat)) max(10px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));gap:6px;background:var(--grain),linear-gradient(var(--wood1),var(--wood2));font-size:17px;color:white}
+#speciesClose{min-height:44px;color:var(--ink)}
+#speciesGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:auto;overscroll-behavior:contain;padding:8px max(6px,env(safe-area-inset-right)) calc(8px + var(--sab)) max(6px,env(safe-area-inset-left))}
+#speciesGrid button{min-height:52px;flex-direction:column;gap:3px;padding:4px 1px;border-radius:10px;position:relative;line-height:1.15;font-size:13px;font-weight:bold;text-align:center;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);overflow-wrap:anywhere}
+#speciesGrid button span:last-child{max-width:100%;text-wrap:balance}
+#speciesGrid .ic,#speciesGrid i{height:36px;width:36px;display:grid;place-items:center;border-radius:50%;font:700 24px/1 sans-serif}
+#speciesGrid i{background:var(--panel);color:var(--wood1)}
+#speciesGrid [aria-pressed=true]{background:var(--wood2);color:white;box-shadow:inset 0 0 0 2px var(--wood3)}
+#speciesGrid [aria-pressed=true]::after{content:"✓";position:absolute;right:1px;top:1px;background:var(--rim1);color:var(--wood3);border-radius:50%;width:18px;line-height:18px}
+#speciesGrid button:focus-visible{outline-offset:-2px}
+@media(min-width:410px){#speciesGrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:319px){#speciesGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:670px){#speciesGrid .ic,#speciesGrid i{width:30px;height:30px}#speciesGrid button{padding-block:2px;gap:2px}}
+@media(max-width:355px){#speciesGrid button{font-size:12px}.typePick{padding-inline:4px;gap:3px;font-size:13px}.typePick .ic{width:23px;height:23px}}
 .unitLine{display:flex;gap:2px 14px;flex-wrap:wrap;color:var(--sub);font-size:14px;margin:5px 0}
 .unitLine span{white-space:nowrap}
 button.unitLine{width:100%;text-align:left;min-height:44px;align-items:center;justify-content:flex-start;gap:2px 10px}
@@ -176,7 +196,6 @@ button.unitLine{width:100%;text-align:left;min-height:44px;align-items:center;ju
 .rvTypes .hmt{margin-top:9px;overflow-wrap:anywhere}
 .rvTypes .hmt .hic{width:32px;height:32px}
 .rvTypes .hf{margin-top:2px;min-width:0}
-.unitTypes select{width:100%;min-width:0}
 .hsvb{margin:14px 0 4px}.hmb{display:flex;align-items:center}.hmb .gf{flex:none;width:52px;height:52px;z-index:1}.hmb .gf .hic{width:52px;height:52px}.hmb>div{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;background:var(--gd);color:#fff;border-radius:0 17px 17px 0;margin-left:-22px;padding:4px 14px 4px 32px;min-height:34px;line-height:1.35}.hmb .hrl{background:none;color:#cfe8da;padding:0;font-size:12.5px;font-weight:700}.hmb b{font-size:15px;overflow-wrap:anywhere}.hmb small{color:#cfe8da;font-size:12.5px}
 .kcs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.kc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:15px 3px 4px;border-radius:7px;border:1.5px solid #c3cac6;background:linear-gradient(#fbfcfb,#dfe4e1);text-align:center;line-height:1.25}
 .kc{background:#edf1ee}.kc i{position:absolute;left:5px;top:2px;font-style:normal;font-size:10.5px;font-weight:700;color:#66736b}.kc b{width:100%;font-size:12.5px;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}.kc em{font-style:normal;font-weight:800;font-size:12px;background:var(--gold);color:#3a2500;border-radius:6px;padding:0 6px;line-height:1.45}.kc em.pk{background:#ff7eb6;color:#4a0026}
@@ -427,7 +446,8 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 @media(max-width:350px){.hreg{gap:10px;padding:10px 12px}.hreg .hct b{font-size:19px}}
 #saveError{position:fixed;top:calc(12px + var(--sat));left:12px;right:12px;max-width:460px;margin:auto;z-index:100;background:#fff4d6;color:#48230f;border:2px solid #8f401f;border-radius:14px;padding:12px;box-shadow:0 4px 14px #30180355;font-size:14px;max-height:52vh;overflow:auto}
 #saveError span,#saveError textarea{display:block;margin-bottom:8px;width:100%}
-#hrev [data-rvto]{display:block;width:100%;padding:9px 12px;line-height:1.6;overflow-wrap:anywhere}
+#hrev .hrow .tb,#hrev [data-rvkeep],#hrev [data-manualpower]{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#hrev [data-rvto]{white-space:normal;display:block;width:100%;padding:9px 12px;line-height:1.6;overflow-wrap:anywhere}
 #hrev .rv .wbox,#hrev .slot{overflow-wrap:anywhere}
 #hrev [data-join-target]{max-width:100%}
 .tourList{min-width:0;width:100%;margin:8px 0}
@@ -437,6 +457,13 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 .tourList .hdr button{flex:none}
 .tourList [role=status]:not(:empty){display:block;margin-top:6px}
 #hrev [data-rvop]{scroll-margin-top:12px}
+[data-review-alert] button{display:flex;align-items:center;gap:7px;justify-content:space-between;width:100%;min-height:44px;padding:8px 12px;text-align:left;font-weight:500;font-size:14px;line-height:1.5;overflow-wrap:anywhere;background:#fff3cd;color:#673413;border-top:1px solid #dcc192}
+[data-review-alert] [data-focus=check]{color:#80230c;background:#ffe5cf}
+[data-review-alert] button span:last-child{font-size:21px}
+[data-review-alert] b{white-space:nowrap;font-weight:800}
+[data-review-alert] button:active{filter:brightness(.95)}
+.rv:not(.op) [data-review-alert] button:last-child{border-radius:0 0 12px 12px}
+.rvm .note{overflow-wrap:anywhere}
 #hrev [data-rvall]{min-height:44px}
 #hrev .rvf .mb{padding-inline:5px;font-size:15px}
 /* サブはメインのボタンから分け、枠の下側だけで選ぶ。 */
@@ -719,6 +746,10 @@ body.example [data-hpick]{display:none}
 
 <div class="actb pad" id="actb" hidden></div>
 
+<dialog id="speciesDialog" aria-labelledby="speciesTitle">
+ <div class="speciesHead"><b id="speciesTitle"></b><button class="gb" id="speciesClose">閉じる</button></div>
+ <div id="speciesGrid"></div>
+</dialog>
 <dialog id="trio" aria-labelledby="trioTitle">
  <div class="trioBar"><b id="trioTitle">3体の秘伝</b><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
  <div id="trioView"><div id="trioFrame"><div id="trioPage"></div></div></div>
@@ -1263,6 +1294,7 @@ function syncNavigation(){
 window.addEventListener('popstate',event=>{
  if(!event.state?.atsutool)return;
  if(navMoving){navMoving=false;syncNavigation();return}
+ if(speciesDialog.open){closeSpecies();syncNavigation();return}
  if(HE||hWriting){
   // 編集中は入力欄を作り直さずに戻る操作を取り消す。
   syncNavigation();
@@ -1527,8 +1559,37 @@ function portrait(c,b,parent,k){const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,cx=
  const o=document.createElement('canvas');o.width=o.height=96;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,cx-sz/2,cy-sz/2,sz,sz,0,0,96,96);try{return o.toDataURL('image/jpeg',0.8)}catch(e){return ''}}
 // 確認画面に出す切り抜き（読み取りには使わない）
 function cutOut(c,x,y,w,h,W){try{const o=document.createElement('canvas');o.width=W;o.height=Math.max(1,Math.round(W*h/w));o.getContext('2d').drawImage(c,x,y,w,h,0,0,o.width,o.height);return o.toDataURL('image/jpeg',0.75)}catch(e){return ''}}
-function headCanvas(c,x0,y0,cw,ch){const cv=document.createElement('canvas');cv.width=cw*2;cv.height=ch*2;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(c,x0,y0,cw,ch,0,0,cw*2,ch*2);
- const im=x.getImageData(0,0,cv.width,cv.height),d=im.data;for(let i=0;i<d.length;i+=4){const v=255-(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);d[i]=d[i+1]=d[i+2]=v}x.putImageData(im,0,0);return cv}
+// 茶帯に出る白い名前だけを残す。顔の白い縁と、右側の長い余白は OCR に渡さない。
+const nameBands=new WeakMap();
+function headCanvas(c,x0,y0,cw,ch){
+ const cv=document.createElement('canvas'),x=cv.getContext('2d',{willReadFrequently:true});
+ const scale=2;
+ cv.width=Math.max(1,Math.round(cw*scale));cv.height=ch*scale;
+ x.imageSmoothingQuality='high';x.drawImage(c,x0,y0,cw,ch,0,0,cv.width,cv.height);
+ const im=x.getImageData(0,0,cv.width,cv.height),d=im.data;
+ let left=cv.width,right=-1;
+ for(let i=0;i<cv.width;i++){
+  let ink=0;
+  for(let j=0;j<cv.height;j++){
+   const p=4*(i+j*cv.width),v=.299*d[p]+.587*d[p+1]+.114*d[p+2];
+   if(v>146)ink++;
+   d[p]=d[p+1]=d[p+2]=255-v
+  }
+  if(ink>=2){left=Math.min(left,i);right=i}
+ }
+ x.putImageData(im,0,0);
+ // 表示用は元の茶色の帯。読み取り用にだけ明暗を反転する。
+ const preview=document.createElement('canvas');
+ preview.width=right<left?cv.width:Math.max(125,right-left+33);preview.height=cv.height;
+ const ctx=preview.getContext('2d');
+ ctx.fillStyle='#583216';ctx.fillRect(0,0,preview.width,preview.height);
+ ctx.drawImage(c,x0,y0,cw,ch,right<left?0:16-left,0,cv.width,cv.height);
+ const o=document.createElement('canvas');
+ o.width=right<left?cv.width:right-left+1+32;o.height=cv.height+8;
+ const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);
+ g.drawImage(cv,right>=left?16-left:0,4);
+ nameBands.set(preview,right-left<3?null:o);return preview
+}
 function pvec(src,sx,sy,sw,sh){const cv=document.createElement('canvas');cv.width=cv.height=24;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,24,24);const d=x.getImageData(0,0,24,24).data,v=new Float32Array(24*24*3);
  // centre region only (the frame differs between screens)
  for(let i=0;i<576;i++){const yy=(i/24)|0,xx=i%24,r=Math.hypot(xx-11.5,yy-11.5);const m=r<9.5?1:0;v[i*3]=d[i*4]*m;v[i*3+1]=d[i*4+1]*m;v[i*3+2]=d[i*4+2]*m}
@@ -1641,7 +1702,8 @@ function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
    if(kind==='boss'){const cv=document.createElement('canvas'),tw=(bw-60*k)|0,th=(bh-50*k)|0;cv.width=tw*2;cv.height=th*2;cv.getContext('2d').drawImage(c,b.x0+40*k,b.y0+14*k,tw,th,0,0,tw*2,th*2);bl.canvas=cv}}
   const cl=kind==='silver'?classify(feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),feat(d,W,b.x0+0.685*bw,b.y0+0.32*bh,b.x0+0.80*bw,b.y0+0.59*bh,24,24)):null;
   return{y:b.y0,x:b.x0,kind,cls:cl,nb:kind==='blue'?stars(d,W,b,k):null,bl,ink:cl?tournamentInk(d,W,b):null,cut:cl?cutOut(c,b.x0,b.y0,bw,bh,160):''}});
- const Hh=heads.map(b=>{const x0=b.x0+10*k|0,x1=Math.min(b.x1,b.x0+700*k)|0,y0=b.y0+4*k|0,y1=b.y1-4*k|0,parent=b.x0<210*k;const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,pcx=b.x0-(parent?46:35)*k,pcy=b.y0+(parent?14:24)*k;return{y:b.y0,parent,canvas:headCanvas(c,x0,y0,x1-x0,y1-y0),ic:portrait(c,b,parent,k),vec:pvec(c,pcx-sz/2,pcy-sz/2,sz,sz)}});
+ const Hh=heads.map(b=>{const parent=b.x0<210*k;
+  const x0=Math.max(b.x0+5*k,(parent?212:244)*k)|0,x1=Math.min(b.x1-20*k,x0+800*k)|0,y0=b.y0+4*k|0,y1=b.y1-4*k|0;const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,pcx=b.x0-(parent?46:35)*k,pcy=b.y0+(parent?14:24)*k;return{y:b.y0,parent,canvas:headCanvas(c,x0,y0,x1-x0,y1-y0),ic:portrait(c,b,parent,k),vec:pvec(c,pcx-sz/2,pcy-sz/2,sz,sz)}});
  // 詳細で見せるための、1体ずつの切り抜き（読み取りには使わない）
  const part=raw.filter(b=>b.x1-b.x0>0.2*W&&b.x1-b.x0<0.28*W&&b.y1-b.y0<85*k&&b.y1-b.y0>16*k),htop=b=>b.y0-(b.x0<210*k?60:44)*k,segs=[];
  for(let i=heads.length?-1:0;i<heads.length;i++){const a=i<0?0:heads[i].y0,z=i+1<heads.length?heads[i+1].y0:H,L=cards.filter(b=>b.y0>=a&&b.y0<z),P=part.filter(b=>b.y0>=a&&b.y0<z&&(!L.length||b.y0>Math.max(...L.map(c=>c.y0))));if(!L.length)continue;
@@ -1686,7 +1748,35 @@ async function ocrInit0(){try{
   const base=new URL('ocr/',location.href).href;
   worker=await Tesseract.createWorker('jpn',1,{workerPath:base+'ocrworker.js',corePath:base,langPath:base,gzip:true,workerBlobURL:false});
   await worker.setParameters({tessedit_pageseg_mode:'7'});return worker}catch(e){wfail=true;worker=null;return null}}
-async function ocrName(cv){const w=await ocrInit();if(!w)return '';try{const r=await w.recognize(cv);return r.data.text.replace(/\s/g,'').slice(0,40)}catch(e){return ''}}
+async function ocrName(cv){
+ const ink=nameBands.get(cv);if(ink===null)return '';
+ const w=await ocrInit();if(!w)return '';
+ try{
+  const {data}=await w.recognize(ink||cv);
+  const text=d=>d.text.replace(/\s/g,'').slice(0,40);
+  if(!ink)return text(data); // ボスモンの札の処理は変えない。
+  let best=data;
+  // 迷う場合のみコントラストと倍率を変えて再読。小さい画像は別倍率でもう一度だけ試す。
+  const trials=ink.height<42?[[0.78,1.15],[1.2,1.6]]:[[1.2,1.6]];
+  for(const [ratio,light] of trials){
+   if(best.confidence>=76&&text(best))break;
+   const alt=document.createElement('canvas');
+   alt.width=Math.floor(ink.width*ratio);alt.height=Math.floor(ink.height*ratio);
+   const g=alt.getContext('2d',{willReadFrequently:true});
+   g.drawImage(ink,0,0,alt.width,alt.height);
+   const im=g.getImageData(0,0,alt.width,alt.height),d=im.data;
+   for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=d[i]*light;
+   g.putImageData(im,0,0);
+   const other=await w.recognize(alt).catch(()=>null);
+   if(!other||!text(other.data)||other.data.confidence<Math.max(64,best.confidence+8))continue;
+   // 長音符が漢数字に変わっただけの場合は、最初の読みを保つ。
+   if(text(best).includes('ー')&&text(other.data).replace(/一/g,'ー')===text(best))continue;
+   best=other.data
+  }
+  cv.uncertain=best.confidence<76;
+  return best.confidence<50?'':text(best)
+ }catch(e){return ''}
+}
 async function ocrNum(cv){
  const w=await ocrInit();if(!w)return '';
  try{
@@ -1735,13 +1825,15 @@ async function hLock(fn){
 const hSide=k=>k==='a'?['p1','g1','g2']:['p2','g3','g4'];
 function hRefresh(list){
  const prev=HL;
+ const assigned={};
+ for(const k of ['a','b'])if(S.unit[k])assigned[k]=inferred(hby(S.unit[k]));
  HL=list;
  for(const k of ['a','b']){
   const id=S.unit[k];if(!id)continue;
   const old=prev.find(u=>u.id===id),now=hby(id);
   if(hEqual(old,now)||old&&now&&hEqual(old.m,now.m)&&hEqual(old.sp,now.sp)&&hEqual(unitSubs(old),unitSubs(now)))continue;
   const keys=hSide(k);
-  if(old)old.sp.forEach((v,i)=>{if(v)delete S.lk[keys[i]]});
+  if(old)(now?old:assigned[k]).sp.forEach((v,i)=>{if(v)delete S.lk[keys[i]]});
   applyUnit(k,now?id:'');
  }
  if(!HE&&SETID&&!hby(SETID)){SHT='';SETID=''}
@@ -1979,8 +2071,17 @@ const untyped=(u,i)=>!u.sp?.[i]&&unitSub(u,i)===RARE;
 function currentFaces(){
  if(faceIndex?.list!==HL){
   const all=faceRows(HL),known=all.filter(({u,i})=>u.sp?.[i]);
-  faceIndex={list:HL,all,known,pending:all.filter(({u,i})=>untyped(u,i)),lookup:new Map()};
-  const keep=new Set(all.map(r=>r.ic));
+  // 総合力や秘伝だけの編集後も、同じ見本で照合済みの結果を表示する。
+  const previous=faceIndex?.known;
+  const unchanged=known.length===previous?.length&&known.every(({ic,u,i},j)=>{
+   const r=previous[j];
+   return ic===r.ic&&u.sp[i]===r.u.sp[r.i]&&unitSub(u,i)===unitSub(r.u,r.i)
+  });
+  const keep=new Set(all.map(r=>r.ic)),lookup=new Map();
+  if(unchanged)for(const [ic,result] of faceIndex.lookup){
+   if(keep.has(ic)&&result.done)lookup.set(ic,result)
+  }
+  faceIndex={list:HL,all,known,pending:all.filter(({u,i})=>untyped(u,i)),lookup};
   for(const k of facePixels.keys())if(!keep.has(k))facePixels.delete(k)
  }
  return faceIndex
@@ -2126,7 +2227,7 @@ function chooseType(si,i,sp,sub){
  const main=sp??v.sp[i],second=sub??unitSub(v,i);
  (owner.sp??=[])[i]=main;
  if(editing)owner.sub=unitSubs(owner);
- (owner.sub??=[])[i]=second;
+ if(editing||sub!=null||faceResults(base,i)?.auto)(owner.sub??=[])[i]=second;
  offerFaces(owner,i,si,editing?owner:scannedFaces(owner));
  if(editing){renderEdit();return}
  match(RV.items);draft();renderRev();
@@ -2171,13 +2272,12 @@ function moreGroups(){
  $('faceMore')?.remove();
  for(let k=shown;k<end;k++){
   const g=groups[k],{u,i}=g.rows[0];
-  const options=names=>names.map(n=>`<option>${esc(n)}</option>`).join('');
   const names=g.rows.map(r=>esc(r.u.n)+'・'+ROLE3[r.i]).join('、');
   $('faceList').insertAdjacentHTML('beforeend',`<section data-facegroup="${k}"><div class="hmt">${mico(u,i)}
     <b>${esc(u.m[i].n||u.n)}　${g.rows.length}体</b></div>
     <details><summary>対象のセットを見る</summary><p class="note">${names}</p></details>
-    <div class="unitTypes"><label class="hf">メイン<select data-group-main><option value="">選ぶ</option>${options([...M,RARE])}</select></label>
-    <label class="hf">サブ<select data-group-sub>${options([RARE,...M])}</select></label></div></section>`)
+    <div class="unitTypes">${typeButton('data-group-main','メイン',g.sp||'',false,'group'+k)}
+    ${typeButton('data-group-sub','サブ',g.sub||RARE,true,'group'+k)}</div></section>`)
  }
  faceBatch.shown=end;
  if(end<groups.length)$('faceList').insertAdjacentHTML('beforeend',`<button class="gb wide" id="faceMore">続きを見る（残り${groups.length-end}件）</button>`)
@@ -2325,14 +2425,68 @@ function renderSet(){const u=HE||hby(SETID);if(!u){SHT='';SETID='';return}
  <button class="gb trioOpen" data-trio="${sv}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg>3体をまとめて見る</button>
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
  :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
- :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${u.sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u);
+ :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${inferred(u).sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u);
+ const pending=prepareUnit(u);
+ if(pending)pending.then(()=>{
+  if(SHT!=='set'||HE||hby(SETID)!==u)return;
+  $('hsd').querySelectorAll('[data-species]').forEach(b=>b.innerHTML=inferredLine(u,+b.dataset.species))
+ });
  $('setf').innerHTML=`<button class="gb" data-hedit="${esc(u.id)}">直す</button>`+(S.pick?putButton(u,true):`<button class="${inA?'gb':'mb'}" data-hput="a" data-id="${esc(u.id)}">${inA?'①から外す':'①に入れる'}</button><button class="${inB?'gb':'mb'}" data-hput="b" data-id="${esc(u.id)}">${inB?'②から外す':'②に入れる'}</button>`)}
+// 手持ち・スクショ確認・まとめて設定で同じ種類の選択画面を使う。
+const speciesDialog=$('speciesDialog'),speciesGrid=$('speciesGrid');
+let speciesSource='';
+const speciesIcon=n=>n===RARE?ico(n):rankIcon(n);
+const typeText=n=>speciesIcon(n)+`<span>${esc(n||'未設定')}</span>`;
+function typeButton(attrs,label,value,sub,key,role=''){
+ const title=(role?role+'の':'')+(sub?'サブ':'メイン')+'の種類';
+ return `<label class="hf">${label}<button type="button" class="typePick" id="species-${key}-${+sub}" ${attrs} value="${esc(value)}" data-typepick="${+sub}" data-title="${title}" aria-label="${title}　${esc(value||'未設定')}" aria-haspopup="dialog">${typeText(value)}</button></label>`
+}
+function openSpecies(t){
+ const sub=t.dataset.typepick==='1',names=sub?[RARE,...M]:['',RARE,...M];
+ speciesSource=t.id;
+ $('speciesTitle').textContent=t.dataset.title;
+ speciesGrid.innerHTML=names.map(n=>`<button type="button" data-kind="${esc(n)}" aria-pressed="${t.value===n}">${speciesIcon(n)||'<i aria-hidden="true">―</i>'}<span>${esc(n||'未設定')}</span></button>`).join('');
+ document.documentElement.classList.add('typeOpen');
+ speciesDialog.showModal();
+ speciesGrid.scrollTop=0;
+ const selected=speciesGrid.querySelector('[aria-pressed=true]')||speciesGrid.firstElementChild;
+ selected.focus({preventScroll:true});selected.scrollIntoView({block:'nearest'})
+}
+function closeSpecies(value){
+ const key=speciesSource;
+ speciesSource='';
+ speciesDialog.close();
+ document.documentElement.classList.remove('typeOpen');
+ const t=$(key);
+ if(!t)return;
+ if(value!=null&&!hWriting){
+  t.value=value;t.innerHTML=typeText(value);
+  t.setAttribute('aria-label',t.dataset.title+'　'+(value||'未設定'));
+  t.dispatchEvent(new Event('change',{bubbles:true}))
+ }
+ $(key)?.focus({preventScroll:true})
+}
+$('speciesClose').onclick=()=>closeSpecies();
+speciesDialog.oncancel=e=>{e.preventDefault();closeSpecies()};
+speciesDialog.onclick=e=>{if(e.target===speciesDialog)closeSpecies()};
+speciesGrid.onclick=e=>{
+ const b=e.target.closest('[data-kind]');
+ if(b)closeSpecies(b.dataset.kind)
+};
+speciesGrid.onkeydown=e=>{
+ const cols=getComputedStyle(speciesGrid).gridTemplateColumns.split(' ').length;
+ const step={ArrowLeft:-1,ArrowRight:1,ArrowDown:cols,ArrowUp:-cols}[e.key];
+ if(!step)return;
+ e.preventDefault();
+ const cells=[...speciesGrid.children];
+ cells[cells.indexOf(e.target)+step]?.focus()
+};
 function typeFields(u,i,si){
  const attrs=k=>si==null?`data-h${k}="${i}"`:`data-rvtype="${si}-${i}" data-field="${k}"`;
- const options=(names,value)=>names.map(n=>`<option${value===n?' selected':''}>${esc(n)}</option>`).join('');
+ const key=(si??'edit')+'-'+i;
  return `<div class="unitTypes">
-  <label class="hf">メインの種類<select ${attrs('sp')} aria-label="${ROLE3[i]}のメインの種類"><option value="">未設定</option>${options([...M,RARE],u.sp[i])}</select></label>
-  <label class="hf">サブ（任意）<select ${attrs('sub')} aria-label="${ROLE3[i]}のサブの種類">${options([RARE,...M],unitSub(u,i))}</select></label>
+  ${typeButton(attrs('sp'),'メインの種類',u.sp[i]||'',false,key,ROLE3[i])}
+  ${typeButton(attrs('sub'),'サブ（任意）',unitSub(u,i),true,key,ROLE3[i])}
  </div>`
 }
 function renderEdit(){const u=HE,op=u.op==null?0:u.op;
@@ -2571,14 +2725,36 @@ const lev=(a,b)=>{if(a===b)return 1;if(!a||!b)return 0;const m=a.length,n=b.leng
 const alike=(a,b)=>{const A=new Set(a.t),B=new Set(b.t);if(!A.size||!B.size)return false;let n=0;A.forEach(t=>{if(B.has(t))n++});return n/(A.size+B.size-n)>=0.7&&(!a.nb||!b.nb||a.nb===b.nb)};
 // 数字や英字だけが違う名前（秘伝1と秘伝3など）は、別の体かもしれないので勝手に合わせない
 const alnum=t=>(t||'').normalize('NFKC').replace(/[^0-9A-Za-z]/g,'').toLowerCase(),same1=(a,b)=>alnum(a)===alnum(b);
-function snapNames(items){const known=HL.flatMap(u=>u.m).filter(x=>x.n),all=items.flatMap(it=>it.m).filter(x=>x.raw),freq={};all.forEach(x=>freq[x.raw]=(freq[x.raw]||0)+1);
- all.forEach(x=>{x.n=x.raw;if(known.some(k=>k.n===x.raw))return;
-  // 名前が近く、秘伝と★も同じ体なら、登録済みの名前に合わせる。中身が違う時は勝手に変えず、候補として出す
-  let b=null,bs=0,s2=null,ss=0;known.forEach(k=>{const v=lev(x.raw,k.n);if(alike(k,x)&&same1(k.n,x.raw)){if(v>bs){bs=v;b=k.n}}else if(v>ss){ss=v;s2=k.n}});
-  if(b&&bs>=0.5){x.n=b;x.snap=`登録済みの同じ体に合わせました（読み取りは「${x.raw}」）`;return}
-  x.guess=false;if(s2&&ss>=0.7)x.sug=s2;else if(/縁/.test(x.raw)){x.sug=x.raw.replace(/縁/g,'緑');x.guess=true} // 「緑」は「縁」と読まれやすい
-  let g=x.raw;all.forEach(o=>{if(o!==x&&o.raw!==g&&alike(o,x)&&same1(o.raw,x.raw)&&lev(o.raw,x.raw)>=0.5&&freq[o.raw]>freq[g])g=o.raw});if(g!==x.raw){x.n=g;x.snap=`ほかのスクショの同じ体に合わせました（読み取りは「${x.raw}」）`}});
- items.forEach(it=>{if(!it.nTouched)it.n=it.m[0].n||''});match(items)}
+// 読めた名前を書き換えるのは表記ゆれだけ。似た名前は本人が選んだ場合だけ採用する。
+const uncertainName='名前の読み取りがあいまいです。茶色の帯と見比べてください。';
+function snapNames(items){
+ const known=HL.flatMap(u=>u.m).filter(x=>x.n);
+ const all=items.flatMap(it=>it.m).filter(x=>x.raw);
+ const norm=n=>n.normalize('NFKC');
+ for(const x of all){
+  if(x.nT)continue;
+  const raw=norm(x.raw);
+  x.n=x.raw;x.sug='';x.guess=false;
+  if(x.snap!==uncertainName)x.snap='';
+  if(known.some(k=>k.n===x.raw))continue;
+  const exact=[...new Set(known.filter(k=>norm(k.n)===raw).map(k=>k.n))];
+  if(exact.length===1){
+   x.n=exact[0];
+   if(!x.snap)x.snap='登録済みの名前に全角・半角を合わせました。';
+   continue
+  }
+  const ranks=new Map();
+  for(const k of known){
+   if(!same1(k.n,x.raw))continue;
+   const v=lev(raw,norm(k.n)),shared=alike(k,x);
+   if(v>=.7||shared&&v>=.55)ranks.set(k.n,Math.max(ranks.get(k.n)||0,v+(shared ? .1 : 0)))
+  }
+  const [a,b]=[...ranks].sort((x,y)=>y[1]-x[1]);
+  if(a&&(!b||a[1]-b[1]>.05))x.sug=a[0];
+  else if(/縁/.test(x.raw)){x.sug=x.raw.replace(/縁/g,'緑');x.guess=true}
+ }
+ for(const it of items)if(!it.nTouched)it.n=it.m[0].n||''
+}
 
 // 読み取り結果と、確認中に消した項目は別々に持つ。空欄・★0だけでは削除しない。
 const removed=(x,k,n)=>!!x.removed?.[k]?.includes(n);
@@ -2729,8 +2905,60 @@ function resolveCard(si,i,j,cup){
   x.unk=count;draft();renderRev()
  })
 }
-const memberChecks=(it,x,i)=>{const R=[];if(x.missing&&!it.dup&&!x.n.trim())R.push(`${ROLE3[i]}が写っていない`);else if(!x.missing&&!x.n)R.push(`${ROLE3[i]}の名前が空`);else if(x.sug)R.push(`${ROLE3[i]}の名前`);const n=unreadCards(x);if(n)R.push(`${ROLE3[i]}の読めないカード${n}枚`);if((x.bm||[]).concat(x.ld||[]).some(e=>!e.n))R.push(`${ROLE3[i]}のボスモン・ロードの名前`);return R};
-const todo=it=>{const R=it.m.flatMap((x,i)=>memberChecks(it,x,i));if(it.mode==='pick')R.unshift('更新先');if(it.pwGuess)R.push('総合力');return R};
+function memberChecks(it,x,i){
+ const R=[],role=ROLE3[i];
+ if(x.missing&&!(x.n||'').trim())R.push(role+(it.dup?'は画面外（前の登録を使用）':'の名前・秘伝が画面外'));
+ else if(!(x.n||'').trim())R.push(role+'の名前が読めません');
+ else if(!x.nT&&(x.sug||x.snap===uncertainName))R.push(role+'の名前を確認');
+ const n=unreadCards(x);
+ if(n)R.push(role+'の読めないカード'+n+'枚（大会）');
+ if(x.nbT===false&&!x.nb)R.push(role+'のノーブル★');
+ for(const k of ['bm','ld']){
+  const entries=x[k]||[],fields=[];
+  if(entries.some(e=>!(e.n||'').trim()))fields.push('名前');
+  if(entries.some(e=>!e.s&&!e.sT))fields.push('★');
+  if(fields.length)R.push(role+'の'+BLN[k]+'の'+fields.join('・'))
+ }
+ return R
+}
+const todo=it=>{
+ const R=it.m.flatMap((x,i)=>memberChecks(it,x,i));
+ if(it.mode==='pick')R.unshift('更新先');
+ if(it.pwGuess)R.push(it.pw?'総合力の数字を確認':'総合力が読めません');
+ return R
+};
+// 未入力の任意項目をエラーと分ける。開かなくても登録前に何が入るかを確認できる。
+function reviewAlert(s,si){
+ const old=hby(s.dup),base=scannedFaces(s,old),v=inferred(base);
+ const R=todo(s),optional=[];
+ const roles=test=>ROLE3.filter((_,i)=>test(i)).join('・');
+ const missingMain=roles(i=>!v.sp[i]);
+ const defaultSub=roles(i=>!s.sub?.[i]&&!old?.sub?.[i]&&!faceResults(base,i)?.auto);
+ const candidate=roles(i=>!v.sp[i]&&faceResults(base,i)?.choices?.length);
+ const partial=roles(i=>!s.m[i].missing&&s.m[i].whole===false&&!s.m[i].edited);
+ const missingPower=!powerDigits(s.pw);
+ if(missingPower&&!s.pwGuess)optional.push(old?.pw?'総合力は前の値を使用':'総合力は未入力');
+ if(missingMain)optional.push('メイン未設定（'+missingMain+'）');
+ if(defaultSub)optional.push('サブはレア等で計算（'+defaultSub+'）');
+ if(candidate)optional.push('種類の候補あり（'+candidate+'）');
+ if(partial)optional.push('秘伝の全体を確認できず（'+partial+'）');
+ const link=(target,html)=>`<button type="button" data-check="${si}" data-focus="${target}"><span>${html}</span><span aria-hidden="true">›</span></button>`;
+ return (R.length?link('check','<b>要確認</b> '+R.map(esc).join('／')):'')+
+  (optional.length?link(missingPower&&!s.pwGuess?'power':missingMain||defaultSub?'types':'all','<b>注意</b> '+optional.map(esc).join('／')):'')
+}
+function jumpReview(i,target){
+ const s=RV.items[i];
+ RV.items.forEach(row=>row.op=row===s);
+ if(target==='all')fullReview.add(s);
+ renderRev();
+ const box=document.querySelector(`[data-review-alert="${i}"]`).closest('.rv');
+ let dest=box;
+ if(target==='types'){dest=box.querySelector('[data-types]');dest.open=true}
+ else if(target==='power'||target==='check'&&s.pwGuess&&s.mode!=='pick')dest=$('rvp'+i);
+ else if(target==='check'&&s.mode!=='pick')dest=box.querySelector('.rvm:not([hidden])')||box;
+ if(dest.matches('input'))dest.focus({preventScroll:true});
+ dest.scrollIntoView({block:dest===box?'start':'center'})
+}
 
 let dT=0,draftVersion=null;
 function draft(){clearTimeout(dT);dT=setTimeout(writeDraft,250)}
@@ -2786,10 +3014,13 @@ async function combineShot(a,b){
  const m=await Promise.all(a.m.map(async(x,i)=>{
   const y=b.m[i];if(y.missing)return x;if(x.missing&&!x.nT&&!x.edited)return y;
   const z={...x,missing:false,ic:x.ic||y.ic,hi:x.hi||y.hi,gk:x.gk||y.gk};
-  if(!x.nT&&!x.n){z.raw=y.raw;z.n=y.n}
+  if(!x.nT&&y.n&&(!x.n||x.snap===uncertainName&&!y.snap&&x.n===y.n)){
+   z.raw=y.raw;z.n=y.n;z.snap=y.snap||'';z.hi=y.hi||x.hi
+  }
+  if(y.nbT===false&&x.nbT==null)z.nbT=false
   if(!x.edited){
    z.nb=x.nb||y.nb;z.t=TA.filter(t=>x.t.includes(t)||y.t.includes(t));
-   z.cuts=[...new Set([...(x.cuts||[]),...(y.cuts||[])])];z.unk=(x.unk||0)+(y.unk||0);
+   z.cuts=[...(x.cuts||[]),...(y.cuts||[])];z.unk=unreadCards(x)+unreadCards(y);
    for(const k of ['bm','ld']){z[k]=[...(x[k]||[])];for(const e of y[k]||[]){
     const j=z[k].findIndex(v=>e.n&&v.n===e.n);if(j<0)z[k].push(e);else if(z[k][j].s<e.s)z[k][j]=e}}
   }
@@ -2870,7 +3101,9 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,kee
    const bl=async(arr,t)=>{const o={};for(const c of arr){let nm=c.cls.label&&c.cls.score>=0.8?c.cls.label:'';if(!nm&&t==='bm'&&c.canvas)nm=(await SHOT.ocrName(c.canvas)).replace(/[^ぁ-んァ-ヶー・一-龠A-Za-z0-9]/g,'');if(!nm)nm='';const key=nm||('?'+Object.keys(o).length);o[key]={n:nm,s:Math.max(o[key]?o[key].s:0,c.s)}}return Object.values(o)};
    let gk='';if((x.gs||[]).length){gk=shotKey();if(!await gPut(gk,x.gs))gk=''}
    const whole=(x.segs||[]).some(a=>a.top&&a.end),hadUnread=!!(x.hadUnread||x.unk);
-   m.push({complete:whole&&!hadUnread,hadUnread,gk,n:raw,raw,nb:x.nb||0,t:TA.filter(t=>x.t[t]!=null),ic:x.head?x.head.ic:'',unk:x.unk,cuts:x.cuts||[],whole,hi:x.head?SHOT.cutOut(x.head.canvas,0,0,x.head.canvas.width,x.head.canvas.height,420):'',bm:await bl(x.bm||[],'bm'),ld:await bl(x.ld||[],'ld')})}
+   m.push({complete:whole&&!hadUnread,hadUnread,gk,n:raw,raw,
+    ...(raw&&x.head?.canvas.uncertain?{snap:uncertainName}:{}),
+    ...(x.nb===0?{nbT:false}:{}),nb:x.nb||0,t:TA.filter(t=>x.t[t]!=null),ic:x.head?x.head.ic:'',unk:x.unk,cuts:x.cuts||[],whole,hi:x.head?SHOT.cutOut(x.head.canvas,0,0,x.head.canvas.width,x.head.canvas.height,420):'',bm:await bl(x.bm||[],'bm'),ld:await bl(x.ld||[],'ld')})}
   items.push({use:true,m,partial:!!s.partial,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
  for(const sl of slots){step(.75+n++/tot*.25,'総合力を読んでいます');sl.pw=await SHOT.ocrNum(sl.canvas);if(run!==RUN)return}
  // 総合力：1セットだけならそのまま、複数なら顔の似ている親のセットへ
@@ -2895,21 +3128,21 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,kee
  if(run!==RUN)return;
  const ls=left.map(sl=>({pw:sl.pw,ic:sl.ic,pwi:pi(sl),c:HL.map(u=>[u.id,SHOT.vsim(sl.vec,HV[u.id])]).filter(x=>x[1]>-1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}));
  // 名前の自動補正は、続きの判断を済ませたセットだけで行う。
- cand.forEach(it=>it.m.forEach(x=>{if(x.nT){x.raw0=x.n}}));snapNames(cand);cand.forEach(it=>it.m.forEach(x=>{if(x.nT){x.n=x.raw0;x.sug='';x.snap=''}}));match(all);
+ snapNames(cand);match(all);
  const pendingFaces=prepareReview(all);
  if(pendingFaces){step(.98,'前に選んだ種類を確認しています');await pendingFaces;if(run!==RUN)return}
  openReview(all);
  RV={busy:false,items:all,slots:(keep?keep.slots:[]).concat(ls),bad:(keep?keep.bad:[]).concat(bad),noOcr:!SHOT.ocrOK()};draft();render();
  if(S.view!=='hold'||S.hv!=='reg')flash('スクショの読み取りが終わりました',()=>goHold('reg'),'確認する')}
 
-const reviewNotice=(chk,blocked)=>`${chk?`<b class="wn">確かめてほしいセットが${chk}つ</b>あります。`:blocked?'':'気になる所はありません。'}`;
+const reviewNotice=(chk,blocked)=>`${chk?`<b class="wn">確かめてほしいセットが${chk}つ</b>あります。`:blocked?'':'注意の項目は、あとからでも入力できます。'}`;
 // 入力欄は作り直さず、名前の入力中にも警告を更新する。
-function refreshMissingName(t,it,x){
+function refreshChecks(t,it){
  const box=t.closest('.rv'),r=todo(it);
- box.querySelector('[data-rvcount]').hidden=box.querySelector('[data-rvtodo]').hidden=!r.length;
+ box.querySelector('[data-rvcount]').hidden=!r.length;
  box.querySelector('[data-rvcount]').textContent='確かめる '+r.length;
- box.querySelector('[data-rvtodo]').textContent='確かめる所：'+r.join('／');
- t.closest('.rvm').querySelector('[data-rvmissing]').hidden=!!x.n.trim();
+ const block=box.querySelector('[data-review-alert]');
+ block.innerHTML=reviewAlert(it,+block.dataset.reviewAlert);
  const items=RV.items,notice=$('hrev').querySelector('[data-rvnotice]');
  if(notice)notice.innerHTML=reviewNotice(items.filter(s=>s.use&&todo(s).length).length,joinBlocked(items)||reviewBlocked(items))
 }
@@ -3016,8 +3249,9 @@ function revItem(s,si){const old=hby(s.dup),R=todo(s),st=s.mode==='pick'?'<span 
  const types=scannedFaces(s,old),fromFaces=ROLE3.map((_,i)=>faceResults(types,i));
  const label=fromFaces.some(q=>q?.auto)?'前に選んだ種類':fromFaces.some(q=>q?.choices?.length)?'種類の候補あり':'';
  return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.n||'名前なし')}</b><span class="tgs">${st}${label?`<small class="faceTag">${label}</small>`:''}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力</small><span class="lk">入力</span>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
+ <div data-review-alert="${si}">${reviewAlert(s,si)}</div>
  ${s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join('')}
- ${s.op?`<div class="acb"><p class="wbox" data-rvtodo${R.length?'':' hidden'}>確かめる所：${R.map(esc).join('／')}</p>
+ ${s.op?`<div class="acb">
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
   ${reviewTarget(s,si)}
   <label class="hf"${brief?' hidden':''}>セットの名前<input id="rvn${si}" data-rvn="${si}" value="${esc(s.n)}" maxlength="40"></label>
@@ -3026,7 +3260,8 @@ function revItem(s,si){const old=hby(s.dup),R=todo(s),st=s.mode==='pick'?'<span 
   ${s.m.map((x,i)=>{const e=s.ed===i,o=old?.m[i],m=reviewedMember(x,o);return`<section class="rvm"${brief&&!e&&!memberChecks(s,x,i).length?' hidden':''}><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:'<span class="hic none">?</span>'}${x.hi?`<img class="cut" src="${x.hi}" alt="スクショの名前">`:''}</div>
    ${x.missing?`<p class="wbox" data-rvmissing${x.n.trim()?' hidden':''}>${s.dup?'写っていないので、手で直した所以外はそのまま残します。':'写っていませんでした。下の「スクショを足す」で足すか、手で入れてください。'}</p>`:''}
    <input id="rvm${si}_${i}" data-rvmn="${si}-${i}" value="${esc(m.n)}" placeholder="${ROLE3[i]}の名前" maxlength="40" aria-label="${ROLE3[i]}の名前">
-   ${x.snap?`<p class="note">${esc(x.snap)}</p>`:''}${x.sug?`<p class="note">${x.guess?`「${esc(x.sug)}」かもしれません。`:`登録済みの「${esc(x.sug)}」と名前が近いです。同じ体なら右を押してください。`}<button class="lk" data-rvsug="${si}-${i}">${x.guess?'この名前にする':'同じ名前にする'}</button></p>`:''}
+   ${x.snap?`<p class="note">${esc(x.snap)}</p>`:''}${x.sug?`<p class="note">${x.guess?`「${esc(x.sug)}」かもしれません。`:`登録済みの「${esc(x.sug)}」と似ています。`}<button class="lk" data-rvsug="${si}-${i}">${x.guess?'この名前にする':'同じ名前にする'}</button></p>`:''}
+   ${!x.nT&&(x.sug||x.snap===uncertainName)?`<button class="tb" data-rvkeep="${si}-${i}">「${esc(x.n)}」のままにする</button>`:''}
    ${cardChecks(x,si,i)}
    ${reviewUnseen(x,o,si+'-'+i)}
    ${e?`<div class="hf">ノーブル★<span class="st"><button data-rvnb="${si}-${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${m.nb}</b><button data-rvnb="${si}-${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>${tourList('rv'+si+'-'+i,n=>m.t.includes(n),t=>`<button class="${m.t.includes(t)?'on':''}" aria-pressed="${m.t.includes(t)}" data-rvt="${si}-${i}" data-tn="${esc(t)}">${esc(t)}</button>`)}${blEditor('rv'+si,i,{bm:m.bm.slice(0,x.bm.length),ld:m.ld.slice(0,x.ld.length)})}<button class="gb" data-rvo="${si}-${i}">直し終わる</button>`
@@ -3294,6 +3529,7 @@ document.addEventListener('click',async e=>{
   return
  }
  if(hWriting&&q('#hrev,#setf,#hed,#transfer,#sh_faces'))return;
+ if(el=q('[data-typepick]')){openSpecies(el);return}
  if(q('[data-facebulk]')){groupFaces();return}
  if(q('[data-faceapply]')){applyGroups();return}
  if(q('#faceMore')){moreGroups();return}
@@ -3380,8 +3616,8 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-hpickx]')){endPick();return}
  if(el=q('[data-hput]')){
   const k=el.dataset.hput,id=el.dataset.id,o=k==='a'?'b':'a',went=!!S.pick;
-  const toLoad=prepareUnit(hby(id));
-  if(toLoad)await toLoad;
+  const pending=[prepareUnit(hby(id)),prepareUnit(hby(S.unit[k]))].filter(Boolean);
+  if(pending.length)await Promise.all(pending);
   if(!el.isConnected)return;
   const u=inferred(hby(id));
   if(went){
@@ -3464,6 +3700,7 @@ document.addEventListener('click',async e=>{
   RV.slots.push({pw:'',ic:'',pwi:'',c:[]});renderRev();
   document.querySelector('[data-slotpw]')?.focus();return
  }
+ if(el=q('[data-check]')){jumpReview(+el.dataset.check,el.dataset.focus);return}
  if(el=q('[data-rvall]')){fullReview.add(RV.items[+el.dataset.rvall]);renderRev();return}
  if(el=q('[data-rvop]')){const i=+el.dataset.rvop,o=!RV.items[i].op;RV.items.forEach(s=>s.op=false);RV.items[i].op=o;renderRev();if(o)showReviewRow(i);return}
  if(el=q('[data-rvto],[data-rvmode]')){
@@ -3478,7 +3715,7 @@ document.addEventListener('click',async e=>{
   else markRemoved(x,k,name,!removed(x,k,name));
   match(RV.items);draft();renderRev();return
  }
- if(el=q('[data-rvsug]')){const [a,b]=at(el.dataset.rvsug),x=RV.items[a].m[b];x.n=x.sug;x.sug='';x.nT=true;if(b===0&&!RV.items[a].nTouched)RV.items[a].n=x.n;match(RV.items);draft();renderRev();return}
+ if(el=q('[data-rvsug],[data-rvkeep]')){const [a,b]=at(el.dataset.rvsug||el.dataset.rvkeep),x=RV.items[a].m[b];if(el.dataset.rvsug)x.n=x.sug;x.sug='';x.snap='';x.nT=true;if(b===0&&!RV.items[a].nTouched)RV.items[a].n=x.n;match(RV.items);draft();renderRev();return}
  if(el=q('[data-rvnb]')){const [a,b]=at(el.dataset.rvnb),s=RV.items[a],x=s.m[b],o=hby(s.dup)?.m[b];if(s.dup)s.choice=s.dup;x.nb=Math.max(0,Math.min(6,reviewedMember(x,o).nb+(+el.dataset.d)));x.nbT=x.edited=true;match(RV.items);draft();renderRev();return}
  if(el=q('[data-rvt]')){const [a,b]=at(el.dataset.rvt),s=RV.items[a],x=s.m[b],o=hby(s.dup)?.m[b],t=el.dataset.tn;
   if(s.dup)s.choice=s.dup;
@@ -3494,7 +3731,7 @@ document.addEventListener('click',async e=>{
 // 使わないモンスターを変えた時：固定していない枠だけ計算し直す（固定した枠が対象なら render が外す）
 const clrU=()=>SK.forEach(k=>{if(!S.lk[k])S[k]=''});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.od;if(!k)return;if(!!S.od[k]!==e.target.open){S.od[k]=e.target.open;save()}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT&&!trio.open)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT&&!trio.open&&!speciesDialog.open)closeSheet()});
 // 窓は、上の帯を下へ払っても閉じる
 {let y0=null;document.addEventListener('touchstart',e=>{y0=e.target.closest&&e.target.closest('.shh')?e.touches[0].clientY:null},{passive:true});document.addEventListener('touchend',e=>{if(y0!=null&&SHT&&e.changedTouches[0].clientY-y0>50)closeSheet();y0=null},{passive:true})}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
@@ -3505,8 +3742,10 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
    entry.n=t.value
   }}
  if(RV&&!RV.busy&&d.slotpw!=null){RV.slots[+d.slotpw].pw=powerDigits(t.value);draft();return}
- if(RV&&!RV.busy&&t.closest('#hrev')){if(d.rvn!=null){RV.items[+d.rvn].n=t.value;RV.items[+d.rvn].nTouched=true}if(d.rvpw!=null){const it=RV.items[+d.rvpw];it.pw=powerDigits(t.value);it.pwT=!!it.pw;it.pwGuess=false}
-  if(d.rvmn){const [a,b]=d.rvmn.split('-').map(Number),it=RV.items[a],x=it.m[b];x.n=t.value;x.nT=true;x.sug='';if(x.missing)refreshMissingName(t,it,x);if(b===0&&!it.nTouched){it.n=t.value;const g=document.querySelector(`[data-rvn="${a}"]`);if(g)g.value=t.value}}draft()}});
+ if(RV&&!RV.busy&&t.closest('#hrev')){if(d.rvn!=null){RV.items[+d.rvn].n=t.value;RV.items[+d.rvn].nTouched=true}if(d.rvpw!=null){const it=RV.items[+d.rvpw];it.pw=powerDigits(t.value);it.pwT=!!it.pw;it.pwGuess=false;refreshChecks(t,it)}
+  if(d.rvmn){const [a,b]=d.rvmn.split('-').map(Number),it=RV.items[a],x=it.m[b];x.n=t.value;x.nT=true;x.sug='';x.snap='';
+   const missing=t.closest('.rvm').querySelector('[data-rvmissing]');if(missing)missing.hidden=!!x.n.trim();
+   refreshChecks(t,it);if(b===0&&!it.nTouched){it.n=t.value;const g=document.querySelector(`[data-rvn="${a}"]`);if(g)g.value=t.value}}draft()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
  if(t.matches('[data-group-main],[data-group-sub]')){groupChanged(t);return}
  if(RV&&!RV.busy&&d.cupfix&&t.value){resolveCard(...d.cupfix.split('-').map(Number),t.value);return}

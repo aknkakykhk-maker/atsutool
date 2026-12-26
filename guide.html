@@ -12,7 +12,7 @@
 <style>
 :root{--wood:#6b3d18;--ink:#38200e;--rim:#d3b684;--red:#c82119;--paper:#fffaf0;--cream:#efdcb2;--focus:#1763b5;--dim:#41312bcc}
 *{box-sizing:border-box}html{background:#f8ebca;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
-body{margin:0;background:radial-gradient(circle at 22px 22px,#edd5a0 6px,transparent 7px) 0 0/44px 44px,radial-gradient(circle at 22px 22px,#edd5a0 6px,transparent 7px) 22px 22px/44px 44px;min-height:100vh;min-height:100dvh}
+body{margin:0;background:radial-gradient(circle at 22px 22px,#f2dfb9 5px,transparent 6px) 0 0/44px 44px,radial-gradient(circle at 22px 22px,#f2dfb9 5px,transparent 6px) 22px 22px/44px 44px;min-height:100vh;min-height:100dvh}
 a,button{touch-action:manipulation;font:inherit;font-weight:bold;text-decoration:none;color:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1,h2,h3{text-wrap:balance}
@@ -44,28 +44,18 @@ p{font-size:16px;line-height:1.58;overflow-wrap:anywhere}
 p+p{margin-top:7px}p a{color:#80420a;text-decoration:underline;text-underline-offset:4px}
 .controls{display:flex;gap:12px;margin-top:auto;padding:18px 2px 2px}.controls a{flex:1;min-height:50px}.controls a:last-child{flex:2;gap:10px}
 .scene{border:2px solid #5b371d;overflow:hidden;border-radius:12px;background:#e7dbbd;position:relative;text-align:center}
-.scene .bar2{position:relative;z-index:2;padding:6px;background:#633917;color:#fff;font-weight:bold}
-.shade{position:absolute;inset:0;background:#271b0f88}
 .area{position:relative;display:block;background:#fff9de;border-radius:9px;border:4px solid #ea271f;box-shadow:0 0 0 1px white}
 .area:before{content:attr(data-number);font-size:16px;display:grid;place-items:center;color:#fff;font-weight:bold;position:absolute;top:-13px;left:-12px;width:25px;height:25px;border-radius:50%;background:#cf1811;box-shadow:0 0 0 2px white;z-index:1}
-.actor{width:37px;height:37px;display:inline-grid;vertical-align:middle;place-items:center;background:#f7d567;border:2px solid #fed681;border-radius:10px}
-.actor svg{display:block;width:100%;height:100%}
-.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
-.items b{display:grid;place-content:center;border:1.5px solid #845433;border-radius:6px;background:linear-gradient(white,#f0e6d4);font-size:13px;line-height:1.38;padding:5px 0}
-.items .contest{background:#e2e5ec}.items .boss{background:#ffe85a}.items .road{background:#c13227;color:white}.items .noble{background:#a2d5ff}
-.slab{padding:15px 12px}.member{display:flex;gap:9px;align-items:center;background:#694029;color:white;font-weight:bold;text-align:left;padding:4px 8px}
-.member+.items,.items+.items{margin-top:12px}.items+.member{margin-top:10px}
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
-.duo h3{font-size:15px}.duo .scene{margin:8px 0;font-size:13px}
-.duo .bar2{padding:5px 0}.duo .area{margin:12px 7px 8px 11px}.duo .area:before{width:21px;height:21px;font-size:14px}
-.duo .items{grid-template-columns:1fr 1fr;gap:3px}.duo .items b{font-size:11px}.duo .member{padding:2px;gap:3px;font-size:11px}.duo .actor{width:27px;height:27px}
-.duo small{display:block;font-size:13px;line-height:1.45}
-.choice{background:#ffe600;border-radius:9px;width:max-content;margin:17px auto 13px;padding:4px 7px;color:#38200e;font-weight:bold}
-.choice .actor{width:82px;height:76px;background:#97e2ff}.value{background:#171717;color:white;border-radius:3px;font-size:18px;display:block}
-.power{display:flex;align-items:center;justify-content:space-around;padding:4px 10px}
-.power .choice{outline:2px solid #997000}.power .actor{width:96px;height:91px}
-.power .area{padding:2px}.power .area:before{left:-23px;top:3px}
-.power .other{padding:18px 13px;background:#e2ce9b;border:2px dashed #876950;border-radius:8px;font-size:14px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.duo h3{font-size:14px;margin-bottom:5px}.duo .scene{margin:6px 0;font-size:13px}.duo small{font-size:13px}
+.game-shot svg{display:block;width:100%;height:auto;border-radius:10px;max-height:42vh;max-height:42dvh}
+.game-shot{max-width:418px;margin:auto}
+.game-shot+.need{margin-top:0}
+.need,.readout{display:flex;align-items:center;justify-content:space-around;margin-top:8px;gap:4px;flex-wrap:wrap}
+.need b,.readout b{font-size:14px;padding:5px 7px;border-radius:8px;background:#ffebb7;color:#6b370e}
+.need b+b{background:#e8f4e5;color:#245323}
+.readout b+b{color:white;background:#513214;font-size:17px}
+@media(max-width:360px){.need b,.readout b{font-size:12px;padding-inline:4px}}
 .compare{display:flex;flex-direction:column;gap:6px;padding:10px 6px}.compare b{display:block;border-radius:5px;padding:6px;background:#fff9eb;border:1px solid #b98f50}
 .compare .over{background:#c2e5ff;border-color:#1763b5}.compare .miss{border:2px dashed #b81c28;color:#a3141f;background:#fbe3d9}
 .compare .setA,.compare .setB{border:2px solid #824e23;border-radius:8px;padding:6px;background:#f2e1ba;display:grid;gap:4px;font-size:13px}
@@ -95,7 +85,7 @@ p+p{margin-top:7px}p a{color:#80420a;text-decoration:underline;text-underline-of
 .scores th,.scores td{padding:7px 3px;background:#f4e4c4}.scores th:first-child{border-radius:7px 0 0 7px}.scores td:last-child{border-radius:0 7px 7px 0}
 .scores thead th{background:var(--wood);color:white}
 .scores tbody th{font-size:20px;line-height:1.2}
-@media(max-width:365px){.bar,.page{padding-left:9px;padding-right:9px}.bar{gap:6px}.bar h1{font-size:16px}.bar a{font-size:13px}.btn{padding:0 8px}.topics{gap:10px 8px}.topics a{font-size:14px}.duo{gap:6px}.slab{padding-left:11px;padding-right:8px}.items b{font-size:12px}.panel{padding:12px 9px}.duo .items b{font-size:10px}}
+@media(max-width:365px){.bar,.page{padding-left:9px;padding-right:9px}.bar{gap:6px}.bar h1{font-size:16px}.bar a{font-size:13px}.btn{padding:0 8px}.topics{gap:10px 8px}.topics a{font-size:14px}.duo{gap:6px}.panel{padding:12px 9px}.duo .items b{font-size:10px}}
 @media(max-height:690px){.bar{padding-block:6px}.topics a{padding-block:6px}.topics .icon{width:32px;height:32px;padding:5px}figure{margin:10px 0}.controls{padding-top:14px}article{padding-block:12px}#menu h2{margin:5px 0 12px}}
 @media(min-width:510px){.duo .items b{font-size:14px}.duo .member{font-size:15px}.topics a{min-height:92px}.duo .scene{font-size:16px}}
 @media(max-height:625px){
@@ -109,7 +99,8 @@ p+p{margin-top:7px}p a{color:#80420a;text-decoration:underline;text-underline-of
 }
 
 /* 相性の仕組み。図だけを縮めて、戻る・次へは押しやすい高さに保つ。 */
-.topics a[href="#mechanism"]{grid-column:1/-1;flex-direction:row;gap:10px;min-height:48px;padding-block:5px}
+@media(max-height:625px){.topics a{padding-block:3px}.topics{gap:9px 8px}}
+@media(max-height:710px) and (min-height:626px){.topics a{padding-block:5px}}
 .topics a[href="#mechanism"] .icon{background:linear-gradient(115deg,#abdaff 50%,#ffabb7 50%)}
 #topic.mechanism{min-height:0}
 .mechanism article{padding:0;background:#fff0ca;border-color:#b78444;overflow:hidden}
@@ -132,6 +123,16 @@ p+p{margin-top:7px}p a{color:#80420a;text-decoration:underline;text-underline-of
  .mechanism .controls{padding-top:10px}
  #familyDiagram{max-height:calc(100vh - 288px);max-height:max(170px,calc(100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
 }
+
+#topic[data-page="shot"] .path,#topic:is([data-page="hold"],[data-page="types"]) .path{font-variant-numeric:tabular-nums}
+#topic[data-page="shot"] article,#topic:is([data-page="hold"],[data-page="types"]) article{background:#fffcf5}
+#topic[data-page="shot"] b,#topic:is([data-page="hold"],[data-page="types"]) b{font-weight:700}
+#topic[data-page="shot"] figure img.capture,#topic:is([data-page="hold"],[data-page="types"]) figure img.capture{height:auto;max-height:50vh;max-height:50dvh;width:auto;max-width:100%}
+#topic[data-page="shot"] #copy b,#topic:is([data-page="hold"],[data-page="types"]) #copy b{color:#743606}
+#topic[data-page="shot"] .duo h3{font-size:clamp(13px,4.1vw,16px)}
+#topic[data-page="shot"] figcaption{font-size:13px;color:#6b4729}
+@media(max-height:690px){#topic[data-page="shot"] p,#topic:is([data-page="hold"],[data-page="types"]) p{font-size:15px;line-height:1.48}}
+@media(max-height:600px){#topic[data-page="shot"] .duo small{font-size:12px}#topic[data-page="shot"] figure img.capture,#topic:is([data-page="hold"],[data-page="types"]) figure img.capture{max-height:46vh;max-height:46dvh}}
 </style>
 </head>
 <body>
@@ -152,34 +153,230 @@ const capture=(src,alt)=>`<img class="capture" src="guide/${src}.png" alt="${alt
 const example=(html,caption='ゲーム画面の例（模式図）')=>`${html}<figcaption>${caption}</figcaption>`;
 const arrowSteps=(...steps)=>`<div class="panel">${steps.map((t,i)=>`<b${i===steps.length-1?' class="mark"':''}>${t}</b>`).join('<em>↓</em>')}</div>`;
 
-// ゲームの画像は使わず、読む範囲を示す。暗い部分も含めて画面全体を撮影する。
-const actor=`<span class="actor"><svg viewBox="0 0 48 48" role="img" aria-label="顔のアイコン"><path d="M14 19Q5 0 13 3Q22 5 23 16Q27 0 36 3Q42 5 34 18Q45 27 42 36Q38 46 23 45Q7 46 5 35Q3 26 14 19Z" fill="#ec8334" stroke="#6c370b" stroke-width="1.5"/><ellipse cx="24" cy="33" rx="14" ry="10" fill="#fff1d7"/><g fill="#4f2709"><circle cx="17" cy="27" r="2.2"/><circle cx="31" cy="27" r="2.2"/><path d="M21 31H27L24 34Z"/></g><path d="M20 36Q24 39 28 36" stroke="#4f2709" stroke-linecap="round" stroke-width="1.7" fill="none"/></svg></span>`;
-const shade='<div class="shade"></div>';
-const cards='<b class="contest">大会秘伝</b><b class="noble">ノーブル<br>★★★</b><b class="boss">ボスモン<br>★★</b><b class="road">ロード<br>★★★</b>';
-const needed=example(`<div class="duo">
-<div><h3>必須　2〜3枚</h3><div class="scene"><div class="bar2">秘伝一覧</div>${shade}
-<div class="area" data-number="1"><div class="member">${actor}ラピス</div><div class="items">${cards}</div></div></div></div>
-<div><h3>任意　1枚</h3><div class="scene"><div class="bar2">伝授モンスター</div><div class="choice">1体目</div>${shade}
-<div class="area" data-number="2">${actor}<b class="value">52,200</b></div></div></div>
-</div>`);
-const secrets=example(`<div class="scene">
-<div class="bar2">秘伝一覧</div>
-<div class="slab">${shade}<div class="member area" data-number="1">${actor} ラピス</div>
-<div class="items"><b>ライフ</b><b>ちから</b><b>命中</b></div>
-<div class="items area" data-number="2">${cards}<b class="contest">大会秘伝</b><b class="contest">大会秘伝</b></div>
-</div></div>`);
+const selectionArt=(icons)=>{
+ const id='atsChoose'+(selectionArt.seq=(selectionArt.seq||0)+1)+'-';
+ const paint=key=>'url(#'+id+key+')';
+ const gradient=(key,colors)=>`<linearGradient id="${id+key}" x2="0" y2="1">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+ const face=(cx,cy,r,image,key)=>`
+  <circle cx="${cx}" cy="${cy+1}" r="${r+1}" fill="#120f0d" stroke="#17140e" stroke-width="2"/>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="${image?paint('edge'):'#776e61'}"/>
+  <circle cx="${cx}" cy="${cy}" r="${r-2}" fill="#161413"/>
+  ${image?`<clipPath id="${id+key}"><circle cx="${cx}" cy="${cy}" r="${r-3}"/></clipPath>
+  <image href="${image}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" clip-path="${paint(key)}"/>`:''}`;
+ const team=(dx,first)=>`<g transform="translate(${dx} 0)">
+  <path d="M305 247H326V222H345M326 247V281H345" fill="none" stroke="${first?'#fff':'#a6a49d'}" stroke-width="4"/>
+  ${face(273,247,41,first&&icons['ドラゴン'],'parent')}
+  ${face(363,222,25,first&&icons['ライガー'],'grand1')}
+  ${face(363,281,25,first&&icons['モッチー'],'grand2')}
+  <rect x="233" y="283" width="81" height="20" rx="6" fill="#121211" stroke="#857968" stroke-width="1.5"/>
+  <text x="273" y="300" font-size="19" font-family="Arial,sans-serif" textLength="58" lengthAdjust="spacingAndGlyphs">${first?'52200':''}</text>
+  <rect x="230" y="187" width="68" height="21" rx="10.5" fill="#562c1b" stroke="#ffe2a3" stroke-width="1.7"/>
+  <text x="264" y="203" font-size="16">${first?1:2}体目</text>
+ </g>`;
+ const button=(x,w,label,orange)=>`<g transform="translate(${x} 318)">
+  <path d="M0 10L10 0H${w-10}L${w} 10V28L${w-10} 38H10L0 28Z" stroke="#633415" stroke-width="2" fill="${paint('edge')}"/>
+  <path d="M3 11L11 3H${w-11}L${w-3} 11V26L${w-11} 34H11L3 26Z" fill="${paint(orange?'orange':'white')}" stroke="#996026" stroke-width="1.4"/>
+  <text x="${w/2}" y="25" font-size="17" fill="${orange?'white':'#492719'}" stroke="${orange?'#9e3705':'white'}" stroke-width="${orange?2.8:1}" paint-order="stroke">${label}</text>
+ </g>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 591 330" role="img" aria-label="伝授モンスター選択の見本。1体目のドラゴンの総合力は52200。祖父はライガー、祖母はモッチー。2体目は空欄です。" font-family="'Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', sans-serif" font-weight="bold" text-anchor="middle" fill="white" stroke-linejoin="round">
+ <defs>
+  ${gradient('sky',['#70d7fd','#cef5ff','#fffcda','#b4de77','#9ccb54'])}
+  ${gradient('edge',['#ffefb2','#ffda79','#eeac3d','#bb721b','#8c4817'])}
+  ${gradient('wood',['#af6d42','#7a401f','#5c3019','#814623'])}
+  ${gradient('orange',['#ffcf6c','#ffab29','#ff7812','#ff6705'])}
+  ${gradient('white',['#fff','#fffdf1','#fffbe4','#f9e4b4'])}
+  ${gradient('slate',['#cccbc2','#98958b','#858071'])}
+  <radialGradient id="${id}sun"><stop stop-color="#fffde1"/><stop offset="1" stop-color="#ffffe5" stop-opacity="0"/></radialGradient>
+  <clipPath id="${id}child"><ellipse cx="102" cy="246" rx="100" ry="108"/></clipPath>
+ </defs>
+ <g transform="translate(0 -59)">
+  <rect width="591" height="389" fill="${paint('sky')}"/>
+  <path d="M0 175Q89 202 158 162Q210 144 248 173Q365 226 510 120L591 100V389H0Z" fill="#82cf7a" opacity=".46"/>
+  <path d="M0 162Q23 148 46 188T124 199Q150 147 199 176Q277 119 303 184T512 165L591 162V371H0Z" fill="#d2ed83" opacity=".67"/>
+  <path d="M0 278Q126 260 181 282Q302 264 357 278T591 277V377H0Z" fill="#fffcba" opacity=".5"/>
+  ${Array.from({length:42},(_,i)=>`<circle cx="${i*173%604}" cy="${126+i*85%253}" r="${12+i*13%45}" fill="${paint('sun')}"/>`).join('')}
+  <ellipse cx="105" cy="354" rx="85" ry="12" fill="#78862a" opacity=".4"/>
+  <image href="${icons['スエゾー']}" x="-18" y="125" width="240" height="240" clip-path="${paint('child')}"/>
+  <rect width="591" height="72" fill="#1d1410"/>
+  <rect x="-21" y="82" width="295" height="35" rx="17.5" fill="${paint('wood')}" stroke="#6b3b18" stroke-width="3"/>
+  <rect x="-20" y="83" width="293" height="33" rx="16.5" fill="none" stroke="${paint('edge')}" stroke-width="2.5"/>
+  <text x="113" y="107" font-size="22" stroke="#54280f" stroke-width="3" paint-order="stroke">伝授モンスター選択</text>
+  <circle cx="252" cy="99.5" r="12" fill="#89501c" stroke="#fff4cc" stroke-width="2"/>
+  <text x="252" y="106.5" font-size="20" font-family="Georgia,serif">i</text>
+  ${Array.from({length:7},(_,i)=>`<g transform="translate(${282+i*42} 85)">
+   <path d="M0 0H35L47 15L35 30H0L11 15Z" fill="${paint(i<3?'orange':'slate')}" stroke="white" stroke-width="2.6"/>
+   <text x="26" y="22" font-size="20" stroke="${i<3?'#ac4f00':'#5b574f'}" stroke-width="2.5" paint-order="stroke">${i+1}</text></g>`).join('')}
+  <path d="M227 121H493Q511 121 511 138V144L526 153L511 157V165Q511 181 493 181H227Q212 181 212 165V138Q212 121 227 121Z" stroke="#ac855e" stroke-width="2" fill="#fffef9"/>
+  <g text-anchor="start" font-size="17" fill="#482719">
+   <text x="228" y="145" textLength="212" lengthAdjust="spacingAndGlyphs">すごい！　これ以上ない完璧</text><text x="228" y="168">な相性だよ！</text>
+  </g>
+  <path d="M473 128L480 143L497 145L485 157L488 174L473 166L458 174L461 157L449 145L466 143Z" stroke="#ef7d10" stroke-width="3" fill="#ffdb26"/>
+  <path d="M473 133L478 146L491 147L480 150L473 153L466 150L455 147L468 146Z" fill="#fff598"/>
+  <g transform="translate(549 148)">
+   <circle r="31" fill="#fff4cd" stroke="#78411b" stroke-width="3"/>
+   <circle r="28" fill="#89c883" stroke="#ffdf8a" stroke-width="2"/>
+   <path d="M-21 15Q-30 -15 -10 -21Q19 -30 23 1L20 17L0 21Z" fill="#a25d35" stroke="#663318" stroke-width="2"/>
+   <path d="M-18 -2Q-21 20 0 20Q20 20 17 -6Q6 -5 -2 -13Q-5 -7 -18 -2Z" fill="#ffdab0" stroke="#71391f" stroke-width="1.5"/>
+   <g fill="#503424"><ellipse cx="-8" cy="3" rx="2.6" ry="4"/><ellipse cx="8" cy="3" rx="2.6" ry="4"/></g>
+   <path d="M-5 10Q0 17 5 10Z" fill="#ed865f" stroke="#9a412f"/>
+   <rect x="-34" y="19" width="68" height="21" rx="10" fill="${paint('orange')}" stroke="#844615" stroke-width="2"/>
+   <text y="35" font-size="15" paint-order="stroke" stroke-width="2" stroke="#964308">ヒント</text>
+  </g>
+  <rect x="225" y="190" width="380" height="125" rx="10" fill="#302e2a" fill-opacity=".93" stroke="#28221c" stroke-width="2"/>
+  <rect x="225" y="196" width="175" height="116" rx="9" fill="#4a443b" stroke="#ffe426" stroke-width="4"/>
+  ${team(0,true)}${team(186,false)}
+  ${button(370,95,'リセット',true)}${button(472,104,'秘伝一覧',false)}
+  <rect y="373" width="591" height="25" fill="#623920"/>
+  ${['ライフ','ちから','かしこさ','命中','回避','丈夫さ'].map((s,i)=>`<g transform="translate(${i*98+2} 375)"><rect width="96" height="21" rx="4" fill="${['#36a148','#d64331','#4763c4','#d18a11','#17a5bd','#8d4aa9'][i]}"/><text x="48" y="14" font-size="14">${s}</text></g>`).join('')}
+ </g></svg>`;
+};
+
+// 説明用の架空の秘伝一覧。2枚で同じ一覧をずらして表示する。
+let secretsArtSeq=0;
+const secretsArt=(icons,lower=false)=>{
+ const prefix='secretsArt'+(++secretsArtSeq)+'-';
+ const id=n=>prefix+n,paint=n=>'url(#'+id(n)+')';
+ const gradient=(name,colors,vertical=false)=>`<linearGradient id="${id(name)}" x1="0" y1="0" x2="${vertical?'0':'1'}" y2="${vertical?'1':'0'}">${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+ const palette={
+  stat:['能力','#2386ce','#5aaff5','#d0f0ff','#2571ba'],
+  aptitude:['適性','#379838','#8ade79','#e3ffbc','#328435'],
+  skill:['技','#da404e','#ff8f94','#ffe4dd','#b91e40'],
+  noble:['能力','#339439','#69db8f','#dcffcb','#2b9136'],
+  cup:['大会','#707777','#acb3b9','#f8f8f8','#5d656c'],
+  boss:['ボスモン','#c39505','#f9d829','#fff68a','#af7300'],
+  road:['ロード','#a51f33','#df2428','#fe6b62','#b1242e']
+ };
+ const gradientDefs=Object.entries(palette).map(([name,[,,edge,center]])=>gradient(name,[edge,center,edge])).join('');
+ const entries=[
+  [
+   ['stat','丈夫さ',3],['aptitude','中距離適性',2],['skill','零距離技（赤）',3],
+   ['noble','ノーブルの護り手|モングラ',1],['cup','ウィナーズ杯',3],['cup','M-1グランプリ',2],
+   ['boss','ムー',2],['stat','ちから',2],['stat','ライフ',3],
+   ['aptitude','近距離適性',2],['aptitude','砂漠適性',1],['skill','中距離技（青）',3],
+   ['skill','近距離技（黄）',2],['stat','命中',1]
+  ],
+  [
+   ['stat','かしこさ',3],['aptitude','遠距離適性',2],['skill','中距離技（青）',1],
+   ['noble','ノーブルの護り手|モングラ',2],['cup','ウィナーズ杯',3],['cup','M-1グランプリ',1],
+   ['road','紅華の先導者',3],['stat','命中',3],['aptitude','雪山適性',2],
+   ['stat','回避',2],['skill','遠距離技（白）',2],['aptitude','中距離適性',1]
+  ],
+  [
+   ['stat','ライフ',3],['aptitude','近距離適性',3],['skill','近距離技（桃）',2],
+   ['cup','ウィナーズ杯',2],['stat','回避',2],['aptitude','森林適性',3],
+   ['skill','中距離技（黄）',1],['stat','かしこさ',2],['aptitude','雪山適性',3],
+   ['stat','命中',2],['stat','丈夫さ',1],['skill','遠距離技（赤）',1],
+   ['aptitude','零距離適性',3],['aptitude','中距離適性',1]
+  ]
+ ];
+ const star=(x,y,on)=>`<g transform="translate(${x} ${y})"><use href="#${id('star')}" y="1.5" fill="#765027" stroke="#74532c" stroke-width="2.5" opacity=".58"/><use href="#${id('star')}" fill="${paint(on?'gold':'ash')}" stroke="#fff" stroke-width="1.6"/><path d="M-5.6-1.7 L-1.8-2.2 0-6.1 1.1-2.6 -2.3-.4Z" fill="#fff" opacity=".48"/></g>`;
+ const card=([kind,label,stars],i,large)=>{
+  const w=large?149:139,h=large?55:51;
+  const x=(large?[77,234,391]:[90,239,387])[i%3],y=Math.floor(i/3)*(large?62:59);
+  const [tag,stroke,,,ink]=palette[kind],lines=label.split('|'),dark=kind==='road',boss=kind==='boss';
+  const size=(large?13.5:13)-(label.length>=10?1:0);
+  const titleY=lines.length===1?(large?26:24):(large?17:15.5);
+  return `<g transform="translate(${x} ${y})">
+   <rect x=".5" y="1.8" width="${w-1}" height="${h-1}" rx="5" fill="#977c50" opacity=".28"/>
+   <rect x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" rx="5" fill="${paint(kind)}" stroke="${stroke}" stroke-width="1.2"/>
+   <rect x="2" y="2" width="${w-4}" height="${h-4}" rx="4" fill="${paint('gloss')}" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>
+   <text transform="translate(${boss?2:3} ${boss?19:16}) rotate(-24)" font-size="${boss||dark?9:11}" fill="${ink}" stroke="#fff" stroke-width="2.2" paint-order="stroke" font-weight="900">${tag}</text>
+   ${lines.map((s,j)=>`<text x="${w/2}" y="${titleY+j*14}" text-anchor="middle" font-size="${size}" fill="${dark?'#fff':'#462908'}" stroke="${dark?'#8f1717':'#462908'}" stroke-width="${dark?'1.4':'.32'}" paint-order="stroke">${s}</text>`).join('')}
+   ${[0,1,2].map(j=>star(w/2+(j-1)*18,h-9,j<stars)).join('')}
+  </g>`
+ };
+
+ const member=(i,n,sp,y,top)=>{
+  const large=i===0,r=large?30:22,cx=large?72:97,cy=large?307:y+12;
+  const from=large?49:92,clip='face'+i;
+  return `<g>
+   ${large?'':`<path d="M49 ${cy}H92" fill="none" stroke="#735132" stroke-width="2.5"/>
+   <text x="119" y="${y-6}" fill="#5b371e" font-size="14.5">伝授元</text>`}
+   <rect x="${from}" y="${y}" width="${540-from}" height="25" rx="12.5" fill="#583216"/>
+   <text x="${large?114:129}" y="${y+18.4}" fill="#fff" font-size="${large?15.5:15}" stroke="#fff" stroke-width=".26">${n}秘伝</text>
+   <circle cx="${cx}" cy="${cy+1}" r="${r+2}" fill="#785033" stroke="#6d451d" stroke-width="1.5"/>
+   <circle cx="${cx}" cy="${cy}" r="${r+1}" fill="${paint('rim')}" stroke="#fdfdfd" stroke-width="1.2"/>
+   <clipPath id="${id(clip)}"><circle cx="${cx}" cy="${cy}" r="${r-2}"/></clipPath>
+   <image href="${icons[sp]}" x="${cx-r+2}" y="${cy-r+2}" width="${2*r-4}" height="${2*r-4}" clip-path="${paint(clip)}" preserveAspectRatio="xMidYMid slice"/>
+   <circle cx="${cx}" cy="${cy}" r="${r-2}" fill="none" stroke="#654321" stroke-width=".95"/>
+   <g transform="translate(0 ${top})">${entries[i].map((v,j)=>card(v,j,large)).join('')}</g>
+  </g>`
+ };
+ const divider=(i,y)=>`<g transform="translate(0 ${y})"><path d="M23 0H186 M388 0H547" stroke="#8c7245" opacity=".78" stroke-width="1.4"/><text x="287" y="6" text-anchor="middle" font-size="17" fill="#4e3118" stroke="#4e3118" stroke-width=".4">伝授モンスター${i}体目</text></g>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 591 894" role="img" aria-label="秘伝一覧の${lower?'2':'1'}枚目の例" font-family="'Hiragino Kaku Gothic ProN','Noto Sans JP','Noto Sans CJK JP',sans-serif" font-weight="700" stroke-linejoin="round">
+ <defs>
+  ${gradientDefs}
+  ${gradient('rim',['#fdfefb','#b2b7af','#f8f9e8','#879196','#eff1d9'],true)}
+  ${gradient('gold',['#fff280','#ffce32','#ffaf0b','#ff9500'],true)}
+  ${gradient('ash',['#c6c2bd','#989592','#807a72'],true)}
+  <linearGradient id="${id('gloss')}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".23"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#654312" stop-opacity=".05"/></linearGradient>
+  <path id="${id('star')}" d="M0-8.4 2.5-2.8 8.4-2.5 3.9 1.6 5.2 7.5 0 4.4 -5.2 7.5 -3.9 1.6 -8.4-2.5 -2.5-2.8Z"/>
+  <clipPath id="${id('window')}"><rect x="0" y="218" width="555" height="823"/></clipPath>
+ </defs>
+ <g transform="translate(0 -153)">
+  <path d="M0 173Q0 153 20 153H571Q591 153 591 173V1047H0Z" fill="#fffbdc"/>
+  <path d="M0 173Q0 153 20 153H571Q591 153 591 173V203H0Z" fill="#6b5a46"/>
+  <text x="295.5" y="186.5" fill="#fff" stroke="#fff" stroke-width=".55" text-anchor="middle" font-size="22">秘伝一覧</text>
+  <rect x="564" y="228" width="8" height="810" rx="4" fill="#fff"/>
+  <rect x="564" y="${lower?445:228}" width="8" height="410" rx="4" fill="#72512e"/>
+  <g clip-path="${paint('window')}"><g transform="translate(0 ${lower?-348:0})">
+   ${divider(1,237)}
+   <path d="M49 306V1008" stroke="#735132" stroke-width="2.5" fill="none"/>
+   ${member(0,'ラピス','ドラゴン',301,343)}
+   ${member(1,'こはく','ライガー',678,717)}
+   ${member(2,'マロン','モッチー',996,1035)}
+   ${divider(2,1365)}
+  </g></g>
+ </g>
+ </svg>`
+};
+
+// 公開する見本の名前と値はすべて説明用。本体のアイコンだけを読み込む。
+const sceneGame=(kind,label)=>`<div class="game-shot" data-scene="${kind}" role="img" aria-label="${label}">見本を読み込んでいます</div><figcaption>ゲーム画面を再現した図</figcaption>`;
+let shadeSequence=0;
+function annotateGame(art,top,height,boxes,offset=0){
+ const id='readHere'+(++shadeSequence);
+ const box=([x,y,w,h])=>`<rect x="${x}" y="${y-offset}" width="${w}" height="${h}" rx="12"/>`;
+ const rects=boxes.map(box).join('');
+ const badges=boxes.map(([x,y,w,h,n,r=24])=>n?`<g transform="translate(${x-(x===219?14:1)} ${y-offset+7})">
+  <circle r="${r}" fill="#c7190b" stroke="white" stroke-width="3"/>
+  <text fill="white" font-size="${1.4*r}" font-weight="800" text-anchor="middle" y="${.48*r}">${n}</text></g>`:'').join('');
+ const mask=`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="${top}" width="591" height="${height}">
+  <rect y="${top}" width="591" height="${height}" fill="white"/><g fill="black">${rects}</g></mask>`;
+ return art.replace(/viewBox="[^"]+"/,`viewBox="0 ${top} 591 ${height}"`).replace(/<\/svg>\s*$/,`
+  ${mask}<rect y="${top}" width="591" height="${height}" fill="#1b1109" opacity=".42" mask="url(#${id})"/>
+  <g fill="none" stroke="white" stroke-width="11">${rects}</g>
+  <g fill="none" stroke="#e5240e" stroke-width="7">${rects}</g>${badges}</svg>`)
+}
+async function showScene(el){
+ try{
+  const {icons}=await(diagramData??=readDiagramData());
+  if(!el.isConnected)return;
+  const kind=el.dataset.scene;
+  const shot=(lower,boxes)=>annotateGame(secretsArt(icons,lower),0,894,boxes,153);
+  const pair=(a,b)=>`<div class="duo"><div><h3>1枚目　親と祖父</h3>${a}</div><div><h3>2枚目　祖父と祖母</h3>${b}</div></div>`;
+  if(kind==='start'){
+   el.innerHTML=annotateGame(selectionArt(icons),0,330,[[219,183,187,131,1],[466,314,116,49,2]],59)+
+    '<div class="need"><b>必須　秘伝一覧 2〜3枚</b><b>任意　選択画面 1枚</b></div>'
+  }else if(kind==='top'){
+   el.innerHTML=annotateGame(secretsArt(icons),0,518,[[39,275,509,63,1],[70,397,477,142,2]],153)
+  }else if(kind==='overlap'){
+   el.innerHTML=pair(shot(false,[[72,645,475,322,1,43]]),shot(true,[[72,297,475,322,1,43],[72,630,475,369,2,43]]))
+  }else if(kind==='power'){
+   el.innerHTML=annotateGame(selectionArt(icons),0,330,[[220,181,185,135,1]],59)+
+    '<div class="readout"><b>顔の下の数字</b> → <b>総合力　52200</b></div>'
+  }
+ }catch{diagramData=null;el.textContent='見本を読み込めませんでした。通信を確認してから開き直してください。'}
+}
+
 const compare=example(`<div class="duo">
 <div><h3 class="ok">○ よい撮り方</h3><div class="scene compare">
 <div class="setA">1枚目<b>親と秘伝</b><b class="over">祖父と秘伝</b></div>
 <div class="setB">2枚目<b class="over">祖父と秘伝</b><b>祖母と秘伝</b></div></div><small>同じ所が両方に写る</small></div>
-<div><h3 class="bad">× だめな撮り方</h3><div class="scene compare">
+<div><h3 class="bad">× 抜けがある</h3><div class="scene compare">
 <div class="setA">1枚目<b>親と秘伝</b><b class="miss">祖父が切れる</b></div>
 <div class="setB">2枚目<b class="miss">続きがない</b><b>祖母と秘伝</b></div></div><small>間が抜けてしまう</small></div>
 </div>`,'秘伝一覧を2枚に分ける例');
-const power=example(`<div class="scene"><div class="bar2">伝授モンスターの選択</div><div class="power">
-<div class="choice">1体目${shade}<div class="area" data-number="1">${actor}<b class="value">52,200</b></div></div><div class="other">2体目<br>未選択</div>
-</div></div>`);
-
 const browser=(bar,body)=>`<div class="browser"><div class="url">${bar}</div><div class="body">${body}</div></div>`;
 const destination='あつ～る <span>⋯</span>';
 const webExample=html=>example(html,'画面の例（機種によって異なります）');
@@ -211,25 +408,48 @@ const topics={
  ]},
  shot:{name:'スクショで登録',color:'#ffc36d',icon:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  go:'reg',action:'登録画面へ',steps:[
- ['ゲームで撮るスクショ',needed,'<b>① 秘伝一覧</b>　名前、アイコン、大会秘伝、ノーブル、ボスモン、ロードと★。<br><b>② 伝授モンスターの選択</b>　総合力は親を「1体目」に選んだ画面で。'],
- ['秘伝一覧を上から順に撮る',secrets,'① 名前とアイコン、② 秘伝と★が必要です。親、祖父、祖母の順に画面全体を撮ります。'],
- ['少し重ねて次の1枚を撮る',compare,'前の写真と同じ名前や秘伝を次にも入れます。祖母の最後のカードまで撮ります。'],
- ['総合力も入れるなら、もう1枚',power,'親を「1体目」に選び、① 顔と黒い札の数字が写るように撮ります。'],
- ['写真をまとめて選ぶ',capture('reg','スクショから登録の「スクショを選ぶ」'),'「手持ち」→「登録・引き継ぎ」で「スクショを選ぶ」を押します。読み取りは端末内で行います。'],
- ['気になる所を確かめる',capture('fix','親の名前の下にある「★と秘伝を直す」'),'名前をタップして修正。「★と秘伝を直す」でカードや★を直します。読めなかったカードは、直してから「解決済みにする」を押します。'],
- ['更新するセットを確認',arrowSteps('名前が同じセットが複数ある','秘伝・★・総合力を見比べる','更新先 または 別のセットで追加'),'候補が出たら、更新するセットを選びます。写真の続きが分からない時は、どのセットにつなぐかも選びます。'],
- ['チェックの付いたセットを登録',capture('save','選んだセットの数が出る「まとめて登録」'),'更新時は、1体全部が読めたら入れ替え、途中までなら前の秘伝も残します。変更内容と件数を見て「まとめて登録」を押します。']
+ ['親を「1体目」に選ぶ',sceneGame('start','伝授モンスター選択で1体目の黄色い枠と右下の秘伝一覧を確認'),'ゲームの「伝授モンスター選択」で、<br>① 総合力を入れるならこの画面を撮る。<br>②「秘伝一覧」を開いて撮る。'],
+ ['秘伝一覧を上から撮る',sceneGame('top','顔と名前、大会秘伝・ノーブル・ボスモンの札と星を含めます'),'① 親の顔と名前、② 大会・ノーブル・ボスモン・ロードの札と★を入れます。<b>画面全体</b>を撮り、切り取りは不要です。'],
+ ['祖父の名前と札を重ねて撮る',sceneGame('overlap','前後の画像に同じ祖父の名前と札を写し、祖母の末尾まで撮ります'),'① 少し下へ進み、祖父の名前と同じ札をもう一度写します。② 祖母の最後の★が入らなければ、もう1枚。'],
+ ['途中で抜けていないか確認',compare,'親・祖父・祖母で1セットです。続きが分からないときは、確認画面でつなぐ先を選べます。'],
+ ['総合力は親の顔の下',sceneGame('power','1体目の黄色い枠。親の顔の下の黒い札にある52200が総合力です'),'1体目の親の顔の下にある<b>黒い札</b>を読みます。下の候補一覧は使いません。この画面がなくても手入力できます。'],
+ ['撮った画像をまとめて選ぶ',capture('reg','登録・引き継ぎの「スクショを選ぶ」'),'あつ～るの「手持ち」→「登録・引き継ぎ」で「スクショを選ぶ」を押します。画像は端末内で読み取ります。'],
+ ['「要確認」と「注意」を見る',capture('alerts','祖父の大会、祖母の名前、総合力、メインとサブの注意書き'),'読めなかった所は「要確認」、未入力や初期値は「注意」に出ます。押すと直す場所へ移ります。'],
+ ['総合力が空なら手で入れる',capture('manual','確認画面でラピスの総合力に52200を入力する例'),'セットを開き「総合力」に入力します。「使えなかった画像」の下の「総合力を手入力」からも入れます。'],
+ ['メインとサブを選ぶ',capture('reg-types','親、祖父、祖母の種類を設定する欄'),'「メイン・サブを設定」を開き、顔のアイコンで選びます。<a href="#types">同じ顔にまとめて入れるには</a>'],
+ ['読めなかった大会を入れる',capture('cupfix','読めない大会の切り抜きと大会名を選ぶ欄'),'例では祖父の「大会名を選ぶ」で「ウィナーズ杯」を選ぶと追加されます。不要な札は「解決済みにする」を押します。'],
+ ['名前を見比べる',capture('name-edit','親の名前の帯と、その下にある名前の入力欄'),'茶色の帯が元の名前です。例では「ラビス」を「ラピス」に直します。名前が正しければそのまま使えます。'],
+ ['秘伝や★を直す',capture('fix','名前の入力欄と「★と秘伝を直す」'),'「★と秘伝を直す」で大会や★、ボスモン、ロードを直します。見えない項目は「全項目を表示」で開けます。'],
+ ['チェックの付いたセットを登録',capture('save','選んだセットの数が出る「まとめて登録」'),'同じ名前の別セットなら「別のセットで追加」を選びます。登録する件数を確かめて「まとめて登録」を押します。'],
+ ['手持ちで加点を確認',capture('hand-top','共通秘伝＋17.5、ノーブル★3で＋18、合計＋35.5の例'),'共通秘伝＋17.5とノーブル＋18で、相性に<b>＋35.5</b>。総合力は加点に含みません。<br><a href="#hold">手持ちを選ぶ方法を見る</a>']
  ]},
  hold:{name:'手持ちを探す',color:'#ffd79e',icon:'M3 4h18v6H3ZM3 14h18v6H3ZM6 7h2M6 17h2',
  go:'list',action:'手持ち一覧へ',steps:[
- ['名前や条件で探す',capture('list','手持ちの検索欄、絞り込み、並び替え'),'「手持ち」の「一覧」で名前を入れます。「絞り込み」で条件を選び、「並び替え」で総合力や★の順にできます。'],
- ['ボスモン・ロードから探す',capture('boss','ボスモン「ムー」を持つセットが3つある例'),'「ボスモン・ロード」で名前や色を押します。横の数字はその秘伝を持つセットの数です。'],
- ['セットを開いて使う',capture('set','セットの詳細の下にある「直す」「①に入れる」「②に入れる」'),'「①に入れる」で親①へ、「②に入れる」で親②へ。メインやサブも「直す」から変更できます。']
+ ['「手持ちから選ぶ」を押す',capture('hand-shortcut','親①を選ぶ画面右上の手持ちから選ぶボタン'),'「組み合わせ」で子を選び、親①の枠をタップ。右の「手持ちから選ぶ」に<b>親①側</b>と出ていることを確かめます。'],
+ ['使いたいセットで「入れる」',capture('hand-in','手持ちのラピスを親①に入れる'),'名前で探して、ラピスの右の「入れる」を押します。先に中身を確かめるなら、名前をタップし、詳細の下の「①に入れる」を押します。'],
+ ['親①側の3体を確認する',capture('hand-return','親①・祖父・祖母が入った画面の上にある③結果ボタン'),'自動で組み合わせに戻ります。親①側に3体が入ったら、右上の<b>「③ 結果」</b>を押します。逆引きでは「子の順位」を開きます。'],
+ ['結果で加点を見る',capture('hand-after','親①側にラピスの共通秘伝とノーブル★が入った画面'),'結果を下へスクロール。「秘伝と★」で①のラピスと加点を確認します。取り消すときは右の「外す」を押します。'],
+ ['手持ち一覧から選ぶ方法',capture('hand-list','手持ちの一覧でラピスを選ぶ'),'下の「手持ち」→「一覧」で、セットをタップ。名前で検索したり、総合力や★で並び替えたりできます。'],
+ ['①か②を選ぶ',capture('hand-put','詳細の下の①に入れると②に入れるボタン'),'詳細の下で「①に入れる」か「②に入れる」を押します。一覧から開いたときは詳細に残るので、下に出る「結果を見る」で移動します。'],
+ ['総合力や種類をあとで直す',capture('edit-types','メインとサブを変更する場所'),'総合力は詳細の上で直接入力。親・祖父・祖母の種類は、それぞれ「種類を選ぶ」か「変更」を押して直し、保存します。'],
+ ['親と祖父母を一度に見る',capture('trio-open','詳細の上の「3体をまとめて見る」ボタン'),'「3体をまとめて見る」を押します。「ゲームの画面」では保存してある画像をタップしても開けます。'],
+ ['3体の共通秘伝を見比べる',capture('trio','親・祖父・祖母の秘伝。赤枠は3体、青枠は2体の共通秘伝'),'「秘伝のまとめ」では、赤枠は3体共通、青枠は2体共通です。文字が小さいときは右上の「拡大」を押します。'],
+ ['ボスモン・ロードから探す',capture('boss','ボスモンのムーを持つセットを探す例'),'手持ちの「ボスモン・ロード」で名前か色を押します。例では「ムー」を持つセットが1つ見つかります。']
+ ]},
+ types:{name:'種類を設定する',color:'#c5e4af',icon:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17l3 3 5-6',
+ go:'list',action:'手持ち一覧へ',steps:[
+ ['あとから種類を設定する',capture('edit-types','手持ちの詳細で親のメインとサブを変更する場所'),'「手持ち」→「一覧」でセットを開きます。親・祖父・祖母から、直したい顔の「種類を選ぶ」か「変更」を押します。'],
+ ['メインかサブを押す',capture('edit-types-form','親のメインの種類とサブのボタン'),'メインは組み合わせに入れる種類です。未設定でも登録できます。サブを選ばなければ「レア等」で計算します。'],
+ ['顔のアイコンから選ぶ',capture('types-grid','種類の一覧でドラゴンを選択した例'),'顔を押して選び、編集画面の「保存する」を押します。スクショ登録の「メイン・サブを設定」でも同じように選べます。'],
+ ['次の登録で同じ顔が出たら',capture('face-scan','顔から以前の選択を表示した例'),'「前に選んだ種類」が入ります。色違いなど判断に迷うときは「これかも」の候補を見て、自分で選びます。'],
+ ['同じ顔にも入れる',capture('face-also','同じ顔の2体にも入れるボタン'),'ほかの未設定の顔にも入れるときは「同じ顔の○体にも入れる」を押してから保存します。'],
+ ['未設定の顔をまとめて直す',capture('face-bulk','同じ顔のグループを開き、種類を選ぶ画面'),'「手持ち」→「一覧」→「種類をまとめて設定」。種類を選び「○体に入れる」を押します。間違えたら「元に戻す」を押せます。']
  ]},
  plan:{name:'組み合わせを探す',color:'#acdafa',icon:'M9 3h6v6H9ZM12 9v4M5 16v-3h14v3M2 16h6v5H2ZM16 16h6v5h-6Z',
  go:'plan',action:'組み合わせへ',steps:[
  ['育てたい子を選ぶ',capture('kid','「育てる子」でドラゴンを選ぶ例'),'「組み合わせ」で育てたい子を押します。必要なら「子のサブ」も選べます。'],
  ['親と祖父母を決める',capture('pick','親①の候補からゴーレムを選ぶ例'),'上の枠を選び、下の候補を押します。「候補のサブ」を変えても、枠で決めたサブは残ります。'],
+ ['手持ちのセットも使えます',capture('hand-shortcut','親①側で手持ちから選ぶ例'),'「手持ちから選ぶ」→「入れる」で、選んだ親側に3体分が入ります。<a href="#hold">くわしい手順を見る</a>'],
  ['空いた枠を自動で埋める',capture('auto','「残りを最適化」の場所'),'「残りを最適化」を押すと、選んだ枠を残して、合算がいちばん高くなる候補が入ります。'],
  ['結果を見る',capture('result','合算484、判定○、◎まであと7の例'),'合算の横が判定のマークです。家系図の枠を押すと、数字の内訳が見られます。']
  ]},
@@ -433,7 +653,7 @@ function render(){
  const t=Object.prototype.hasOwnProperty.call(topics,key)?topics[key]:null;
  const mechanism=key==='mechanism';
  find('#topic').classList.toggle('mechanism',mechanism);
- find('#topic').hidden=!t;
+ find('#topic').dataset.page=t?key:'';find('#topic').hidden=!t;
  find('#tocLink').hidden=!t;
  find('#menu').hidden=!!t;
  if(t){
@@ -451,10 +671,11 @@ function render(){
    showFamily(step,find('#familyDiagram'))
   }else{
    find('figure').innerHTML=figure;
+   const scene=find('[data-scene]');if(scene)showScene(scene);
    find('#copy').innerHTML=`<p>${copy}</p>`
   }
   if(key==='app'&&step===4)selectOS(/Android/i.test(navigator.userAgent)?'android':'ios');
-  find('#prev').textContent=step===1?'目次':mechanism?'戻る':'前へ';
+  find('#prev').textContent=step===1?'目次':'戻る';
   find('#prev').href=step===1?'#toc':'#'+key+(step===2?'':'/'+(step-1));
   find('#next').textContent=step===count?t.action:'次へ';
   find('#next').href=step===count?'./#'+t.go:'#'+key+'/'+(step+1);
