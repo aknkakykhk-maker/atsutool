@@ -849,6 +849,60 @@ main h2,.sheet h3{color:#4a2609}
 .kc:focus-visible{outline-offset:-3px}
 #trioPage .kc.nob{padding-top:4px}
 @media(max-width:350px){.spot .sg button{font-size:12px}.spotNote{font-size:11.5px}}
+/* 早引きの3体比較。組み合わせへ入れるまでは画面内だけで選ぶ */
+#sh_quick:not([hidden]) ~ #toast{visibility:hidden}
+#qTools{display:flex;gap:8px;margin:0 0 10px}
+#qOpen{flex:1;min-height:46px;padding:0 4px;font-size:15px}
+#vref .lead{font-size:13px;line-height:1.5;margin-bottom:8px}
+#sh_quick .qSlots .ic{display:block;flex:none}
+#sh_quick .qSlots button{justify-content:flex-start}
+#sh_quick .qSlots button:has(.zan) small::after{content:"・仮"}
+#sh_quick .shb{scroll-padding-top:229px}
+@media(max-height:480px){#sh_quick .shb{scroll-padding-top:0}}
+@media(max-height:675px){
+ #sh_quick .qSlots button{padding:4px 2px;gap:2px}
+ #sh_quick .qSlots .ic,#sh_quick .qSlots i{width:29px;height:29px;line-height:29px}
+ #sh_quick .qPairs button{padding:2px;gap:1px;min-height:44px}
+}
+.pair .pr2{gap:5px}
+.pair .pr2 button{min-height:46px;flex:1;padding:0 2px;font-size:14px;white-space:nowrap}
+.pair .px{width:44px}
+#sh_quick{max-height:calc(98vh - var(--sat));max-height:calc(98dvh - var(--sat))}
+#sh_quick .shh{padding:9px 10px 7px 14px;min-height:56px}
+#sh_quick .shb{padding:0 9px 10px}
+#qTop{position:sticky;top:0;padding:8px 0 5px;background:var(--page);z-index:2}
+.qSlots,.qPairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;text-align:center}
+.qSlots button,.qPairs button{display:flex;flex-direction:column;text-align:center;gap:4px;padding:6px 1px;border:1.5px solid var(--line);border-radius:12px;line-height:1.25;background:var(--bg);box-shadow:var(--card);font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.qSlots small{font-size:13px;color:var(--sub)}
+.qSlots .ic,.qSlots i{width:37px;height:37px;border-radius:50%;box-shadow:var(--ring)}
+.qSlots i{font:normal 23px/37px system-ui;background:#f6ead3;color:#97642b}
+.qSlots button[aria-pressed=true]{background:linear-gradient(#fff6d6,#ffd777);border-color:#9c5611;box-shadow:inset 0 0 0 1.5px white,0 2px 0 #ba7215}
+.qPairs{margin-top:8px}
+.qPairs button{padding:4px 1px;gap:3px;font-size:12px}
+.qPairs b{font-size:18px;min-width:58px;border-radius:8px}
+.qPairs button:disabled{opacity:.74}
+.qPairs span{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.qPairs i{font-style:normal;font-size:16px;color:var(--g)}
+.qExplain{font-size:12px;text-align:center;color:var(--sub);margin:6px 0 1px}
+.qLine{display:flex;justify-content:space-between;align-items:center;gap:3px;color:var(--sub);margin:5px 1px 0;font-size:12px}
+.qLine b{font-size:15px;color:var(--ink)}
+#qSum{color:#853800}
+#qGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#qGrid button{min-height:56px;display:flex;flex-direction:column;gap:3px;justify-content:flex-start;padding:4px 0;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;text-align:center;line-height:1.2;font-size:12px;font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere}
+#qGrid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #af6207;background:var(--sel)}
+#qGrid .ic{display:block;width:34px;height:34px;border-radius:50%;flex:none}
+#qGrid span:last-child{max-width:100%}
+#qWarn{margin-top:9px}
+#sh_quick .shf{padding-inline:10px}
+#sh_quick .shf button{min-height:46px;padding:3px 10px;text-align:center}
+@media(max-width:355px){
+ .pair .pr2 button{font-size:12.5px}
+ .qSlots button{font-size:12px}
+ #qGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #qGrid .ic{width:30px;height:30px}
+ #sh_quick .shf button{font-size:13px}
+}
+@media(max-height:480px){#qTop{position:static}}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -972,8 +1026,9 @@ main h2,.sheet h3{color:#4a2609}
 </div></main>
 
 <main class="pad" id="vref" hidden><div class="wrap">
- <section data-rs="mon"><p class="lead">相性のいい順に並びます。相手を押すと組み合わせに入ります。ザンは仮値です。</p><div id="rpick"></div><div id="rmon"></div></section>
- <section data-rs="all" hidden><p class="lead">色が濃いほど好相性。気になる数字をタップすると、その2体を組み合わせに入れられます。左が子、上が親です。ザンは仮値です。</p><div class="mxbar"><div class="lgd" id="mxl"></div><button class="tb" type="button" id="mxzoom" aria-controls="mx" aria-pressed="false">拡大</button></div><div class="mxw"><table class="mx" id="mx"></table></div><p class="note">人が調べた値なので±2ほどのズレがあります。ワーム・ピクシー・ハム・モッチー・ニャーまわりは最新のツールより1.5〜3.5低い可能性があります。直した値（✎）はここにも反映されます。名前をタップすると、1体ずつの表に移ります。</p></section>
+ <div id="qTools"><button class="mb g" data-qopen id="qOpen">子・親①・親②を比べる</button><button class="tb" type="button" id="mxzoom" aria-controls="mx" aria-pressed="false">拡大</button></div>
+ <section data-rs="mon"><p class="lead">相性のいい順に並びます。相手を押すと親②まで比べられます。ザンは仮値です。</p><div id="rpick"></div><div id="rmon"></div></section>
+ <section data-rs="all" hidden><p class="lead">左が子、上が親。数字を押すと組み合わせに入れられます。ザンは仮値です。</p><div class="mxbar"><div class="lgd" id="mxl"></div></div><div class="mxw"><table class="mx" id="mx"></table></div><p class="note">人が調べた値なので±2ほどのズレがあります。ワーム・ピクシー・ハム・モッチー・ニャーまわりは最新のツールより1.5〜3.5低い可能性があります。直した値（✎）はここにも反映されます。名前をタップすると、1体ずつの表に移ります。</p></section>
  <section data-rs="conv" hidden>
   <h2>判定の線</h2><div id="rline"></div>
   <h2>ノーブル★の値</h2><p class="lead">★の合計が、相性にいくつ足されるか。<span class="hl1">①</span><span class="hl2">②</span><span class="hl6">6体</span>は今の組み合わせの値です。</p><div class="nb" id="nb"></div>
@@ -1009,6 +1064,15 @@ main h2,.sheet h3{color:#4a2609}
 <div class="sheet" id="sh_sub" role="dialog" aria-modal="true" aria-labelledby="subTitle" hidden>
  <div class="shh"><b id="subTitle"></b><button class="shx" data-sheet="">閉じる</button></div>
  <div class="shb" id="subOptions"></div>
+</div>
+<div class="sheet" id="sh_quick" role="dialog" aria-modal="true" aria-labelledby="qTitle" hidden>
+ <div class="shh"><b id="qTitle">3体の相性</b><button class="shx" data-sheet="">閉じる</button></div>
+ <div class="shb">
+  <div id="qTop" aria-live="polite"></div>
+  <div id="qGrid"></div>
+  <p class="note" id="qWarn">ザンの相性は仮値です。</p>
+ </div>
+ <div class="shf"><button class="gb" data-qclear>やり直す</button><button class="mb" id="qUse">組み合わせに入れる</button></div>
 </div>
 <div class="sheet" id="sh_ex" role="dialog" aria-modal="true" aria-label="共通秘伝・ノーブル" hidden><div class="shh"><b>秘伝と★を入れる</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><h3>手持ちから入れる</h3><div class="exu" id="exu"></div><h3>共通秘伝</h3><div class="skp" id="skCm"><p class="skh">Ⅲは3体共通で＋12.5、Ⅱは2体共通で＋5。大会を選ぶと自動で数えます。個数だけなら各0〜12個で入力できます。</p><div class="countWay"><b>①</b><div class="sg" role="group" aria-label="親①の共通秘伝">
  <button data-count-input="a" id="directa">個数を入力</button><button data-hs="a" id="hsA" aria-controls="hdg">大会を選ぶ</button></div></div>
@@ -1571,6 +1635,7 @@ window.addEventListener('popstate',event=>{
  try{
   // 詳細に重ねて見ている時は、最初の「戻る」で3体表示だけを閉じる。
   if(trio.open){closeTrio();if(level===1)return}
+  if(SHT==='quick'&&level===1){closeSheet();return}
   SHT='';S.ed='';SETID='';PAIR=null;
   if(level===0&&S.view==='hold'&&S.pick){endPick();return}
   if(level===0){openTab('home',1);return}
@@ -1590,8 +1655,8 @@ window.addEventListener('popstate',event=>{
 function syncSheet(){if(S.ed)SHT='ed';else if(SHT==='ed')SHT='';if(SHT==='set'&&!SETID&&!HE)SHT='';
  if(trio.open&&(SHT!=='set'||HE||!hby(SETID)))closeTrio();
  if(SHT==='set')renderSet();if(SHT==='hflt')renderHF();if(SHT==='hsort')renderSort();
- ['ex','flt','ed','set','hflt','hsort','sub','faces'].forEach(k=>$('sh_'+k).hidden=SHT!==k);$('shbg').hidden=!SHT;document.documentElement.classList.toggle('lock',!!SHT);syncNavigation()}
-const closeSheet=()=>{if(HE){flash('「保存」か「やめる」を押してください');return}SHT='';SETID='';S.ed='';render()};
+ ['ex','flt','ed','set','hflt','hsort','sub','faces','quick'].forEach(k=>$('sh_'+k).hidden=SHT!==k);$('shbg').hidden=!SHT;document.documentElement.classList.toggle('lock',!!SHT);syncNavigation()}
+const closeSheet=()=>{if(SHT==='quick'){SHT='';syncSheet();return}if(HE){flash('「保存」か「やめる」を押してください');return}SHT='';SETID='';S.ed='';render()};
 // 順位の行へ同じ画像データを何度も埋め込まず、種族ごとに1回だけ指定する。
 const rankIcons=document.createElement('style');
 rankIcons.textContent=M.map((n,i)=>IC[n]?`.rankIcon.rk${i}{background:center/cover no-repeat url("${IC[n]}")}`:'').join('');
@@ -1628,6 +1693,7 @@ function renderRV(P){
  S.ed='';$('edp').innerHTML='';$('calc').innerHTML='';
 }
 function tailUI(c){
+ $('ownOn').checked=S.ownOn;
  $('lc').innerHTML=M.map(n=>`<button class="chip${n===c?' on':''}" data-c="${esc(n)}">${ico(n,'ci')}<span>${esc(n)}</span></button>`).join('');
  
  [['mk1',S.mk1],['mk2',S.mk2],['gmin',S.gmin],['exs',S.exs]].forEach(([k,v])=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.classList.toggle('on',b.dataset[k]===v)));
@@ -3863,6 +3929,7 @@ $('mxzoom').addEventListener('click',()=>{
 });
 function renderRef(o){const {c13,c12,c23,c22,n1,n2}=o,c=S.c,p1=c&&filled('p1')?S.p1:'',p2=c&&filled('p2')?S.p2:'';
  document.querySelectorAll('[data-rs]').forEach(e=>e.hidden=e.dataset.rs!==S.rt);
+ $('qTools').hidden=!['mon','all'].includes(S.rt);$('mxzoom').hidden=S.rt!=='all';
  if(S.rt==='conv'){
   $('rline').innerHTML=`<table class="ct th"><tr><th></th><th>△</th><th>○</th><th>◎</th><th>☆</th><th>冠</th></tr><tr><th>片親</th><td>111</td><td>161</td><td>211</td><td>261</td><td>311</td></tr><tr><th>両親</th><td>258</td><td>375</td><td>491</td><td>612</td><td>660.5</td></tr><tr><th>親×親</th><td>38</td><td>55</td><td>71</td><td>87</td><td>−</td></tr></table><p class="note">冠（王冠）の下限は仮の値です。片親±10、両親±20くらいのズレがあります。</p>`;
   $('nb').innerHTML=NB.map((x,i)=>{const k=i+1;return `<span class="${k===n1?'h1':''}${k===n2?' h2':''}${k===n1+n2?' h6':''}">★${k}<b>${x}</b></span>`}).join('');
@@ -3879,15 +3946,58 @@ function renderRef(o){const {c13,c12,c23,c22,n1,n2}=o,c=S.c,p1=c&&filled('p1')?S
  if(S.rt==='all'){const P=PAIR||[];$('mxl').innerHTML='<span>低い</span>'+HT.concat(99).map((x,i)=>`<i class="q${i}"></i>`).join('')+'<span>高い</span>';
   $('mx').innerHTML=`<thead><tr><th class="cn">子＼親</th>${M.map(n=>`<th data-rm="${esc(n)}" class="${n===P[1]?'xc':n===p1||n===p2?'cp':''}">${ico(n,'pi')}<span>${esc(n)}</span></th>`).join('')}</tr></thead><tbody>${M.map(a=>`<tr class="${a===c?'rc':''}"><th class="cn${a===P[0]?' xc':''}" data-rm="${esc(a)}">${ico(a,'pi')}${esc(a)}</th>${M.map(b=>`<td data-pa="${esc(a)}" data-pb="${esc(b)}" class="${(S.ov[a+'>'+b]!=null?'ov':'')+(a===b?' q0':heat(w(a,b)))+(a===P[0]&&b===P[1]?' xx':a===P[0]?' xr':b===P[1]?' xc':'')}">${a===b?'−':f(w(a,b))}</td>`).join('')}</tr>`).join('')}</tbody>`}
 }
+// 早引きのメイン3体。枠の選択と入れ替えは、この窓の中だけで行う。
+const quickNames=['子','親①','親②'],quickPairs=[[0,1],[0,2],[1,2]];
+let quickM=[],quickAt=0;
+function openQuick(){
+ quickM=PAIR?[...PAIR,'']:[(S.rt==='mon'&&S.rm)||S.c||S.lastC||'',S.lk.p1?S.p1:'',S.lk.p2?S.p2:''];
+ quickAt=Math.max(0,quickM.indexOf(''));
+ $('qGrid').innerHTML=M.map(n=>`<button data-qname="${esc(n)}">${rankIcon(n)}<span>${esc(n)}${n==='ザン'?'（仮）':''}</span></button>`).join('');
+ SHT='quick';syncSheet();drawQuick();
+ document.querySelector('#sh_quick .shb').scrollTop=0
+}
+function drawQuick(){
+ const ready=quickM.every(Boolean),fixed=quickM[quickAt];
+ const slots=quickM.map((n,i)=>`<button data-qslot="${i}" aria-pressed="${quickAt===i}"><small>${quickNames[i]}</small>${n?rankIcon(n):'<i>＋</i>'}<span>${esc(n||'選ぶ')}</span></button>`).join('');
+ let sum=0;
+ const rows=quickPairs.map(([i,j],k)=>{
+  const a=quickM[i],b=quickM[j],yes=a&&b,v=yes?w(a,b):0;sum+=v;
+  return `<button data-qswap="${k}" ${a===b?'disabled':''} aria-label="${quickNames[i]}と${quickNames[j]}を入れ替える"><span>${quickNames[i]}→${quickNames[j]} <i>⇄</i></span><b class="v${yes?heat(v):''}">${yes?f(v):'―'}</b></button>`
+ }).join('');
+ $('qTop').innerHTML=`<div class="qSlots">${slots}</div><div class="qPairs">${rows}</div>
+  <p class="qExplain">枠はどこからでも選べます。⇄ で入れ替え</p>
+  <div class="qLine"><b>${quickNames[quickAt]}を${fixed?'変更':'選ぶ'}</b><span>メイン3組の小計 <b id="qSum">${ready?f(sum):'―'}</b></span></div>`;
+ $('qGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.qname===fixed)));
+ const outside=ready&&quickM.slice(1).some(n=>!pool().includes(n));
+ $('qUse').disabled=!ready;
+ $('qUse').textContent=outside?'絞り込みを外して入れる':'組み合わせに入れる';
+ $('qWarn').textContent=(quickM.includes('ザン')?'ザンの相性は仮値です。':'サブと祖父母は組み合わせで計算します。')+
+  (ready&&S.c&&S.c!==quickM[0]&&SK.some(k=>S.lk[k])?'子を変えると、今の組み合わせと入れ替わります。':'')
+}
+function setQuick(n){
+ quickM[quickAt]=n;
+ for(let i=1;i<3;i++){
+  const next=(quickAt+i)%3;
+  if(!quickM[next]){quickAt=next;break}
+ }
+ drawQuick()
+}
+
 // 表でタップした2体を、そのまま組み合わせへ
 function pairBar(){const [a,b]=PAIR,v=w(a,b),any=SK.some(k=>S.lk[k]),chg=S.c&&S.c!==a&&any;
- return`<div class="pair"><div class="pr1">${ico(a,'ti')}<span><small>${a==='ザン'?'子・仮':'子'}</small>${esc(a)}</span><i>→</i>${ico(b,'ti')}<span><small>${b==='ザン'?'親・仮':'親'}</small>${esc(b)}</span><b class="v${heat(v)}">${f(v)}</b><button class="px" data-pairx="1" aria-label="閉じる">×</button></div>${chg?`<p>入れると、今の${esc(S.c)}の組み合わせと入れ替わります（元に戻せます）</p>`:''}<div class="pr2"><button class="mb" data-pin="p1">親①に入れる</button><button class="mb g" data-pin="p2">親②に入れる</button></div></div>`}
-function pinPair(k){const [a,b]=PAIR,bk=snapS(),same=S.c===a||(S.rev&&S.lastC===a);
+ return`<div class="pair"><div class="pr1">${ico(a,'ti')}<span><small>${a==='ザン'?'子・仮':'子'}</small>${esc(a)}</span><i>→</i>${ico(b,'ti')}<span><small>${b==='ザン'?'親・仮':'親'}</small>${esc(b)}</span><b class="v${heat(v)}">${f(v)}</b><button class="px" data-pairx="1" aria-label="閉じる">×</button></div>${chg?`<p>今の組み合わせと入れ替えます。元に戻せます。</p>`:''}${pool().includes(b)?'':'<p>親に入れると、対象の絞り込みを外します。</p>'}<div class="pr2"><button class="gb" data-qopen="pair">親②も見る</button><button class="mb" data-pin="p1">親①に入れる</button><button class="mb g" data-pin="p2">親②に入れる</button></div></div>`}
+function pinPair(k){const both=k==='both',[a,b,second]=both?quickM:PAIR,bk=snapS(),same=S.c===a||(S.rev&&S.lastC===a);
  if(S.rev&&same){S.c=a}else if(S.c!==a){S.c=a;S.lk={}}
  S.rev=false;S.lastC=a;S.opt=false;S.exp={};S.ed='';keepLk();
- S[k]=b;S.lk[k]=true;if(k==='p1'&&!S.lk.p2)S.p2='';
+ // 除外した種類を選んだときだけ、案内に沿って該当する絞り込みを解除する。
+ const chosen=both?[b,second]:[b];
+ if(onF2('parent')&&chosen.some(n=>!S.own.includes(n)))S.ownOn=false;
+ if(exF('parent'))S.ex=S.ex.filter(n=>!chosen.includes(n));
+ if(both){
+  S.p1=b;S.p2=second;S.lk.p1=S.lk.p2=true;SHT='';k='p1'
+ }else{S[k]=b;S.lk[k]=true;if(k==='p1'&&!S.lk.p2)S.p2=''}
  PAIR=null;S.view='plan';S.step=2;S.act=SK.find(q=>!filled(q))||k;if(SK.every(filled))S.step=3;
- render();window.scrollTo(0,0);undoS(bk,`${a}の${NMK[k]}に${b}を入れました`)}
+ render();window.scrollTo(0,0);undoS(bk,both?'子と親①・親②を入れました':`${a}の${NMK[k]}に${b}を入れました`)}
 // ===== 押した時の動き =====
 let R2cache=['',''];
 const rail=$('rail');
@@ -3985,6 +4095,17 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-rmo]')){S.rmo=!(S.rmo||!S.rm&&!S.c&&!S.lastC);if(!S.rm)S.rm=S.c||S.lastC||M[0];render();return}
  if(el=q('[data-rm]')){S.rm=el.dataset.rm;S.rmo=false;PAIR=null;if(S.rt!=='mon'){S.rt='mon'}render();top0();return}
  if(el=q('[data-pairx]')){PAIR=null;render();return}
+ if(el=q('[data-qopen]')){openQuick();return}
+ if(el=q('[data-qslot]')){quickAt=+el.dataset.qslot;drawQuick();return}
+ if(el=q('[data-qswap]')){
+  const [i,j]=quickPairs[+el.dataset.qswap];
+  [quickM[i],quickM[j]]=[quickM[j],quickM[i]];
+  if(quickM[quickAt]&&quickM.includes(''))quickAt=quickM.indexOf('');
+  drawQuick();return
+ }
+ if(el=q('[data-qname]')){setQuick(el.dataset.qname);return}
+ if(q('[data-qclear]')){quickM=['','',''];quickAt=0;drawQuick();document.querySelector('#sh_quick .shb').scrollTop=0;return}
+ if(q('#qUse')){if(quickM.length===3&&quickM.every(n=>M.includes(n)))pinPair('both');return}
  if(el=q('[data-pin]')){pinPair(el.dataset.pin);return}
  if(el=q('[data-pa]')){const a=el.dataset.pa,b=el.dataset.pb;PAIR=a===b||PAIR&&PAIR[0]===a&&PAIR[1]===b?null:[a,b];
   // 大きい表は描き直さず色だけ変える（横に動かした位置を保つ）
