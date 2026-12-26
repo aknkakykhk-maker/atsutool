@@ -8,12 +8,13 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1511);--ink:light-dark(#14201a,#e9f2ec);--sub:light-dark(#4f6157,#a9bcb1);--line:light-dark(#d5e1da,#2a3b31);--panel:light-dark(#eef5f1,#16221b);--g:light-dark(#147a41,#46c983);--gt:light-dark(#fff,#06210f);--gd:light-dark(#0f5c32,#0b3a20);--sel:light-dark(#d4f0df,#1d4a31);--mk:#e0483a}
-*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:12px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(58px + env(safe-area-inset-top,0px))}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP",system-ui,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .w{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.35;margin:0;text-wrap:balance}
 h1{font-size:30px}h2{font-size:23px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px}a{color:var(--g)}
-.gh{background:var(--gd);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 20px}.gh p{margin:0}.gh a{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:700}.gh a::before{content:"‹";font-size:22px;margin-right:6px;line-height:1}.gh .sub{color:#d5eade;font-size:14.5px;margin-top:8px;max-width:40em}
+.bar{position:sticky;top:0;z-index:5;background:var(--gd);padding-top:env(safe-area-inset-top,0px)}.bar .w{display:flex;justify-content:space-between}.bar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:46px;font-weight:700}.bar .bk::before{content:"‹";font-size:22px;margin-right:6px;line-height:1}
+.gh{background:var(--gd);color:#fff;padding:6px 0 20px}.gh .sub{color:#d5eade;font-size:14.5px;margin-top:8px;max-width:40em}
 .toc{margin:22px 0 0}.toc h2{font-size:17px;margin-bottom:8px}.toc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 18px}.toc a{display:flex;align-items:center;justify-content:space-between;min-height:46px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}.toc a::after{content:"↓";color:var(--g)}
 section{padding-top:52px}section>h2{padding-bottom:8px;border-bottom:3px solid var(--g);margin-bottom:14px}.ld{color:var(--sub)}
 section>h3{margin-top:24px}
@@ -26,17 +27,22 @@ dl{margin:0;display:grid;grid-template-columns:7.6em 1fr;border-top:1px solid va
 .go{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--g);color:var(--gt);font-weight:700;text-decoration:none;margin-top:14px;padding:0 18px}
 .warn{border:2px solid light-dark(#e2a100,#b98700);background:light-dark(#fff7df,#2b2208);border-radius:14px;padding:12px 16px;margin-bottom:16px}.warn b{line-height:1.6}.warn p{margin:6px 0 0;font-size:15px}
 .tree{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:420px;margin:4px auto 20px;text-align:center;font-size:14.5px;line-height:1.3}.tree span,.tree b{display:block;border-radius:10px;padding:8px 4px}.ts{display:flex;gap:6px}.ts span{flex:1;background:var(--panel);border:1.5px solid var(--line)}.tw b{background:var(--sel);margin:14px 0;position:relative}.tw b::before,.tw b::after{content:"";position:absolute;left:50%;width:2px;height:14px;background:var(--g)}.tw b::before{top:-14px}.tw b::after{top:100%}.tk{grid-column:1/3;border-top:2px solid var(--g);margin:0 calc(25% - 4px)}.tk b{background:var(--g);color:var(--gt);width:7em;margin:14px auto 0;position:relative}.tk b::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:14px;background:var(--g)}
+ol.op{list-style:none;margin:0 0 14px;padding:0;counter-reset:o}ol.op li{counter-increment:o;position:relative;padding:0 0 0 38px;margin:0 0 12px}ol.op li::before{content:counter(o);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:13px;background:var(--g);color:var(--gt);font:800 14px/26px "M PLUS Rounded 1c",sans-serif;text-align:center}ol.op small{display:block;color:var(--sub);font-size:14px;line-height:1.6}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;border:1.5px solid var(--line);border-radius:7px;background:var(--panel);vertical-align:-7px;margin:0 3px}.ib svg{width:18px;height:18px}
+.two{display:grid;gap:4px 28px}.two h3{margin-top:20px;padding-left:10px;border-left:5px solid var(--g)}
 .sf{margin:14px 0 16px}.sf svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
 .tb{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}tbody th{text-align:left}
 .ft{color:var(--sub);font-size:13.5px;margin:36px 0 0}
-@media(min-width:700px){.st{display:grid;grid-template-columns:1fr 330px;gap:28px;align-items:start}figure img{width:330px}.go{display:inline-flex}}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}.st{display:grid;grid-template-columns:1fr 330px;gap:28px;align-items:start}figure img{width:330px}.go{display:inline-flex}}
 @media(max-width:370px){dl{grid-template-columns:6em 1fr}h1{font-size:26px}}
 </style></head><body>
-<header class="gh"><div class="w"><p><a href="./#home">あつ～る</a></p><h1>使い方ガイド</h1><p class="sub">LINEモンスターファームの相性計算と、手持ち秘伝の管理。入れる物も会員登録もなく、ブラウザで開くだけで使えます。</p></div></header>
+<div class="bar"><div class="w"><a class="bk" href="./#home">あつ～る</a><a href="#toc">目次</a></div></div>
+<header class="gh"><div class="w"><h1>使い方ガイド</h1><p class="sub">LINEモンスターファームの相性計算と、手持ち秘伝の管理。会員登録もなく、ブラウザで開くだけで使えます。</p></div></header>
 <main class="w">
 
-<nav class="toc" aria-label="やりたい事から読む"><h2>やりたい事から読む</h2><ul>
+<nav class="toc" id="toc" aria-label="やりたい事から読む"><h2>やりたい事から読む</h2><ul>
 <li><a href="#words">はじめに知っておく言葉</a></li>
+<li><a href="#app">ホーム画面に追加して、アプリのように使う</a></li>
 <li><a href="#plan">組み合わせを探す</a></li>
 <li><a href="#table">相性表から探す</a></li>
 <li><a href="#rev">親から逆引きする</a></li>
@@ -57,6 +63,22 @@ dl{margin:0;display:grid;grid-template-columns:7.6em 1fr;border-top:1px solid va
 <dt>共通秘伝</dt><dd>親と祖父母の3体が、同じ大会秘伝を持っている時に相性へ足される物。2体が同じなら「Ⅱ」、3体とも同じなら「Ⅲ」です。</dd>
 <dt>ノーブル★</dt><dd>1体ごとの★の数。黄色の★は1〜3、ピンクの★は4〜6として数えます。</dd>
 </dl></section>
+
+<section id="app"><h2>ホーム画面に追加して、アプリのように使う</h2>
+<p class="ld">ホーム画面にアイコンを置くと、1タップで、アプリのように画面を広く使って開けます。ストアは使いません。</p>
+<div class="two"><div><h3>iPhone（Safari）</h3>
+<ol class="op"><li>Safariで、あつ～るを開きます。<small>LINEなど、ほかのアプリの中で開いている時は、Safariで開き直してください。</small></li>
+<li>メニューのボタン<span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>か<span class="ib"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>を押して、「共有」を押します。<small>共有のボタン<span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10H6v11h12V10h-2M12 15V3M8.5 6.5 12 3l3.5 3.5"/></svg></span>が見えている時は、それを押します。</small></li>
+<li>一覧を下へ動かして、「ホーム画面に追加」を押します。<small>見当たらない時は、いちばん下の「アクションを編集」から出せます。</small></li>
+<li>「ウェブアプリとして開く」が出たら、入れたままにして「追加」を押します。</li></ol></div>
+<div><h3>Android（Chrome）</h3>
+<ol class="op"><li>Chromeで、あつ～るを開きます。<small>LINEなど、ほかのアプリの中で開いている時は、Chromeで開き直してください。</small></li>
+<li>アドレスの欄の右にある<span class="ib"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></span>を押します。</li>
+<li>「インストールしてショートカットを作成」を押して、「インストール」を押します。<small>「ホーム画面に追加」と出る時は、それを押します。</small></li>
+<li>あとは、画面の案内のとおりに進めます。</li></ol></div></div>
+<p class="tip">ボタンの名前や場所は、機種や版で少し違う事があります。開く時は、ネットにつながっている必要があります。</p>
+<div class="warn" id="move"><b>秘伝を登録するなら、先にホーム画面に追加して、アイコンから開いて登録するのがおすすめです。</b><p>iPhoneでは、Safariで登録した秘伝は、アイコンから開いた方には出ません。もう登録した人は、次の順で移せます。</p>
+<ol class="op"><li>Safariで、あつ～るの「手持ち」の「登録・控え」を開き、「控えを取る」の「文字にしてコピーする」を押します。</li><li>ホーム画面のアイコンから開いて、同じ「登録・控え」の「控えから戻す」に貼り付けて、「貼り付けた控えを読み込む」を押します。</li></ol></div></section>
 
 <section id="plan"><h2>組み合わせを探す</h2><p class="ld">子を決めて、親と祖父母を順に選ぶと、合算と判定が出ます。</p>
 <div class="st"><div><h3>1. 育てる子を選ぶ</h3><p>下の「組み合わせ」を開いて、育てたいモンスターをタップします<i class="n">1</i>。</p></div><figure><img src="guide/kid.webp" width="660" height="558" alt="育てる子を選ぶ画面" loading="lazy" decoding="async"></figure></div>
@@ -92,12 +114,12 @@ dl{margin:0;display:grid;grid-template-columns:7.6em 1fr;border-top:1px solid va
 <section id="hold"><h2>登録した秘伝を使う・探す</h2>
 <div class="st"><div><h3>一覧から探す</h3><ul><li><i class="n">1</i>持っている大会秘伝で絞り込めます。名前で探したり、並び順を変えたりもできます。</li><li><i class="n">2</i>セットをタップすると、中身が開きます。</li></ul></div><figure><img src="guide/list.webp" width="660" height="677" alt="手持ち秘伝の一覧" loading="lazy" decoding="async"></figure></div>
 <div class="st"><div><h3>組み合わせに入れる・直す</h3><ul><li><i class="n">1</i>「①に入れる」で親①の側、「②に入れる」で親②の側に入り、合算に足されます。</li><li><i class="n">2</i>「直す」で、名前、★、秘伝を直せます。種族も入れておくと、組み合わせの枠にそのモンスターも入ります。</li></ul></div><figure><img src="guide/set.webp" width="660" height="1286" alt="セットを開いた画面" loading="lazy" decoding="async"></figure></div>
-<div class="st"><div><h3>ボスモン・ロードの秘伝を探す</h3><ul><li><i class="n">1</i>種類や色をタップします。いくつでも選べます。</li><li><i class="n">2</i>持っているセットが、★の多い順に出ます。</li></ul></div><figure><img src="guide/boss.webp" width="660" height="1185" alt="ボスモン・ロードを探す画面" loading="lazy" decoding="async"></figure></div>
+<div class="st"><div><h3>手持ちの中から、ボスモン・ロードで探す</h3><p>登録したセットの中から、ボスモンやロードの秘伝を持っている物を探します。「手持ち」の上の「ボスモン・ロード」か、ホームの「手持ち秘伝を見る」の下から開けます。</p><ul><li><i class="n">1</i>種類や色をタップします。いくつでも選べます。</li><li><i class="n">2</i>当てはまるセットが、★の多い順に出ます。タップすると中身が開き、閉じると同じ結果に戻ります。</li></ul></div><figure><img src="guide/boss.webp" width="660" height="1185" alt="手持ちの中から、ボスモン・ロードで探す画面" loading="lazy" decoding="async"></figure></div>
 <a class="go" href="./#list">手持ち秘伝を開く</a></section>
 
 <section id="backup"><h2>控えを取る</h2>
-<div class="warn"><b>登録した秘伝は、使っている端末の、そのブラウザの中だけに残ります。</b><p>別の端末や、別のブラウザには出ません。ブラウザのデータを消すと、いっしょに消えます。iPhoneのSafariでは、長い間開かないと消える事もあります。</p><p>ホーム画面に追加したアイコンから開いた時は、ブラウザとは別に残る事があります。その時は、控えを使って移せます。</p></div>
-<div class="st"><div><ul><li><i class="n">1</i>「文字にしてコピーする」はメモなどに貼り付けて、「ファイルに保存する」はファイルで残します。どちらか片方で大丈夫です。</li><li><i class="n">2</i>戻す時は、残したファイルを選ぶか、文字を貼り付けて読み込みます。機種を変えた時も同じです。</li></ul></div><figure><img src="guide/bk.webp" width="660" height="880" alt="控えを取る・戻す画面" loading="lazy" decoding="async"></figure></div>
+<div class="warn"><b>登録した秘伝は、使っている端末の、そのブラウザの中だけに残ります。</b><p>別の端末や、別のブラウザには出ません。ブラウザのデータを消すと、いっしょに消えます。iPhoneのSafariでは、長い間開かないと消える事もあります。</p><p>iPhoneでは、Safariと、ホーム画面のアイコンから開いた方とで、別々に残ります。<a href="#move">移し方はこちら</a></p></div>
+<div class="st"><div><ul><li><i class="n">1</i>「文字にしてコピーする」はメモなどに貼り付けて、「ファイルに保存する」はファイルで残します。どちらか片方で大丈夫です。iPhoneのアイコンから開いている時は、「ファイルに保存する」で共有の画面が出るので、「“ファイル”に保存」を選びます。</li><li><i class="n">2</i>戻す時は、残したファイルを選ぶか、文字を貼り付けて読み込みます。機種を変えた時も同じです。</li></ul></div><figure><img src="guide/bk.webp" width="660" height="880" alt="控えを取る・戻す画面" loading="lazy" decoding="async"></figure></div>
 <a class="go" href="./#reg">控えの画面を開く</a></section>
 
 <section id="numbers"><h2>数字の見方</h2>
