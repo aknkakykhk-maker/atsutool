@@ -3,7 +3,7 @@
 <title>あつ～る</title>
 <meta name="description" content="LINEモンスターファームの相性計算と、手持ち秘伝の管理。相性のいい親と祖父母を探す、親から逆引きする、相性表を見る、スクショから秘伝を登録する。">
 <meta property="og:title" content="あつ～る"><meta property="og:description" content="LINEモンスターファームの相性計算と、手持ち秘伝の管理。相性のいい親と祖父母を探す、親から逆引きする、相性表を見る、スクショから秘伝を登録する。"><meta property="og:type" content="website">
-<meta name="theme-color" content="#0f5c32"><link rel="icon" href="icon-32.png" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="あつ～る">
+<meta name="theme-color" content="#0f5c32"><link rel="icon" href="icon-32-v2.png" type="image/png"><link rel="apple-touch-icon" href="icon-180-v2.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="あつ～る">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -727,11 +727,12 @@ function readSlot(img){const {c,d,W,H}=getData(img);const M=new Uint8Array(W*H);
   {let ok=false;const xa=Math.max(0,b.x0-0.5*w|0),ya=Math.max(0,b.y0-1.6*w|0),yb=Math.min(H,b.y1+0.4*w|0);
    for(let xx=xa;xx<b.x0&&!ok;xx++){let run=0,best=0,gap=0;for(let y=ya;y<yb;y++){const p=(y*W+xx)*4;if(d[p]>230&&d[p+1]>230&&d[p+2]<180&&d[p]-d[p+2]>70){run++;gap=0;if(run>best)best=run}else if(++gap>4){run=0}}if(best>1.0*w)ok=true}
    if(!ok)continue} // 選択中の黄色い枠の中の札だけ
-  const sz=w*0.95,cx=(b.x0+b.x1)/2,cy=b.y0-0.5*w;
-  const cw=(w-h*0.5)*3|0,chh=h*0.76*3|0,cv=document.createElement('canvas');cv.width=cw+40;cv.height=chh+40;const x=cv.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';x.drawImage(c,b.x0+h*0.25,b.y0+h*0.12,w-h*0.5,h*0.76,20,20,cw,chh);
+  // 黒いよろいなど、顔の暗い所と札がつながって見える事がある。札の高さは幅で決まるので、下から札の分だけを使う
+  const by=Math.max(b.y0,Math.round(b.y1-0.225*w)),ph=b.y1-by,sz=w*0.95,cx=(b.x0+b.x1)/2,cy=by-0.5*w;
+  const cw=(w-ph*0.5)*3|0,chh=ph*0.76*3|0,cv=document.createElement('canvas');cv.width=cw+40;cv.height=chh+40;const x=cv.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';x.drawImage(c,b.x0+ph*0.25,by+ph*0.12,w-ph*0.5,ph*0.76,20,20,cw,chh);
   const im=x.getImageData(0,0,cv.width,cv.height),dd=im.data;for(let i=0;i<dd.length;i+=4){const v=255-(0.299*dd[i]+0.587*dd[i+1]+0.114*dd[i+2]);dd[i]=dd[i+1]=dd[i+2]=v}x.putImageData(im,0,0);
   const pc=document.createElement('canvas');pc.width=pc.height=64;pc.getContext('2d').drawImage(c,cx-sz/2,cy-sz/2,sz,sz,0,0,64,64);
-  out.push({y:b.y0,x:b.x0,w,canvas:cv,vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:pc.toDataURL('image/jpeg',0.8)})}
+  out.push({y:by,x:b.x0,w,canvas:cv,vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:pc.toDataURL('image/jpeg',0.8)})}
  out.sort((a,b)=>b.w-a.w);return out.slice(0,1)}
 function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
  const cx=Math.round(30*k);let top=0,bot=H-1,f=-1,l=-1;for(let y=0;y<H;y++){const p=(y*W+cx)*4;if(d[p]>235&&d[p+2]>180){if(f<0)f=y;l=y}}if(f>=0){top=f;bot=l}
@@ -899,7 +900,7 @@ function snapNames(items){const known=HL.flatMap(u=>u.m).filter(x=>x.n),all=item
   // 名前が近く、秘伝と★も同じ体なら、登録済みの名前に合わせる。中身が違う時は勝手に変えず、候補として出す
   let b=null,bs=0,s2=null,ss=0;known.forEach(k=>{const v=lev(x.raw,k.n);if(alike(k,x)&&same1(k.n,x.raw)){if(v>bs){bs=v;b=k.n}}else if(v>ss){ss=v;s2=k.n}});
   if(b&&bs>=0.5){x.n=b;x.snap=`登録済みの同じ体に合わせました（読み取りは「${x.raw}」）`;return}
-  if(s2&&ss>=0.7)x.sug=s2;
+  x.guess=false;if(s2&&ss>=0.7)x.sug=s2;else if(/縁/.test(x.raw)){x.sug=x.raw.replace(/縁/g,'緑');x.guess=true} // 「緑」は「縁」と読まれやすい
   let g=x.raw;all.forEach(o=>{if(o!==x&&o.raw!==g&&alike(o,x)&&same1(o.raw,x.raw)&&lev(o.raw,x.raw)>=0.5&&freq[o.raw]>freq[g])g=o.raw});if(g!==x.raw){x.n=g;x.snap=`ほかのスクショの同じ体に合わせました（読み取りは「${x.raw}」）`}});
  items.forEach(it=>{if(!it.nTouched)it.n=it.m[0].n||''});match(items)}
 const bodyKey=x=>x.missing?'':[x.n,x.nb,[...x.t].sort().join()].join('/');
@@ -972,7 +973,7 @@ function revItem(s,si){const R=todo(s),st=s.same?'<span class="tg0">同じセッ
   ${s.m.map((x,i)=>{const e=s.ed===i;return`<section class="rvm"><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:'<span class="hic none">?</span>'}${x.hi?`<img class="cut" src="${x.hi}" alt="スクショの名前">`:''}</div>
    ${x.missing?`<p class="wbox">${s.dup?'写っていないので、登録済みの中身をそのまま残します。':'写っていませんでした。下の「スクショを足す」で足すか、手で入れてください。'}</p>`:''}
    <input id="rvm${si}_${i}" data-rvmn="${si}-${i}" value="${esc(x.n)}" placeholder="${ROLE3[i]}の名前" maxlength="40" aria-label="${ROLE3[i]}の名前">
-   ${x.snap?`<p class="note">${esc(x.snap)}</p>`:''}${x.sug?`<p class="note">登録済みの「${esc(x.sug)}」と名前が近いです。同じ体なら右を押してください。<button class="lk" data-rvsug="${si}-${i}">同じ名前にする</button></p>`:''}
+   ${x.snap?`<p class="note">${esc(x.snap)}</p>`:''}${x.sug?`<p class="note">${x.guess?`「${esc(x.sug)}」かもしれません。`:`登録済みの「${esc(x.sug)}」と名前が近いです。同じ体なら右を押してください。`}<button class="lk" data-rvsug="${si}-${i}">${x.guess?'この名前にする':'同じ名前にする'}</button></p>`:''}
    ${(x.cuts||[]).length?`<div class="cuts"><span class="tgw">読めなかったカード</span>${x.cuts.map(c=>`<img src="${c}" alt="読めなかったカード">`).join('')}</div>`:''}
    ${e?`<div class="hf">ノーブル★<span class="st"><button data-rvnb="${si}-${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${x.nb}</b><button data-rvnb="${si}-${i}" data-d="1" aria-label="★を増やす">＋</button></span></div><div class="htg">${TA.map(t=>`<button class="${x.t.includes(t)?'on':''}" aria-pressed="${x.t.includes(t)}" data-rvt="${si}-${i}" data-tn="${esc(t)}">${esc(t)}</button>`).join('')}</div>${blEditor('rv'+si,i,x)}<button class="gb" data-rvo="${si}-${i}">直し終わる</button>`
    :`<div class="hcs">${starH(x.nb)}${chipsH(x)}<button class="lk" data-rvo="${si}-${i}">★と秘伝を直す</button></div>`}</section>`}).join('')}</div>`:''}</section>`}
