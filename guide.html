@@ -107,6 +107,31 @@ p+p{margin-top:7px}p a{color:#80420a;text-decoration:underline;text-underline-of
  .slab{padding-block:10px}.member+.items,.items+.items{margin-top:9px}.items b{padding-block:3px}
  .browser .body{padding-block:8px}.browser .area{padding-block:7px}.seg{margin-bottom:6px}
 }
+
+/* 相性の仕組み。図だけを縮めて、戻る・次へは押しやすい高さに保つ。 */
+.topics a[href="#mechanism"]{grid-column:1/-1;flex-direction:row;gap:10px;min-height:48px;padding-block:5px}
+.topics a[href="#mechanism"] .icon{background:linear-gradient(115deg,#abdaff 50%,#ffabb7 50%)}
+#topic.mechanism{min-height:0}
+.mechanism article{padding:0;background:#fff0ca;border-color:#b78444;overflow:hidden}
+.mechanism #title{display:flex;align-items:center;gap:7px;font-size:clamp(15px,4.55vw,21px);text-align:left;padding:8px 9px;background:linear-gradient(#955d2c,#643514);color:#fff}
+.mechanism #title:before{content:attr(data-num);background:#ffcf78;border:2px solid #472408;flex:0 0 28px;height:28px;border-radius:50%;color:#42240f;display:grid;place-items:center}
+.mechanism figure{margin:0;padding:9px 6px 6px}
+.mechanism .intro{font-size:clamp(13px,3.8vw,17px);line-height:1.45;font-weight:700;margin-bottom:4px}
+#familyDiagram{display:grid;place-items:center;aspect-ratio:400/332;width:100%;max-height:calc(100vh - 322px);max-height:max(176px,calc(100dvh - 316px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+#familyDiagram svg{display:block;width:100%;height:100%;min-height:0;overflow:visible}
+.mechanism #copy:empty{display:none}
+.mechanism #copy{font-size:13px;font-weight:700;text-align:center;padding:0 4px 8px;line-height:1.4}
+.mechanism .caution{font-size:12px;line-height:1.4;padding:1px 9px 7px;text-align:center;font-weight:500;color:#6b4728}
+.mechanism .controls{padding-top:13px}
+.mechanism .controls a{padding-inline:3px;white-space:nowrap}
+.mechanism .controls a:last-child{flex:2.45}
+@media(max-width:358px){.mechanism .controls a{font-size:14px}.mechanism #title{padding:7px 5px;gap:4px}.mechanism #copy{font-size:12.5px}}
+@media(max-height:625px){
+ .mechanism article{margin-top:5px}.mechanism #title{padding-block:5px}
+ .mechanism figure{padding-block:5px}
+ .mechanism .controls{padding-top:10px}
+ #familyDiagram{max-height:calc(100vh - 288px);max-height:max(170px,calc(100dvh - 300px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+}
 </style>
 </head>
 <body>
@@ -175,6 +200,15 @@ const common=`<div class="panel"><b>親 ＋ 祖父の2体</b><em>Ⅱ　＋5</em>
 const confirmRestore=['セット数と戻し方を確認',capture('confirm','今の登録に足す、置き換えるの選択と「復元する」'),
 '「足す」は同じ番号のセットを今のまま残します。「置き換える」は手持ち全体を入れ替えます。確認して「復元する」を押します。'];
 const topics={
+ mechanism:{name:'相性の仕組み',color:'#b2d9f3',icon:'M9 5a3 3 0 1 0 6 0 3 3 0 0 0-6 0M2 17a3 3 0 1 0 6 0 3 3 0 0 0-6 0M16 17a3 3 0 1 0 6 0 3 3 0 0 0-6 0M10 8L6 14M14 8L18 14M8 17H16',
+ go:'example',action:'この組み合わせを開く',steps:[
+ ['相性は、3つを足すだけ','育てる子と、親2体のまわりを見ます。'],
+ ['親の側は、3か所を見る','親①のメインは、親・祖父・祖母の3か所。'],
+ ['祖父と祖母は、低い方を使う','祖父と「子」、祖父と「親」を比べます。'],
+ ['メインとサブは、別々に計算','メイン同士、サブ同士で計算して足します。','レア、ノーブル、ロードのサブは、いつも<span id="rareRule"></span>。'],
+ ['同じ大会秘伝で、さらに上がる','親と祖父母の3体。親①も親②も同じです。'],
+ ['全部足して、マークを見る','キュービ／サブ シンリュウを育てる時']
+ ]},
  shot:{name:'スクショで登録',color:'#ffc36d',icon:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  go:'reg',action:'登録画面へ',steps:[
  ['ゲームで撮るスクショ',needed,'<b>① 秘伝一覧</b>　名前、アイコン、大会秘伝、ノーブル、ボスモン、ロードと★。<br><b>② 伝授モンスターの選択</b>　総合力は親を「1体目」に選んだ画面で。'],
@@ -190,19 +224,19 @@ const topics={
  go:'list',action:'手持ち一覧へ',steps:[
  ['名前や条件で探す',capture('list','手持ちの検索欄、絞り込み、並び替え'),'「手持ち」の「一覧」で名前を入れます。「絞り込み」で条件を選び、「並び替え」で総合力や★の順にできます。'],
  ['ボスモン・ロードから探す',capture('boss','ボスモン「ムー」を持つセットが3つある例'),'「ボスモン・ロード」で名前や色を押します。横の数字はその秘伝を持つセットの数です。'],
- ['セットを開いて使う',capture('set','セットの詳細の下にある「直す」「①に入れる」「②に入れる」'),'「①に入れる」で親①へ、「②に入れる」で親②へ。名前や★、秘伝の修正は「直す」からできます。']
+ ['セットを開いて使う',capture('set','セットの詳細の下にある「直す」「①に入れる」「②に入れる」'),'「①に入れる」で親①へ、「②に入れる」で親②へ。メインやサブも「直す」から変更できます。']
  ]},
  plan:{name:'組み合わせを探す',color:'#acdafa',icon:'M9 3h6v6H9ZM12 9v4M5 16v-3h14v3M2 16h6v5H2ZM16 16h6v5h-6Z',
  go:'plan',action:'組み合わせへ',steps:[
- ['育てたい子を選ぶ',capture('kid','「育てる子」でドラゴンを選ぶ例'),'下の「組み合わせ」を開き、育てたいモンスターを押します。'],
- ['親と祖父母を決める',capture('pick','親①の候補からゴーレムを選ぶ例'),'上の枠を選び、下の候補を押します。選んだ候補をもう一度押すと外れます。'],
+ ['育てたい子を選ぶ',capture('kid','「育てる子」でドラゴンを選ぶ例'),'「組み合わせ」で育てたい子を押します。必要なら「子のサブ」も選べます。'],
+ ['親と祖父母を決める',capture('pick','親①の候補からゴーレムを選ぶ例'),'上の枠を選び、下の候補を押します。「候補のサブ」を変えても、枠で決めたサブは残ります。'],
  ['空いた枠を自動で埋める',capture('auto','「残りを最適化」の場所'),'「残りを最適化」を押すと、選んだ枠を残して、合算がいちばん高くなる候補が入ります。'],
  ['結果を見る',capture('result','合算484、判定○、◎まであと7の例'),'合算の横が判定のマークです。家系図の枠を押すと、数字の内訳が見られます。']
  ]},
  rev:{name:'親から逆引き',color:'#ffbfcb',icon:'M9 15h6v6H9ZM12 15v-4M5 8v3h14V8M2 3h6v5H2ZM16 3h6v5h-6Z',
  go:'rev',action:'逆引きへ',steps:[
  ['決まっている枠を選ぶ',capture('reverse','「親・祖父母」の隣にある「子の順位」'),'下の「逆引き」で使いたい親や祖父母を選びます。空いた枠はそのままで「子の順位」を押します。'],
- ['順位から子を選ぶ',capture('rank','合算の高い子から順に並ぶ画面'),'空いた枠も埋めた合算が高い順です。気になる子を押すと「組み合わせ」に進みます。']
+ ['順位から子を選ぶ',capture('rank','合算の高い子から順に並ぶ画面'),'「子のサブ」を変えると順位が変わります。子を押して「組み合わせ」へ進みます。']
  ]},
  table:{name:'相性表から選ぶ',color:'#b6e7a3',icon:'M3 3h18v18H3ZM3 9h18M3 15h18M9 3v18M15 3v18',
  go:'ref',action:'早引き表へ',steps:[
@@ -242,6 +276,146 @@ const topics={
  ['手持ちの1セットを知る',arrowSteps('祖父 ＋ 祖母','親','この3体で1セット'),'親とその祖父母の秘伝をまとめて登録できます。親①、親②にそれぞれ1セットずつ使えます。']
  ]}
 };
+// 本体の公開ファイルから表・アイコン・例の定義だけを読む。端末の選択や手持ちは使わない。
+let diagramData;
+async function readDiagramData(){
+ const response=await fetch('./index.html',{credentials:'omit'});
+ if(!response.ok)throw Error();
+ const lines=(await response.text()).split('\n');
+ const read=key=>JSON.parse(lines.find(row=>row.startsWith(key)).slice(key.length).replace(/;\s*$/,''));
+ return {D:read('const D='),icons:read('const IC='),ex:read('window.AtsuExample=')}
+}
+function familyScores(D,ex){
+ function layer(z){
+  const w=(a,b)=>!z[a]||!z[b]||z[a]==='レア等'||z[b]==='レア等'?ex.rare:D.t[D.m.indexOf(z[a])][D.m.indexOf(z[b])];
+  function side(p,g,h){
+   const gp=k=>({child:w('c',k),parent:w(p,k),point:Math.min(w('c',k),w(p,k))});
+   const direct=w('c',p),father=gp(g),mother=gp(h);
+   return {direct,father,mother,sum:direct+father.point+mother.point}
+  }
+  return {a:side('p1','g1','g2'),b:side('p2','g3','g4'),pair:w('p1','p2')}
+ }
+ const m=layer(ex.main),s=layer(ex.sub),bonus=ex.three*ex.common;
+ const left=m.a.sum+s.a.sum,right=m.b.sum+s.b.sum,pair=m.pair+s.pair;
+ const total=left+right+2*bonus+pair;
+ return {m,s,bonus,left,right,pair,total}
+}
+function familyDrawing(step,{D,icons,ex}){
+ const {m,s,bonus,left,right,pair,total}=familyScores(D,ex);
+ const a=ex.main,b=ex.sub;
+ const blue='#2167a1',red='#b33d58',green='#357e3e',purple='#7843a8',gold='#a66a0c',ink='#40230b',cream='#fffaf0';
+ const ice='#deefff',pink='#ffe4ea',mint='#e1f6d8',lilac='#f1e4ff',sand='#fff0b9';
+ const rect=(x,y,w,h,fill,stroke='none',r=13,width=2.4)=>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+ const txt=(x,y,str,size=17,color=ink,weight=800,anchor='middle')=>
+  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" dy=".35em">${str}</text>`;
+ const path=(d,color,width=4)=>`<path d="${d}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round" stroke-linecap="round" fill="none"/>`;
+ const tag=(x,y,str,w,col,bg=cream,font=17,h=30)=>
+  rect(x-w/2,y-h/2,w,h,bg,col,h/2,2)+txt(x,y-1,str,font,col);
+ function face(x,y,key,col,r=25,role='',name=true){
+  return `<circle cx="${x}" cy="${y}" r="${r+1}" fill="#fff" stroke="${col}" stroke-width="3"/>
+   <image x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" clip-path="circle(50% at center)" href="${icons[key]}" preserveAspectRatio="xMidYMid slice" style="clip-path:circle(50% at center);clip-path:circle(50%) fill-box"/>
+   <circle cx="${x}" cy="${y}" r="${r}" stroke="${col}" fill="none" stroke-width="3"/>`+
+   (role?tag(x,y-r-4,role,role.length*15+12,'#fff',col,14,22):'')+
+   (name?txt(x,y+r+14,key,15):'')
+ }
+ const arrow=(x,y,col)=>`<path d="M${x-7} ${y-9}l14 9-14 9z" fill="${col}"/>`;
+ const svg=(label,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 332" role="img" aria-label="${label}">${body}</svg>`;
+ if(step===1){
+  const team=(cx,col,side,p,g,h)=>path(`M200 58L${cx} 148`,col,5)+
+   path(`M${cx-48} 235L${cx} 163L${cx+48} 235`,col,3)+
+   face(cx,152,p,col,30,'親'+side)+
+   face(cx-48,244,g,col,23,'祖父')+face(cx+48,244,h,col,23,'祖母');
+  return svg('親①の側、親②の側、親どうし。この3つを合計します。',
+   rect(4,6,188,288,ice,blue,16)+rect(208,6,188,288,pink,red,16)+
+   txt(58,29,'親①の側',17,blue)+txt(342,29,'親②の側',17,red)+
+   path('M99 152H301',green,7)+team(98,blue,'①',a.p1,a.g1,a.g2)+team(302,red,'②',a.p2,a.g3,a.g4)+
+   tag(200,152,'親どうし',92,green,mint,17)+face(200,59,a.c,'#88480d',32,'育てる子')+
+   tag(51,313,'親①の側',89,blue,ice)+txt(108,313,'＋',21)+tag(166,313,'親②の側',89,red,pink)+txt(222,313,'＋',21)+
+   tag(281,313,'親どうし',88,green,mint)+txt(362,313,'＝ 相性',19))
+ }
+ if(step===2){
+  const t=m.a;
+  return svg(`親①の側。親${t.direct}、祖父${t.father.point}、祖母${t.mother.point}の合計は${t.sum}。`,
+   path('M54 235V52H346V235M54 235L200 181L346 235',gold)+path('M200 52V180',blue,5)+
+   face(200,51,a.c,'#88480d',31,'育てる子')+face(200,180,a.p1,blue,32,'親①')+
+   face(54,243,a.g1,gold,28,'祖父')+face(346,243,a.g2,gold,28,'祖母')+
+   tag(200,121,t.direct,47,blue,ice,20)+tag(54,130,t.father.point,49,gold,cream,20)+tag(346,130,t.mother.point,49,gold,cream,20)+
+   tag(39,312,'親 '+t.direct,70,blue,ice)+txt(89,312,'＋',20)+tag(146,312,'祖父 '+t.father.point,86,gold,sand)+
+   txt(204,312,'＋',20)+tag(260,312,'祖母 '+t.mother.point,86,gold,sand)+txt(351,312,'＝ '+t.sum,24))
+ }
+ if(step===3){
+  const g=m.a.father;
+  const comparison=(x,first,role,col,value)=>{
+   const use=value===g.point;
+   return `<g ${use?'':'opacity=".53"'}>`+
+    face(x-37,52,first,col,26,role,false)+txt(x,53,'×',22)+face(x+37,52,a.g1,gold,26,'祖父',false)+
+    rect(x-66,101,132,111,use?sand:'#e5dfd5',use?gold:'#86735e')+
+    txt(x,155,value,46,use?'#9c5d00':'#665440',900)+
+    (use?tag(x,244,'こちらを使う',128,'white',gold,17,33):txt(x,244,'使わない',18))+'</g>'
+  };
+  return svg(`子と祖父は${g.child}、親と祖父は${g.parent}。低い方の${g.point}を使います。`,
+   comparison(96,a.c,'子','#88480d',g.child)+comparison(304,a.p1,'親①',blue,g.parent)+
+   txt(200,154,g.child===g.parent?'＝':g.child<g.parent?'＜':'＞',44)+
+   rect(10,279,380,46,cream,'#ceae73',22)+txt(200,301,'祖母も同じ。低い方だけを使います。',17))
+ }
+ if(step===4){
+  const row=(y,cfg,data,label,col,bg)=>
+   rect(4,y,392,121,bg,col,14)+tag(55,y+17,label,83,'white',col,16,25)+
+   path(`M49 ${y+76}H211`,col,3)+
+   face(48,y+76,cfg.c,col,21,'子')+face(130,y+76,cfg.p1,col,21,'親①')+face(208,y+76,cfg.g1,col,21,'祖父母')+
+   [data.direct,data.father.point,data.mother.point].map((v,i)=>txt(260,y+31+i*29,['親','祖父','祖母'][i],15,col)+txt(303,y+31+i*29,v,19,col)).join('')+
+   arrow(328,y+60,col)+tag(363,y+60,data.sum,52,col,'white',20,36);
+  return svg(`親①のメイン${m.a.sum}とサブ${s.a.sum}の合計は${left}。`,
+   row(3,a,m.a,'メイン',blue,ice)+row(137,b,s.a,'サブ',purple,lilac)+
+   tag(90,298,'メイン '+m.a.sum,125,blue,ice,19,36)+txt(173,298,'＋',22)+tag(248,298,'サブ '+s.a.sum,112,purple,lilac,19,36)+txt(351,298,'＝ '+left,23))
+ }
+ if(step===5){
+  const row=(y,n,points,bg,col)=>{
+   const people=[a.p1,a.g1,a.g2].map((key,i)=>{
+    const x=44+70*i;
+    return `<g opacity="${i<n?1:.42}">`+face(x,y+49,key,blue,23,['親①','祖父','祖母'][i],false)+
+     rect(x-31,y+84,62,29,'#fff',i<n?blue:'#897d69',7,1.7)+txt(x,y+98,i<n?'M-1':'なし',16)+'</g>'
+   }).join('');
+   return rect(4,y,392,126,bg,col)+people+
+    txt(304,y+38,n+'体が同じ（'+(n===3?'Ⅲ':'Ⅱ')+'）',18)+txt(303,y+80,'＋'+points,35,col,900)
+  };
+  return svg(`同じ大会秘伝を3体が持つとプラス${ex.three}、2体ならプラス${ex.two}。`,
+   row(6,3,ex.three,sand,gold)+row(145,2,ex.two,mint,green)+
+   rect(4,285,392,43,cream,'#ceae73',21)+txt(200,306,`Ⅲが${ex.common}種類なら　${ex.three} × ${ex.common} ＝ ＋${bonus}`,18))
+ }
+ const card=(x,label,col,bg,u,v,parents=false)=>{
+  const line=(y,title,value)=>txt(x-47,y,title,15,ink,700,'start')+txt(x+47,y,value,18,ink,900,'end');
+  return rect(x-58,4,116,124,bg,col,13)+txt(x,24,label,17,col)+
+   line(51,parents?'メイン':'相性',u)+line(74,parents?'サブ':'共通秘伝',v)+tag(x,106,u+v,73,col,'white',23,33)
+ };
+ const colors=['#887c71','#348252','#3977b4','#c04252','#db8d09','#7b4a9f'];
+ const x=[4,71,141,213,289,335,396],marks=ex.marks;
+ const rank=marks.filter(([v])=>v<=total).length-1;
+ const band=marks.map(([v,mark],i)=>rect(x[i],245,x[i+1]-x[i],36,colors[i],'white',0,2)+
+  txt((x[i]+x[i+1])/2,262,mark,21,'white')+(i?txt(x[i],296,v,15):'')).join('');
+ const here=(x[rank]+x[rank+1])/2;
+ return svg(`${left+bonus}＋${right+bonus}＋${pair}＝${total}、判定${marks[rank][1]}。`,
+  card(61,'親①の側',blue,ice,left,bonus)+card(200,'親②の側',red,pink,right,bonus)+card(339,'親どうし',green,mint,m.pair,s.pair,true)+
+  txt(130,65,'＋',20)+txt(270,65,'＋',20)+
+  '<path fill="#96560b" d="M186 138h28l-14 16z"/>'+
+  txt(200,186,total,54,'#b22024',900)+txt(here-31,217,'ここ',15,'#a61922')+
+  `<path fill="#b22024" d="M${here-3} 203h6v24h9l-12 16-12-16h9z"/>`+band+
+  txt(200,321,'ノーブルの★があれば、その分も足します。',16))
+}
+async function showFamily(step,el){
+ el.setAttribute('aria-busy','true');
+ try{
+  const data=await(diagramData??=readDiagramData());
+  if(el!==find('#familyDiagram'))return;
+  el.innerHTML=familyDrawing(step,data);
+  if(step===4)find('#rareRule').textContent=data.ex.rare
+ }catch{
+  diagramData=null;
+  el.innerHTML='<p>相性表を開けませんでした。<br>通信を確認してから再読み込みしてください。</p>'
+ }finally{el.removeAttribute('aria-busy')}
+}
+
 function makeTile(key,t){
  return `<a href="#${key}"><span class="icon" style="--accent:${t.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${t.icon}"/></svg></span>${t.name}</a>`
 }
@@ -257,6 +431,8 @@ find('figure').addEventListener('click',e=>{
 function render(){
  const [key,num]=location.hash.slice(1).split('/');
  const t=Object.prototype.hasOwnProperty.call(topics,key)?topics[key]:null;
+ const mechanism=key==='mechanism';
+ find('#topic').classList.toggle('mechanism',mechanism);
  find('#topic').hidden=!t;
  find('#tocLink').hidden=!t;
  find('#menu').hidden=!!t;
@@ -268,10 +444,17 @@ function render(){
   find('#step').textContent=step+' / '+count;
   find('.progress').innerHTML='<i class="done"></i>'.repeat(step)+'<i></i>'.repeat(count-step);
   find('#title').textContent=title;
-  find('figure').innerHTML=figure;
-  find('#copy').innerHTML=`<p>${copy}</p>`;
+  find('#title').dataset.num=step;
+  if(mechanism){
+   find('figure').innerHTML=`<p class="intro">${figure}</p><div id="familyDiagram">相性表を読み込んでいます</div>`;
+   find('#copy').innerHTML=copy||(step===count?'<p class="caution">相性の数字は人が調べた物なので、<wbr><span style="white-space:nowrap">少しずれる事があります</span></p>':'');
+   showFamily(step,find('#familyDiagram'))
+  }else{
+   find('figure').innerHTML=figure;
+   find('#copy').innerHTML=`<p>${copy}</p>`
+  }
   if(key==='app'&&step===4)selectOS(/Android/i.test(navigator.userAgent)?'android':'ios');
-  find('#prev').textContent=step===1?'目次':'前へ';
+  find('#prev').textContent=step===1?'目次':mechanism?'戻る':'前へ';
   find('#prev').href=step===1?'#toc':'#'+key+(step===2?'':'/'+(step-1));
   find('#next').textContent=step===count?t.action:'次へ';
   find('#next').href=step===count?'./#'+t.go:'#'+key+'/'+(step+1);
