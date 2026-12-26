@@ -496,6 +496,9 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 .subResult>.tl{width:100%;flex:auto;border:none;background:transparent;box-shadow:none}
 .subResult .tn0,.subResult .ts{white-space:normal;overflow-wrap:anywhere}
 .subResult .tx{min-width:0}
+.subResult .ts{font-size:12px;line-height:1.45;margin-top:1px}
+.sideTotal{display:block;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.sideTotal b{font-size:14px;margin-right:2px}
 .subResult .subMark,.subHero .subMark{color:var(--sub);font-size:12px;min-height:44px}
 .subResult .subMark{border-top:1px solid var(--line)}
 .subResult .subMark.changed,.subHero .subMark.changed{color:var(--ink)}
@@ -800,6 +803,10 @@ main h2,.sheet h3{color:#4a2609}
  .steps button{padding:0 2px}.steps i{width:16px;height:16px;line-height:16px;font-size:11px}
  .rsel{gap:6px;padding-right:9px}.rsel b{font-size:16px}.rsel span{font-size:13px}
  .tools .sg button{padding:0 5px}
+ .pickHeading h2 .pickVerb{display:none}
+ .pickHeading,.pt.tools,.now{margin-bottom:5px}
+ .now{padding-block:3px}
+ .rail.one .r{row-gap:2px;padding-block:5px}
  .subTabs{gap:3px}.subTabs button{font-size:11px}
  .tb .two b,.tb.has .two b{font-size:12.5px}.two small{font-size:10.5px}
  .hero .subMark{font-size:12px}.hr1>span{font-size:13px}
@@ -903,6 +910,77 @@ main h2,.sheet h3{color:#4a2609}
  #sh_quick .shf button{font-size:13px}
 }
 @media(max-height:480px){#qTop{position:static}}
+/* 手持ち。対象を指定したときは、セット名と見つけたモンスターを分けて表示する */
+.roleBar{display:grid;grid-template-columns:auto 1.1fr 1fr 1fr 1fr 1.22fr;align-items:center;gap:2px;background:#efe1c0;border:1px solid #c8a367;border-radius:13px;padding:2px;box-shadow:inset 0 2px 3px #7d551222}
+.roleBar>span{font-size:12px;color:#614423;padding:0 6px;font-weight:bold}
+.roleBar button{min-height:44px;font-size:14px;font-weight:700;white-space:nowrap;letter-spacing:-.03em;border-radius:10px;color:#58351b;background:#fff9ee;border:1px solid #d6bd8d}
+.roleBar button[aria-pressed=true]{background:linear-gradient(#784322,#4c250e);border-color:#4c250e;color:white;box-shadow:0 1px 3px #65370455}
+#hscope,#bscope{margin:0 0 9px}
+#hvl .hqr input::placeholder{color:#755e45;font-size:14px}
+#hvl .hqr input{padding-inline:10px}
+#hvl .hqr button{padding-inline:11px}
+#hvl .hso b{font-size:14px}
+#hvl .hso small,.hvw button{font-size:12px}
+#hvl .hso span{gap:2px}
+#hvl .hsb{margin-bottom:7px}
+#hvl .hbar{flex-wrap:wrap;margin:0 0 5px;gap:0 8px}
+#hvl .hbar [data-facebulk]{margin:0 0 0 auto}
+#hvl .hbar .hsr{white-space:nowrap;flex:1 0 auto;min-width:max-content}
+#hcnt b{color:var(--ink);font-size:14px}
+#activeFilters{display:flex;flex-wrap:wrap;gap:4px}
+#activeFilters span{font-size:13px;padding:3px 9px;border-radius:8px;border:1px solid #c5974e;background:#fff2c7;color:#613903;margin-bottom:4px}
+#hsos>.note{margin:8px 0 10px;color:var(--ink)}
+#hsos .so{min-height:52px;padding:5px 10px}
+#hsos .so.on{background:#ffedac;box-shadow:inset 0 0 0 1.5px #b37a17}
+#hsos h3,#hfs h3{margin:14px 0 8px}
+#hfs .unitTypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#hfs .typePick{display:grid;grid-template-columns:1fr auto auto;gap:2px 4px;padding:6px 9px;min-height:56px}
+#hfs .typePick small{grid-column:1/-1;font-size:12px;color:var(--sub)}
+#hfs .typePick .ic{width:25px;height:25px;border-radius:50%}
+#hfs .typePick span:last-child{font-size:14px;overflow-wrap:anywhere}
+#hfs .typePick[value=""] span:last-child{justify-self:start}
+#hfs .sw{min-height:44px}
+#hfs [data-go=boss]{margin-top:12px}
+#hl.hitGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:9px;align-items:stretch}
+.found{background:var(--bg);border:1.5px solid #d2ae73;border-radius:15px;box-shadow:var(--card);overflow:hidden;width:100%;display:flex;align-items:stretch}
+.found.in{border-color:#b06c08}
+.found>[data-hopen]{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;flex:1;gap:0}
+.found>[data-hopen]:focus-visible{outline-offset:-4px}
+.found>.mb,.found>.gb{flex:none;margin:8px;align-self:center;padding-inline:9px}
+.setTitle{display:flex;justify-content:space-between;align-items:center;gap:3px;background:linear-gradient(#fff2cf,#f6e2b5);padding:5px 10px;min-height:36px;font-size:14px;color:#502b10;font-weight:700;border-bottom:1px solid #e2ca98}
+.setTitle>span{overflow-wrap:anywhere;line-height:1.35}
+.setTitle i{font-style:normal}.setTitle>i{font-size:21px;line-height:1}
+.who{display:flex;align-items:center;padding:9px 10px;gap:10px}
+.who+.who{border-top:1px dashed #dbc49d}
+.who .hic{width:46px;height:46px;flex:none;border-radius:50%;box-shadow:var(--ring)}
+.who>span{flex:1;overflow-wrap:anywhere;line-height:1.35}
+.who small{background:#62381b;border-radius:6px;padding:1px 6px;display:inline-block;font-size:12px;font-weight:700;color:#fffaf0;vertical-align:middle;margin:0 5px 2px 0}
+.who b{font-size:16px}
+.who>span>span{display:block;font-size:13px;color:#674522;margin-top:2px}
+.setMeta{font-size:13px;font-weight:700;padding:4px 10px;color:#5b381b;margin-top:auto;display:flex;flex-wrap:wrap;gap:3px 12px;border-top:1px solid #ead7ad;background:#fff6de}
+.hitGrid .who{gap:7px;padding:8px}
+.hitGrid .who .hic{width:36px;height:36px}
+.hitGrid .who b{display:block;font-size:14px}
+.hitGrid .who>span>span{font-size:12.5px}
+#hl .gt b{font-size:13.5px}
+#hl .gv.no{background:#685034}
+#bscope+.hqr{margin-top:8px}
+#bbody .bchips .hcp{font-size:14px;padding:0 10px}
+#bbody .bchips .hcp.on.z{opacity:1}
+#bbody .bchips:empty::after{content:"登録なし";font-size:13px;color:var(--sub)}
+#bres .bhs .hcp{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){
+ .roleBar{gap:1px}.roleBar>span{font-size:11.5px;padding-inline:3px}
+ .roleBar button{font-size:13px}
+ #hvl .hso b{font-size:13px}
+ #hvl .hso{padding-inline:5px}
+ #hvl .hqr input::placeholder{font-size:13px}
+ #hvl .hbar [data-facebulk]{font-size:12.5px}
+ #hcnt .lk{padding-inline:3px}
+ #hl .gt b{font-size:13px}
+ #hfs .typePick{padding:5px}
+ #hfs .typePick span:last-child{font-size:13.5px}
+}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -941,19 +1019,21 @@ main h2,.sheet h3{color:#4a2609}
  <p class="pickb" id="hpick" hidden></p>
  <div id="moveHint" hidden></div>
  <section id="hvl">
-  <div class="hqr"><input id="hq" type="search" placeholder="名前で探す" aria-label="手持ちを名前で探す"><button class="tb" id="hfb" data-sheet="hflt">絞り込み</button></div>
+  <div id="hscope"></div>
+  <div class="hqr"><input id="hq" type="search" placeholder="名前で探す" aria-label="名前・種類・秘伝で探す"><button class="tb" id="hfb" data-sheet="hflt">絞り込み</button></div>
   <div class="hsb" id="hsbar"><button class="tb hso" id="hsob" data-sheet="hsort" aria-label="並び替えを選ぶ"></button><button class="tb hsd" id="hsdb" data-hsd="1" aria-label="並びの向きを変える"></button><div class="sg hvw" id="hvwg" role="group" aria-label="見方"><button data-hgv="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="3.4"/><circle cx="17" cy="7" r="3.4"/><circle cx="7" cy="17" r="3.4"/><circle cx="17" cy="17" r="3.4"/></svg><span>顔</span></button><button data-hgv="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span>行</span></button></div></div>
-  <div class="hbar"><div class="hsr" id="hcnt" hidden></div><button class="gb" data-facebulk hidden>種類をまとめて設定</button></div>
+  <div id="activeFilters"></div>
+  <div class="hbar"><div class="hsr" aria-live="polite" id="hcnt" hidden></div><button class="gb" data-facebulk hidden>種類をまとめて設定</button></div>
   <div class="hl" id="hl"></div>
  </section>
  <section id="hvb" hidden>
   <div id="bnone" class="empty" hidden></div>
   <div id="bbody">
   <p class="bsrc" id="bsrc"></p>
+  <div id="bscope"></div>
   <div class="bkl">ボスモン</div><div class="bchips" id="bchbm"></div>
   <div class="bkl">ロード（色）</div><div class="bchips" id="bchld"></div>
-  <div class="sg wide" id="bscope" role="group" aria-label="探す範囲"><button data-bsc="p">親だけ</button><button data-bsc="all">親と祖父母</button><button data-bsc="g">祖父母だけ</button></div>
-  <div class="hqr"><input id="bq" type="search" list="bl-all" placeholder="名前で探す（任意）" aria-label="ボスモン・ロードの名前"><select id="bmin" aria-label="★の下限"><option value="0">★すべて</option><option value="1">★1以上</option><option value="2">★2以上</option><option value="3">★3以上</option><option value="4">★4以上</option><option value="5">★5以上</option><option value="6">★6</option></select></div>
+  <div class="hqr"><input id="bq" type="search" list="bl-all" placeholder="秘伝の名前で探す" aria-label="ボスモン・ロードの名前"><select id="bmin" aria-label="★の下限"><option value="0">★すべて</option><option value="1">★1以上</option><option value="2">★2以上</option><option value="3">★3以上</option><option value="4">★4以上</option><option value="5">★5以上</option><option value="6">★6</option></select></div>
   <div id="bres"></div>
   </div>
  </section>
@@ -1079,8 +1159,8 @@ main h2,.sheet h3{color:#4a2609}
  <div class="skr" id="countRowa"><span class="st"><span class="sl">Ⅲ</span><button data-st="a3" data-d="-1" aria-label="親①のⅢを減らす">−</button><input id="a3" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親①のⅢ"><button data-st="a3" data-d="1" aria-label="親①のⅢを増やす">＋</button></span><span class="st"><span class="sl">Ⅱ</span><button data-st="a2" data-d="-1" aria-label="親①のⅡを減らす">−</button><input id="a2" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親①のⅡ"><button data-st="a2" data-d="1" aria-label="親①のⅡを増やす">＋</button></span></div><p class="note" id="countSuma" aria-live="polite" hidden></p><div class="countWay"><b>②</b><div class="sg" role="group" aria-label="親②の共通秘伝">
  <button data-count-input="b" id="directb">個数を入力</button><button data-hs="b" id="hsB" aria-controls="hdg">大会を選ぶ</button></div></div>
  <div class="skr" id="countRowb"><span class="st"><span class="sl">Ⅲ</span><button data-st="b3" data-d="-1" aria-label="親②のⅢを減らす">−</button><input id="b3" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親②のⅢ"><button data-st="b3" data-d="1" aria-label="親②のⅢを増やす">＋</button></span><span class="st"><span class="sl">Ⅱ</span><button data-st="b2" data-d="-1" aria-label="親②のⅡを減らす">−</button><input id="b2" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親②のⅡ"><button data-st="b2" data-d="1" aria-label="親②のⅡを増やす">＋</button></span></div><p class="note" id="countSumb" aria-live="polite" hidden></p><div class="hdg" id="hdg" hidden></div></div><h3>ノーブル★</h3><div class="skp" id="skNb"><div class="skh" style="margin:0 0 2px">1体ずつの★（黄1〜3・ピンク4〜6）。合計は自動で計算</div><div class="skr nbr"><b>①</b><span class="st"><span class="sl" id="l_an0">親</span><button data-st="an0" data-d="-1" aria-label="親を減らす">−</button><input id="an0" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="親"><button data-st="an0" data-d="1" aria-label="親を増やす">＋</button></span><span class="st"><span class="sl" id="l_an1">父</span><button data-st="an1" data-d="-1" aria-label="父を減らす">−</button><input id="an1" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="父"><button data-st="an1" data-d="1" aria-label="父を増やす">＋</button></span><span class="st"><span class="sl" id="l_an2">母</span><button data-st="an2" data-d="-1" aria-label="母を減らす">−</button><input id="an2" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="母"><button data-st="an2" data-d="1" aria-label="母を増やす">＋</button></span></div><div class="nbs" id="sumA"></div><div class="skr nbr"><b>②</b><span class="st"><span class="sl" id="l_bn0">親</span><button data-st="bn0" data-d="-1" aria-label="親を減らす">−</button><input id="bn0" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="親"><button data-st="bn0" data-d="1" aria-label="親を増やす">＋</button></span><span class="st"><span class="sl" id="l_bn1">父</span><button data-st="bn1" data-d="-1" aria-label="父を減らす">−</button><input id="bn1" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="父"><button data-st="bn1" data-d="1" aria-label="父を増やす">＋</button></span><span class="st"><span class="sl" id="l_bn2">母</span><button data-st="bn2" data-d="-1" aria-label="母を減らす">−</button><input id="bn2" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="母"><button data-st="bn2" data-d="1" aria-label="母を増やす">＋</button></span></div><div class="nbs" id="sumB"></div><input type="hidden" id="an" value="0"><input type="hidden" id="bn" value="0"></div></div><div class="shf"><button class="mb" data-sheet="">これで決める</button></div></div>
-<div class="sheet" id="sh_flt" role="dialog" aria-modal="true" aria-label="並びと絞り込み" hidden><div class="shh"><b>並び・絞り込み</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb">
- <div class="fr"><span class="fl">並び順</span><div class="sg"><button data-srt="sum">合計順</button><button data-srt="kid">子との相性順</button></div></div>
+<div class="sheet" id="sh_flt" role="dialog" aria-modal="true" aria-labelledby="fltTitle" hidden><div class="shh"><b id="fltTitle">並び・絞り込み</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb">
+ <div class="fr" id="sortRow"><span class="fl">並び順</span><div class="sg"><button data-srt="sum">合計順</button><button data-srt="kid">子との相性順</button></div></div>
  <details class="rd" data-od="f1"><summary>判定や値で絞る<span class="sm" id="fs1"></span></summary><div class="rdb"><div class="fr"><span class="fl">両親の合算（これ以上）</span><div class="seg fs"><button data-mk2="">なし</button><button data-mk2="○">○</button><button data-mk2="◎">◎</button><button data-mk2="☆">☆</button><button data-mk2="王冠">冠</button></div></div><div class="fr"><span class="fl">片親（これ以上）</span><div class="seg fs"><button data-mk1="">なし</button><button data-mk1="○">○</button><button data-mk1="◎">◎</button><button data-mk1="☆">☆</button><button data-mk1="王冠">冠</button></div></div><div class="fr"><span class="fl">祖父母の値（これ以上）</span><div class="seg fs"><button data-gmin="0">なし</button><button data-gmin="30">30</button><button data-gmin="33">33</button><button data-gmin="35">35</button><button data-gmin="37">37</button></div></div><p class="note">今選んでいるものは、条件から外れても残して表示します。</p></div></details>
  <details class="rd" data-od="f2"><summary>使わないモンスター<span class="sm" id="fxs"></span></summary><div class="rdb"><div class="fr"><span class="fl">外す所</span><div class="seg fs"><button data-exs="all">親と祖父母</button><button data-exs="parent">親だけ</button><button data-exs="gp">祖父母だけ</button></div></div><div class="fx" id="fx"></div></div></details>
  <details class="rd" data-od="f3"><summary>手持ちだけで探す<span class="sm" id="fs3"></span></summary><div class="rdb"><label class="chk"><input type="checkbox" id="ownOn">手持ちだけにする</label><div class="fr"><span class="fl">対象</span><select id="ownScope" aria-label="手持ちで絞る対象"><option value="all">親と祖父母</option><option value="gp">祖父母だけ</option><option value="parent">親だけ</option></select></div><p class="note">持っているモンスターにチェックを付けてください。</p><div class="own" id="own"></div></div></details>
@@ -1095,7 +1175,7 @@ main h2,.sheet h3{color:#4a2609}
 <div class="sheet" id="sh_set" role="dialog" aria-modal="true" aria-label="手持ちのセット" hidden><div class="shh"><b id="seth"></b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><div id="hsd"></div><div id="hed" hidden></div></div><div class="shf" id="setf"></div></div>
 <div class="sheet" id="sh_hflt" role="dialog" aria-modal="true" aria-label="手持ちの絞り込み" hidden><div class="shh"><b>手持ちを絞り込む</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb" id="hfs"></div><div class="shf"><button class="gb" data-hfc="1">条件を外す</button><button class="mb" data-sheet="" id="hfg">見る</button></div></div>
 
-<div class="sheet" id="sh_hsort" role="dialog" aria-modal="true" aria-label="並び替え" hidden><div class="shh"><b>並び替え</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><div class="sos" id="hsos"></div><p class="note">選ぶと、すぐに並びます。向きは、一覧の「高い順」などのボタンで逆にできます。</p></div></div>
+<div class="sheet" id="sh_hsort" role="dialog" aria-modal="true" aria-label="並び替え" hidden><div class="shh"><b>並び替え</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><div id="hsos"></div><p class="note">選ぶと、すぐに並びます。向きは、一覧の「高い順」などのボタンで逆にできます。</p></div></div>
 
 <nav class="vtab" aria-label="用途" id="nav"></nav>
 
@@ -1255,7 +1335,7 @@ if(!['home','plan','hold','ref'].includes(S.view))S.view='home';
 if(!['list','boss','reg'].includes(S.hv))S.hv='list';
 if(!['mon','all','conv','how'].includes(S.rt))S.rt='all';
 if(![1,2,3].includes(S.step))S.step=2;if(!S.rev&&!S.c)S.step=1;
-if(!['c','p1','p2','g1','g2','g3','g4'].includes(S.act))S.act='p1';if(S.srt!=='kid')S.srt='sum';S.cols=!!S.cols;if(!['','pw','n','sp','ex','c3','nb','bm','ld'].includes(S.hsrt))S.hsrt='';S.hsr=!!S.hsr;if(!['g','l'].includes(S.hgv))S.hgv='g';if(!['d','g'].includes(S.hsv))S.hsv='';
+if(!['c','p1','p2','g1','g2','g3','g4'].includes(S.act))S.act='p1';if(S.srt!=='kid')S.srt='sum';S.cols=!!S.cols;if(!['','pw','n','sp','sub','ex','c3','nb','bm','ld'].includes(S.hsrt))S.hsrt='';S.hsr=!!S.hsr;if(!['g','l'].includes(S.hgv))S.hgv='g';if(!['d','g'].includes(S.hsv))S.hsv='';
 $('gm2').value=S.gm2;$('ownOn').checked=S.ownOn;$('ownScope').value=S.ownScope;
 $('own').innerHTML=M.map(n=>`<label><input type="checkbox" value="${esc(n)}"${S.own.includes(n)?' checked':''}>${ico(n)}${esc(n)}</label>`).join('');
 const save=()=>{if(demo||hSyncing)return;try{const o={...S};NUMS.forEach(i=>o[i]=$(i).value);localStorage.setItem('lmf_aisho_v1',JSON.stringify(o))}
@@ -1423,7 +1503,7 @@ const lim=(id,rows,isOn)=>{const x=S.exp[id]||!S.cols;if(!S.cols)return rows.joi
 const NMK={c:'子',p1:'親①',p2:'親②',g1:'親①の祖父',g2:'親①の祖母',g3:'親②の祖父',g4:'親②の祖母'},SK=['p1','g1','g2','p2','g3','g4'],SHORT={p1:'親①',g1:'祖父',g2:'祖母',p2:'親②',g3:'祖父',g4:'祖母'},MATE={g1:'g2',g2:'g1',g3:'g4',g4:'g3'};
 const TH2=[[375,'○'],[491,'◎'],[612,'☆'],[660.5,'王冠']];
 const nxt=v=>{const n=TH2.find(x=>v<x[0]);return n?`${n[1]}まであと${f(n[0]-v)}`:'判定は最高'};
-const fltN=()=>(S.mk1?1:0)+(S.mk2?1:0)+(+S.gmin?1:0)+(S.ex.length?1:0)+(S.ownOn&&S.own.length?1:0)+(S.gm2==='same'?1:0);
+const fltN=()=>(S.rev?0:(S.mk1?1:0)+(S.mk2?1:0)+(+S.gmin?1:0))+(S.ex.length?1:0)+(S.ownOn&&S.own.length?1:0)+(S.gm2==='same'?1:0);
 const SVG={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',plan:'<circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M6 15v-3h12v3"/>',rev:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3h12V9M12 12v3"/>',hold:'<rect x="4" y="5" width="16" height="5" rx="1.5"/><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',ref:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.8h16M9.5 4v16M14.8 4v16"/>'};
 const SV='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
 const svg=k=>`<svg ${SV} aria-hidden="true">${SVG[k]}</svg>`;
@@ -1524,7 +1604,7 @@ function handDoor(k){
 function pickHeading(rank,sel,sub){
  const note=`<p>${sub}</p>`;
  if(rank)return `<div class="pickHeading"><div class="phx"><h2>子の順位</h2>${note}</div></div>`;
- const title=S.cols?'候補を並べて見る':`<span>${NMK[S.act]}</span><span>${sel?'を入れ替える':'を選ぶ'}</span>`;
+ const title=S.cols?'候補を並べて見る':`<span>${NMK[S.act]}</span><span class="${sel||MATE[S.act]?'pickVerb':''}">${sel?'を入れ替える':'を選ぶ'}</span>`;
  const label=`<h2>${title}</h2>`;
  if(demo)return label+note;
  if(S.cols)return `<div class="pickHeading"><div class="phx">${label}${note}</div><div class="arr"><button data-mv="-1" aria-label="左へ">←</button><button data-mv="1" aria-label="右へ">→</button></div></div><div class="pickDoors">${handDoor('a')}${handDoor('b')}</div>`;
@@ -1541,9 +1621,10 @@ function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=
  $('kidSub').innerHTML=kidPage?subBtn('c'):'';$('kidNote').innerHTML=kidPage?subBar():'';
  // 候補の見出し
  if(pickPage){const g=act[0]==='g',sel=!rank&&SH(act),n=fltN();
-  const sub=(usesZan(o)?'ザンは仮値です。':'')+(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'子ごとの、いちばん高い合算です。')+'子をタップすると組み合わせに進みます。':!c?'数字は、いちばん相性のいい子との値です。':S.cols?'横にすべらせて見比べます。':o.ALL?'数字は、入れ替えた時の合算です。':any?'数字は、入れると増える相性です。':'数字は、子との相性です。');
+  const sortLabel=S.rev?(n?`${n}件`:'条件なし'):(S.srt==='kid'?'相性順':'合計順')+(n?`・${n}件`:'');
+  const sub=(usesZan(o)?'ザンは仮値です。':'')+(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'子ごとの、いちばん高い合算です。')+'子をタップすると組み合わせに進みます。':!c?'子との相性が高い順':S.cols?'横にすべらせて見比べます。':o.ALL?'入れ替え後の合計':any?'数字は相性の増加分':'数字は子との相性');
   $('ph').innerHTML=`<div class="pht">${pickHeading(rank,sel,sub)}</div>
-  ${rank?`<div class="pt tools">${subBtn('c')}</div>`:`<div class="pt tools"><button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>並び・絞り込み</small><b>${S.srt==='kid'?'相性順':'合計順'}${n?`・${n}件`:''}</b></span></button>${subBtn(S.rev?'c':'mode')}<div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div></div>`}
+  ${rank?`<div class="pt tools">${subBtn('c')}</div>`:`<div class="pt tools"><button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>${S.rev?'絞り込み':'並び・絞り込み'}</small><b>${sortLabel}</b></span></button>${subBtn(S.rev?'c':'mode')}<div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div></div>`}
   ${subBar()}
   ${!rank&&(g||S.cols)?`<button class="sw${S.diff?'':' on'}" data-same="1" role="switch" aria-checked="${!S.diff}"><span>祖父と祖母を同じ血統にする</span><i></i></button>`:''}
   ${!S.cols&&sel?`<div class="now">${ico(o.n(act),'ti')}<b>${esc(o.n(act))}</b>${c?`<button data-ed="${act}">内訳</button>`:''}<button data-rm0="${act}">外す</button></div>`:''}`}
@@ -1693,6 +1774,9 @@ function renderRV(P){
  S.ed='';$('edp').innerHTML='';$('calc').innerHTML='';
 }
 function tailUI(c){
+ // 子が未定の逆引きでは、組み合わせ専用の条件は使わない。
+ $('fltTitle').textContent=S.rev?'絞り込み':'並び・絞り込み';
+ $('sortRow').hidden=$('fs1').closest('details').hidden=$('infoOn').closest('label').hidden=S.rev;
  $('ownOn').checked=S.ownOn;
  $('lc').innerHTML=M.map(n=>`<button class="chip${n===c?' on':''}" data-c="${esc(n)}">${ico(n,'ci')}<span>${esc(n)}</span></button>`).join('');
  
@@ -1766,7 +1850,7 @@ function render(){
   const BEST=(b=>b?b.t+KK:0)(solve({}));
   exSum(c13,c12,n1,c23,c22,n2);nbLab(k=>SH(k)?S[k]:'');
   shell({c,P,SH,n:k=>S[k],star:sb,ALL,tot:r2[4],best:ALL&&r2[4]>=BEST-1e-9,pp:SH('p1')&&SH('p2')?`<small>親①×親②</small> ${f(r2[3])} ${mk(jp(r2[3]))}`:'',
-   sub:k=>k[0]==='p'?`子 <b>${f(childV(k))}</b>${full(k)?` <span style="display:inline-block;white-space:nowrap">片親 <b>${f(V[k])}</b>${mk(j1(V[k]))}</span>`:''}`:(SH(k==='g1'||k==='g2'?'p1':'p2')?f(V[k]+shr(k)):f(childV(k)))});
+   sub:k=>k[0]==='p'?`子との相性 <b>${f(childV(k))}</b>${full(k)?`<span class="sideTotal">片親 <b>${f(V[k])}</b>${mk(j1(V[k]))}</span>`:''}`:(SH(k==='g1'||k==='g2'?'p1':'p2')?f(V[k]+shr(k)):f(childV(k)))});
   }
  {const E=S.ed,G3=r2[5],G4=r2[6];
   const def={p1:['親① '+S.p1,[[c,S.p1],[S.p1,S.p2]],2,''],p2:['親② '+S.p2,[[c,S.p2],[S.p1,S.p2]],4,''],
@@ -2705,13 +2789,48 @@ function applyUnit(k,id){ // k: 'a' (①) or 'b' (②)
 // ===== 手持ち秘伝の画面 =====
 const NEWID=new Set();
 const xval=u=>{const C=ucnt(u);return C.III.length*12.5+C.II.length*5+nv(C.nb)};
-const hfN=()=>S.hf.length+(S.hfp?1:0);
-const hhas=(u,t)=>S.hfs==='p'?u.m[0].t.includes(t):S.hfs==='3'?u.m.every(x=>x.t.includes(t)):u.m.some(x=>x.t.includes(t));
-// 一覧と、絞り込みで表示する件数に同じ条件を使う。
-function matchingUnits(){
- const q=$('hq').value.trim();
- return HL.filter(u=>(!q||u.n.includes(q)||u.m.some(x=>x.n.includes(q)))&&
+// 名前、種類、秘伝、★の対象は共通。登録済みの「親が持つ」「3体とも」の指定も使える。
+const hScopes={any:'全体',p:'親',gf:'祖父',gm:'祖母',g:'祖父母'};
+const hIndices={any:[0,1,2],p:[0],gf:[1],gm:[2],g:[1,2]};
+const holdScope=()=>Object.hasOwn(hScopes,S.hfs)?S.hfs:'any';
+const roleIndices=()=>hIndices[holdScope()];
+function scopeBar(current,boss=false){
+ const name=boss?'bsc':'hfs';
+ return `<div class="roleBar" role="group" aria-label="${boss?'ボスモン・ロードを探す範囲':'検索と並び替えの対象'}"><span>対象</span>${Object.entries(hScopes).map(([k,v])=>{
+  const key=boss&&k==='any'?'all':k;
+  return `<button data-${name}="${key}" aria-pressed="${current===key}">${v}</button>`
+ }).join('')}</div>`
+}
+// 顔から指定した種類と入力中の文字は、この画面の検索中だけ使う。
+const hSpecies={sp:'',sub:''};
+const hfN=()=>S.hf.length+Number(S.hfp)+Number(!!hSpecies.sp)+Number(!!hSpecies.sub);
+const hhas=(u,t)=>S.hfs==='3'?u.m.every(x=>x.t.includes(t)):roleIndices().some(i=>u.m[i].t.includes(t));
+const nameAt=(u,i)=>u.m[i].n||(i===0?u.n:'');
+const hText=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s/g,'');
+function hitText(u,i,q){
+ if(!q)return '';
+ const x=u.m[i],like=n=>hText(n).includes(q);
+ if(like(x.n)||i===0&&like(u.n))return '名前';
+ if(like(u.sp[i]))return 'メイン '+u.sp[i];
+ if(like(unitSub(u,i)))return 'サブ '+unitSub(u,i);
+ for(const t of x.t)if(like(t)||like(tournamentYomi[t]))return t;
+ for(const k of ['bm','ld'])for(const e of x[k]||[])if(like(e.n))return BLN[k]+' '+e.n+' ★'+e.s;
+ return ''
+}
+// 同じ1体が名前・メイン・サブを満たす。大会の複数指定は従来通り対象の中で全部を探す。
+function handHits(u,q){
+ return roleIndices().flatMap(i=>{
+  if(hSpecies.sp&&u.sp[i]!==hSpecies.sp||hSpecies.sub&&unitSub(u,i)!==hSpecies.sub)return [];
+  const match=hitText(u,i,q);
+  return q&&!match?[]:[{i,match}]
+ })
+}
+function matchingUnits(q=hText($('hq').value)){
+ return HL.filter(u=>(!q&&!hSpecies.sp&&!hSpecies.sub||handHits(u,q).length)&&
   S.hf.every(t=>hhas(u,t))&&(!S.hfp||!hasNumber(u.pw)))
+}
+function clearHandSearch(){
+ $('hq').value='';hSpecies.sp=hSpecies.sub='';S.hf=[];S.hfp=false;S.hfs='any'
 }
 function blEditor(ctx,i,x){return `<div class="blw">${['bm','ld'].map(t=>(x[t]||[]).map((e,j)=>{const k=`${ctx}|${i}|${t}|${j}`;return `<div class="blr ${t}"><span class="blt">${BLN[t]}</span><input data-bln="${k}" value="${esc(e.n)}" list="bl-${t}" placeholder="名前" maxlength="30" aria-label="${BLN[t]}の名前"><span class="st"><button data-bls="${k}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${e.s}</b><button data-bls="${k}" data-d="1" aria-label="★を増やす">＋</button></span><button class="bld" data-bld="${k}" aria-label="消す">×</button></div>`}).join('')).join('')}<div class="hrow"><button class="tb" data-bla="${ctx}|${i}|bm">＋ボスモン</button><button class="tb" data-bla="${ctx}|${i}|ld">＋ロード</button></div></div>`}
 function blTarget(k){const [ctx,i]=k.split('|');if(ctx==='he')return HE&&HE.m[+i];if(ctx.startsWith('rv')&&RV)return RV.items[+ctx.slice(2)]&&RV.items[+ctx.slice(2)].m[+i];return null}
@@ -2719,23 +2838,69 @@ const starH=n=>n?`<span class="hst${n>3?' pk':''}">★${n}</span>`:'';
 const inTag=u=>S.unit.a===u.id?'<span class="hin">①</span>':S.unit.b===u.id?'<span class="hin">②</span>':'';
 const chipsH=(x,C)=>x.t.length||(x.bm||[]).length||(x.ld||[]).length?x.t.map(t=>`<span class="hcp${C&&C.III.includes(t)?' III':C&&C.II.includes(t)?' II':''}">${esc(t)}</span>`).join('')+(x.bm||[]).map(e=>blChip('bm',e)).join('')+(x.ld||[]).map(e=>blChip('ld',e)).join(''):'<span class="note">大会秘伝なし</span>';
 
-// 並び替え：[名前, はじめの向き, 逆の向き, 見せる数字, 比べる値（無い時は null で、いつも後ろ）]
-const nobleStars=u=>u.m.some(x=>hasNumber(x.nb))?u.m.reduce((a,x)=>a+Number(x.nb||0),0):null;
-const mxs=(u,t)=>{const L=u.m.flatMap(x=>x[t]||[]).filter(e=>hasNumber(e.s)).sort((a,b)=>b.s-a.s);return L[0]?{e:L[0],v:L[0].s*100+L.reduce((a,e)=>a+e.s,0)}:null},snum=u=>hasNumber(u.pw)?esc(u.pw):'';
-const HSO={'':['登録した順','新しい順','古い順',snum,null],
+// セット全体の値と、選んだモンスターの値を区別して並べる。
+const nobleStars=u=>roleIndices().reduce((sum,i)=>sum+Number(u.m[i].nb||0),0);
+function mxs(u,t){
+ const L=roleIndices().flatMap(i=>u.m[i][t]||[]).filter(e=>hasNumber(e.s)).sort((a,b)=>b.s-a.s);
+ return L.length?{e:L[0],v:L[0].s*100+L.reduce((a,e)=>a+e.s,0)}:null
+}
+const snum=u=>hasNumber(u.pw)?esc(u.pw):'';
+const leadRole=()=>roleIndices()[0];
+const memberName=u=>holdScope()==='any'?u.n:nameAt(u,leadRole());
+const memberSpecies=(u,i,k)=>k==='sub'?unitSub(u,i):u.sp[i];
+const HSO={'':['登録順','新しい順','古い順',snum,null],
  pw:['総合力','高い順','低い順',snum,u=>hasNumber(u.pw)?+u.pw:null],
- n:['名前','あいうえお順','逆の順',snum,null],
- sp:['モンスターの種類','種類の順','逆の順',u=>u.sp[0]?esc(u.sp[0]):'種類は未設定',u=>u.sp[0]?-1-M.concat([RARE]).indexOf(u.sp[0]):null],
- ex:['秘伝と★の相性','高い順','低い順',u=>`＋${f(xval(u))}`,u=>xval(u)],
+ ex:['相性への加点','高い順','低い順',u=>`＋${f(xval(u))}`,u=>xval(u)],
  c3:['共通秘伝','多い順','少ない順',u=>{const c=ucnt(u);return`Ⅲ${c.III.length}・Ⅱ${c.II.length}`},u=>{const c=ucnt(u);return c.III.length*100+c.II.length}],
- nb:['ノーブル★','多い順','少ない順',u=>{const v=nobleStars(u);return v==null?'未入力':`★${v}`},nobleStars],
- bm:['ボスモン★','高い順','低い順',u=>{const x=mxs(u,'bm');return x?`${esc(x.e.n||'？')}★${x.e.s}`:'なし'},u=>{const x=mxs(u,'bm');return x&&x.v}],
- ld:['ロード★','高い順','低い順',u=>{const x=mxs(u,'ld');return x?`${esc(ldShort(x.e.n)||'？')}★${x.e.s}`:'なし'},u=>{const x=mxs(u,'ld');return x&&x.v}]};
-function hsortL(L){const k=S.hsrt,d=S.hsr?-1:1;if(!k)return S.hsr?L.slice().reverse():L;if(k==='n')return L.slice().sort((a,b)=>d*a.n.localeCompare(b.n,'ja',{numeric:true}));
- const g=HSO[k][4];return L.map((u,i)=>[u,g(u),i]).sort((a,b)=>(a[1]==null)-(b[1]==null)||d*((b[1]||0)-(a[1]||0))||a[0].n.localeCompare(b[0].n,'ja',{numeric:true})||a[2]-b[2]).map(x=>x[0])}
-function renderSort(){$('hsos').innerHTML=Object.entries(HSO).map(([k,o])=>`<button class="so${S.hsrt===k?' on':''}" data-hso="${k}" aria-pressed="${S.hsrt===k}"><b>${o[0]}</b><small>${o[S.hsrt===k&&S.hsr?2:1]}</small></button>`).join('')}
+ n:['名前','五十音順','逆の順',snum,memberName],
+ sp:['メイン','種類順','逆の順',u=>esc(u.sp[leadRole()]||'未設定'),u=>u.sp[leadRole()]],
+ sub:['サブ','種類順','逆の順',u=>esc(unitSub(u,leadRole())),u=>unitSub(u,leadRole())],
+ nb:['ノーブル★','多い順','少ない順',u=>`★${nobleStars(u)}`,nobleStars],
+ bm:['ボスモン★','高い順','低い順',u=>{const x=mxs(u,'bm');return x?`${esc(x.e.n||'？')}★${x.e.s}`:'なし'},u=>mxs(u,'bm')?.v],
+ ld:['ロード★','高い順','低い順',u=>{const x=mxs(u,'ld');return x?`${esc(ldShort(x.e.n)||'？')}★${x.e.s}`:'なし'},u=>mxs(u,'ld')?.v]};
+const byMember=k=>['sp','sub','n'].includes(k);
+const jaOrder=new Intl.Collator('ja',{numeric:true});
+function hsortL(L){
+ const k=S.hsrt,d=S.hsr?-1:1;
+ if(!k)return S.hsr?L.slice().reverse():L;
+ const get=HSO[k][4],second=holdScope()==='g'&&byMember(k);
+ const cmp=(a,b)=>Number(!hasNumber(a))-Number(!hasNumber(b))||(!hasNumber(a)?0:d*(k==='n'?jaOrder.compare(a,b):byMember(k)?(a===RARE?M.length:ix(a))-(b===RARE?M.length:ix(b)):b-a));
+ const other=u=>k==='n'?nameAt(u,2):memberSpecies(u,2,k);
+ return L.map(u=>({u,value:get(u)})).sort((a,b)=>cmp(a.value,b.value)||(second?cmp(other(a.u),other(b.u)):0)||jaOrder.compare(a.u.n,b.u.n)).map(r=>r.u)
+}
+function renderSort(){
+ const option=k=>{const o=HSO[k];return `<button class="so${S.hsrt===k?' on':''}" data-hso="${k}" aria-pressed="${S.hsrt===k}"><b>${o[0]}</b><small>${o[S.hsrt===k&&S.hsr?2:1]}</small></button>`};
+ const note=holdScope()==='g'?'名前と種類は祖父→祖母の順、ノーブルは2体の合計です。':holdScope()==='any'?'名前と種類は親、ノーブルは3体の合計です。':hScopes[holdScope()]+'の名前・種類・★で並べます。';
+ $('hsos').innerHTML=scopeBar(holdScope())+`<p class="note">${note}</p><div class="sos">${['n','sp','sub','nb','bm','ld'].map(option).join('')}</div><h3>セット全体で並べる</h3><div class="sos">${['','pw','ex','c3'].map(option).join('')}</div>`
+}
+// 対象が親以外でも、どのセットに属するかと当てはまった理由を一緒に表示する。
+function familyResult(u,q){
+ const k=S.hsrt,so=HSO[k],tours=S.hf;
+ let hits=handHits(u,q);
+ if(tours.length){
+  const shown=hits.filter(({i})=>tours.some(t=>u.m[i].t.includes(t)));
+  if(shown.length&&!q&&!hSpecies.sp&&!hSpecies.sub&&!byMember(k))hits=shown
+ }
+ const members=hits.map(({i,match})=>{
+  const x=u.m[i],lines=new Set();
+  if(match&&match!=='名前')lines.add(match);
+  if(hSpecies.sp||k==='sp')lines.add('メイン '+(u.sp[i]||'未設定'));
+  if(hSpecies.sub||k==='sub')lines.add('サブ '+unitSub(u,i));
+  if(k==='nb')lines.add('ノーブル ★'+x.nb);
+  if(k==='bm'||k==='ld'){
+   const lead=(x[k]||[]).slice().sort((a,b)=>b.s-a.s)[0];
+   lines.add(lead?(lead.n||BLN[k])+' ★'+lead.s:BLN[k]+'なし')
+  }
+  for(const t of tours)if(x.t.includes(t))lines.add(t);
+  if(!lines.size&&u.sp[i])lines.add(u.sp[i]+' ／ '+subName(unitSub(u,i)));
+  return `<span class="who">${mico(u,i)}<span><small>${ROLE3[i]}</small><b>${esc(nameAt(u,i)||'名前なし')}</b>${lines.size?`<span>${[...lines].map(esc).join('・')}</span>`:''}</span></span>`
+ }).join('');
+ const sortInfo=['c3','ex'].includes(k)||holdScope()==='g'&&k==='nb'?`<span class="matchScore">${so[0]} ${so[3](u)}</span>`:'';
+ const content=`<span class="setTitle"><span>${esc(u.n)}${inTag(u)}${NEWID.has(u.id)?'<i class="hnw">新</i>':''}</span><i aria-hidden="true">›</i></span>${members}<span class="setMeta">総合力 ${snum(u)||'未入力'}${sortInfo}</span>`;
+ return `<div class="found${inTag(u)?' in':''}"><button data-hopen="${esc(u.id)}">${content}</button>${S.pick?putButton(u):''}</div>`
+}
 // 顔と数字を並べる見方
-const tileH=u=>{const v=HSO[S.hsrt][3](u);return`<button class="gt${inTag(u)?' in':''}" data-hopen="${esc(u.id)}"><span class="gf">${mico(u,0)}${inTag(u)}${NEWID.has(u.id)?'<span class="hnw">新</span>':''}</span><span class="gv${v&&v!=='なし'&&v!=='種類は未設定'?'':' no'}">${v||'総合力なし'}</span><b>${esc(u.n)}</b></button>`};
+const tileH=u=>{const v=HSO[S.hsrt][3](u);return`<button class="gt${inTag(u)?' in':''}" data-hopen="${esc(u.id)}"><span class="gf">${mico(u,0)}${inTag(u)}${NEWID.has(u.id)?'<span class="hnw">新</span>':''}</span><span class="gv${v&&v!=='なし'&&v!=='未設定'?'':' no'}">${v||'総合力なし'}</span><b>${esc(u.n)}</b></button>`};
 // 一覧と、ボスモン・ロードで探した結果は、同じ形の行で出す
 const rowH=(u,sub,more)=>`<button class="hrw${inTag(u)?' in':''}${more?' wm':''}" data-hopen="${esc(u.id)}">${rowI(u,sub)}<i class="ar" aria-hidden="true">›</i>${more||''}</button>`;
 const rowI=(u,sub)=>`${mico(u,0)}<span class="hrn"><b>${esc(u.n)}${inTag(u)}${NEWID.has(u.id)?'<span class="hnw">新</span>':''}</b>${sub||''}</span><span class="hpw">${u.pw?`<small>総合力</small>${esc(u.pw)}`:'<small>総合力 未入力</small>'}</span>`;
@@ -2766,16 +2931,26 @@ function renderHold(){
  if(S.hv==='reg'){renderRev();transferStatus();return}
  if(S.hv==='boss'){renderBL();return}
  document.querySelector('[data-facebulk]').hidden=!!S.pick||!HL.length;
- const n=hfN(),L=matchingUnits();
+ const n=hfN(),q=hText($('hq').value),L=matchingUnits(q),sc=holdScope();
+ $('hscope').hidden=!HL.length;
+ $('hscope').innerHTML=scopeBar(sc);
+ $('hq').placeholder=sc==='any'?'名前・種類・秘伝で探す':hScopes[sc]+'の名前・種類・秘伝';
  $('hfb').innerHTML=`絞り込み${n?` <b>${n}</b>`:''}`;$('hfb').classList.toggle('has',!!n);
- const all=!n&&!$('hq').value.trim();$('hcnt').hidden=all;$('hcnt').innerHTML=all?'':`<span>当てはまる <b>${L.length}セット</b></span><button class="lk" data-hfc="1">条件を外す</button>`;
- const so=HSO[S.hsrt],G=S.hgv==='g'&&!S.pick;$('hsbar').hidden=!HL.length;$('hsob').innerHTML=`<i aria-hidden="true">⇅</i><span><small>並び替え</small><b>${so[0]}</b></span>`;
- const order=so[S.hsr?2:1],ascending=['n','sp'].includes(S.hsrt)!==S.hsr;
+ const focus=!!(n||q||sc!=='any'),so=HSO[S.hsrt],G=S.hgv==='g'&&!S.pick;
+ const tags=[hSpecies.sp&&'メイン '+hSpecies.sp,hSpecies.sub&&'サブ '+hSpecies.sub,...S.hf.map(t=>(S.hfs==='3'?'3体共通 ':'')+t),S.hfp&&'総合力なし'].filter(Boolean);
+ $('hcnt').hidden=!focus;
+ $('hcnt').innerHTML=focus?`<b>${L.length}件</b><button class="lk" data-hfc="1">条件を外す</button>`:'';
+ $('activeFilters').hidden=!HL.length;
+ $('activeFilters').innerHTML=tags.map(t=>`<span>${esc(t)}</span>`).join('');
+ $('hsbar').hidden=!HL.length;$('hsob').innerHTML=`<i aria-hidden="true">⇅</i><span><small>並び替え</small><b>${so[0]}</b></span>`;
+ $('hsob').setAttribute('aria-label','並び替え　'+so[0]);
+ const order=so[S.hsr?2:1],ascending=byMember(S.hsrt)!==S.hsr;
  $('hsdb').innerHTML=`${order}<i aria-hidden="true">${ascending?'↑':'↓'}</i>`;
  $('hsdb').setAttribute('aria-label',`${order}。並びの向きを変える`);
  document.querySelectorAll('[data-hgv]').forEach(b=>{b.classList.toggle('on',b.dataset.hgv===S.hgv);b.setAttribute('aria-pressed',b.dataset.hgv===S.hgv)});$('hvwg').hidden=!!S.pick;
- const Z=hsortL(L),nosp=S.hsrt==='sp'?Z.filter(u=>!u.sp[0]).length:0;$('hl').className=G&&L.length?'hl gg':'hl';
- $('hl').innerHTML=(nosp?`<p class="note hnt">種類が未設定のセットが${nosp}つあり、後ろに並べています。セットを開いて「直す」で入れられます。</p>`:'')+(L.length?G?Z.map(tileH).join(''):Z.map(u=>{const sub=S.hsrt&&!['pw','n'].includes(S.hsrt)?`<small>${so[0]} ${so[3](u)}</small>`:'';
+ const Z=hsortL(L),nosp=S.hsrt==='sp'?Z.filter(u=>!u.sp[leadRole()]).length:0;
+ $('hl').className='hl'+(G&&L.length?focus?' hitGrid':' gg':'');
+ $('hl').innerHTML=(nosp?`<p class="note hnt">メインが未設定の${nosp}件は最後に表示します。</p>`:'')+(L.length?focus?Z.map(u=>familyResult(u,q)).join(''):G?Z.map(tileH).join(''):Z.map(u=>{const sub=S.hsrt&&!['pw','n'].includes(S.hsrt)?`<small>${so[0]} ${so[3](u)}</small>`:'';
   return S.pick?`<div class="hrw${inTag(u)?' in':''}"><button class="hrb" data-hopen="${esc(u.id)}">${rowI(u,sub)}</button>${putButton(u)}</div>`:rowH(u,sub)}).join('')
  :HL.length?'<div class="empty">条件に合うセットがありません<br><button class="gb" data-hfc="1">条件を外す</button></div>':'<div class="empty"><b>まだ登録がありません</b><br>ゲームのスクショを選ぶだけで登録できます<br><button class="mb" data-go="reg">スクショで登録する</button></div>')}
 
@@ -2852,10 +3027,10 @@ function typeButton(attrs,label,value,sub,key,role=''){
  return `<label class="hf">${label}<button type="button" class="typePick" id="species-${key}-${+sub}" ${attrs} value="${esc(value)}" data-typepick="${+sub}" data-title="${title}" aria-label="${title}　${esc(value||'未設定')}" aria-haspopup="dialog">${typeText(value)}</button></label>`
 }
 function openSpecies(t){
- const sub=t.dataset.typepick==='1',names=sub?[RARE,...M]:['',RARE,...M];
+ const search=t.hasAttribute('data-hspecies'),sub=t.dataset.typepick==='1',names=!search&&sub?[RARE,...M]:['',RARE,...M];
  speciesSource=t.id;
  $('speciesTitle').textContent=t.dataset.title;
- speciesGrid.innerHTML=names.map(n=>`<button type="button" data-kind="${esc(n)}" aria-pressed="${t.value===n}">${speciesIcon(n)||'<i aria-hidden="true">―</i>'}<span>${esc(n||'未設定')}</span></button>`).join('');
+ speciesGrid.innerHTML=names.map(n=>`<button type="button" data-kind="${esc(n)}" aria-pressed="${t.value===n}">${speciesIcon(n)||'<i aria-hidden="true">―</i>'}<span>${esc(n||(search?'指定なし':'未設定'))}</span></button>`).join('');
  document.documentElement.classList.add('typeOpen');
  speciesDialog.showModal();
  speciesGrid.scrollTop=0;
@@ -2869,7 +3044,9 @@ function closeSpecies(value){
  document.documentElement.classList.remove('typeOpen');
  const t=$(key);
  if(!t)return;
- if(value!=null&&!hWriting){
+ if(value!=null&&!hWriting&&t.hasAttribute('data-hspecies')){
+  hSpecies[t.dataset.hspecies]=value;renderHold();renderHF()
+ }else if(value!=null&&!hWriting){
   t.value=value;t.innerHTML=typeText(value);
   t.setAttribute('aria-label',t.dataset.title+'　'+(value||'未設定'));
   t.dispatchEvent(new Event('change',{bubbles:true}))
@@ -2910,23 +3087,25 @@ function renderEdit(){const u=HE,op=u.op==null?0:u.op;
  $('setf').innerHTML='<button class="gb" data-hcancel="1">やめる</button><button class="mb" data-hsave="1">保存する</button>'}
 // 手持ちの絞り込み
 function renderHF(){const results=matchingUnits(),n=results.length;
- $('hfs').innerHTML=`<button class="gb wide hfl" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span>ボスモン・ロードで探す</button><h3>持っている大会秘伝</h3><div class="sg wide"><button data-hfs="any" class="${S.hfs==='any'?'on':''}">3体のどれか</button><button data-hfs="p" class="${S.hfs==='p'?'on':''}">親が持つ</button><button data-hfs="3" class="${S.hfs==='3'?'on':''}">3体とも</button></div>
+ const choose=(k,label)=>`<button type="button" class="typePick" id="species-filter-${k}" data-hspecies="${k}" data-typepick="${+(k==='sub')}" data-title="${label}の種類を選ぶ" aria-haspopup="dialog" value="${esc(hSpecies[k])}"><small>${label}</small>${speciesIcon(hSpecies[k])}<span>${esc(hSpecies[k]||'指定なし')}</span></button>`;
+ $('hfs').innerHTML=scopeBar(holdScope())+`<h3>種類で探す</h3><div class="unitTypes">${choose('sp','メイン')}${choose('sub','サブ')}</div>
+ <h3>大会秘伝</h3><button class="sw${S.hfs==='3'?' on':''}" data-hfs="${S.hfs==='3'?'any':'3'}" role="switch" aria-checked="${S.hfs==='3'}"><span>3体とも持っている大会だけ</span><i></i></button>
  ${tourList('hf',n=>S.hf.includes(n),t=>{const c=results.filter(u=>hhas(u,t)).length;return`<button class="${S.hf.includes(t)?'on':''}${c?'':' z'}" aria-pressed="${S.hf.includes(t)}" data-hf="${esc(t)}">${esc(t)} <small>${c}</small></button>`})}
- <h3>総合力</h3><button class="sw${S.hfp?' on':''}" data-hfp="1" role="switch" aria-checked="${S.hfp}"><span>総合力が未入力のセットだけ</span><i></i></button>`;
+ <h3>総合力</h3><button class="sw${S.hfp?' on':''}" data-hfp="1" role="switch" aria-checked="${S.hfp}"><span>総合力が未入力のセットだけ</span><i></i></button><button class="gb wide hfl" data-go="boss">ボスモン・ロードで探す</button>`;
  $('hfg').textContent=`${n}セットを見る`}
 
-function renderBL(only){const cnt={bm:{},ld:{}};const sc=S.bsc||'p',inS=i=>sc==='all'||(sc==='p'?i===0:i>0);HL.forEach(u=>u.m.forEach((x,i)=>{if(!inS(i))return;['bm','ld'].forEach(t=>(x[t]||[]).forEach(e=>{if(e.n)cnt[t][e.n]=(cnt[t][e.n]||0)+1}))}));
+function renderBL(only){const cnt={bm:{},ld:{}};const sc=S.bsc||'p',inS=i=>(hIndices[sc]||hIndices.any).includes(i);HL.forEach(u=>u.m.forEach((x,i)=>{if(!inS(i))return;['bm','ld'].forEach(t=>(x[t]||[]).forEach(e=>{if(e.n)cnt[t][e.n]=(cnt[t][e.n]||0)+1}))}));
  const all={bm:{},ld:{}};BMK.forEach(n=>all.bm[n]=1);LDK.forEach(([c])=>all.ld[c+'の先導者']=1);HL.forEach(u=>u.m.forEach(x=>['bm','ld'].forEach(t=>(x[t]||[]).forEach(e=>{if(e.n)all[t][e.n]=1}))));
  const opt=o=>Object.keys(o).map(n=>`<option value="${esc(n)}">`).join('');$('bl-bm').innerHTML=opt(all.bm);$('bl-ld').innerHTML=opt(all.ld);$('bl-all').innerHTML=opt(all.bm)+opt(all.ld);if(only)return;
- const sel=new Set(S.bsel||[]),q=($('bq').value||'').trim(),mn=+$('bmin').value||0;document.querySelectorAll('[data-bsc]').forEach(b=>b.classList.toggle('on',b.dataset.bsc===sc));
+ const sel=new Set(S.bsel||[]),q=hText($('bq').value),mn=+$('bmin').value||0;$('bscope').innerHTML=scopeBar(sc,true);
  const bmN=Object.keys(all.bm),ldN=Object.keys(all.ld);
- const chip=(t,n,lab)=>{const c=cnt[t][n]||0;return`<button class="hcp ${t}${sel.has(n)?' on':''}${c?'':' z'}" data-bsel="${esc(n)}" aria-pressed="${sel.has(n)}">${lab}<small>${c}</small></button>`};
+ const chip=(t,n,lab)=>{const c=cnt[t][n]||0;if(!c&&!sel.has(n))return '';return`<button class="hcp ${t}${sel.has(n)?' on':''}${c?'':' z'}" data-bsel="${esc(n)}" aria-pressed="${sel.has(n)}">${lab}<small>${c}</small></button>`};
  $('bchbm').innerHTML=bmN.map(n=>chip('bm',n,esc(n))).join('');
  $('bchld').innerHTML=ldN.map(n=>{const k=LDK.find(([c])=>c+'の先導者'===n);return chip('ld',n,(k?`<span class="ldot" style="background:${k[1]}"></span>`:'')+esc(ldShort(n)))}).join('');
  const N=HL.length,any=!!(q||mn||sel.size);$('bbody').hidden=!N;$('bnone').hidden=!!N;
  if(!N){$('bnone').innerHTML='<b>まだ登録がありません</b><br>秘伝を登録すると、その中からボスモン・ロードで探せます<br><button class="mb" data-go="reg">スクショで登録する</button>';return}
  $('bsrc').innerHTML=`<span class="p3x">${HL.filter(u=>u.ic[0]||u.sp[0]).slice(0,3).map(u=>mico(u,0)).join('')}</span><span>手持ち<b>${N}セット</b>から探す</span><button class="lk" data-hv="list">一覧を見る</button>`;
- const hits=[];HL.forEach(u=>u.m.forEach((x,i)=>['bm','ld'].forEach(t=>(x[t]||[]).forEach(e=>{if((!sel.size||sel.has(e.n))&&(!q||(e.n||'').includes(q))&&e.s>=mn&&inS(i))hits.push({u,i,x,t,e})}))));
+ const hits=[];HL.forEach(u=>u.m.forEach((x,i)=>['bm','ld'].forEach(t=>(x[t]||[]).forEach(e=>{if((!sel.size||sel.has(e.n))&&(!q||hText(e.n).includes(q))&&e.s>=mn&&inS(i))hits.push({u,i,x,t,e})}))));
  hits.sort((a,b)=>b.e.s-a.e.s||a.u.n.localeCompare(b.u.n,'ja'));
  const by=new Map();hits.forEach(h=>by.has(h.u)?by.get(h.u).push(h):by.set(h.u,[h])); // 1セットを1行に。いちばん高い★の順
  const dot=h=>{const k=h.t==='ld'&&LDK.find(([c])=>c+'の先導者'===h.e.n);return k?`<span class="ldot" style="background:${k[1]}"></span>`:''};
@@ -3736,7 +3915,7 @@ async function saveRev(){
  const rest=RV.slots.length;
  RV=rest?{busy:false,items:[],slots:RV.slots,bad:[]}:null;
  rest?writeDraft():dropDraft();
- if(!rest)S.hv='list';$('hq').value='';S.hf=[];S.hfp=false;render();window.scrollTo(0,0);
+ if(!rest)S.hv='list';clearHandSearch();render();window.scrollTo(0,0);
  undoH(bk,[a&&`${a}セット登録`,b&&`${b}セット更新`].filter(Boolean).join('、')+'しました')}
 const putSlot=async(i,id)=>{
  const sl=RV.slots[i];if(!sl||hWriting)return;
@@ -4082,7 +4261,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-exs]')){S.exs=el.dataset.exs;clrU();render();return}
  if(el=q('[data-ex]')){const n=el.dataset.ex;S.ex=S.ex.includes(n)?S.ex.filter(x=>x!==n):S.ex.concat([n]);clrU();render();return}
  if(el=q('[data-exc]')){S.ex=[];clrU();render();return}
- if(el=q('[data-freset]')){S.mk1=S.mk2='';S.gmin='0';S.ex=[];S.exs='all';S.ownOn=false;$('ownOn').checked=false;S.gm2='auto';$('gm2').value='auto';clrU();render();return}
+ if(el=q('[data-freset]')){if(!S.rev){S.mk1=S.mk2='';S.gmin='0'}S.ex=[];S.exs='all';S.ownOn=false;$('ownOn').checked=false;S.gm2='auto';$('gm2').value='auto';clrU();render();return}
  if(el=q('[data-st]')){
   const i=$(el.dataset.st);if(i.disabled)return;
   i.value=Math.max(0,Math.min(countLimit(i.id),num(i.id)+(+el.dataset.d)));render();return
@@ -4140,8 +4319,12 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-bsc]')){S.bsc=el.dataset.bsc;save();renderBL();return}
  if(el=q('[data-bsel]')){const n=el.dataset.bsel,a=new Set(S.bsel||[]);a.has(n)?a.delete(n):a.add(n);S.bsel=[...a];save();renderBL();return}
  if(el=q('[data-bclr]')){S.bsel=[];$('bq').value='';$('bmin').value='0';save();renderBL();return}
- if(el=q('[data-hfs]')){S.hfs=el.dataset.hfs;render();return}
- if(el=q('[data-hf]')){const t=el.dataset.hf;S.hf=S.hf.includes(t)?S.hf.filter(x=>x!==t):S.hf.concat([t]);render();return}
+ if(el=q('[data-hfs]')){
+  S.hfs=el.dataset.hfs;save();renderHold();
+  if(SHT==='hsort')renderSort();if(SHT==='hflt')renderHF();
+  return
+ }
+ if(el=q('[data-hf]')){const t=el.dataset.hf;S.hf=S.hf.includes(t)?S.hf.filter(x=>x!==t):S.hf.concat([t]);save();renderHold();renderHF();return}
  if(el=q('[data-hso]')){if(S.hsrt!==el.dataset.hso)S.hsr=false;S.hsrt=el.dataset.hso;SHT='';render();return}
  if(el=q('[data-hsd]')){S.hsr=!S.hsr;save();renderHold();return}
  if(el=q('[data-hgv]')){S.hgv=el.dataset.hgv;save();renderHold();return}
@@ -4162,8 +4345,8 @@ document.addEventListener('click',async e=>{
  }
  if(el=q('[data-trio]')){openTrio(el.dataset.trio==='g');return}
  if(el=q('[data-hsv]')){cardFocus='';S.hsv=el.dataset.hsv;save();renderSet();return}
- if(el=q('[data-hfp]')){S.hfp=!S.hfp;render();return}
- if(el=q('[data-hfc]')){S.hf=[];S.hfp=false;$('hq').value='';render();return}
+ if(el=q('[data-hfp]')){S.hfp=!S.hfp;save();renderHold();renderHF();return}
+ if(el=q('[data-hfc]')){clearHandSearch();render();return}
  if(el=q('[data-hopen]')){
   const id=el.dataset.hopen,view=S.view,toLoad=prepareUnit(hby(id));
   if(toLoad)await toLoad;
