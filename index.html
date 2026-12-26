@@ -396,6 +396,9 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 #hrev [data-rvto]{display:block;width:100%;padding:9px 12px;line-height:1.6;overflow-wrap:anywhere}
 #hrev .rv .wbox,#hrev .slot{overflow-wrap:anywhere}
 #hrev [data-join-target]{max-width:100%}
+#hrev [data-rvop]{scroll-margin-top:12px}
+#hrev [data-rvall]{min-height:44px}
+#hrev .rvf .mb{padding-inline:5px;font-size:15px}
 </style></head><body>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad" id="top"><div class="wrap">
@@ -1523,7 +1526,8 @@ function resolveCard(si,i,j){
   x.unk=count;draft();renderRev()
  })
 }
-const todo=it=>{const R=[];if(it.mode==='pick')R.push('更新先');it.m.forEach((x,i)=>{if(x.missing&&!it.dup&&!x.n.trim())R.push(`${ROLE3[i]}が写っていない`);else if(!x.missing&&!x.n)R.push(`${ROLE3[i]}の名前が空`);else if(x.sug)R.push(`${ROLE3[i]}の名前`);const n=unreadCards(x);if(n)R.push(`${ROLE3[i]}の読めないカード${n}枚`);if((x.bm||[]).concat(x.ld||[]).some(e=>!e.n))R.push(`${ROLE3[i]}のボスモン・ロードの名前`)});if(it.pwGuess)R.push('総合力');return R};
+const memberChecks=(it,x,i)=>{const R=[];if(x.missing&&!it.dup&&!x.n.trim())R.push(`${ROLE3[i]}が写っていない`);else if(!x.missing&&!x.n)R.push(`${ROLE3[i]}の名前が空`);else if(x.sug)R.push(`${ROLE3[i]}の名前`);const n=unreadCards(x);if(n)R.push(`${ROLE3[i]}の読めないカード${n}枚`);if((x.bm||[]).concat(x.ld||[]).some(e=>!e.n))R.push(`${ROLE3[i]}のボスモン・ロードの名前`);return R};
+const todo=it=>{const R=it.m.flatMap((x,i)=>memberChecks(it,x,i));if(it.mode==='pick')R.unshift('更新先');if(it.pwGuess)R.push('総合力');return R};
 
 let dT=0,draftVersion=null;
 function draft(){clearTimeout(dT);dT=setTimeout(writeDraft,250)}
@@ -1639,10 +1643,10 @@ async function chooseJoin(i,how){
  }
  if(how==='new'){part.joinPending=false;part.useT=false;focus=part}
  else{items.splice(i,1);if(how==='skip')gDel(part.m.map(x=>x.gk))}
- if(focus){items.forEach(it=>it.op=it===focus);focus.ed=-1}
+ if(focus)focus.ed=-1
  if(!items.length&&!rv.slots.length&&!rv.bad.length){RV=null;dropDraft();render();return}
- match(items);draft();renderRev();
- if(focus){const row=document.querySelectorAll('#hrev .rv')[items.indexOf(focus)];if(row)row.scrollIntoView({block:'nearest'})}
+ match(items);const next=openReview(items,focus);draft();renderRev();
+ if(next&&!joinBlocked(items))showReviewRow(items.indexOf(next))
 }
 async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,keep=RV&&!RV.busy?RV:null;files=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true})||a.lastModified-b.lastModified);
  const step=(p,msg)=>{if(run!==RUN)return;RV.p=p;RV.msg=msg;if(S.view==='hold'&&S.hv==='reg')renderRev()};
@@ -1672,7 +1676,7 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,kee
  const ls=left.map(sl=>({pw:sl.pw,ic:sl.ic,pwi:pi(sl),c:HL.map(u=>[u.id,SHOT.vsim(sl.vec,HV[u.id])]).filter(x=>x[1]>-1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}));
  // 名前の自動補正は、続きの判断を済ませたセットだけで行う。
  cand.forEach(it=>it.m.forEach(x=>{if(x.nT){x.raw0=x.n}}));snapNames(cand);cand.forEach(it=>it.m.forEach(x=>{if(x.nT){x.n=x.raw0;x.sug='';x.snap=''}}));match(all);
- const f0=all.find(it=>it.use&&todo(it).length)||(all.length===1?all[0]:null);all.forEach(it=>it.op=it===f0);
+ openReview(all);
  RV={busy:false,items:all,slots:(keep?keep.slots:[]).concat(ls),bad:(keep?keep.bad:[]).concat(bad),noOcr:!SHOT.ocrOK()};draft();render();
  if(S.view!=='hold'||S.hv!=='reg')flash('スクショの読み取りが終わりました',()=>goHold('reg'),'確認する')}
 
@@ -1687,6 +1691,23 @@ function refreshMissingName(t,it,x){
  const items=RV.items,notice=$('hrev').querySelector('[data-rvnotice]');
  if(notice)notice.innerHTML=reviewNotice(items.filter(s=>s.use&&todo(s).length).length,joinBlocked(items)||reviewBlocked(items))
 }
+// 表示順だけを変える。総合力や続きの画像の宛先は元の番号で管理する。
+const fullReview=new WeakSet();
+function openReview(items,focus){
+ const needs=s=>s&&s.use&&todo(s).length;
+ const first=needs(focus)?focus:items.find(needs);
+ items.forEach(s=>{s.op=s===first;fullReview.delete(s)});
+ return first
+}
+function showReviewRow(i){
+ const row=document.querySelector(`#hrev [data-rvop="${i}"]`);
+ if(row)row.scrollIntoView({block:'start'})
+}
+function reviewRows(items){
+ const priority=s=>s.joinPending?0:s.use&&todo(s).length?1:s.use?2:3;
+ return items.map((s,si)=>({s,si})).sort((a,b)=>priority(a.s)-priority(b.s)).map(({s,si})=>
+  s.joinPending?joinChoice(s,si,items):(s.joined?`<p class="note">${si+1}. 続きの画像を${s.joined}枚つなぎました。</p>`:'')+revItem(s,si)).join('')
+}
 function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=true;el.innerHTML='';return}el.hidden=false;
  if(RV.busy){const p=Math.round(RV.p*100);el.innerHTML=`<div class="rvb"><h2>読み取っています</h2><div class="pbar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(4,p)}%"></i></div><b>${esc(RV.msg)}</b><p class="note">初回だけ、読み取りの部品（約6MB）を用意するので少し長くかかります。待つ間、ほかの画面を見ていても続きます。</p><button class="gb" data-rvstop="1">読み取りをやめる</button></div>`;return}
  if(RV.joinBusy){el.innerHTML='<p role="status">スクショをつないでいます</p>';return}
@@ -1694,12 +1715,12 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}
  <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>タップで開いて直せます。`:it.length?'続きの画像を確認してください。':RV.slots.length?'総合力の画面が見つかりました。入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
- ${it.map((s,si)=>s.joinPending?joinChoice(s,si,it):(s.joined?`<p class="note">${si+1}. 続きの画像を${s.joined}枚つなぎました。</p>`:'')+revItem(s,si)).join('')}
+ ${reviewRows(it)}
  ${RV.slots.map((sl,i)=>{const C=(sl.c||[]).map(hby).filter(Boolean);return`<section class="slot"><div class="hmt"><img class="hic" src="${sl.ic}" alt=""><b>総合力 ${esc(sl.pw)}</b><img class="cut" src="${sl.pwi||''}" alt=""></div><p class="note">どのセットの総合力ですか？${C.length?'顔が近い順です。':''}</p><div class="hrow">${RV.items.map((s,k)=>s.pw||s.joinPending?'':`<button class="tb" data-rvslot="${i}" data-id="rv:${k}">${esc(s.n||'名前なし')}（確認中）</button>`).join('')}${C.map(u=>`<button class="tb" data-rvslot="${i}" data-id="${esc(u.id)}">${mico(u,0)}${esc(u.n)}</button>`).join('')}<select data-rvslotsel="${i}" aria-label="入れるセット"><option value="">${C.length?'ほかのセット':'セットを選ぶ'}</option>${HL.map(u=>`<option value="${esc(u.id)}">${esc(u.n)}</option>`).join('')}</select><button class="lk" data-rvslotx="${i}">使わない</button></div></section>`}).join('')}
  ${RV.bad.length?`<details class="rd"><summary>使えなかった画像<span class="sm">${RV.bad.length}枚</span></summary><div class="rdb">${RV.bad.map(b=>`<div class="bad">${b.im?`<img src="${b.im}" alt="">`:''}<span>${esc(b.why)}</span></div>`).join('')}</div></details>`:''}
  <label class="gb wide">スクショを足す<input type="file" id="hshot2" accept="image/*" multiple></label>
  ${blocked?`<p class="wbox" role="status">${esc(blocked)}</p>`:''}
- <div class="rvf"><button class="gb" data-rvcancel="1">${RV.ask?'本当にやめる':'やめる'}</button>${it.length?`<button class="mb" data-rvsave="1"${use&&!blocked?'':' disabled'}>${use?`${use}セットを登録する`:'登録するセットがありません'}</button>`:''}</div>`}
+ <div class="rvf"><button class="gb" data-rvcancel="1">${RV.ask?'本当にやめる':'やめる'}</button>${it.length?`<button class="mb" data-rvsave="1"${use&&!blocked?'':' disabled'}>${use?`まとめて登録（${use}セット）`:'登録するセットがありません'}</button>`:''}</div>`}
 
 function reviewTarget(s,si){
  if(!s.candidates.length&&!s.lost&&!s.external&&!s.legacyPick)return '';
@@ -1738,13 +1759,15 @@ function reviewUnseen(x,o,key){
  return parts.length?`<div class="wbox"><b>今回は写っていない物</b><p>そのままなら残ります。消したい物だけタップしてください。</p><div class="hrow">${parts.join('')}</div></div>`:''
 }
 function revItem(s,si){const old=hby(s.dup),R=todo(s),st=s.mode==='pick'?'<span class="tgw">更新先を選ぶ</span>':s.same?'<span class="tg0">同じセットの重なり</span>':s.dup&&s.mode==='over'?(s.diff.length?'<span class="tg2x">登録済みを更新</span>':'<span class="tg0">登録済み（変わりなし）</span>'):s.asNew?'<span class="tg1">名前が同じ別のセット</span>':'<span class="tg1">新しいセット</span>';
- return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${esc(s.n||'名前なし')}</b><span class="tgs">${st}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力なし</small>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
+ const brief=R.length&&!fullReview.has(s);
+ return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.n||'名前なし')}</b><span class="tgs">${st}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力なし</small>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
  ${s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join('')}
  ${s.op?`<div class="acb"><p class="wbox" data-rvtodo${R.length?'':' hidden'}>確かめる所：${R.map(esc).join('／')}</p>
-  ${reviewTarget(s,si)}
-  <label class="hf">セットの名前<input id="rvn${si}" data-rvn="${si}" value="${esc(s.n)}" maxlength="40"></label>
-  <label class="hf"><span>総合力${s.pwGuess?'<span class="tgw">顔の近さで入れました</span>':''}</span>${s.pwi?`<img class="cut" src="${s.pwi}" alt="スクショの数字">`:''}<input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="7" placeholder="なくても登録できます"></label>
-  ${s.m.map((x,i)=>{const e=s.ed===i,o=old?.m[i],m=reviewedMember(x,o);return`<section class="rvm"><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:'<span class="hic none">?</span>'}${x.hi?`<img class="cut" src="${x.hi}" alt="スクショの名前">`:''}</div>
+  ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
+  <div${brief&&s.mode!=='pick'?' hidden':''}>${reviewTarget(s,si)}</div>
+  <label class="hf"${brief?' hidden':''}>セットの名前<input id="rvn${si}" data-rvn="${si}" value="${esc(s.n)}" maxlength="40"></label>
+  <label class="hf"${brief&&!s.pwGuess?' hidden':''}><span>総合力${s.pwGuess?'<span class="tgw">顔の近さで入れました</span>':''}</span>${s.pwi?`<img class="cut" src="${s.pwi}" alt="スクショの数字">`:''}<input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="7" placeholder="なくても登録できます"></label>
+  ${s.m.map((x,i)=>{const e=s.ed===i,o=old?.m[i],m=reviewedMember(x,o);return`<section class="rvm"${brief&&!e&&!memberChecks(s,x,i).length?' hidden':''}><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:'<span class="hic none">?</span>'}${x.hi?`<img class="cut" src="${x.hi}" alt="スクショの名前">`:''}</div>
    ${x.missing?`<p class="wbox" data-rvmissing${x.n.trim()?' hidden':''}>${s.dup?'写っていないので、手で直した所以外はそのまま残します。':'写っていませんでした。下の「スクショを足す」で足すか、手で入れてください。'}</p>`:''}
    <input id="rvm${si}_${i}" data-rvmn="${si}-${i}" value="${esc(m.n)}" placeholder="${ROLE3[i]}の名前" maxlength="40" aria-label="${ROLE3[i]}の名前">
    ${x.snap?`<p class="note">${esc(x.snap)}</p>`:''}${x.sug?`<p class="note">${x.guess?`「${esc(x.sug)}」かもしれません。`:`登録済みの「${esc(x.sug)}」と名前が近いです。同じ体なら右を押してください。`}<button class="lk" data-rvsug="${si}-${i}">${x.guess?'この名前にする':'同じ名前にする'}</button></p>`:''}
@@ -2029,7 +2052,8 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-rvstop]')){RUN++;RV=RV.keep||null;render();flash('読み取りをやめました');return}
  if(el=q('[data-join]')){chooseJoin(+el.dataset.join,el.dataset.how);return}
  if(el=q('input[data-rvu]')){const s=RV.items[+el.dataset.rvu];s.use=el.checked;s.useT=true;draft();renderRev();return}
- if(el=q('[data-rvop]')){const i=+el.dataset.rvop,o=!RV.items[i].op;RV.items.forEach(s=>s.op=false);RV.items[i].op=o;renderRev();if(o){const x=document.querySelectorAll('#hrev .rv')[i];if(x)x.scrollIntoView({block:'nearest'})}return}
+ if(el=q('[data-rvall]')){fullReview.add(RV.items[+el.dataset.rvall]);renderRev();return}
+ if(el=q('[data-rvop]')){const i=+el.dataset.rvop,o=!RV.items[i].op;RV.items.forEach(s=>s.op=false);RV.items[i].op=o;renderRev();if(o)showReviewRow(i);return}
  if(el=q('[data-rvto],[data-rvmode]')){
   const s=RV.items[+(el.dataset.rvto??el.dataset.rvmode)];
   s.external=false;s.legacyPick=false;s.asNew=el.dataset.v==='new';s.choice=el.dataset.id||'';s.tgt='';
