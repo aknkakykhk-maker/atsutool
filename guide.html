@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>あつ～るの使い方</title>
+<meta name="description" content="LINEモンスターファームの相性計算ツール「あつ～る」の使い方。組み合わせの探し方、相性表、逆引き、スクショからの秘伝の登録、控えの取り方。">
+<meta property="og:title" content="あつ～るの使い方"><meta property="og:description" content="LINEモンスターファームの相性計算ツール「あつ～る」の使い方。組み合わせの探し方、相性表、逆引き、スクショからの秘伝の登録、控えの取り方。"><meta property="og:type" content="website">
+<meta name="theme-color" content="#0f5c32"><link rel="icon" href="icon-32.png" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="あつ～る">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1511);--ink:light-dark(#14201a,#e9f2ec);--sub:light-dark(#4f6157,#a9bcb1);--line:light-dark(#d5e1da,#2a3b31);--panel:light-dark(#eef5f1,#16221b);--g:light-dark(#147a41,#46c983);--gt:light-dark(#fff,#06210f);--gd:light-dark(#0f5c32,#0b3a20);--sel:light-dark(#d4f0df,#1d4a31);--mk:#e0483a}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:12px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP",system-ui,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.w{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.35;margin:0;text-wrap:balance}
+h1{font-size:30px}h2{font-size:23px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px}a{color:var(--g)}
+.gh{background:var(--gd);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 0 20px}.gh p{margin:0}.gh a{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:700}.gh a::before{content:"‹";font-size:22px;margin-right:6px;line-height:1}.gh .sub{color:#d5eade;font-size:14.5px;margin-top:8px;max-width:40em}
+.toc{margin:22px 0 0}.toc h2{font-size:17px;margin-bottom:8px}.toc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 18px}.toc a{display:flex;align-items:center;justify-content:space-between;min-height:46px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}.toc a::after{content:"↓";color:var(--g)}
+section{padding-top:52px}section>h2{padding-bottom:8px;border-bottom:3px solid var(--g);margin-bottom:14px}.ld{color:var(--sub)}
+section>h3{margin-top:24px}
+ul{margin:0 0 12px;padding-left:1.3em}li{margin:0 0 7px}li>.n:first-child{margin-left:0}.st ul{list-style:none;padding:0}.st li{position:relative;padding-left:32px}.st li>.n:first-child{position:absolute;left:0;top:3px;margin:0}
+.n{display:inline-block;text-align:center;width:22px;height:22px;border-radius:11px;background:var(--mk);color:#fff;font:800 13px/22px "M PLUS Rounded 1c",sans-serif;margin:0 3px;vertical-align:1px}
+.st{display:flex;flex-direction:column;gap:12px;margin:20px 0 30px}.st figure{margin:0 auto}
+figure img{display:block;width:min(300px,80vw);height:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
+.tip{background:var(--panel);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.65}
+dl{margin:0;display:grid;grid-template-columns:7.6em 1fr;border-top:1px solid var(--line)}dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dt{font-weight:700;padding-right:10px}.qa{display:block;margin:14px 0}.qa dt{border:0;padding-bottom:0}.qa dd{padding-top:2px;color:var(--sub)}
+.go{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--g);color:var(--gt);font-weight:700;text-decoration:none;margin-top:14px;padding:0 18px}
+.warn{border:2px solid light-dark(#e2a100,#b98700);background:light-dark(#fff7df,#2b2208);border-radius:14px;padding:12px 16px;margin-bottom:16px}.warn b{line-height:1.6}.warn p{margin:6px 0 0;font-size:15px}
+.tree{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:420px;margin:4px auto 20px;text-align:center;font-size:14.5px;line-height:1.3}.tree span,.tree b{display:block;border-radius:10px;padding:8px 4px}.ts{display:flex;gap:6px}.ts span{flex:1;background:var(--panel);border:1.5px solid var(--line)}.tw b{background:var(--sel);margin:14px 0;position:relative}.tw b::before,.tw b::after{content:"";position:absolute;left:50%;width:2px;height:14px;background:var(--g)}.tw b::before{top:-14px}.tw b::after{top:100%}.tk{grid-column:1/3;border-top:2px solid var(--g);margin:0 calc(25% - 4px)}.tk b{background:var(--g);color:var(--gt);width:7em;margin:14px auto 0;position:relative}.tk b::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:14px;background:var(--g)}
+.sf{margin:14px 0 16px}.sf svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.tb{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}tbody th{text-align:left}
+.ft{color:var(--sub);font-size:13.5px;margin:36px 0 0}
+@media(min-width:700px){.st{display:grid;grid-template-columns:1fr 330px;gap:28px;align-items:start}figure img{width:330px}.go{display:inline-flex}}
+@media(max-width:370px){dl{grid-template-columns:6em 1fr}h1{font-size:26px}}
+</style></head><body>
+<header class="gh"><div class="w"><p><a href="./#home">あつ～る</a></p><h1>使い方ガイド</h1><p class="sub">LINEモンスターファームの相性計算と、手持ち秘伝の管理。入れる物も会員登録もなく、ブラウザで開くだけで使えます。</p></div></header>
+<main class="w">
+
+<nav class="toc" aria-label="やりたい事から読む"><h2>やりたい事から読む</h2><ul>
+<li><a href="#words">はじめに知っておく言葉</a></li>
+<li><a href="#plan">組み合わせを探す</a></li>
+<li><a href="#table">相性表から探す</a></li>
+<li><a href="#rev">親から逆引きする</a></li>
+<li><a href="#shot">スクショで秘伝を登録する</a></li>
+<li><a href="#hold">登録した秘伝を使う・探す</a></li>
+<li><a href="#backup">控えを取る</a></li>
+<li><a href="#numbers">数字の見方</a></li>
+</ul></nav>
+
+<section id="words"><h2>はじめに知っておく言葉</h2>
+<div class="tree" role="img" aria-label="子の上に親①と親②がいて、それぞれの上に祖父と祖母がいる図">
+ <div class="tw"><div class="ts"><span>祖父</span><span>祖母</span></div><b>親①</b></div><div class="tw"><div class="ts"><span>祖父</span><span>祖母</span></div><b>親②</b></div><div class="tk"><b>子</b></div></div>
+<dl>
+<dt>子</dt><dd>これから育てるモンスター。</dd>
+<dt>親①・親②</dt><dd>育てる時に選ぶ、伝授モンスターの2体。それぞれに祖父と祖母がいます。</dd>
+<dt>合算</dt><dd>子、親、祖父母の相性を全部足した数。大きいほど相性がいい組み合わせです。</dd>
+<dt>判定のマーク</dt><dd>合算を、× △ ○ ◎ ☆ 冠 の順で表した物。右へ行くほど高いです。</dd>
+<dt>共通秘伝</dt><dd>親と祖父母の3体が、同じ大会秘伝を持っている時に相性へ足される物。2体が同じなら「Ⅱ」、3体とも同じなら「Ⅲ」です。</dd>
+<dt>ノーブル★</dt><dd>1体ごとの★の数。黄色の★は1〜3、ピンクの★は4〜6として数えます。</dd>
+</dl></section>
+
+<section id="plan"><h2>組み合わせを探す</h2><p class="ld">子を決めて、親と祖父母を順に選ぶと、合算と判定が出ます。</p>
+<div class="st"><div><h3>1. 育てる子を選ぶ</h3><p>下の「組み合わせ」を開いて、育てたいモンスターをタップします<i class="n">1</i>。</p></div><figure><img src="guide/kid.webp" width="660" height="558" alt="育てる子を選ぶ画面" loading="lazy" decoding="async"></figure></div>
+<div class="st"><div><h3>2. 親と祖父母を選ぶ</h3><ul><li><i class="n">1</i>選ぶ枠です。タップした枠の候補が、下に並びます。</li><li><i class="n">2</i>候補は相性のいい順です。タップで入り、選んだ物をもう一度タップすると外れます。</li><li><i class="n">3</i>「残りを最適化」は、空いている枠を、合算がいちばん高くなるように埋めます。選んだ枠はそのままです。</li></ul><p class="tip">使わないモンスターを外したり、持っているモンスターだけで探したりは「並び・絞り込み」でできます。</p></div><figure><img src="guide/pick.webp" width="660" height="1185" alt="親と祖父母を選ぶ画面" loading="lazy" decoding="async"></figure></div>
+<div class="st"><div><h3>3. 結果を見る</h3><ul><li><i class="n">1</i>合算と判定のマーク。</li><li><i class="n">2</i>次のマークまで、あといくつか。</li><li><i class="n">3</i>家系図。枠をタップすると、数字の内訳が見られます。</li><li><i class="n">4</i>登録した秘伝を選ぶと、共通秘伝と★の分が合算に足されます。</li></ul></div><figure><img src="guide/res.webp" width="660" height="1185" alt="結果の画面" loading="lazy" decoding="async"></figure></div>
+<a class="go" href="./#plan">組み合わせを開く</a></section>
+
+<section id="table"><h2>相性表から探す</h2><p class="ld">表を見ながら、気になった2体をそのまま組み合わせに入れられます。</p>
+<div class="st"><div><ul><li><i class="n">1</i>モンスターを選ぶと、相性のいい相手が順に並びます。左は、選んだモンスターを子にした時の親の候補。右は、親にした時の子の候補です。</li><li><i class="n">2</i>相手をタップすると、下に2体の相性が出ます。</li><li><i class="n">3</i>親①か親②を押すと、その組み合わせで続きを選べます。</li></ul><p class="tip">上の「全部」で、全モンスターの表も見られます。左が子、上が親です。</p></div><figure><img src="guide/pair.webp" width="660" height="1185" alt="相性表の画面" loading="lazy" decoding="async"></figure></div>
+<a class="go" href="./#ref">相性表を開く</a></section>
+
+<section id="rev"><h2>親から逆引きする</h2><p class="ld">使いたい親や祖父母が先に決まっている時は、こちらです。</p>
+<div class="st"><div><ul><li><i class="n">1</i>使いたい親や祖父母を、分かる枠だけ選びます。</li><li><i class="n">2</i>「子の順位」に、合算が高くなる子から並びます。空いている枠は、いちばん高くなるように埋めた数字です。タップすると、その子の組み合わせに進みます。</li></ul></div><figure><img src="guide/rank.webp" width="660" height="711" alt="逆引きの、子の順位の画面" loading="lazy" decoding="async"></figure></div>
+<a class="go" href="./#rev">逆引きを開く</a></section>
+
+<section id="shot"><h2>スクショで秘伝を登録する</h2><p class="ld">ゲームの「秘伝一覧」のスクショから、名前、★、秘伝を読み取ります。</p>
+<h3>1. ゲームでスクショを撮る</h3>
+<p>1セット（親、祖父、祖母の3体）を、上から順に2枚か3枚に分けて撮ります。</p>
+<figure class="sf"><svg viewBox="0 0 362 420" role="img" aria-label="縦に長い秘伝一覧を、上から2枚か3枚に分けて撮る図。1枚目は親の名前、2枚目は祖父と祖母の名前が写るようにする" font-family="&quot;Noto Sans JP&quot;,sans-serif"><rect x="2" y="8" width="184" height="404" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><rect x="34" y="26" width="148" height="20" rx="4" fill="#58321a"/><circle cx="28" cy="38" r="17" fill="var(--sel)" stroke="var(--g)" stroke-width="1.5"/><text x="54" y="41" fill="#fff" font-size="12" font-weight="700" text-anchor="start">親の名前</text><rect x="16" y="60" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="60" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="60" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="88" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="88" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="88" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="116" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="116" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="116" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="34" y="154" width="148" height="20" rx="4" fill="#58321a"/><circle cx="28" cy="166" r="17" fill="var(--sel)" stroke="var(--g)" stroke-width="1.5"/><text x="54" y="169" fill="#fff" font-size="12" font-weight="700" text-anchor="start">祖父の名前</text><rect x="16" y="188" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="188" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="188" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="216" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="216" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="216" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="244" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="244" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="244" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="34" y="282" width="148" height="20" rx="4" fill="#58321a"/><circle cx="28" cy="294" r="17" fill="var(--sel)" stroke="var(--g)" stroke-width="1.5"/><text x="54" y="297" fill="#fff" font-size="12" font-weight="700" text-anchor="start">祖母の名前</text><rect x="16" y="316" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="316" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="316" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="344" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="344" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="344" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="372" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="372" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="372" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M192 16h8v180h-8" fill="none" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round" /><path d="M200 73H234" stroke="var(--mk)" stroke-width="2"/><text x="240" y="78" fill="var(--ink)" font-size="16" font-weight="700" text-anchor="start">1枚目</text><text x="240" y="96" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">親の名前が写る</text><path d="M205 142h8v194h-8" fill="none" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round" /><path d="M213 221H234" stroke="var(--mk)" stroke-width="2"/><text x="240" y="226" fill="var(--ink)" font-size="16" font-weight="700" text-anchor="start">2枚目</text><text x="240" y="244" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">祖父と祖母の</text><text x="240" y="260" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">名前が両方写る</text><path d="M218 226h8v182h-8" fill="none" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M226 367H234" stroke="var(--mk)" stroke-width="2"/><text x="240" y="372" fill="var(--ink)" font-size="16" font-weight="700" text-anchor="start">3枚目</text><text x="240" y="390" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">入りきらない時だけ</text></svg></figure>
+<ul><li><b>1枚目</b>は、いちばん上から。親の名前が写るように撮ります。</li><li><b>2枚目</b>は、祖父と祖母の名前が両方写る所まで動かして撮ります。</li><li><b>3枚目</b>は、祖母の秘伝が2枚目に入りきらない時だけ。いちばん下まで動かして撮ります。</li></ul>
+<p class="tip">同じ所が重なって写っても大丈夫です。何セットでもまとめて選べるので、1セットずつ続けて撮ってください。</p>
+<p>総合力も入れたい時は、伝授モンスターを選ぶ画面で、その親を「1体目」に選んだ所も撮って、いっしょに選びます。無くても登録できます。</p>
+<div class="st"><div><h3>2. スクショを選ぶ</h3><p>「手持ち」の「登録・控え」で、「スクショを選ぶ」を押します<i class="n">1</i>。初めての時は、読み取りの部品（約6MB）を用意するので少し長くかかります。</p><p class="tip">読み取りは、この端末の中だけで行います。画像はどこにも送りません。</p></div><figure><img src="guide/reg.webp" width="660" height="663" alt="登録の画面" loading="lazy" decoding="async"></figure></div>
+<div class="st"><div><h3>3. 読み取った中身を確かめる</h3><ul><li><i class="n">1</i>気になる所があると「確かめる」と出ます。無ければ、そのまま登録できます。</li><li><i class="n">2</i>セットの名前。分かりやすい名前に変えられます。</li><li><i class="n">3</i>総合力。すぐ上のスクショの数字と見比べます。</li><li><i class="n">4</i>読めなかったカードがあると、ここに絵が出ます。</li><li><i class="n">5</i>「★と秘伝を直す」で、抜けた秘伝をタップして足したり、★の数を直したりします。</li></ul></div><figure><img src="guide/rev.webp" width="660" height="1667" alt="読み取り結果の確認画面" loading="lazy" decoding="async"></figure></div>
+<h3>4. 登録する</h3>
+<p>最後に、いちばん下の「登録する」を押します。途中で閉じても、次に開いた時に続きから直せます。</p>
+<dl class="qa"><dt>「写っていませんでした」と出た</dt><dd>「スクショを足す」で、足りない分だけ選び直せます。</dd>
+<dt>「同じ名前のセットが登録済みです」と出た</dt><dd>同じ体の新しい記録なら「登録済みを更新」、違う体なら「別のセットで追加」を選びます。</dd>
+<dt>名前が違って読まれた</dt><dd>名前の欄をタップして、打ち直せます。</dd>
+<dt>スクショを使わずに入れたい</dt><dd>同じ画面の「名前や秘伝を自分で入れる」から登録できます。</dd></dl>
+<a class="go" href="./#reg">登録の画面を開く</a></section>
+
+<section id="hold"><h2>登録した秘伝を使う・探す</h2>
+<div class="st"><div><h3>一覧から探す</h3><ul><li><i class="n">1</i>持っている大会秘伝で絞り込めます。名前で探したり、並び順を変えたりもできます。</li><li><i class="n">2</i>セットをタップすると、中身が開きます。</li></ul></div><figure><img src="guide/list.webp" width="660" height="677" alt="手持ち秘伝の一覧" loading="lazy" decoding="async"></figure></div>
+<div class="st"><div><h3>組み合わせに入れる・直す</h3><ul><li><i class="n">1</i>「①に入れる」で親①の側、「②に入れる」で親②の側に入り、合算に足されます。</li><li><i class="n">2</i>「直す」で、名前、★、秘伝を直せます。種族も入れておくと、組み合わせの枠にそのモンスターも入ります。</li></ul></div><figure><img src="guide/set.webp" width="660" height="1286" alt="セットを開いた画面" loading="lazy" decoding="async"></figure></div>
+<div class="st"><div><h3>ボスモン・ロードの秘伝を探す</h3><ul><li><i class="n">1</i>種類や色をタップします。いくつでも選べます。</li><li><i class="n">2</i>持っているセットが、★の多い順に出ます。</li></ul></div><figure><img src="guide/boss.webp" width="660" height="1185" alt="ボスモン・ロードを探す画面" loading="lazy" decoding="async"></figure></div>
+<a class="go" href="./#list">手持ち秘伝を開く</a></section>
+
+<section id="backup"><h2>控えを取る</h2>
+<div class="warn"><b>登録した秘伝は、使っている端末の、そのブラウザの中だけに残ります。</b><p>別の端末や、別のブラウザには出ません。ブラウザのデータを消すと、いっしょに消えます。iPhoneのSafariでは、長い間開かないと消える事もあります。</p><p>ホーム画面に追加したアイコンから開いた時は、ブラウザとは別に残る事があります。その時は、控えを使って移せます。</p></div>
+<div class="st"><div><ul><li><i class="n">1</i>「文字にしてコピーする」はメモなどに貼り付けて、「ファイルに保存する」はファイルで残します。どちらか片方で大丈夫です。</li><li><i class="n">2</i>戻す時は、残したファイルを選ぶか、文字を貼り付けて読み込みます。機種を変えた時も同じです。</li></ul></div><figure><img src="guide/bk.webp" width="660" height="880" alt="控えを取る・戻す画面" loading="lazy" decoding="async"></figure></div>
+<a class="go" href="./#reg">控えの画面を開く</a></section>
+
+<section id="numbers"><h2>数字の見方</h2>
+<div class="tb"><table><thead><tr><th></th><th>△</th><th>○</th><th>◎</th><th>☆</th><th>冠</th></tr></thead><tbody><tr><th>合算（両親）</th><td>258</td><td>375</td><td>491</td><td>612</td><td>660.5</td></tr><tr><th>片親</th><td>111</td><td>161</td><td>211</td><td>261</td><td>311</td></tr></tbody></table></div>
+<ul><li>数字は、そのマークになる下限です。冠の下限は仮の値です。</li><li>実際のゲームとは、片親で±10、両親で±20くらいずれる事があります。</li><li>相性表は人が調べた値なので、±2ほどのズレがあります。ワーム、ピクシー、ハム、モッチー、ニャーのまわりは、1.5〜3.5低い可能性があります。</li><li>共通秘伝は、Ⅲが1つで12.5、Ⅱが1つで5足されます。</li></ul>
+<p>計算のしかたと、★がいくつ足されるかの表は、「相性表」の「計算」と「判定と★」にあります。</p>
+<a class="go" href="./#home">あつ～るを開く</a></section>
+<p class="ft">画面の絵は見本です。セットの名前や総合力は、説明のために作った物です。</p>
+</main>
+</body></html>
