@@ -72,7 +72,7 @@ main{padding-top:14px}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
 .actb{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--sab));z-index:25;background:var(--bg);border-top:1px solid var(--line);padding-top:8px;padding-bottom:8px}
 .actb>.wrap{display:flex;gap:8px}.actb .mb{flex:1 1 auto;padding:0 8px}.actb .gb{padding:0 12px;font-size:13.5px}
-.pair{width:100%}.pr1{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px}.pr1 span{line-height:1.2;white-space:nowrap;letter-spacing:-.06em}.pr1 small{display:block;font-weight:400;font-size:11.5px;color:var(--sub)}.pr1 i{font-style:normal;color:var(--sub)}
+.pair{width:100%}.pr1{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px}.pr1 span{line-height:1.2;white-space:normal;text-wrap:balance;letter-spacing:-.06em}.pr1 small{display:block;font-weight:400;font-size:11.5px;color:var(--sub)}.pr1 i{font-style:normal;color:var(--sub)}
 .pr1 .v{margin-left:auto;font-size:20px}.pr1 .ti{width:30px;height:30px}.px{flex:none;width:36px;height:40px;font-size:20px;color:var(--sub)}
 .pair p{font-size:12.5px;color:var(--sub);margin-top:4px}.pr2{display:flex;gap:8px;margin-top:8px}.pr2 .mb{flex:1}
 /* 絵 */
@@ -94,7 +94,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .now{display:flex;align-items:center;gap:8px;background:var(--sel);border-radius:12px;padding:6px 6px 6px 10px;margin:6px 0 10px}.now b{flex:1;font-size:15.5px}.now button{min-height:42px;border-radius:10px;background:var(--bg);font-weight:700;font-size:14px;padding:0 14px}
 .rail{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;outline-offset:2px;align-items:flex-start}
 .col{flex:0 0 calc((100% - 12px)/3);scroll-snap-align:start;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
-.ch2{background:var(--panel);padding:6px 7px;font-weight:700;font-size:13px;line-height:1.35;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}.ch2 small{display:block;font-weight:400;font-size:11.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;min-height:1.35em}
+.ch2{background:var(--panel);padding:6px 7px;font-weight:700;font-size:13px;line-height:1.35;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}.ch2 small{display:block;white-space:normal;text-wrap:balance;font-weight:400;font-size:11.5px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;min-height:1.35em}
 .r{display:flex;width:100%;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .r .v{font-weight:700;white-space:nowrap}.r .tn{color:var(--ink)}.r .v.hi{color:var(--g)}
 .r.on{background:var(--sel)}.r.hid{display:none}
@@ -114,8 +114,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .rail.one .r:nth-child(-n+3)::before{color:var(--g);font-weight:800;font-size:16px;top:18px}
 /* 3列 */
 .rail:not(.one) .r{flex-wrap:wrap;padding:5px 5px;gap:0 3px;justify-content:space-between;min-height:54px;align-content:center}
-.rail:not(.one) .r .n{flex:0 0 100%;display:flex;align-items:center;gap:3px;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden}.rail:not(.one) .ic{width:19px;height:19px;border-radius:4px}.rail:not(.one) .nm{letter-spacing:-.05em}
-.rail:not(.one) .r .s{font-size:11px;color:var(--sub);letter-spacing:-.04em;line-height:1.3;flex:1 1 0;overflow:hidden;white-space:nowrap}.rail:not(.one) .r .v{font-size:13px;line-height:1.3}
+.rail:not(.one) .r .n{flex:0 0 100%;display:flex;align-items:center;gap:3px;font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden}.rail:not(.one) .ic{width:19px;height:19px;border-radius:4px}.rail:not(.one) .nm{letter-spacing:-.05em;white-space:normal;text-wrap:balance}
+.rail:not(.one) .r .s{font-size:11px;color:var(--sub);letter-spacing:-.04em;line-height:1.3;flex:1 0 auto;max-width:100%;white-space:normal}.rail:not(.one) .r .v{font-size:13px;line-height:1.3;margin-left:auto}
 /* 結果 */
 .hero{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:18px;padding:14px 16px}.hero .ci{width:58px;height:58px;border-radius:13px}
 .htx{display:flex;flex-direction:column}.htx>span{font-size:13.5px;color:var(--sub);font-weight:700}
@@ -245,7 +245,7 @@ button.hcp{display:inline-flex}
 .rsel{display:flex;width:100%;justify-content:flex-start;gap:10px;min-height:58px;border:1.5px solid var(--g);border-radius:14px;padding:6px 14px 6px 9px}.rsel b{font-size:17px;flex:1}.rsel span{color:var(--g);font-weight:700;font-size:13.5px}
 #rpick .chips{margin-top:10px}
 .rm2{display:flex;gap:10px;margin-top:14px}.rm2>div{flex:1 1 0}.rmh{font-weight:700;font-size:14px;border-bottom:2px solid var(--ink);padding-bottom:5px;line-height:1.35}.rmh small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
-.rr{display:flex;width:100%;justify-content:flex-start;gap:6px;min-height:46px;border-bottom:1px solid var(--line);font-size:13.5px}.rr .ti{width:28px;height:28px;border-radius:6px}.rr .n{flex:1;white-space:nowrap;letter-spacing:-.05em;font-weight:700}.rr.on{background:var(--sel);border-radius:8px}
+.rr{display:flex;width:100%;justify-content:flex-start;gap:6px;min-height:46px;border-bottom:1px solid var(--line);font-size:13.5px}.rr .ti{width:28px;height:28px;border-radius:6px}.rr .n{flex:1;white-space:normal;text-wrap:balance;line-height:1.3;letter-spacing:-.05em;font-weight:700}.rr.on{background:var(--sel);border-radius:8px}
 .v{font-variant-numeric:tabular-nums}.rr .v,.pr1 .v{border-radius:7px;padding:1px 6px;font-weight:700}
 .mxw{overflow:auto;max-height:calc(100svh - 250px);min-height:320px;border:1.5px solid var(--line);border-radius:12px}
 .mx{font-size:12.5px;border-collapse:separate;border-spacing:0}.mx th,.mx td{min-width:42px;height:38px;padding:0 3px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
@@ -268,7 +268,7 @@ button.hcp{display:inline-flex}
 .shb>h3:first-child{margin-top:0}
 .fr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.fl{font-weight:700;font-size:13.5px;flex:0 0 6.4em}.fu{font-size:13px;color:var(--sub)}
 .rdb .fr>.fl{flex:0 0 100%}.rdb .fr>select{flex:1}.rdb .seg{flex:0 0 100%}#ph{margin-bottom:10px}.seg{display:flex;flex-wrap:wrap;gap:5px}.seg button{min-height:42px;min-width:42px;padding:0 10px;border:1.5px solid var(--line);border-radius:10px;font-size:13.5px;font-weight:700}.seg button.on{background:var(--g);border-color:var(--g);color:var(--gt)}
-.fx{display:flex;flex-wrap:wrap;gap:6px}.xc{flex:0 0 calc((100% - 13px)/3);justify-content:flex-start;gap:4px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 6px;font-size:12.5px;font-weight:700}.xc span{white-space:nowrap;letter-spacing:-.07em}.xc.on{background:#fde8e8;border-color:var(--red);color:var(--red);text-decoration:line-through}.xc.clr{flex-basis:100%;justify-content:center}
+.fx{display:flex;flex-wrap:wrap;gap:6px}.xc{flex:0 0 calc((100% - 13px)/3);justify-content:flex-start;gap:4px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 6px;font-size:12.5px;font-weight:700}.xc span{white-space:normal;text-wrap:balance;line-height:1.3;letter-spacing:-.07em}.xc.on{background:#fde8e8;border-color:var(--red);color:var(--red);text-decoration:line-through}.xc.clr{flex-basis:100%;justify-content:center}
 .chk{display:flex;gap:10px;align-items:center;min-height:46px;font-weight:700;font-size:14.5px}
 .own{display:flex;flex-wrap:wrap;gap:0 8px}.own label{flex:0 0 calc((100% - 9px)/2);display:flex;gap:7px;align-items:center;min-height:44px;font-size:14px}.own .ic{width:26px;height:26px;border-radius:6px}
 .f3{display:flex;gap:6px;flex:1 1 14em}.f3>div{flex:1}.f3 label{font-size:12.5px;color:var(--sub)}
@@ -369,7 +369,7 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 .p2x{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:92px;flex:none;padding:4px;border:1.3px solid var(--bd);border-radius:9px;background:#fffaf0}.p2x i{height:15px;border-radius:3px;font:800 10.5px/15px "M PLUS Rounded 1c","Noto Sans JP",sans-serif;text-align:center}
 .hc.lo2{min-height:86px;padding-top:11px;padding-bottom:11px}
 .hcg{position:relative;border:1.5px solid var(--bd);border-radius:18px;background:linear-gradient(118deg,rgba(255,255,255,.42) 38%,transparent 38.3%),linear-gradient(var(--c1),var(--c2));box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.85),0 5px 0 var(--ce),0 8px 10px rgba(60,30,8,.22);margin:0 0 17px;overflow:visible}
-.hcg .hc{display:block;border:0;border-radius:18px;background:none;box-shadow:none;padding:13px 14px 4px;min-height:0}.hcg .hct{flex:none;padding-right:78px}.hcnt{position:absolute;right:14px;top:16px;background:var(--wood3);color:#ffe9bd;border-radius:13px;padding:3px 11px;font-size:13px;font-weight:700}
+.hcg .hc{display:block;border:0;border-radius:18px;background:none;box-shadow:none;padding:13px 14px 4px;min-height:0}.hcg .hc .hct{flex:none;padding-right:78px}.hcnt{position:absolute;right:14px;top:16px;background:var(--wood3);color:#ffe9bd;border-radius:13px;padding:3px 11px;font-size:13px;font-weight:700}
 .p3x{display:flex}.hcg .p3x{justify-content:space-between;margin:11px 2px 7px}.p3x .hic{width:28px;height:28px;margin:0 -4px;border:0;padding:2px;box-sizing:border-box}.hcg .p3x .hic{width:56px;height:56px;margin:0;padding:3px}
 .hcs2{display:flex;align-items:center;justify-content:flex-start;position:relative;width:calc(100% - 24px);margin:6px 12px 14px;min-height:50px;border-radius:25px;border:1.4px solid var(--bd);background:rgba(255,255,255,.93);padding:4px 16px;color:var(--ckt);gap:10px}.hcs2 .p4x{flex:none}.p4x{display:flex;gap:3px;width:93px}.p4x i{flex:none;width:13px;height:13px;border-radius:7px;border:1px solid var(--bd)}.hcs2 .hct{flex:1;padding:0}.hcs2 .hct span{color:#5c421f;font-size:12.5px;font-weight:400;line-height:1.3}.hcs2 .hct b{font:700 15px/1.4 "Noto Sans JP",sans-serif;color:var(--ckt)}.hcs2::after{content:"›";font-size:22px;line-height:1;color:var(--ckt)}
 .hreg{justify-content:flex-start;gap:16px;padding:12px 20px;min-height:84px;border-radius:20px;margin-bottom:17px;text-align:left}.hreg svg{width:44px;height:44px;color:#fff;stroke-width:2.2;flex:none;filter:drop-shadow(0 1px 0 var(--oe))}.hreg .hct b{font-size:24px;color:#3c1a00}.hreg .hct span{color:#3c1a00}
@@ -483,7 +483,7 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 @media(max-width:370px){.subBar .subMode{flex-direction:column;gap:0}}
 .subBar .subReset{color:var(--g);text-decoration:underline;text-underline-offset:3px;padding:0 4px;margin-left:auto}
 .subBar .subHint{flex:1 0 100%;color:var(--ct);background:var(--sel);border-radius:10px;padding:6px 9px;gap:9px;font-weight:400;text-align:left}
-.subHint b{color:var(--g);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.subHint b{color:var(--g);flex:none;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .subOptions{display:flex;gap:8px;margin-top:10px}
 .subOptions .gb{flex:1;padding:0 4px;white-space:normal;text-align:center}
 .subOptions .gb.on{background:var(--sel);border-color:var(--ce);color:var(--ct);box-shadow:0 3px 0 var(--ce)}
@@ -597,6 +597,232 @@ body.example [data-hpick]{display:none}
 [data-facealso]{width:100%;margin-top:8px;min-height:44px;font-size:14px}
 [data-facealso][aria-pressed=true]{background:var(--sel);color:var(--g)}
 #sh_faces .shf button{flex:1}
+/* ===== 見た目の仕上げ（ここから下は見た目だけ。動きと計算には関わらない） =====
+   上の帯と下の並びは「木の板＋金の縁」、中身は「紙の札」。主役は1画面に1つ。 */
+:root{--lat:rgba(176,124,52,.11);--trim:linear-gradient(#fff3cc,#f3c868 40%,#a86a1e);--tray:rgba(34,15,3,.46);--trayin:inset 0 1px 3px rgba(20,8,0,.55);--card:0 1px 0 #fff inset,0 2px 5px rgba(96,58,18,.16);
+ --sheen:radial-gradient(120% 90% at 18% 0,rgba(255,255,255,.62),rgba(255,255,255,0) 62%);--ring:0 0 0 2px #fffaf0,0 0 0 3.2px #a58550}
+body,[data-v=home] body{background:none}
+html{background:linear-gradient(rgba(255,252,240,.6),rgba(255,252,240,0) 320px),linear-gradient(45deg,transparent 48.5%,var(--lat) 48.5%,var(--lat) 51.5%,transparent 51.5%) 0 0/30px 30px,linear-gradient(-45deg,transparent 48.5%,var(--lat) 48.5%,var(--lat) 51.5%,transparent 51.5%) 0 0/30px 30px,var(--page)}
+main h2,.sheet h3{color:#4a2609}
+#vhold h2::before,#vref h2::before,#pres h2::before{content:"";display:inline-block;width:8px;height:8px;margin:0 10px 3px 3px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe9a8,#d38a1c);box-shadow:0 0 0 1.4px #7a4a14}
+
+/* 上の帯：段の切り替えは、木をくりぬいた1本の溝に入れる */
+.top{background:linear-gradient(rgba(255,226,166,.17),rgba(255,226,166,0) 30px),var(--grain),linear-gradient(#8b5629,#5e3414);box-shadow:0 3px 9px rgba(60,30,8,.34)}
+.top::after{height:4px;background:var(--trim)}
+.steps{gap:2px;margin-top:6px;padding:3px;border-radius:14px;background:var(--tray);box-shadow:var(--trayin),0 1px 0 rgba(255,226,166,.22)}
+.steps button{min-height:44px;border:0;border-radius:11px;background:none;box-shadow:none;color:#ffe9bd}
+.steps button.on{border:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 1px 4px rgba(20,8,0,.55)}
+.steps i{background:rgba(255,233,189,.22);color:inherit}
+.top h1 small{box-shadow:inset 0 0 0 1px rgba(255,224,160,.4)}
+.gdc{border-radius:22px;min-height:44px;padding:0 15px}
+
+/* 下の並び：今いる所だけを札にする */
+.vtab{gap:2px;background:linear-gradient(rgba(255,226,166,.14),rgba(255,226,166,0) 22px),var(--grain),linear-gradient(#6f4220,#42240e);padding-left:5px;padding-right:5px}
+.vtab::before{background:var(--trim)}
+.vtab button{border:0;background:none;box-shadow:none;color:#f0d8ad}
+.vtab button.on{border:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 2px 5px rgba(20,8,0,.6)}
+
+/* 枠の帯：子と、親①側・親②側の3体ずつ */
+.strip{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
+.strip.nokid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.sg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;border-radius:14px;background:var(--tray);box-shadow:var(--trayin),0 1px 0 rgba(255,226,166,.22)}
+.subSlot,.subSlot.kid{display:block;padding:0;min-width:0}
+.subSlot.kid{padding:3px 0}
+.subSlot>.slt{display:flex;width:100%;min-height:66px;padding:5px 0 6px;gap:5px;border:0;border-radius:11px;justify-content:flex-start}
+.slt span{font-size:11.5px;letter-spacing:-.02em}.slt .icw{letter-spacing:0}
+.subSlot>.slt .ti{width:36px;height:36px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.6px rgba(48,22,4,.75)}
+.subSlot>.slt .pl{width:36px;height:36px;border-radius:50%;line-height:33px;border:1.5px dashed rgba(255,233,189,.62);color:#ffe9bd}
+.slt.act,.subSlot>.slt.act{background:linear-gradient(#fffaf0,#f2dfb2);box-shadow:0 0 0 2px #f3c868,0 2px 6px rgba(20,8,0,.55)}
+.slt.act>span{color:#4a2609}.subSlot>.slt.act .pl{color:#8a4a06;border-color:#a9824a;background:#fffdf7}
+.nbz{z-index:1;right:-7px;bottom:-3px;border-radius:6px;box-shadow:0 0 0 1px #7a4a14}
+/* サブは、変えた時だけ枠の下に出す（変え方は「サブ」のボタンの中に全部ある） */
+.strip.nosub .subMark{display:none}
+.strip .subMark{display:flex;min-height:44px;margin-top:2px}
+.subMark i{font-style:normal;font-weight:400;font-size:11.5px;color:var(--sub)}
+
+/* 候補の一覧の上：見出し、道具の1段、今選んでいる物 */
+.pickHeading{align-items:center;gap:10px;margin:0 0 9px}
+.pickHeading .phx{flex:1}.pickHeading .handDoor{max-width:48%}.handDoor span{min-width:0}.handDoor small{white-space:nowrap}.edu{overflow-wrap:anywhere}.pickHeading h2{font-size:21px;line-height:1.25}
+.pht .phx p,.pht p{font-size:12.5px;line-height:1.45;margin-top:3px}
+.handDoor{width:auto;min-height:48px;padding:3px 13px 3px 10px;gap:8px;border-radius:14px}
+.handDoor svg{width:24px;height:24px}.handDoor small{font-size:11.5px;color:inherit;opacity:.85}
+.pickDoors .handDoor{padding:3px 6px}
+.pt.tools{flex-wrap:wrap;gap:7px;margin:0 0 9px}
+.pt.tools .tb,.kidHead .tb{flex:1 1 0;min-height:46px;padding:3px 10px;justify-content:center}
+.two{display:flex;flex-direction:column;align-items:center;line-height:1.28;text-align:center}
+.two small{font-size:11px;font-weight:400;color:var(--sub);white-space:nowrap}
+.tb .two b,.tb.has .two b{display:block;background:none;color:var(--ckt);padding:0;border-radius:0;font-size:13.5px;line-height:1.3;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tb.changed{background:linear-gradient(#fff3cd,#ffd977);border-color:#8a5a00;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7),0 3px 0 #c5800d}
+.tools .sg{flex:none}.tools .sg button{min-height:43px;min-width:40px;padding:0 9px;font-size:13px}
+.pickHeading .arr{flex:0 0 94px}
+.ph .sw,#ph .sw{min-height:44px;margin:-3px 0 5px;font-size:13.5px}
+.now{margin:0 0 9px;padding:5px 6px 5px 9px;border-radius:14px;box-shadow:var(--card)}
+.now .ti{width:34px;height:34px;border-radius:50%;box-shadow:var(--ring);margin-left:2px}.now b{padding-left:4px}
+.subBar{margin:0 0 9px;gap:6px 8px}.subBar:empty{display:none}
+.subBar .subReset{min-height:44px}
+.kidHead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.kidHead .lead{flex:1;margin:0;font-size:13.5px}.kidHead #kidSub{flex:none;width:112px}.kidHead #kidSub .tb{width:100%}
+
+/* 紙の札：線は細く、影はやわらかく */
+.rd,.hrw,.so,.acc,.tl,.chip,.col,.mxw,.slot{border-color:#dcc291;box-shadow:var(--card)}
+.chip{border-radius:14px;padding:8px 1px 7px;gap:5px}.chip .ci,.chip .ti{border-radius:50%;box-shadow:var(--ring)}
+.chip.on{box-shadow:0 0 0 1px var(--ce),0 2px 5px rgba(96,58,18,.25)}
+.rail.one .col.act{border-color:#dcc291;border-radius:16px}
+.rail.one .r .ic{box-shadow:var(--ring)}
+.rail.one .r .v{font-size:21px}
+.rsel{border-radius:16px;box-shadow:var(--card)}.rsel .ti{width:42px;height:42px;border-radius:50%;box-shadow:var(--ring);margin-left:2px}
+
+/* ホーム */
+.hc,.hcg,.hero{background:var(--sheen),linear-gradient(var(--c1),var(--c2));border-color:var(--ce);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 4px 0 var(--ce),0 9px 14px rgba(70,36,8,.2)}
+.hc{border-radius:20px}.hcg{border-radius:20px;margin-bottom:15px}
+.hcg .p3x{margin:10px 2px 3px}
+.hcg .hc{background:none;box-shadow:none;border:0;padding:14px 15px 2px}
+.hct b{letter-spacing:.01em}.hct em{border-color:var(--ce);font-weight:700}
+.hc2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+.hc2 .hc{flex-direction:column;align-items:stretch;gap:9px;margin:0;padding:13px 12px 13px;min-height:0;justify-content:flex-start}
+.hc2 .hct{flex:none;text-align:center}.hc2 .hct b{font-size:17.5px}.hc2 .hct span{font-size:12.5px;line-height:1.5;margin-top:3px}
+.hc2 .p2x,.hc2 .p1y{align-self:center;flex:none}.hc2 .p2x{width:112px;height:66px;padding:5px;border-radius:11px;border-color:var(--ce)}.hc2 .p2x i{height:16.5px;line-height:16.5px;font-size:11px}
+.hc2 .p1y{width:112px;height:66px}.hc2 .p1y .pc{top:1px;width:62px;height:62px}
+.hcnt{top:18px;box-shadow:inset 0 0 0 1px rgba(255,224,160,.45)}
+.hreg{width:calc(100% - 24px);margin:9px 12px 8px;min-height:58px;padding:6px 16px;gap:13px;border-radius:16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 4px 0 var(--oe)}
+.hreg svg{width:32px;height:32px;stroke-width:2}.hreg .hct b{font-size:19px}.hreg .hct span{font-size:12px}
+.hcs2{border-color:var(--ce);margin:12px 12px 15px}
+.resume{border-color:#8a5a00}
+
+/* 結果：合算、目盛り、次までを1枚に */
+.hero{display:block;padding:14px 14px 13px;border-radius:20px;margin-bottom:20px}
+.heroTop{display:flex;align-items:center;gap:14px;position:relative}
+.hero .ci{width:70px;height:70px}
+.hv{font-size:46px;line-height:1.1;gap:12px}.hv.no{font-size:19px}
+.heroTop .htx{flex:1}.hr1{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-9px 0 -7px}.hr1>span{font-size:14px;font-weight:700;white-space:nowrap}
+.hero .subMark{display:flex;flex:none;width:auto;min-height:44px;padding:0 2px;gap:0;white-space:nowrap;color:var(--ct);font-size:12.5px;background:none;box-shadow:none}
+.hero .subMark i{color:var(--ct);margin-right:6px}.hero .subMark img{margin-right:7px}.hero .subMark::after{margin-left:6px}
+.hero .subMark img,.subResult .subMark img{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.6px #a58550}
+.hero .meter{margin-top:12px}.hero .mtb{border-color:var(--ce)}.hero .mtb i{background:rgba(255,255,255,.72);border-right-color:rgba(43,108,174,.38);line-height:27px}
+.hero .mtb i.on{background:linear-gradient(var(--o1),var(--o2))}
+.hero .mts{margin-top:1px;justify-content:space-between;color:var(--ct)}.hero .mts b{font-size:15.5px}
+.bst{background:none;padding:0;font-size:12.5px;color:var(--ct)}.bst::before{content:"♛";margin-right:4px;color:#a86a1e;font-size:15px}
+/* 家系図：片側を1枚の札に。親の下に祖父母がつながる */
+.resHead{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px}.resHead h2{flex:1 0 auto;margin:0}.resHead .hsm{font-size:12.5px;color:var(--sub)}
+.t2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:9px;align-items:stretch}
+.tg2{display:block;gap:0;border:1.5px solid #dcc291;border-radius:16px;background:var(--bg);box-shadow:var(--card);overflow:hidden}
+.tgp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;position:relative;border-top:1.5px solid #dcc291;background:#fdf3dc}
+.tg2>.subResult{position:relative}.tg2>.subResult::after{content:"";position:absolute;left:50%;bottom:-6px;width:9px;height:9px;margin-left:-5px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe9a8,#d38a1c);box-shadow:0 0 0 1.4px #7a4a14;z-index:1}
+.subResult{display:block;border:0;border-radius:0;box-shadow:none;background:none}
+.tgp .subResult+.subResult{border-left:1px solid #e6d2a8}
+.subResult>.tl{display:flex;width:100%;padding:9px 8px 5px}.subResult>.tl.tg{padding:11px 2px 5px;min-height:88px}
+.tl .ti{width:42px;height:42px;border-radius:50%;box-shadow:var(--ring)}.tg .ti{width:38px;height:38px}
+.tl.tp{gap:9px}.tn0{font-size:15px}
+.subResult .subMark{display:flex;border-top:0;min-height:44px;gap:4px;border-radius:0;color:var(--sub);background:none;box-shadow:none}
+.subResult .subMark.changed{color:var(--ink);background:#fff0c4}
+.tpp{display:table;margin:-4px auto 0;padding:3px 14px 4px;border-radius:0 0 13px 13px;background:#fdf3dc;border:1.5px solid #dcc291;border-top:0;font-size:14.5px}
+#pres .subBar{justify-content:flex-end;margin:0}
+.excs{border:1.5px solid #dcc291;border-radius:16px;background:var(--bg);box-shadow:var(--card);padding:2px 12px}.exc{display:grid;grid-template-columns:22px minmax(0,1fr) auto}.exc:last-child{border-bottom:0}.exc>div>span>span{display:inline-block;margin-right:10px}
+
+/* 手持ち：道具は2段まで。主役は顔の一覧 */
+.hqr{margin-bottom:8px}.hsb{gap:7px;margin-bottom:12px}
+.hsb .hso{min-height:46px;flex:1 1 auto}.hsd{min-height:46px}
+.hvw button{min-height:43px}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}.hbar .hsr{flex:1;margin:0;justify-content:flex-start;gap:4px}
+.hbar [data-facebulk]{margin:-8px 0 -1px auto;min-height:44px;padding:0 2px;border:0;background:none;box-shadow:none;color:var(--g);font-size:13px;gap:5px}
+.hbar [data-facebulk]::after{content:"›";font-size:17px;line-height:1}
+.hl.gg{gap:17px 8px;padding-top:3px}@media(max-width:699px){.hl.gg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gf{box-shadow:0 0 0 1.4px var(--bd),0 4px 7px rgba(70,36,8,.28)}
+.hrw{border-radius:16px}
+#moveHint{background:rgba(255,250,240,.72);border:1.5px dashed #c9a25e;border-radius:14px;margin:14px 0 0;padding:10px 12px;color:var(--sub);font-size:13px;line-height:1.55;text-align:center}
+#moveHint .gb{display:flex;width:100%;min-height:44px;margin:0;border:0;background:none;box-shadow:none;color:var(--g);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.empty{border-color:#dcc291;box-shadow:var(--card);border-radius:20px}
+
+/* 1セットの詳細：数字を1枚にまとめて、秘伝を早く見せる */
+.dsum{border:1.5px solid #dcc291;border-radius:16px;background:var(--bg);box-shadow:var(--card);padding:11px 12px 9px}
+.ds1{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.ds1 small{display:block;font-size:12px;font-weight:700;color:var(--sub);line-height:1.4}
+.ds1 .hqpw{display:block}.ds1 .hqpw input{font:800 22px/1.2 "M PLUS Rounded 1c","Noto Sans JP",sans-serif;min-height:44px;padding:4px 10px;margin-top:2px}
+.ds1 b{display:block;font:800 26px/46px "M PLUS Rounded 1c","Noto Sans JP",sans-serif;color:#a3430a}
+.ds2{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;padding-top:7px;border-top:1px solid #ead9b3;font-size:13px;color:var(--sub)}.ds2 b{color:var(--ink);font-size:14.5px;margin:0 3px}.ds2 i{font-style:normal}
+.dtool{display:flex;gap:8px;margin:10px 0 4px;align-items:stretch}.dtool .sg{flex:1;margin:0}.dtool .sg button{padding:0 4px;font-size:13px;min-height:44px}
+#hsd .dtool .trioOpen{width:auto;flex:none;margin:0 0 3px;padding:2px 11px 2px 9px;gap:7px;font-size:12.5px;line-height:1.3;text-align:left}
+#hsd .trioOpen span{display:block}
+.hmx{border-top:0;padding:10px 0 6px}.hmx .unitLine{margin:1px 0 3px;padding-left:66px;font-size:13px}
+.hmb .gf{box-shadow:0 0 0 1.4px var(--bd),0 3px 5px rgba(50,25,5,.35)}
+.hmb>div{border:0;background:linear-gradient(rgba(255,226,166,.2),rgba(255,226,166,0) 60%),linear-gradient(#85512a,#5f3616);box-shadow:0 2px 4px rgba(60,30,8,.28)}
+.kcs{margin-top:4px}.kc{border-radius:10px;box-shadow:0 1px 2px rgba(96,58,18,.16)}
+
+/* 登録と引き継ぎ：札2枚に分ける */
+.rcard{border:1.5px solid #dcc291;border-radius:20px;background:var(--bg);box-shadow:var(--card);padding:16px 14px 15px}
+.rcard h2{margin:0 0 10px}#hreg .rcard h2,#transfer.rcard h2{margin:0 0 10px}
+.rcard .bigb{min-height:64px}.rcard .lead{margin:10px 0 0;font-size:13.5px;line-height:1.6}
+.rcard .shotGuide{margin-top:15px;padding-top:13px;border-top:1px dashed #d9bf8b}
+.rcard .shotGuide img{border:0;margin:0 auto;border-radius:0;max-width:300px}
+.rcard .gdl.sm{min-height:44px;margin:4px 0 0;border:0;background:none;box-shadow:none;color:var(--g)}
+#hreg>.gb.hand{width:100%;min-height:50px;margin:12px 0 22px;border-radius:16px}
+#transfer.rcard{margin-top:0}#transfer .rd{margin-top:12px;padding:12px 12px 13px;border-radius:14px;box-shadow:none;background:#fdf3dc}
+#transfer .rd h3{margin:0 0 9px}
+
+#hreg #moveHint{margin:-8px 0 20px}
+
+/* 早引き相性表 */
+#rline .ct,.zt,.cmt{border:1.5px solid #dcc291;border-radius:14px;border-collapse:separate;border-spacing:0;overflow:hidden;box-shadow:var(--card)}#rline .ct tr:last-child>*,.zt tr:last-child>td,.cmt tr:last-child>*{border-bottom:0}.zt th:first-child,.zt td:first-child{padding-left:12px}
+.rm2>div{border-color:#dcc291;border-radius:16px;box-shadow:var(--card)}
+.rr .ti{border-radius:50%;box-shadow:0 0 0 1.4px #a58550}
+.how3{display:grid;gap:10px;margin:0 0 6px;padding:0;list-style:none}
+.how3 li{border:1.5px solid #dcc291;border-radius:16px;background:var(--bg);box-shadow:var(--card);padding:11px 13px 12px;font-size:13.5px;line-height:1.7}
+.how3 b{display:block;font-size:15.5px;margin-bottom:2px}.how3 em{display:block;font-style:normal;font-weight:700;margin:4px 0;padding:7px 10px;border-radius:10px;background:var(--sel);line-height:1.6}
+[data-rs=how] .gdl{margin-bottom:12px}
+
+/* 下から出る窓と、種類を選ぶ画面の頭をそろえる */
+.shh{background:var(--sheen),linear-gradient(var(--c1),var(--c2))}
+.shx{border-radius:14px;min-height:44px}
+.speciesHead{background:var(--sheen),linear-gradient(var(--c1),var(--c2));border-bottom:1.5px solid var(--ce);color:var(--ct);padding-top:calc(8px + var(--sat));padding-bottom:8px}
+.speciesHead b{font:400 18px/1.3 "RocknRoll One","M PLUS Rounded 1c","Noto Sans JP",sans-serif}
+#speciesGrid{gap:6px;align-content:start}#speciesGrid button{border-radius:12px;box-shadow:inset 0 0 0 1px #dcc291}
+.subTabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 4px}
+.subTabs button{display:block;min-height:56px;padding:5px 0 4px;white-space:nowrap;border:1.5px solid #dcc291;border-radius:11px;background:var(--bg);font-size:12px;font-weight:700;line-height:1.2;color:var(--sub);text-align:center;letter-spacing:-.03em}
+.subTabs small{display:block;font-size:12.5px;color:var(--ink);line-height:22px;height:22px}.subTabs small img{width:22px;height:22px;border-radius:50%;margin:auto}
+.subTabs button.on{border-color:var(--ce);background:var(--sel);color:var(--ct);box-shadow:0 0 0 1px var(--ce)}
+.subLab{font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 6px}
+#subOptions h3{margin:14px 0 8px}
+
+@media(max-width:379px){
+ .strip{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:4px}
+ .subSlot>.slt{min-height:60px}.subSlot>.slt .ti,.subSlot>.slt .pl{width:31px;height:31px}.subSlot>.slt .pl{line-height:28px}
+ .pt.tools{gap:5px}.pt.tools .tb{padding:3px 5px}.tools .sg button{padding:0 7px;font-size:12.5px}
+ .handDoor{padding:3px 9px 3px 7px;gap:5px;font-size:13px}.pickHeading h2{font-size:19px}
+ .hc2{gap:9px}.hc2 .hc{padding-left:8px;padding-right:8px}.hc2 .hct b{font-size:16px}.hc2 .hct span{font-size:12px}
+ .hv{font-size:40px}.hero .ci{width:58px;height:58px}.heroTop{gap:10px}
+ .hreg .hct b{font-size:18px}
+ .hc .hct em{font-size:12.5px;padding:4px 5px;white-space:nowrap}
+ .hcs2{padding:4px 11px}.hcs2 .p4x{width:auto}.p4x i{width:9px;height:9px}.hcs2 .hct b{font-size:13.5px;white-space:nowrap;letter-spacing:-.03em}.hcs2 .hct span{font-size:12px;white-space:nowrap}
+ .hero .subMark span{display:none}
+ .tl .ti{width:34px;height:34px}.tg .ti{width:32px;height:32px}.tl.tp{gap:7px}.subResult>.tl{padding-left:6px;padding-right:3px}
+ .subResult>.tl.tg{padding-inline:1px}
+ .dtool .sg button{font-size:12px}.ds1 b{font-size:22px}
+ .hmx .unitLine{padding-left:58px}
+}
+@media(max-width:350px){
+ .steps button{padding:0 2px}.steps i{width:16px;height:16px;line-height:16px;font-size:11px}
+ .rsel{gap:6px;padding-right:9px}.rsel b{font-size:16px}.rsel span{font-size:13px}
+ .tools .sg button{padding:0 5px}
+ .subTabs{gap:3px}.subTabs button{font-size:11px}
+ .tb .two b,.tb.has .two b{font-size:12.5px}.two small{font-size:10.5px}
+ .hero .subMark{font-size:12px}.hr1>span{font-size:13px}
+}
+
+/* 長い名前でも、編集欄の★・枚数と絞り込みの目印を隠さない */
+.hfl .p4x,.ach>small,.ach>i,[data-review-alert] button span:last-child{flex:none}
+.hfl .p4x{width:auto}
+#hed .ach b{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-facegroup] summary{min-height:44px;padding-block:12px}
+@media(max-width:379px){
+ .hfl{font-size:14px;gap:7px;padding-inline:5px}.hfl .p4x i{width:10px;height:10px}
+ .gt .gv{padding-inline:4px;font-size:13px}
+ #hed .ach{padding-inline:8px;gap:6px}
+ #hsd .dtool .trioOpen{padding-inline:6px;gap:4px}
+}
+@media(max-width:350px){
+ .gt .gv{font-size:12px;padding-inline:3px}
+ .dtool .sg button{padding-inline:2px}
+ #hsd .dtool .trioOpen svg{width:17px}
+}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -608,7 +834,7 @@ body.example [data-hpick]{display:none}
 <main class="pad" id="vhome" hidden><div class="wrap" id="home"></div></main>
 
 <main class="pad" id="vplan" hidden><div class="wrap">
- <section id="pkid" hidden><p class="lead">育てたい子をタップすると、相性のいい親と祖父母が並びます。</p><div id="kidSub"></div><div class="chips" id="lc"></div></section>
+ <section id="pkid" hidden><div class="kidHead"><p class="lead">育てたい子をタップすると、相性のいい親と祖父母が並びます。</p><div id="kidSub"></div></div><div id="kidNote"></div><div class="chips" id="lc"></div></section>
  <section id="pick" hidden>
   <div id="ph"></div>
   <div class="rail" id="rail" tabindex="0" aria-label="候補の一覧">
@@ -637,8 +863,7 @@ body.example [data-hpick]{display:none}
  <section id="hvl">
   <div class="hqr"><input id="hq" type="search" placeholder="名前で探す" aria-label="手持ちを名前で探す"><button class="tb" id="hfb" data-sheet="hflt">絞り込み</button></div>
   <div class="hsb" id="hsbar"><button class="tb hso" id="hsob" data-sheet="hsort" aria-label="並び替えを選ぶ"></button><button class="tb hsd" id="hsdb" data-hsd="1" aria-label="並びの向きを変える"></button><div class="sg hvw" id="hvwg" role="group" aria-label="見方"><button data-hgv="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7" cy="7" r="3.4"/><circle cx="17" cy="7" r="3.4"/><circle cx="7" cy="17" r="3.4"/><circle cx="17" cy="17" r="3.4"/></svg><span>顔</span></button><button data-hgv="l"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg><span>行</span></button></div></div>
-  <button class="gb wide" data-facebulk hidden>種類をまとめて設定</button>
-  <div class="hsr" id="hcnt" hidden></div>
+  <div class="hbar"><div class="hsr" id="hcnt" hidden></div><button class="gb" data-facebulk hidden>種類をまとめて設定</button></div>
   <div class="hl" id="hl"></div>
  </section>
  <section id="hvb" hidden>
@@ -656,25 +881,24 @@ body.example [data-hpick]{display:none}
  <section id="hvr" hidden>
   <div id="hrev" hidden></div>
   <div id="hreg">
+   <section class="rcard">
    <h2>スクショから登録</h2>
-   <p class="lead">ゲームのスクショを選ぶと、名前・★・秘伝を読み取ります。登録の前に確認画面が出ます。</p>
    <label class="bigb">スクショを選ぶ<input type="file" id="hshot" accept="image/*" multiple></label>
+   <p class="lead">名前・★・秘伝を読み取ります。何セットでもまとめて選べて、登録の前に確認できます。</p>
    <a class="shotGuide" data-guide href="guide.html#shot">
-    <span class="note">親から祖母まで、少しずつ重ねて撮ります。<br>何セットでもまとめて選べます。</span>
     <img src="guide/shots.png" width="616" height="418" loading="lazy" alt="① 秘伝一覧は必須。親から祖母までの名前、アイコン、秘伝と★を2〜3枚で撮影。② 総合力を入れる時は親を伝授の1体目に選んだ画面も1枚。">
-    <span class="note">総合力も入れる時は、親を「1体目」に。</span>
     <span class="gdl sm">撮り方を絵で見る</span>
    </a>
-   <h2>手で登録</h2>
-   <button class="gb" data-hadd="1">名前や秘伝を自分で入れる</button>
+   </section>
+   <button class="gb hand" data-hadd="1">スクショなしで、手で登録する</button>
   </div>
-  <section id="transfer" aria-labelledby="transferTitle">
+  <section id="transfer" class="rcard" aria-labelledby="transferTitle">
    <h2 id="transferTitle">データ引き継ぎ</h2>
-   <p class="lead">手持ち秘伝を別の端末やホーム画面版に移せます。スクショの絵と登録途中の下書きは移りません。</p>
    <div class="sg wide" role="group" aria-label="データ引き継ぎの操作">
     <button data-tmode="export" class="on" aria-pressed="true">バックアップ</button>
     <button data-tmode="import" aria-pressed="false">復元</button>
    </div>
+   <p class="lead">別の端末やホーム画面版に移せます。スクショの絵と、登録途中の下書きは移りません。</p>
    <div id="bk1">
     <p class="note" id="hbk"></p>
     <section class="rd"><h3>ファイルで保存</h3>
@@ -732,12 +956,12 @@ body.example [data-hpick]{display:none}
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
   <a class="gdl" data-guide href="guide.html#mechanism">相性の仕組みを図で見る</a>
-  <p><b>片親</b>はメイン同士とサブ同士で別々に計算し、最後に足します。</p>
-  <p>子×親 ＋ MIN(子×祖父, 親×祖父) ＋ MIN(子×祖母, 親×祖母)</p>
-  <p>表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</p>
-  <p><b>親①×親②</b>は、親①から親②へのメインとサブの合計です。</p>
-  <p><b>両親</b>は、片親①と片親②のノーブル抜きの合計に、親①×親②、6体分の★で計算したノーブル、両親の補正を足します。</p>
-  <p><b>判定</b>：片親 ○161〜 ◎211〜 ☆261〜 王冠311〜／両親 ○375〜 ◎491〜 ☆612〜 王冠660.5〜／親①×親② ○55〜 ◎71〜 ☆87〜。王冠の下限は仮。</p>
+  <ol class="how3">
+   <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
+   <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
+   <li><b>両親</b><em>片親① ＋ 片親② ＋ 親①×親② ＋ ノーブル ＋ 補正</em>片親①と②はノーブル抜きの合計を使い、ノーブルは6体分の★で計算します。</li>
+   <li><b>判定</b>片親：○161〜 ◎211〜 ☆261〜 王冠311〜<br>両親：○375〜 ◎491〜 ☆612〜 王冠660.5〜<br>親①×親②：○55〜 ◎71〜 ☆87〜<br>王冠の下限は仮です。</li>
+  </ol>
   <h2>ザンの相性値（推定範囲）</h2>
   <div class="scroll"><table class="zt"><thead><tr><th>ザン ×</th><th>誤差なし</th><th>誤差±4</th></tr></thead><tbody id="zan"></tbody></table></div>
   <p class="note">ザンを子にした観測（片親27件・両親2件）からの範囲。表のザンの仮数値は使わないため、ザンは候補に出しません。</p>
@@ -1157,12 +1381,14 @@ const suggestKidSub=()=>subSetting('c')===RARE&&SK.some(k=>subSetting(k)!==RARE)
 function subMark(k,main,detail=false){
  const mode=subSetting(k),same=mode==='same'&&!main,n=same?'同じ':subOf(k,main);
  const t=`${NMK[k]}のサブ　${same?'メインと同じ':subName(n)}を変更`;
- return `<button class="subMark${n===RARE?'':' changed'}" data-subkey="${k}" aria-label="${esc(t)}" title="${esc(t)}" aria-haspopup="dialog">${same?'同じ':n===RARE?(detail?'サブ レア':'レア'):ico(n,'pi')}</button>`
+ return `<button class="subMark${n===RARE?'':' changed'}" data-subkey="${k}" aria-label="${esc(t)}" title="${esc(t)}" aria-haspopup="dialog">${detail?'<i>サブ</i>':''}${same?'同じ':n===RARE?'レア':ico(n,'pi')+(detail==='name'?`<span>${esc(n)}</span>`:'')}</button>`
 }
-function subBar(key){
- const mode=key&&subSetting(key);
+// 1つでもレア以外にしている時だけ、枠のサブと「戻す」を出す
+const subShown=()=>['c',...SK].some(k=>subSetting(k)!==RARE);
+const subBtn=key=>{const mode=subSetting(key);return `<button class="tb${mode===RARE?'':' changed'}" data-subkey="${key}" aria-haspopup="dialog"><span class="two"><small>${key==='c'?'子':'候補'}のサブ</small><b>${esc(subName(mode))}</b></span></button>`};
+function subBar(){
+ if(!subShown())return '';
  return `<div class="subBar">
-  ${key?`<button class="subMode${mode===RARE?'':' changed'}" data-subkey="${key}" aria-haspopup="dialog"><span>${key==='c'?'子':'候補'}のサブ</span><strong>${esc(subName(mode))}</strong></button>`:''}
   ${subIsSet()?'<button class="subReset" data-subreset>サブを全部レアに戻す</button>':''}
   ${suggestKidSub()?'<button class="subHint" data-subkey="c" aria-haspopup="dialog">子のサブがレアの間は、子とのサブの相性が32になります。<b>子のサブを選ぶ</b></button>':''}
  </div>`
@@ -1171,10 +1397,12 @@ let subKey='';
 function openSub(k){
  subKey=k;
  const mode=k==='mode',kid=k==='c',val=mode?S.subMode:kid?subSetting(k):S.sub[k];
- const choice=(v,label)=>`<button class="gb${val===v?' on':''}" data-subval="${esc(v||'')}" aria-pressed="${val===v}">${label}</button>`;
+ const choice=(v,label)=>`<button class="gb${val===v?' on':''}" data-subval="${esc(v||'')}" aria-pressed="${val===v}"><span>${label}</span></button>`;
  $('subTitle').textContent=mode?'親・祖父母の候補のサブ':NMK[k]+'のサブ';
  const hint=mode?'枠でサブを決めていない親・祖父母に使います。':kid?'逆引きの子の順位と、組み合わせで共通です。':'この枠のサブを決めると、候補の設定を変えても残ります。';
- $('subOptions').innerHTML=`<p class="note">${hint}</p>
+ const tab=q=>{const v=subSetting(q);return `<button data-subkey="${q}" class="${q===k?'on':''}" aria-pressed="${q===k}" aria-label="${NMK[q]}のサブ　${esc(subName(v))}">${q==='c'?'子':SHORT[q]}<small>${v===RARE?'レア':v==='same'?'同じ':ico(v,'pi')}</small></button>`};
+ $('subOptions').innerHTML=`<p class="subLab">枠ごとに決める</p><div class="subTabs" role="group" aria-label="サブを決める枠">${['c',...SK].map(tab).join('')}</div>
+  <p class="note">${hint}</p>
   <div class="subOptions">${choice(RARE,'レア')}${mode||kid?choice('same','メインと同じ'):choice(undefined,`候補に合わせる<br>（${esc(subName(S.subMode))}）`)}</div>
   <h3>1つ選ぶ</h3><div class="chips">${M.filter(n=>n!==RARE).map(n=>`<button class="chip${n===val?' on':''}" data-subval="${esc(n)}" aria-pressed="${n===val}">${ico(n,'ti')}<span>${esc(n)}</span></button>`).join('')}</div>`;
  SHT='sub';S.ed='';syncSheet();$('subOptions').scrollTop=0;
@@ -1190,33 +1418,34 @@ function chooseSub(value){
 // 枠の帯（組み合わせの2・逆引きの1で使う）
 function strip(o){const show=S.view==='plan'&&(S.rev?S.step===1:S.step===2);$('plan').hidden=!show;if(!show){$('plan').innerHTML='';return}
  const tile=k=>{const has=o.SH(k),n=has?o.n(k):'',on=!S.cols&&S.act===k;return`<div class="subSlot"><button class="slt${has?'':' emp'}${on?' act':''}" data-act="${k}" aria-label="${NMK[k]} ${has?esc(n):'未選択'}"${on?' aria-current="true"':''}><span>${SHORT[k]}</span>${has?`<span class="icw">${ico(n,'ti')}${o.star(k)}</span>`:'<b class="pl">＋</b>'}</button>${subMark(k,n)}</div>`};
- $('plan').innerHTML=`<div class="strip">${o.c?`<div class="subSlot kid"><button class="slt" data-step="1" aria-label="育てる子 ${esc(o.c)} を変える"><span>子</span>${ico(o.c,'ti')}</button>${subMark('c',o.c)}</div>`:''}<div class="sg3">${['p1','g1','g2'].map(tile).join('')}</div><div class="sg3">${['p2','g3','g4'].map(tile).join('')}</div></div>`}
+ $('plan').innerHTML=`<div class="strip${o.c?'':' nokid'}${subShown()?'':' nosub'}">${o.c?`<div class="subSlot kid"><button class="slt" data-step="1" aria-label="育てる子 ${esc(o.c)} を変える"><span>子</span>${ico(o.c,'ti')}</button>${subMark('c',o.c)}</div>`:''}<div class="sg3">${['p1','g1','g2'].map(tile).join('')}</div><div class="sg3">${['p2','g3','g4'].map(tile).join('')}</div></div>`}
 
 function handDoor(k){
  const u=hby(S.unit[k]),side=k==='a'?'親①側':'親②側';
  return `<button class="mb k-hold handDoor" data-hpick="${k}">${svg('hold')}<span>${u?'手持ちを変更':'手持ちから選ぶ'}<small>${side}・${u?esc(u.n):'3体分'}</small></span></button>`
 }
-function pickHeading(rank,sel){
- if(rank)return '<h2>子の順位</h2>';
+function pickHeading(rank,sel,sub){
+ const note=`<p>${sub}</p>`;
+ if(rank)return `<div class="pickHeading"><div class="phx"><h2>子の順位</h2>${note}</div></div>`;
  const title=S.cols?'候補を並べて見る':`<span>${NMK[S.act]}</span><span>${sel?'を入れ替える':'を選ぶ'}</span>`;
  const label=`<h2>${title}</h2>`;
- if(demo)return label;
- if(S.cols)return label+`<div class="pickDoors">${handDoor('a')}${handDoor('b')}</div>`;
+ if(demo)return label+note;
+ if(S.cols)return `<div class="pickHeading"><div class="phx">${label}${note}</div><div class="arr"><button data-mv="-1" aria-label="左へ">←</button><button data-mv="1" aria-label="右へ">→</button></div></div><div class="pickDoors">${handDoor('a')}${handDoor('b')}</div>`;
  const k=hSide('a').includes(S.act)?'a':'b';
- return `<div class="pickHeading">${label}${handDoor(k)}</div>`
+ return `<div class="pickHeading"><div class="phx">${label}${note}</div>${handDoor(k)}</div>`
 }
 
 function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=>!SH(k));LASTO=o;
  head(o);strip(o);
  const P=S.view==='plan',kidPage=P&&!S.rev&&S.step===1,resPage=P&&!S.rev&&S.step===3,pickPage=P&&!kidPage&&!resPage,rank=P&&S.rev&&S.step!==1;
  $('pkid').hidden=!kidPage;$('pres').hidden=!resPage;$('pick').hidden=!pickPage;
- $('kidSub').innerHTML=kidPage?subBar('c'):'';
+ $('kidSub').innerHTML=kidPage?subBtn('c'):'';$('kidNote').innerHTML=kidPage?subBar():'';
  // 候補の見出し
  if(pickPage){const g=act[0]==='g',sel=!rank&&SH(act),n=fltN();
-  const sub=(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'子ごとの、いちばん高い合算です。')+'子をタップすると組み合わせに進みます。':!c?'数字は、その候補と子の相性のうち、いちばん高い値です。':S.cols?'横にすべらせて見比べます。':o.ALL?'数字は、入れ替えた時の合算です。':any?'数字は、入れると増える相性です。':'数字は、子との相性です。');
-  $('ph').innerHTML=`<div class="pht">${pickHeading(rank,sel)}<p>${sub}</p></div>
-  ${subBar(S.rev?'c':'mode')}
-  ${rank?'':`<div class="pt"><div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div><button class="tb${n?' has':''}" data-sheet="flt">並び・絞り込み${n?` <b>${n}</b>`:''}</button>${S.cols?'<div class="arr"><button data-mv="-1" aria-label="左へ">←</button><button data-mv="1" aria-label="右へ">→</button></div>':''}</div>`}
+  const sub=(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'子ごとの、いちばん高い合算です。')+'子をタップすると組み合わせに進みます。':!c?'数字は、いちばん相性のいい子との値です。':S.cols?'横にすべらせて見比べます。':o.ALL?'数字は、入れ替えた時の合算です。':any?'数字は、入れると増える相性です。':'数字は、子との相性です。');
+  $('ph').innerHTML=`<div class="pht">${pickHeading(rank,sel,sub)}</div>
+  ${rank?`<div class="pt tools">${subBtn('c')}</div>`:`<div class="pt tools"><button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>並び・絞り込み</small><b>${S.srt==='kid'?'相性順':'合計順'}${n?`・${n}件`:''}</b></span></button>${subBtn(S.rev?'c':'mode')}<div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div></div>`}
+  ${subBar()}
   ${!rank&&(g||S.cols)?`<button class="sw${S.diff?'':' on'}" data-same="1" role="switch" aria-checked="${!S.diff}"><span>祖父と祖母を同じ血統にする</span><i></i></button>`:''}
   ${!S.cols&&sel?`<div class="now">${ico(o.n(act),'ti')}<b>${esc(o.n(act))}</b>${c?`<button data-ed="${act}">内訳</button>`:''}<button data-rm0="${act}">外す</button></div>`:''}`}
  $('rail').classList.toggle('one',!S.cols||rank);$('kc').hidden=!rank;
@@ -1241,30 +1470,30 @@ function result(o){const {c,SH}=o;
  const tile=k=>`<div class="subResult">${mainTile(k)}${subMark(k,SH(k)?o.n(k):'',true)}</div>`;
  const seg=[[200,258,'×'],[258,375,'△'],[375,491,'○'],[491,612,'◎'],[612,660.5,'☆'],[660.5,700,'冠']],pos=Math.max(0,Math.min(100,(o.tot-200)/5)),cur=j2(o.tot);
  const nk=SK.filter(k=>!SH(k));
- $('res').innerHTML=`<div class="hero"><div class="subHero">${ico(c,'ci')}${subMark('c',c,true)}</div><div class="htx"><span>${esc(c)}の合算</span>${o.ALL?`<b class="hv">${f(o.tot)}${mk(j2(o.tot),1)}</b>`:'<b class="hv no">まだ決まっていません</b>'}</div></div>
- ${o.ALL?`<div class="meter" role="img" aria-label="判定 ${cur}、${nxt(o.tot)}"><div class="mtb">${seg.map(([a,b,m])=>`<i class="${(m==='冠'?'王冠':m)===cur?'on':''}" style="flex:${b-a}">${m}</i>`).join('')}</div><div class="mtp"><span style="left:${pos.toFixed(1)}%"></span></div></div><p class="mts"><b>${nxt(o.tot)}</b>${o.best?'<span class="bst">この子でいちばん高い組み合わせ</span>':''}</p>`
- :`<p class="lead">空いている枠があと${nk.length}つあります。</p><div class="row2"><button class="mb g" data-act="${nk[0]}">${NMK[nk[0]]}を選ぶ</button><button class="mb gold" data-opt="1">残りを最適化</button></div>`}
- ${subIsSet()?subBar(''):''}
- <h2>家系図<small>枠をタップすると内訳が開きます</small></h2>
+ $('res').innerHTML=`<div class="hero"><div class="heroTop">${ico(c,'ci')}<div class="htx"><div class="hr1"><span>${esc(c)}</span>${subMark('c',c,subSetting('c')===RARE?true:'name')}</div>${o.ALL?`<b class="hv">${f(o.tot)}${mk(j2(o.tot),1)}</b>`:'<b class="hv no">まだ決まっていません</b>'}</div></div>
+ ${o.ALL?`<div class="meter" role="img" aria-label="判定 ${cur}、${nxt(o.tot)}"><div class="mtb">${seg.map(([a,b,m])=>`<i class="${(m==='冠'?'王冠':m)===cur?'on':''}" style="flex:${b-a}">${m}</i>`).join('')}</div><div class="mtp"><span style="left:${pos.toFixed(1)}%"></span></div></div><p class="mts"><b>${nxt(o.tot)}</b>${o.best?'<span class="bst">この子でいちばん高い組み合わせ</span>':''}</p></div>`
+ :`</div><p class="lead">空いている枠があと${nk.length}つあります。</p><div class="row2"><button class="mb g" data-act="${nk[0]}">${NMK[nk[0]]}を選ぶ</button><button class="mb gold" data-opt="1">残りを最適化</button></div>`}
+ <div class="resHead"><h2>家系図</h2><span class="hsm">タップで内訳</span></div>
  <div class="t2"><div class="tg2">${tile('p1')}<div class="tgp">${tile('g1')}${tile('g2')}</div></div><div class="tg2">${tile('p2')}<div class="tgp">${tile('g3')}${tile('g4')}</div></div></div>${o.pp?`<p class="tpp">${o.pp}</p>`:''}
+ ${subBar()}
  <h2>秘伝と★${EXT?`<small>合わせて ${EXT}</small>`:''}</h2>
- ${['a','b'].map(k=>{const u=hby(S.unit[k]),x3=num(k+'3'),x2=num(k+'2'),st=num(k+'n');return`<div class="exc"><b class="cn">${k==='a'?'①':'②'}</b><div><b>${u?`手持ち「${esc(u.n)}」`:'手持ちは未選択'}</b><span>秘伝（${S.countMode[k]==='auto'?'大会別':'個数入力'}）Ⅲ${x3}・Ⅱ${x2} <b>＋${f(x3*12.5+x2*5)}</b>　★${st} <b>＋${f(nv(st))}</b></span></div>${u?`<button class="gb" data-hput="${k}" data-id="${esc(u.id)}">外す</button>`:`<button class="gb" data-hpick="${k}">選ぶ</button>`}</div>`}).join('')}
+ <div class="excs">${['a','b'].map(k=>{const u=hby(S.unit[k]),x3=num(k+'3'),x2=num(k+'2'),st=num(k+'n');return`<div class="exc"><b class="cn">${k==='a'?'①':'②'}</b><div><b>${u?`手持ち「${esc(u.n)}」`:'手持ちは未選択'}</b><span><span>秘伝（${S.countMode[k]==='auto'?'大会別':'個数入力'}）Ⅲ${x3}・Ⅱ${x2} <b>＋${f(x3*12.5+x2*5)}</b></span><span>★${st} <b>＋${f(nv(st))}</b></span></span></div>${u?`<button class="gb" data-hput="${k}" data-id="${esc(u.id)}">外す</button>`:`<button class="gb" data-hpick="${k}">選ぶ</button>`}</div>`}).join('')}</div>
  <button class="gb wide" data-sheet="ex">秘伝と★の数を自分で入れる</button>`}
 
 // ホーム：やりたい事から選ぶ。札の色は用途の色（skin.css の k-…）
-const PCAM='<svg '+SV+' aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>';
+const PCAM='<svg '+SV+' aria-hidden="true"><path d="M12.5 20H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 4h12a2.5 2.5 0 0 1 2.5 2.5v6"/><circle cx="8.7" cy="9" r="1.5"/><path d="M4 16.5l4.2-3.8 3.3 2.9 3.2-3.4 2.3 2"/><path d="M18 15.8v6M15 18.8h6"/></svg>';
 function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A=c||'ウンディーネ';
  const cont=!S.rev&&c&&any?(o.ALL?`続き　${esc(c)} ${f(o.tot)} ${j2(o.tot)}`:`続き　${esc(c)} 選びかけ`):'';
  const tx=(t,d,x)=>`<span class="hct"><b>${t}</b><span>${d}</span>${x?`<em>${x}</em>`:''}</span>`;
  const F=HL.filter(u=>u.ic[0]||u.sp[0]).slice(0,5);
- const hold=`<div class="hcg k-hold"><button class="hc" data-go="list">${tx('手持ち秘伝',N?'探す・並べる・直す':'登録すると、ここで探せます')}${N?`<span class="hcnt">${N}セット</span>`:''}${F.length>2?`<span class="p3x">${F.map(u=>mico(u,0)).join('')}</span>`:''}</button>
- <button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>${N?`この${N}セットの中から`:'登録した秘伝の中から'}</span></span></button></div>`;
  const reg=`<button class="bigb hreg" data-go="reg">${PCAM}${tx('スクショで登録',N?'画像を選ぶだけ。引き継ぎもここ':'まずはここから。画像を選ぶだけ')}</button>`;
+ const hold=`<div class="hcg k-hold"><button class="hc" data-go="list">${tx('手持ち秘伝',N?'探す・並べる・直す':'登録すると、ここで探せます')}${N?`<span class="hcnt">${N}セット</span>`:''}${F.length>2?`<span class="p3x">${F.map(u=>mico(u,0)).join('')}</span>`:''}</button>
+ ${!RV?reg:''}
+ <button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>${N?`この${N}セットの中から`:'登録した秘伝の中から'}</span></span></button></div>`;
  $('home').innerHTML=`${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>${RV.items.length}セット。タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
  <button class="hc k-plan" data-tab="plan"><span class="p1x">${ico(A,'pc a')}${ico('ケンタウロス','pc b')}${ico('ニャー','pc c')}</span>${tx('組み合わせを探す','育てる子の、親と祖父母を選ぶ',cont)}</button>
- ${!RV?reg:''}
- <button class="hc lo2 k-ref" data-tab="ref"><span class="p2x">${[37,24,39,31,28,40,22,35,33,18,36,29].map(v=>`<i class="${heat(v).trim()}">${v}</i>`).join('')}</span>${tx('早引き相性表','一覧をながめて、相性のいい2体をタップで選べる')}</button>
- <button class="hc lo2 k-rev" data-tab="rev"><span class="p1y">${ico('ケンタウロス','pc')}${ico('ニャー','pc')}</span>${tx('親から逆引き','使いたい親が先に決まっている時に')}</button>
+ <div class="hc2"><button class="hc k-ref" data-tab="ref"><span class="p2x">${[37,24,39,31,28,40,22,35,33,18,36,29].map(v=>`<i class="${heat(v).trim()}">${v}</i>`).join('')}</span>${tx('早引き相性表','一覧をながめて、<br>相性のいい2体を選ぶ')}</button>
+ <button class="hc k-rev" data-tab="rev"><span class="p1y">${ico('ケンタウロス','pc')}${ico('ニャー','pc')}</span>${tx('親から逆引き','使いたい親が先に<br>決まっている時に')}</button></div>
  ${hold}${gd2()}`}
 
 // 履歴はホーム、目的の画面、上に開いた窓の3段。秘伝や入力値は履歴に入れない。
@@ -1435,7 +1664,7 @@ function render(){
   const BEST=(b=>b?b.t+KK:0)(solve({}));
   exSum(c13,c12,n1,c23,c22,n2);nbLab(k=>SH(k)?S[k]:'');
   shell({c,P,SH,n:k=>S[k],star:sb,ALL,tot:r2[4],best:ALL&&r2[4]>=BEST-1e-9,pp:SH('p1')&&SH('p2')?`<small>親①×親②</small> ${f(r2[3])} ${mk(jp(r2[3]))}`:'',
-   sub:k=>k[0]==='p'?`子 <b>${f(childV(k))}</b>${full(k)?`　片親 <b>${f(V[k])}</b>${mk(j1(V[k]))}`:''}`:(SH(k==='g1'||k==='g2'?'p1':'p2')?f(V[k]+shr(k)):f(childV(k)))});
+   sub:k=>k[0]==='p'?`子 <b>${f(childV(k))}</b>${full(k)?` <span style="display:inline-block;white-space:nowrap">片親 <b>${f(V[k])}</b>${mk(j1(V[k]))}</span>`:''}`:(SH(k==='g1'||k==='g2'?'p1':'p2')?f(V[k]+shr(k)):f(childV(k)))});
   }
  {const E=S.ed,G3=r2[5],G4=r2[6];
   const def={p1:['親① '+S.p1,[[c,S.p1],[S.p1,S.p2]],2,''],p2:['親② '+S.p2,[[c,S.p2],[S.p1,S.p2]],4,''],
@@ -2391,7 +2620,10 @@ function renderHold(){
   const device=navigator.standalone===true?'ホーム画面版です。Safariとは保存場所が別です。':
    /iPhone|iPad|iPod/.test(navigator.userAgent)?'Safariとホーム画面版は保存場所が別です。':'';
   hint.innerHTML=device+'前に登録した秘伝は、データ引き継ぎから復元できます。<button class="gb" data-restore-hint>データ引き継ぎで復元</button>';
+  // 主役の「スクショで登録」の下に置く
+  if(S.hv==='reg')document.querySelector('#hreg .hand').after(hint);else $('hvl').append(hint)
  }
+ document.querySelectorAll('#hvl .hqr,#hvl .hbar').forEach(e=>e.hidden=!HL.length);
 
  [['list','hvl'],['boss','hvb'],['reg','hvr']].forEach(([k,id])=>$(id).hidden=S.hv!==k);
  if(S.hv!=='boss')renderBL(true);
@@ -2419,10 +2651,10 @@ function renderSet(){const u=HE||hby(SETID);if(!u){SHT='';SETID='';return}
  $('seth').textContent=HE?(HE.isNew?'セットを追加':'セットを直す'):u.n;$('hsd').hidden=!!HE;$('hed').hidden=!HE;document.querySelector('#sh_set .shx').hidden=!!HE;
  if(HE){renderEdit();return}
  const gn=gN(u),sv=S.hsv==='d'?'d':S.hsv==='g'||gn?'g':'d',C=ucnt(u),inA=S.unit.a===u.id,inB=S.unit.b===u.id,v=C.III.length*12.5+C.II.length*5;
- $('hsd').innerHTML=`<label class="hqpw"><span>総合力</span><input id="hqpw" data-hqpw="${esc(u.id)}" value="${esc(u.pw)}" inputmode="numeric" placeholder="未入力" maxlength="7"></label>
- <div class="sum3"><span>共通秘伝<b><i class="r3">Ⅲ${C.III.length}</i>・<i class="r2">Ⅱ${C.II.length}</i></b><small>＋${f(v)}</small></span><span>ノーブル<b>★${C.nb}</b><small>＋${f(nv(C.nb))}</small></span><span>合わせて<b>＋${f(xval(u))}</b><small>相性に足す分</small></span></div>
- <div class="sg wide hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
- <button class="gb trioOpen" data-trio="${sv}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg>3体をまとめて見る</button>
+ $('hsd').innerHTML=`<div class="dsum"><div class="ds1"><label class="hqpw"><small>総合力</small><input id="hqpw" data-hqpw="${esc(u.id)}" value="${esc(u.pw)}" inputmode="numeric" placeholder="未入力" maxlength="7"></label><div><small>相性に足す分</small><b>＋${f(xval(u))}</b></div></div>
+ <div class="ds2"><span>共通秘伝<b><i class="r3">Ⅲ${C.III.length}</i>・<i class="r2">Ⅱ${C.II.length}</i></b>＋${f(v)}</span><span>ノーブル<b>★${C.nb}</b>＋${f(nv(C.nb))}</span></div></div>
+ <div class="dtool"><div class="sg hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
+ <button class="gb trioOpen" data-trio="${sv}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg><span>3体を<br>まとめて見る</span></button></div>
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
  :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
  :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${inferred(u).sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u);
@@ -3487,7 +3719,8 @@ function renderRef(o){const {c13,c12,c23,c22,n1,n2}=o,c=S.c,p1=c&&filled('p1')?S
   for(let i=0;i<=8;i++){h+=`<tr><th>${i}</th>`+[...Array(9).keys()].map(j=>`<td class="${i===c13&&j===c12?'h1':''}${i===c23&&j===c22?' h2':''}">${f(i*12.5+j*5)}</td>`).join('')+'</tr>'}
   $('cmt').innerHTML=h}
  if(S.rt==='mon'){const rm=M.includes(S.rm)?S.rm:(c||S.lastC||M[0]);
-  $('rpick').innerHTML=`<button class="rsel" data-rmo="1" aria-expanded="${S.rmo||!S.rm}">${ico(rm,'ti')}<b>${esc(rm)}</b><span>${S.rmo||!S.rm?'たたむ ▲':'ほかの子を選ぶ ▼'}</span></button>${S.rmo||!S.rm?`<div class="chips">${M.map(n=>`<button class="chip${n===rm?' on':''}" data-rm="${esc(n)}">${ico(n,'ci')}<span>${esc(n)}</span></button>`).join('')}</div>`:''}`;
+  const open=S.rmo||!S.rm&&!c&&!S.lastC;
+  $('rpick').innerHTML=`<button class="rsel" data-rmo="1" aria-expanded="${open}">${ico(rm,'ti')}<b>${esc(rm)}</b><span>${open?'たたむ ▲':'ほかの子を選ぶ ▼'}</span></button>${open?`<div class="chips">${M.map(n=>`<button class="chip${n===rm?' on':''}" data-rm="${esc(n)}">${ico(n,'ci')}<span>${esc(n)}</span></button>`).join('')}</div>`:''}`;
   const out=M.filter(x=>x!==rm).map(x=>[x,w(rm,x)]).sort((a,b)=>b[1]-a[1]),inn=M.filter(x=>x!==rm).map(x=>[x,w(x,rm)]).sort((a,b)=>b[1]-a[1]);
   const on=(a,b)=>PAIR&&PAIR[0]===a&&PAIR[1]===b?' on':'';
   const li=(a,k)=>a.map(x=>{const A=k?x[0]:rm,B=k?rm:x[0];return`<button class="rr${on(A,B)}" data-pa="${esc(A)}" data-pb="${esc(B)}">${ico(x[0],'ti')}<span class="n">${esc(x[0])}</span><span class="v${heat(x[1])}">${f(x[1])}</span></button>`}).join('');
@@ -3598,7 +3831,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-hd]')){const H=S.hd[S.hs],n=el.dataset.hd,i=+el.dataset.i;H[n]=H[n]||[0,0,0];H[n][i]=H[n][i]?0:1;render();return}
  if(el=q('[data-hdc]')){S.hd[S.hs]={};render();return}
  // 相性表
- if(el=q('[data-rmo]')){S.rmo=!(S.rmo||!S.rm);if(!S.rm)S.rm=S.c||S.lastC||M[0];render();return}
+ if(el=q('[data-rmo]')){S.rmo=!(S.rmo||!S.rm&&!S.c&&!S.lastC);if(!S.rm)S.rm=S.c||S.lastC||M[0];render();return}
  if(el=q('[data-rm]')){S.rm=el.dataset.rm;S.rmo=false;PAIR=null;if(S.rt!=='mon'){S.rt='mon'}render();top0();return}
  if(el=q('[data-pairx]')){PAIR=null;render();return}
  if(el=q('[data-pin]')){pinPair(el.dataset.pin);return}
