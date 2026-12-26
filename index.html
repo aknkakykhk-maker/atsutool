@@ -379,6 +379,9 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 @media(max-width:350px){.gt b{font-size:12px;letter-spacing:-.03em}.p1x{width:80px}.p1x .a{left:14px;width:52px;height:52px}.p1x .b,.p1x .c{width:36px;height:36px}.hc{padding:11px 10px;gap:10px}.steps{gap:4px}.steps button{font-size:12px}.vtab{gap:3px;padding-left:4px;padding-right:4px}.vtab button{font-size:10.5px;letter-spacing:-.06em}}
 @media(min-width:700px){.hcg .p3x{justify-content:flex-start;gap:14px}}
 /* 公開用：ガイドの入口 */
+.shotGuide{display:block;margin-top:12px;text-decoration:none;color:inherit}
+.shotGuide img{width:100%;max-width:310px;height:auto;display:block;margin:8px auto;border:6px solid #fffaf0;border-radius:12px}
+.shotGuide .note{display:block;text-align:center}
 .gdl{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px 14px;margin:0 0 6px;border:1.5px solid var(--bd);border-radius:14px;background:linear-gradient(var(--ck1),var(--ck2));box-shadow:0 3px 0 var(--cke);color:var(--ckt);text-decoration:none;font-weight:700;font-size:14px;text-align:center}.gdl::after{content:"›";font-size:20px;margin-left:8px;line-height:1}.gdl.sm{margin:12px 0 3px}
 /* 一覧の密度はそのままに、必要な時だけマスを拡大 */
 .mxbar{display:flex;align-items:center;gap:14px;margin-bottom:10px}
@@ -481,7 +484,12 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
    <h2>スクショから登録</h2>
    <p class="lead">ゲームのスクショを選ぶと、名前・★・秘伝を読み取ります。登録の前に確認画面が出ます。</p>
    <label class="bigb">スクショを選ぶ<input type="file" id="hshot" accept="image/*" multiple></label>
-   <ul class="how"><li><b>秘伝一覧</b>：親から祖母まで写るように、2〜3枚に分けて撮る</li><li><b>総合力も入れたい時</b>：伝授モンスターで「1体目」に選んだ画面も一緒に選ぶ</li><li><b>何セットでも</b>まとめて選べます</li></ul><a class="gdl sm" data-guide href="guide.html#shot"><b>撮り方を絵で見る</b></a>
+   <a class="shotGuide" data-guide href="guide.html#shot">
+    <span class="note">親から祖母まで、少しずつ重ねて撮ります。<br>何セットでもまとめて選べます。</span>
+    <img src="guide/shots.png" width="616" height="418" loading="lazy" alt="① 秘伝一覧は必須。親から祖母までの名前、アイコン、秘伝と★を2〜3枚で撮影。② 総合力を入れる時は親を伝授の1体目に選んだ画面も1枚。">
+    <span class="note">総合力も入れる時は、親を「1体目」に。</span>
+    <span class="gdl sm">撮り方を絵で見る</span>
+   </a>
    <h2>手で登録</h2>
    <button class="gb" data-hadd="1">名前や秘伝を自分で入れる</button>
   </div>

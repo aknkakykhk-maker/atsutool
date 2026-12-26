@@ -1,133 +1,290 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>あつ～るの使い方</title>
-<meta name="description" content="LINEモンスターファームの相性計算ツール「あつ～る」の使い方。組み合わせの探し方、相性表、逆引き、スクショからの秘伝の登録、控えの取り方。">
-<meta property="og:title" content="あつ～るの使い方"><meta property="og:description" content="LINEモンスターファームの相性計算ツール「あつ～る」の使い方。組み合わせの探し方、相性表、逆引き、スクショからの秘伝の登録、控えの取り方。"><meta property="og:type" content="website">
-<meta name="theme-color" content="#0f5c32"><link rel="icon" href="icon-32-v2.png" type="image/png"><link rel="apple-touch-icon" href="icon-180-v2.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="あつ～る">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>使い方ガイド｜あつ～る</title>
+<meta name="description" content="LINEモンスターファームの相性計算ツール「あつ～る」の使い方。スクショでの秘伝登録、組み合わせの探し方、ホーム画面への追加、データ引き継ぎを絵で案内します。">
+<meta name="theme-color" content="#8f5a2c">
+<link rel="icon" href="icon-32-v2.png">
+<link rel="apple-touch-icon" href="icon-180-v2.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1511);--ink:light-dark(#14201a,#e9f2ec);--sub:light-dark(#4f6157,#a9bcb1);--line:light-dark(#d5e1da,#2a3b31);--panel:light-dark(#eef5f1,#16221b);--g:light-dark(#147a41,#46c983);--gt:light-dark(#fff,#06210f);--gd:light-dark(#0f5c32,#0b3a20);--sel:light-dark(#d4f0df,#1d4a31);--mk:#e0483a}
-*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(58px + env(safe-area-inset-top,0px))}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Noto Sans JP",system-ui,sans-serif;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
-.w{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.35;margin:0;text-wrap:balance}
-h1{font-size:30px}h2{font-size:23px}h3{font-size:18px;margin:0 0 6px}p{margin:0 0 10px}a{color:var(--g)}
-.bar{position:sticky;top:0;z-index:5;background:var(--gd);padding-top:env(safe-area-inset-top,0px)}.bar .w{display:flex;justify-content:space-between}.bar a{color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:46px;font-weight:700}.bar .bk::before{content:"‹";font-size:22px;margin-right:6px;line-height:1}
-.gh{background:var(--gd);color:#fff;padding:6px 0 20px}.gh .sub{color:#d5eade;font-size:14.5px;margin-top:8px;max-width:40em}
-.toc{margin:22px 0 0}.toc h2{font-size:17px;margin-bottom:8px}.toc ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 18px}.toc a{display:flex;align-items:center;justify-content:space-between;min-height:46px;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}.toc a::after{content:"↓";color:var(--g)}
-section{padding-top:52px}section>h2{padding-bottom:8px;border-bottom:3px solid var(--g);margin-bottom:14px}.ld{color:var(--sub)}
-section>h3{margin-top:24px}
-ul{margin:0 0 12px;padding-left:1.3em}li{margin:0 0 7px}li>.n:first-child{margin-left:0}.st ul{list-style:none;padding:0}.st li{position:relative;padding-left:32px}.st li>.n:first-child{position:absolute;left:0;top:3px;margin:0}
-.n{display:inline-block;text-align:center;width:22px;height:22px;border-radius:11px;background:var(--mk);color:#fff;font:800 13px/22px "M PLUS Rounded 1c",sans-serif;margin:0 3px;vertical-align:1px}
-.st{display:flex;flex-direction:column;gap:12px;margin:20px 0 30px}.st figure{margin:0 auto}
-figure img{display:block;width:min(300px,80vw);height:auto;border:1px solid var(--line);border-radius:16px;background:#fff}
-.tip{background:var(--panel);border-radius:12px;padding:10px 14px;font-size:14.5px;line-height:1.65}
-dl{margin:0;display:grid;grid-template-columns:7.6em 1fr;border-top:1px solid var(--line)}dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}dt{font-weight:700;padding-right:10px}.qa{display:block;margin:14px 0}.qa dt{border:0;padding-bottom:0}.qa dd{padding-top:2px;color:var(--sub)}
-.go{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--g);color:var(--gt);font-weight:700;text-decoration:none;margin-top:14px;padding:0 18px}
-.warn{border:2px solid light-dark(#e2a100,#b98700);background:light-dark(#fff7df,#2b2208);border-radius:14px;padding:12px 16px;margin-bottom:16px}.warn b{line-height:1.6}.warn p{margin:6px 0 0;font-size:15px}
-.tree{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:420px;margin:4px auto 20px;text-align:center;font-size:14.5px;line-height:1.3}.tree span,.tree b{display:block;border-radius:10px;padding:8px 4px}.ts{display:flex;gap:6px}.ts span{flex:1;background:var(--panel);border:1.5px solid var(--line)}.tw b{background:var(--sel);margin:14px 0;position:relative}.tw b::before,.tw b::after{content:"";position:absolute;left:50%;width:2px;height:14px;background:var(--g)}.tw b::before{top:-14px}.tw b::after{top:100%}.tk{grid-column:1/3;border-top:2px solid var(--g);margin:0 calc(25% - 4px)}.tk b{background:var(--g);color:var(--gt);width:7em;margin:14px auto 0;position:relative}.tk b::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:14px;background:var(--g)}
-ol.op{list-style:none;margin:0 0 14px;padding:0;counter-reset:o}ol.op li{counter-increment:o;position:relative;padding:0 0 0 38px;margin:0 0 12px}ol.op li::before{content:counter(o);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:13px;background:var(--g);color:var(--gt);font:800 14px/26px "M PLUS Rounded 1c",sans-serif;text-align:center}ol.op small{display:block;color:var(--sub);font-size:14px;line-height:1.6}
-.ib{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;border:1.5px solid var(--line);border-radius:7px;background:var(--panel);vertical-align:-7px;margin:0 3px}.ib svg{width:18px;height:18px}
-.hss{display:grid;gap:14px;margin:0 0 14px}.hs{border:1.5px solid var(--line);border-radius:18px;padding:14px 14px 6px;background:var(--bg)}.hs h3{display:flex;align-items:center;gap:10px;font-size:20px;margin:0 0 10px}.hs h3 i{flex:none;width:36px;height:36px;border-radius:18px;background:#f2a900;color:#3a2500;font:800 20px/36px "M PLUS Rounded 1c",sans-serif;text-align:center}.hs>svg,.hs .two svg{display:block;width:100%;max-width:400px;height:auto;margin:0 auto 10px;background:var(--panel);border-radius:14px}.hs p{margin:0 0 8px}.hs .mn{color:var(--sub);font-size:14px}.hs h4{margin:8px 0 8px;font-size:16.5px;font-weight:700;padding-left:10px;border-left:5px solid var(--g);line-height:1.35}.hs.ok h3 i{background:var(--g);color:var(--gt)}
-.two{display:grid;gap:4px 28px}
-.sf{margin:14px 0 16px}.sf svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
-.tb{overflow-x:auto;margin-bottom:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}tbody th{text-align:left}
-.ft{color:var(--sub);font-size:13.5px;margin:36px 0 0}
-@media(min-width:700px){.hss{grid-template-columns:1fr 1fr}.hs.wd{grid-column:1/-1}.two{grid-template-columns:1fr 1fr}.st{display:grid;grid-template-columns:1fr 330px;gap:28px;align-items:start}figure img{width:330px}.go{display:inline-flex}}
-@media(max-width:370px){dl{grid-template-columns:6em 1fr}h1{font-size:26px}}
-</style></head><body>
-<div class="bar"><div class="w"><a class="bk" href="./#home">あつ～る</a><a href="#toc">目次</a></div></div>
-<header class="gh"><div class="w"><h1>使い方ガイド</h1><p class="sub">LINEモンスターファームの相性計算と、手持ち秘伝の管理。会員登録もなく、ブラウザで開くだけで使えます。</p></div></header>
-<main class="w">
-
-<nav class="toc" id="toc" aria-label="やりたい事から読む"><h2>やりたい事から読む</h2><ul>
-<li><a href="#words">はじめに知っておく言葉</a></li>
-<li><a href="#app">ホーム画面に追加して、アプリのように使う</a></li>
-<li><a href="#plan">組み合わせを探す</a></li>
-<li><a href="#table">相性表から探す</a></li>
-<li><a href="#rev">親から逆引きする</a></li>
-<li><a href="#shot">スクショで秘伝を登録する</a></li>
-<li><a href="#hold">登録した秘伝を使う・探す</a></li>
-<li><a href="#backup">控えを取る</a></li>
-<li><a href="#numbers">数字の見方</a></li>
-</ul></nav>
-
-<section id="words"><h2>はじめに知っておく言葉</h2>
-<div class="tree" role="img" aria-label="子の上に親①と親②がいて、それぞれの上に祖父と祖母がいる図">
- <div class="tw"><div class="ts"><span>祖父</span><span>祖母</span></div><b>親①</b></div><div class="tw"><div class="ts"><span>祖父</span><span>祖母</span></div><b>親②</b></div><div class="tk"><b>子</b></div></div>
-<dl>
-<dt>子</dt><dd>これから育てるモンスター。</dd>
-<dt>親①・親②</dt><dd>育てる時に選ぶ、伝授モンスターの2体。それぞれに祖父と祖母がいます。</dd>
-<dt>合算</dt><dd>子、親、祖父母の相性を全部足した数。大きいほど相性がいい組み合わせです。</dd>
-<dt>判定のマーク</dt><dd>合算を、× △ ○ ◎ ☆ 冠 の順で表した物。右へ行くほど高いです。</dd>
-<dt>共通秘伝</dt><dd>親と祖父母の3体が、同じ大会秘伝を持っている時に相性へ足される物。2体が同じなら「Ⅱ」、3体とも同じなら「Ⅲ」です。</dd>
-<dt>ノーブル★</dt><dd>1体ごとの★の数。黄色の★は1〜3、ピンクの★は4〜6として数えます。</dd>
-</dl></section>
-
-<section id="app"><h2>ホーム画面に追加して、アプリのように使う</h2>
-<p class="ld">ホーム画面にアイコンを置くと、1タップで、アプリのように画面を広く使って開けます。ストアは使いません。</p>
-<div class="hss"><div class="hs"><h3><i>1</i>リンクを押す</h3><svg viewBox="0 0 320 232" role="img" aria-label="トークや投稿にある、あつ～るのリンクを押す絵" font-family="&quot;Noto Sans JP&quot;,sans-serif"><clipPath id="hp1"><rect x="52" y="8" width="216" height="216" rx="20"/></clipPath><g clip-path="url(#hp1)"><rect x="52" y="8" width="216" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="52" y="8" width="216" height="36" rx="0" fill="#eef5f1" stroke="none" stroke-width="1.5"/><text x="160.0" y="31" font-size="12.5" fill="#4f6157" font-weight="700" text-anchor="middle">トークや投稿</text><rect x="68" y="60" width="184" height="92" rx="14" fill="#eef5f1" stroke="none" stroke-width="1.5"/><text x="82" y="84" font-size="13" fill="#14201a" font-weight="700" text-anchor="start">使ってみてね</text><text x="82" y="110" font-size="13.5" fill="#2a5fc9" font-weight="700" text-anchor="start">aknkakykhk-maker</text><text x="82" y="130" font-size="13.5" fill="#2a5fc9" font-weight="700" text-anchor="start">.github.io/atsutool</text></g><rect x="52" y="8" width="216" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/><rect x="75" y="93" width="164" height="46" rx="9" fill="none" stroke="#e0483a" stroke-width="3.5"/><g transform="translate(224 150)"><g stroke="#f2a900" stroke-width="3.5" stroke-linecap="round"><path d="M-8 -1L-14 -4"/><path d="M-3 -7L-5 -13"/><path d="M5 -7L8 -13"/></g><path transform="rotate(-20)" d="M-5 5a5 5 0 0 1 10 0v13l12 2.6a6 6 0 0 1 4.7 7l-1.7 8.6a9 9 0 0 1-8.8 7.3H3a9 9 0 0 1-7-3.4l-9-11.2a4 4 0 0 1 5.6-5.6L-5 26z" fill="#fff" stroke="#14201a" stroke-width="2.4" stroke-linejoin="round"/></g></svg><div><p>トークや投稿にある、あつ～るのリンクを押します。</p></div></div><div class="hs"><h3><i>2</i>あつ～るの画面になる</h3><svg viewBox="0 0 320 232" role="img" aria-label="リンクを押すと、あつ～るの画面が開く絵" font-family="&quot;Noto Sans JP&quot;,sans-serif"><clipPath id="hp2"><rect x="52" y="8" width="216" height="216" rx="20"/></clipPath><g clip-path="url(#hp2)"><rect x="52" y="8" width="216" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="52" y="8" width="216" height="44" rx="0" fill="#0f5c32" stroke="none" stroke-width="1.5"/><text x="66" y="37" font-size="17" fill="#fff" font-weight="800" text-anchor="start">あつ～る</text><rect x="62" y="62" width="196" height="36" rx="9" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="68" y="68" width="28" height="24" rx="6" fill="#d4f0df" stroke="none" stroke-width="1.5"/><text x="104" y="85" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">組み合わせを探す</text><rect x="62" y="104" width="196" height="36" rx="9" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="68" y="110" width="28" height="24" rx="6" fill="#d4f0df" stroke="none" stroke-width="1.5"/><text x="104" y="127" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">相性表を見る</text><rect x="62" y="146" width="196" height="36" rx="9" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="68" y="152" width="28" height="24" rx="6" fill="#d4f0df" stroke="none" stroke-width="1.5"/><text x="104" y="169" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">手持ち秘伝を見る</text><rect x="52" y="186" width="216" height="44" rx="0" fill="#33423a" stroke="none" stroke-width="1.5"/><text x="74" y="212" font-size="17" fill="#fff" font-weight="700" text-anchor="start">×</text><rect x="96" y="196" width="112" height="24" rx="12" fill="#55655c" stroke="none" stroke-width="1.5"/><text x="152.0" y="212" font-size="11" fill="#fff" font-weight="400" text-anchor="middle">github.io</text><circle cx="234" cy="202" r="1.9" fill="#fff"/><circle cx="234" cy="208" r="1.9" fill="#fff"/><circle cx="234" cy="214" r="1.9" fill="#fff"/></g><rect x="52" y="8" width="216" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/></svg><div><p>XやLINEで開いた時は、まだそのアプリの中です。このままだと、ホーム画面に追加できない事があります。</p></div></div><div class="hs"><h3><i>3</i>ブラウザで開く</h3><svg viewBox="0 0 320 232" role="img" aria-label="右下の点3つのボタンから、「ブラウザで開く」を押す絵" font-family="&quot;Noto Sans JP&quot;,sans-serif"><clipPath id="hp3"><rect x="52" y="8" width="216" height="216" rx="20"/></clipPath><g clip-path="url(#hp3)"><rect x="52" y="8" width="216" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="52" y="8" width="216" height="44" rx="0" fill="#0f5c32" stroke="none" stroke-width="1.5"/><text x="66" y="37" font-size="17" fill="#fff" font-weight="800" text-anchor="start">あつ～る</text><rect x="62" y="62" width="196" height="36" rx="9" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="68" y="68" width="28" height="24" rx="6" fill="#d4f0df" stroke="none" stroke-width="1.5"/><text x="104" y="85" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">組み合わせを探す</text><rect x="62" y="104" width="196" height="36" rx="9" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="68" y="110" width="28" height="24" rx="6" fill="#d4f0df" stroke="none" stroke-width="1.5"/><text x="104" y="127" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">相性表を見る</text><rect x="62" y="146" width="196" height="36" rx="9" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="68" y="152" width="28" height="24" rx="6" fill="#d4f0df" stroke="none" stroke-width="1.5"/><text x="104" y="169" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">手持ち秘伝を見る</text><rect x="52" y="8" width="216" height="178" fill="#0e1511" opacity=".45"/><rect x="86" y="60" width="166" height="108" rx="12" fill="#fff" stroke="none" stroke-width="1.5"/><text x="100" y="85" font-size="13" fill="#14201a" font-weight="700" text-anchor="start">共有する</text><path transform="translate(234 82) scale(0.8)" d="M-4-1h-3v10H7V-1H4M0 4V-10M-4-6l4-4 4 4" fill="none" stroke="#14201a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="100" y="119" font-size="13" fill="#14201a" font-weight="700" text-anchor="start">ブラウザで開く</text><g fill="none" stroke="#14201a" stroke-width="1.6"><circle cx="234" cy="114" r="8"/><path d="M226 114h16M234 106c-5 5-5 11 0 16M234 106c5 5 5 11 0 16"/></g><text x="100" y="153" font-size="13" fill="#14201a" font-weight="700" text-anchor="start">リンクをコピー</text><rect x="52" y="186" width="216" height="44" rx="0" fill="#33423a" stroke="none" stroke-width="1.5"/><text x="74" y="212" font-size="17" fill="#fff" font-weight="700" text-anchor="start">×</text><rect x="96" y="196" width="112" height="24" rx="12" fill="#55655c" stroke="none" stroke-width="1.5"/><text x="152.0" y="212" font-size="11" fill="#fff" font-weight="400" text-anchor="middle">github.io</text><circle cx="234" cy="202" r="1.9" fill="#fff"/><circle cx="234" cy="208" r="1.9" fill="#fff"/><circle cx="234" cy="214" r="1.9" fill="#fff"/></g><rect x="52" y="8" width="216" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/><rect x="90" y="99" width="158" height="32" rx="9" fill="none" stroke="#e0483a" stroke-width="3.5"/><rect x="220" y="190" width="29" height="36" rx="8" fill="none" stroke="#e0483a" stroke-width="3.5"/><g transform="translate(202 142)"><g stroke="#f2a900" stroke-width="3.5" stroke-linecap="round"><path d="M-8 -1L-14 -4"/><path d="M-3 -7L-5 -13"/><path d="M5 -7L8 -13"/></g><path transform="rotate(-20)" d="M-5 5a5 5 0 0 1 10 0v13l12 2.6a6 6 0 0 1 4.7 7l-1.7 8.6a9 9 0 0 1-8.8 7.3H3a9 9 0 0 1-7-3.4l-9-11.2a4 4 0 0 1 5.6-5.6L-5 26z" fill="#fff" stroke="#14201a" stroke-width="2.4" stroke-linejoin="round"/></g></svg><div><p>点3つのボタンなどを押して、「ブラウザで開く」を選びます。「Safariで開く」や「Chromeで開く」と出る時もあります。</p><p class="mn">初めからSafariかChromeで開いている時は、4へ進みます。</p></div></div>
-<div class="hs wd"><h3><i>4</i>ホーム画面に追加する</h3><div class="two"><div><h4>iPhone（Safari）</h4><svg viewBox="0 0 320 232" role="img" aria-label="iPhoneで、右下の点3つのボタンから共有を開いて、「ホーム画面に追加」を押す絵" font-family="&quot;Noto Sans JP&quot;,sans-serif"><clipPath id="hp4"><rect x="6" y="8" width="148" height="216" rx="20"/></clipPath><g clip-path="url(#hp4)"><rect x="6" y="8" width="148" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="6" y="8" width="148" height="170" rx="0" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="6" y="8" width="148" height="34" rx="0" fill="#0f5c32" stroke="none" stroke-width="1.5"/><text x="18" y="31" font-size="13" fill="#fff" font-weight="800" text-anchor="start">あつ～る</text><rect x="16" y="52" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="16" y="84" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="16" y="116" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="16" y="148" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="6" y="176" width="148" height="54" rx="0" fill="#e4ebe7" stroke="none" stroke-width="1.5"/><rect x="18" y="188" width="92" height="28" rx="14" fill="#fff" stroke="none" stroke-width="1.5"/><text x="64" y="206" font-size="11" fill="#14201a" font-weight="400" text-anchor="middle">github.io</text><rect x="118" y="188" width="28" height="28" rx="14" fill="#fff" stroke="none" stroke-width="1.5"/><circle cx="126" cy="202" r="1.9" fill="#14201a"/><circle cx="132" cy="202" r="1.9" fill="#14201a"/><circle cx="138" cy="202" r="1.9" fill="#14201a"/></g><rect x="6" y="8" width="148" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/><clipPath id="hp5"><rect x="176" y="8" width="138" height="216" rx="20"/></clipPath><g clip-path="url(#hp5)"><rect x="176" y="8" width="138" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="176" y="8" width="138" height="40" rx="0" fill="#eef5f1" stroke="none" stroke-width="1.5"/><text x="245" y="33" font-size="14" fill="#14201a" font-weight="700" text-anchor="middle">共有</text><rect x="176" y="48" width="138" height="34" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="70" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">コピー</text><rect x="176" y="82" width="138" height="34" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="104" font-size="11.5" fill="#14201a" font-weight="700" text-anchor="start">お気に入りに追加</text><rect x="176" y="116" width="138" height="34" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="138" font-size="11.5" fill="#14201a" font-weight="700" text-anchor="start">ホーム画面に追加</text><rect x="295" y="126" width="14" height="14" rx="3" fill="none" stroke="#14201a" stroke-width="1.8"/><path d="M298.5 133h7M302 129.5v7" stroke="#14201a" stroke-width="1.8" stroke-linecap="round"/><rect x="176" y="150" width="138" height="34" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="172" font-size="11.5" fill="#14201a" font-weight="700" text-anchor="start">アクションを編集</text></g><rect x="176" y="8" width="138" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/><rect x="114" y="184" width="36" height="36" rx="18" fill="none" stroke="#e0483a" stroke-width="3.5"/><path d="M158 107l13 9-13 9z" fill="#147a41"/><rect x="179" y="118" width="132" height="31" rx="9" fill="none" stroke="#e0483a" stroke-width="3.5"/><g transform="translate(268 158)"><g stroke="#f2a900" stroke-width="3.5" stroke-linecap="round"><path d="M-8 -1L-14 -4"/><path d="M-3 -7L-5 -13"/><path d="M5 -7L8 -13"/></g><path transform="rotate(-20)" d="M-5 5a5 5 0 0 1 10 0v13l12 2.6a6 6 0 0 1 4.7 7l-1.7 8.6a9 9 0 0 1-8.8 7.3H3a9 9 0 0 1-7-3.4l-9-11.2a4 4 0 0 1 5.6-5.6L-5 26z" fill="#fff" stroke="#14201a" stroke-width="2.4" stroke-linejoin="round"/></g></svg>
-<ol class="op"><li>メニューのボタン<span class="ib"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>か<span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>を押して、「共有」を押します。<small>共有のボタン<span class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10H6v11h12V10h-2M12 15V3M8.5 6.5 12 3l3.5 3.5"/></svg></span>が見えている時は、それを押します。</small></li>
-<li>一覧を下へ動かして、「ホーム画面に追加」を押します。<small>見当たらない時は、いちばん下の「アクションを編集」から出せます。</small></li>
-<li>「ウェブアプリとして開く」が出たら、入れたままにして「追加」を押します。</li></ol></div>
-<div><h4>Android（Chrome）</h4><svg viewBox="0 0 320 232" role="img" aria-label="Androidで、右上の点3つのボタンから「インストールしてショートカットを作成」を押す絵" font-family="&quot;Noto Sans JP&quot;,sans-serif"><clipPath id="hp6"><rect x="6" y="8" width="148" height="216" rx="20"/></clipPath><g clip-path="url(#hp6)"><rect x="6" y="8" width="148" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="6" y="8" width="148" height="40" rx="0" fill="#e4ebe7" stroke="none" stroke-width="1.5"/><rect x="14" y="16" width="108" height="24" rx="12" fill="#fff" stroke="none" stroke-width="1.5"/><text x="68" y="32" font-size="11" fill="#14201a" font-weight="400" text-anchor="middle">github.io</text><circle cx="138" cy="22" r="1.9" fill="#14201a"/><circle cx="138" cy="28" r="1.9" fill="#14201a"/><circle cx="138" cy="34" r="1.9" fill="#14201a"/><rect x="6" y="48" width="148" height="34" rx="0" fill="#0f5c32" stroke="none" stroke-width="1.5"/><text x="18" y="71" font-size="13" fill="#fff" font-weight="800" text-anchor="start">あつ～る</text><rect x="16" y="92" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="16" y="124" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="16" y="156" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="16" y="188" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/><rect x="16" y="220" width="128" height="26" rx="7" fill="#fff" stroke="#d5e1da" stroke-width="1.5"/></g><rect x="6" y="8" width="148" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/><clipPath id="hp7"><rect x="176" y="8" width="138" height="216" rx="20"/></clipPath><g clip-path="url(#hp7)"><rect x="176" y="8" width="138" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="176" y="14" width="138" height="34" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="36" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">新しいタブ</text><rect x="176" y="48" width="138" height="34" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="70" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">履歴</text><rect x="176" y="82" width="138" height="50" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="102" font-size="11.5" fill="#14201a" font-weight="700" text-anchor="start">インストールして</text><text x="186" y="119" font-size="11.5" fill="#14201a" font-weight="700" text-anchor="start">ショートカットを作成</text><rect x="176" y="132" width="138" height="34" rx="0" fill="#fff" stroke="#d5e1da" stroke-width="1"/><text x="186" y="154" font-size="12" fill="#14201a" font-weight="700" text-anchor="start">設定</text></g><rect x="176" y="8" width="138" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/><rect x="125" y="12" width="26" height="32" rx="8" fill="none" stroke="#e0483a" stroke-width="3.5"/><g transform="translate(136 56)"><g stroke="#f2a900" stroke-width="3.5" stroke-linecap="round"><path d="M-8 -1L-14 -4"/><path d="M-3 -7L-5 -13"/><path d="M5 -7L8 -13"/></g><path transform="rotate(-20)" d="M-5 5a5 5 0 0 1 10 0v13l12 2.6a6 6 0 0 1 4.7 7l-1.7 8.6a9 9 0 0 1-8.8 7.3H3a9 9 0 0 1-7-3.4l-9-11.2a4 4 0 0 1 5.6-5.6L-5 26z" fill="#fff" stroke="#14201a" stroke-width="2.4" stroke-linejoin="round"/></g><path d="M158 107l13 9-13 9z" fill="#147a41"/><rect x="179" y="85" width="132" height="44" rx="9" fill="none" stroke="#e0483a" stroke-width="3.5"/><g transform="translate(276 140)"><g stroke="#f2a900" stroke-width="3.5" stroke-linecap="round"><path d="M-8 -1L-14 -4"/><path d="M-3 -7L-5 -13"/><path d="M5 -7L8 -13"/></g><path transform="rotate(-20)" d="M-5 5a5 5 0 0 1 10 0v13l12 2.6a6 6 0 0 1 4.7 7l-1.7 8.6a9 9 0 0 1-8.8 7.3H3a9 9 0 0 1-7-3.4l-9-11.2a4 4 0 0 1 5.6-5.6L-5 26z" fill="#fff" stroke="#14201a" stroke-width="2.4" stroke-linejoin="round"/></g></svg>
-<ol class="op"><li>アドレスの欄の右にある<span class="ib"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></span>を押します。</li>
-<li>「インストールしてショートカットを作成」を押して、「インストール」を押します。<small>「ホーム画面に追加」と出る時は、それを押します。</small></li>
-<li>あとは、画面の案内のとおりに進めます。</li></ol></div></div></div>
-<div class="hs ok"><h3><i>✓</i>追加できたら</h3><svg viewBox="0 0 320 232" role="img" aria-label="ホーム画面に、あつ～るのアイコンが出た絵" font-family="&quot;Noto Sans JP&quot;,sans-serif"><clipPath id="hp8"><rect x="52" y="8" width="216" height="216" rx="20"/></clipPath><g clip-path="url(#hp8)"><rect x="52" y="8" width="216" height="216" rx="20" fill="#fff" stroke="none" stroke-width="1.5"/><rect x="52" y="8" width="216" height="216" rx="0" fill="#1b6b43" stroke="none" stroke-width="1.5"/><circle cx="82" cy="210" r="120" fill="#0f5c32" opacity=".5"/><rect x="72" y="34" width="36" height="36" rx="9" fill="#fff" opacity=".28" stroke="none" stroke-width="1.5"/><rect x="118" y="34" width="36" height="36" rx="9" fill="#fff" opacity=".28" stroke="none" stroke-width="1.5"/><rect x="164" y="34" width="36" height="36" rx="9" fill="#fff" opacity=".28" stroke="none" stroke-width="1.5"/><rect x="210" y="34" width="36" height="36" rx="9" fill="#fff" opacity=".28" stroke="none" stroke-width="1.5"/><rect x="72" y="96" width="36" height="36" rx="9" fill="#fff" opacity=".28" stroke="none" stroke-width="1.5"/><rect x="164" y="96" width="36" height="36" rx="9" fill="#fff" opacity=".28" stroke="none" stroke-width="1.5"/><rect x="210" y="96" width="36" height="36" rx="9" fill="#fff" opacity=".28" stroke="none" stroke-width="1.5"/><clipPath id="hpi"><rect x="110" y="88" width="60" height="60" rx="14"/></clipPath><image href="icon-180-v2.png" x="110" y="88" width="60" height="60" clip-path="url(#hpi)"/><text x="140" y="164" font-size="12.5" fill="#fff" font-weight="700" text-anchor="middle">あつ～る</text></g><rect x="52" y="8" width="216" height="216" rx="20" fill="none" stroke="#14201a" stroke-width="3"/><g stroke="#f2a900" stroke-width="4" stroke-linecap="round"><path d="M178 92l9-7M180 104l12-2M169 83l4-10"/></g><g transform="translate(182 148)"><g stroke="#f2a900" stroke-width="3.5" stroke-linecap="round"><path d="M-8 -1L-14 -4"/><path d="M-3 -7L-5 -13"/><path d="M5 -7L8 -13"/></g><path transform="rotate(-20)" d="M-5 5a5 5 0 0 1 10 0v13l12 2.6a6 6 0 0 1 4.7 7l-1.7 8.6a9 9 0 0 1-8.8 7.3H3a9 9 0 0 1-7-3.4l-9-11.2a4 4 0 0 1 5.6-5.6L-5 26z" fill="#fff" stroke="#14201a" stroke-width="2.4" stroke-linejoin="round"/></g></svg><div><p>ホーム画面に、あつ～るのアイコンが出ます。次からは1タップで開けます。</p></div></div></div>
-<p class="tip">絵は見本です。ボタンの名前や場所は、機種や版で少し違う事があります。開く時は、ネットにつながっている必要があります。</p>
-<div class="warn" id="move"><b>秘伝を登録するなら、先にホーム画面に追加して、アイコンから開いて登録するのがおすすめです。</b><p>iPhoneでは、Safariで登録した秘伝は、アイコンから開いた方には出ません。もう登録した人は、次の順で移せます。</p>
-<ol class="op"><li>Safariで、あつ～るの「手持ち」の「登録・控え」を開き、「控えを取る」の「文字にしてコピーする」を押します。</li><li>ホーム画面のアイコンから開いて、同じ「登録・控え」の「控えから戻す」に貼り付けて、「貼り付けた控えを読み込む」を押します。</li></ol></div></section>
-
-<section id="plan"><h2>組み合わせを探す</h2><p class="ld">子を決めて、親と祖父母を順に選ぶと、合算と判定が出ます。</p>
-<div class="st"><div><h3>1. 育てる子を選ぶ</h3><p>下の「組み合わせ」を開いて、育てたいモンスターをタップします<i class="n">1</i>。</p></div><figure><img src="guide/kid.webp" width="660" height="558" alt="育てる子を選ぶ画面" loading="lazy" decoding="async"></figure></div>
-<div class="st"><div><h3>2. 親と祖父母を選ぶ</h3><ul><li><i class="n">1</i>選ぶ枠です。タップした枠の候補が、下に並びます。</li><li><i class="n">2</i>候補は相性のいい順です。タップで入り、選んだ物をもう一度タップすると外れます。</li><li><i class="n">3</i>「残りを最適化」は、空いている枠を、合算がいちばん高くなるように埋めます。選んだ枠はそのままです。</li></ul><p class="tip">使わないモンスターを外したり、持っているモンスターだけで探したりは「並び・絞り込み」でできます。</p></div><figure><img src="guide/pick.webp" width="660" height="1185" alt="親と祖父母を選ぶ画面" loading="lazy" decoding="async"></figure></div>
-<div class="st"><div><h3>3. 結果を見る</h3><ul><li><i class="n">1</i>合算と判定のマーク。</li><li><i class="n">2</i>次のマークまで、あといくつか。</li><li><i class="n">3</i>家系図。枠をタップすると、数字の内訳が見られます。</li><li><i class="n">4</i>登録した秘伝を選ぶと、共通秘伝と★の分が合算に足されます。</li></ul></div><figure><img src="guide/res.webp" width="660" height="1185" alt="結果の画面" loading="lazy" decoding="async"></figure></div>
-<a class="go" href="./#plan">組み合わせを開く</a></section>
-
-<section id="table"><h2>相性表から探す</h2><p class="ld">表を見ながら、気になった2体をそのまま組み合わせに入れられます。</p>
-<div class="st"><div><ul><li><i class="n">1</i>モンスターを選ぶと、相性のいい相手が順に並びます。左は、選んだモンスターを子にした時の親の候補。右は、親にした時の子の候補です。</li><li><i class="n">2</i>相手をタップすると、下に2体の相性が出ます。</li><li><i class="n">3</i>親①か親②を押すと、その組み合わせで続きを選べます。</li></ul><p class="tip">上の「全部」で、全モンスターの表も見られます。左が子、上が親です。</p></div><figure><img src="guide/pair.webp" width="660" height="1185" alt="相性表の画面" loading="lazy" decoding="async"></figure></div>
-<a class="go" href="./#ref">相性表を開く</a></section>
-
-<section id="rev"><h2>親から逆引きする</h2><p class="ld">使いたい親や祖父母が先に決まっている時は、こちらです。</p>
-<div class="st"><div><ul><li><i class="n">1</i>使いたい親や祖父母を、分かる枠だけ選びます。</li><li><i class="n">2</i>「子の順位」に、合算が高くなる子から並びます。空いている枠は、いちばん高くなるように埋めた数字です。タップすると、その子の組み合わせに進みます。</li></ul></div><figure><img src="guide/rank.webp" width="660" height="711" alt="逆引きの、子の順位の画面" loading="lazy" decoding="async"></figure></div>
-<a class="go" href="./#rev">逆引きを開く</a></section>
-
-<section id="shot"><h2>スクショで秘伝を登録する</h2><p class="ld">ゲームの「秘伝一覧」のスクショから、名前、★、秘伝を読み取ります。</p>
-<h3>1. ゲームでスクショを撮る</h3>
-<p>1セット（親、祖父、祖母の3体）を、上から順に2枚か3枚に分けて撮ります。</p>
-<figure class="sf"><svg viewBox="0 0 362 420" role="img" aria-label="縦に長い秘伝一覧を、上から2枚か3枚に分けて撮る図。1枚目は親の名前、2枚目は祖父と祖母の名前が写るようにする" font-family="&quot;Noto Sans JP&quot;,sans-serif"><rect x="2" y="8" width="184" height="404" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/><rect x="34" y="26" width="148" height="20" rx="4" fill="#58321a"/><circle cx="28" cy="38" r="17" fill="var(--sel)" stroke="var(--g)" stroke-width="1.5"/><text x="54" y="41" fill="#fff" font-size="12" font-weight="700" text-anchor="start">親の名前</text><rect x="16" y="60" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="60" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="60" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="88" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="88" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="88" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="116" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="116" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="116" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="34" y="154" width="148" height="20" rx="4" fill="#58321a"/><circle cx="28" cy="166" r="17" fill="var(--sel)" stroke="var(--g)" stroke-width="1.5"/><text x="54" y="169" fill="#fff" font-size="12" font-weight="700" text-anchor="start">祖父の名前</text><rect x="16" y="188" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="188" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="188" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="216" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="216" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="216" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="244" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="244" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="244" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="34" y="282" width="148" height="20" rx="4" fill="#58321a"/><circle cx="28" cy="294" r="17" fill="var(--sel)" stroke="var(--g)" stroke-width="1.5"/><text x="54" y="297" fill="#fff" font-size="12" font-weight="700" text-anchor="start">祖母の名前</text><rect x="16" y="316" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="316" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="316" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="344" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="344" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="344" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="16" y="372" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="71" y="372" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><rect x="126" y="372" width="50" height="22" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5"/><path d="M192 16h8v180h-8" fill="none" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round" /><path d="M200 73H234" stroke="var(--mk)" stroke-width="2"/><text x="240" y="78" fill="var(--ink)" font-size="16" font-weight="700" text-anchor="start">1枚目</text><text x="240" y="96" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">親の名前が写る</text><path d="M205 142h8v194h-8" fill="none" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round" /><path d="M213 221H234" stroke="var(--mk)" stroke-width="2"/><text x="240" y="226" fill="var(--ink)" font-size="16" font-weight="700" text-anchor="start">2枚目</text><text x="240" y="244" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">祖父と祖母の</text><text x="240" y="260" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">名前が両方写る</text><path d="M218 226h8v182h-8" fill="none" stroke="var(--mk)" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 5"/><path d="M226 367H234" stroke="var(--mk)" stroke-width="2"/><text x="240" y="372" fill="var(--ink)" font-size="16" font-weight="700" text-anchor="start">3枚目</text><text x="240" y="390" fill="var(--sub)" font-size="12.5" font-weight="400" text-anchor="start">入りきらない時だけ</text></svg></figure>
-<ul><li><b>1枚目</b>は、いちばん上から。親の名前が写るように撮ります。</li><li><b>2枚目</b>は、祖父と祖母の名前が両方写る所まで動かして撮ります。</li><li><b>3枚目</b>は、祖母の秘伝が2枚目に入りきらない時だけ。いちばん下まで動かして撮ります。</li></ul>
-<p class="tip">同じ所が重なって写っても大丈夫です。何セットでもまとめて選べるので、1セットずつ続けて撮ってください。</p>
-<p>総合力も入れたい時は、伝授モンスターを選ぶ画面で、その親を「1体目」に選んだ所も撮って、いっしょに選びます。無くても登録できます。</p>
-<div class="st"><div><h3>2. スクショを選ぶ</h3><p>「手持ち」の「登録・控え」で、「スクショを選ぶ」を押します<i class="n">1</i>。初めての時は、読み取りの部品（約6MB）を用意するので少し長くかかります。</p><p class="tip">読み取りは、この端末の中だけで行います。画像はどこにも送りません。</p></div><figure><img src="guide/reg.webp" width="660" height="663" alt="登録の画面" loading="lazy" decoding="async"></figure></div>
-<div class="st"><div><h3>3. 読み取った中身を確かめる</h3><ul><li><i class="n">1</i>気になる所があると「確かめる」と出ます。無ければ、そのまま登録できます。</li><li><i class="n">2</i>セットの名前。分かりやすい名前に変えられます。</li><li><i class="n">3</i>総合力。すぐ上のスクショの数字と見比べます。</li><li><i class="n">4</i>読めなかったカードがあると、ここに絵が出ます。</li><li><i class="n">5</i>「★と秘伝を直す」で、抜けた秘伝をタップして足したり、★の数を直したりします。</li></ul></div><figure><img src="guide/rev.webp" width="660" height="1667" alt="読み取り結果の確認画面" loading="lazy" decoding="async"></figure></div>
-<h3>4. 登録する</h3>
-<p>最後に、いちばん下の「登録する」を押します。途中で閉じても、次に開いた時に続きから直せます。</p>
-<dl class="qa"><dt>「写っていませんでした」と出た</dt><dd>「スクショを足す」で、足りない分だけ選び直せます。</dd>
-<dt>「同じ名前のセットが登録済みです」と出た</dt><dd>同じ体の新しい記録なら「登録済みを更新」、違う体なら「別のセットで追加」を選びます。</dd>
-<dt>名前が違って読まれた</dt><dd>名前の欄をタップして、打ち直せます。</dd>
-<dt>スクショを使わずに入れたい</dt><dd>同じ画面の「名前や秘伝を自分で入れる」から登録できます。</dd></dl>
-<a class="go" href="./#reg">登録の画面を開く</a></section>
-
-<section id="hold"><h2>登録した秘伝を使う・探す</h2>
-<div class="st"><div><h3>一覧から探す</h3><ul><li><i class="n">1</i>並び替え。総合力、名前、共通秘伝、★の数など9通りから選べて、右のボタンで逆の順にもできます。</li><li><i class="n">2</i>顔と数字で並べる見方と、行で並べる見方を切り替えます。</li><li><i class="n">3</i>セットをタップすると、中身が開きます。</li></ul></div><figure><img src="guide/list.webp" width="660" height="677" alt="手持ち秘伝の一覧" loading="lazy" decoding="async"></figure></div>
-<div class="st"><div><h3>組み合わせに入れる・直す</h3><ul><li><i class="n">1</i>「①に入れる」で親①の側、「②に入れる」で親②の側に入り、合算に足されます。</li><li><i class="n">2</i>「直す」で、名前、★、秘伝を直せます。種族も入れておくと、組み合わせの枠にそのモンスターも入ります。</li><li><i class="n">3</i>スクショから登録したセットは「ゲームの画面」に切り替えると、ステータスや適性、技も、ゲームの秘伝一覧のまま見られます。前に登録したセットには、ここからスクショを付けられます。</li></ul></div><figure><img src="guide/set.webp" width="660" height="1286" alt="セットを開いた画面" loading="lazy" decoding="async"></figure></div>
-<div class="st"><div><h3>手持ちの中から、ボスモン・ロードで探す</h3><p>登録したセットの中から、ボスモンやロードの秘伝を持っている物を探します。「手持ち」の上の「ボスモン・ロード」か、ホームの「手持ち秘伝を見る」の下から開けます。</p><ul><li><i class="n">1</i>種類や色をタップします。いくつでも選べます。</li><li><i class="n">2</i>当てはまるセットが、★の多い順に出ます。タップすると中身が開き、閉じると同じ結果に戻ります。</li></ul></div><figure><img src="guide/boss.webp" width="660" height="1185" alt="手持ちの中から、ボスモン・ロードで探す画面" loading="lazy" decoding="async"></figure></div>
-<a class="go" href="./#list">手持ち秘伝を開く</a></section>
-
-<section id="backup"><h2>控えを取る</h2>
-<div class="warn"><b>登録した秘伝は、使っている端末の、そのブラウザの中だけに残ります。</b><p>別の端末や、別のブラウザには出ません。ブラウザのデータを消すと、いっしょに消えます。iPhoneのSafariでは、長い間開かないと消える事もあります。</p><p>iPhoneでは、Safariと、ホーム画面のアイコンから開いた方とで、別々に残ります。<a href="#move">移し方はこちら</a></p></div>
-<div class="st"><div><ul><li><i class="n">1</i>「文字にしてコピーする」はメモなどに貼り付けて、「ファイルに保存する」はファイルで残します。どちらか片方で大丈夫です。iPhoneのアイコンから開いている時は、「ファイルに保存する」で共有の画面が出るので、「“ファイル”に保存」を選びます。</li><li><i class="n">2</i>戻す時は、残したファイルを選ぶか、文字を貼り付けて読み込みます。機種を変えた時も同じです。</li></ul><p class="tip">「ゲームの画面」の絵は、控えには入りません。戻した後で、もう一度スクショを付けられます。</p></div><figure><img src="guide/bk.webp" width="660" height="880" alt="控えを取る・戻す画面" loading="lazy" decoding="async"></figure></div>
-<a class="go" href="./#reg">控えの画面を開く</a></section>
-
-<section id="numbers"><h2>数字の見方</h2>
-<div class="tb"><table><thead><tr><th></th><th>△</th><th>○</th><th>◎</th><th>☆</th><th>冠</th></tr></thead><tbody><tr><th>合算（両親）</th><td>258</td><td>375</td><td>491</td><td>612</td><td>660.5</td></tr><tr><th>片親</th><td>111</td><td>161</td><td>211</td><td>261</td><td>311</td></tr></tbody></table></div>
-<ul><li>数字は、そのマークになる下限です。冠の下限は仮の値です。</li><li>実際のゲームとは、片親で±10、両親で±20くらいずれる事があります。</li><li>相性表は人が調べた値なので、±2ほどのズレがあります。ワーム、ピクシー、ハム、モッチー、ニャーのまわりは、1.5〜3.5低い可能性があります。</li><li>共通秘伝は、Ⅲが1つで12.5、Ⅱが1つで5足されます。</li></ul>
-<p>計算のしかたと、★がいくつ足されるかの表は、「相性表」の「計算」と「判定と★」にあります。</p>
-<a class="go" href="./#home">あつ～るを開く</a></section>
-<p class="ft">画面の絵は見本です。セットの名前や総合力は、説明のために作った物です。</p>
+:root{--wood:#6b3d18;--ink:#38200e;--rim:#d3b684;--red:#c82119;--paper:#fffaf0;--cream:#efdcb2;--focus:#1763b5;--dim:#41312bcc}
+*{box-sizing:border-box}html{background:#f8ebca;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(circle at 22px 22px,#edd5a0 6px,transparent 7px) 0 0/44px 44px,radial-gradient(circle at 22px 22px,#edd5a0 6px,transparent 7px) 22px 22px/44px 44px;min-height:100vh;min-height:100dvh}
+a,button{touch-action:manipulation;font:inherit;font-weight:bold;text-decoration:none;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1,h2,h3{text-wrap:balance}
+header{background:repeating-linear-gradient(2deg,#40200a1a 0 1px,transparent 1px 11px),linear-gradient(#8f5a2c,var(--wood));color:white;box-shadow:0 3px 6px #38190540;padding-top:env(safe-area-inset-top)}
+header:after{content:"";display:block;height:5px;background:linear-gradient(#ffe0a0,#c4832f)}
+.bar,.page{max-width:520px;margin:auto;padding:10px 13px}
+.bar{display:flex;gap:9px;align-items:center}.bar h1{flex:1;font-size:18px;text-shadow:0 2px #47270f}
+.bar a{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;min-height:44px;min-width:44px}
+.bar img{height:40px;border-radius:11px;border:2px solid #ffe0a0}
+.page{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.btn,.topics a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 12px;border-radius:13px;border:1.5px solid #4a2a12;background:linear-gradient(var(--paper),var(--cream));color:var(--ink);box-shadow:inset 0 0 0 1.5px #ffffffbf,0 3px #a9824a}
+.btn:active,.topics a:active{transform:translateY(2px)}
+.btn.main{background:linear-gradient(#ffc864,#f7932b);box-shadow:inset 0 0 0 1.5px #ffffffbf,0 3px #9c4a08}
+#menu h2{text-align:center;margin:10px 0 16px;font-size:20px}
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px}
+.topics a{font-size:15px;gap:5px;flex-direction:column;padding:9px 3px;text-align:center;line-height:1.35}
+.topics .icon{width:39px;height:39px;padding:7px;border-radius:13px;background:var(--accent,#ffce73);box-shadow:inset 0 0 0 1px #4a2a1222}
+.topics svg{width:100%;height:100%;display:block}
+#topic{display:flex;flex-direction:column;min-height:calc(100vh - 98px);min-height:calc(100dvh - 98px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.path{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:14px;color:#613817;padding:2px}
+.path span{white-space:nowrap}
+.progress{display:flex;flex:1;gap:3px}.progress i{flex:1;height:6px;border-radius:3px;background:#c09d6c}.progress i.done{background:#975013}
+article{margin-top:10px;padding:15px 12px;background:var(--paper);border-radius:17px;border:1.5px solid var(--rim);box-shadow:0 3px var(--rim)}
+h2{font-size:clamp(18px,5.5vw,23px);line-height:1.35}h2:focus{outline:none}
+figure{margin:14px 0 12px;text-align:center}
+figure img.capture{display:block;border-radius:10px;max-width:100%;width:100%;max-height:44vh;max-height:44dvh;object-fit:contain;margin:auto}
+figcaption{font-size:13px;color:#6a5033;margin-top:5px}
+p{font-size:16px;line-height:1.58;overflow-wrap:anywhere}
+p+p{margin-top:7px}p a{color:#80420a;text-decoration:underline;text-underline-offset:4px}
+.controls{display:flex;gap:12px;margin-top:auto;padding:18px 2px 2px}.controls a{flex:1;min-height:50px}.controls a:last-child{flex:2;gap:10px}
+.scene{border:2px solid #5b371d;overflow:hidden;border-radius:12px;background:#e7dbbd;position:relative;text-align:center}
+.scene .bar2{position:relative;z-index:2;padding:6px;background:#633917;color:#fff;font-weight:bold}
+.shade{position:absolute;inset:0;background:#271b0f88}
+.area{position:relative;display:block;background:#fff9de;border-radius:9px;border:4px solid #ea271f;box-shadow:0 0 0 1px white}
+.area:before{content:attr(data-number);font-size:16px;display:grid;place-items:center;color:#fff;font-weight:bold;position:absolute;top:-13px;left:-12px;width:25px;height:25px;border-radius:50%;background:#cf1811;box-shadow:0 0 0 2px white;z-index:1}
+.actor{width:37px;height:37px;display:inline-grid;vertical-align:middle;place-items:center;background:#f7d567;border:2px solid #fed681;border-radius:10px}
+.actor svg{display:block;width:100%;height:100%}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.items b{display:grid;place-content:center;border:1.5px solid #845433;border-radius:6px;background:linear-gradient(white,#f0e6d4);font-size:13px;line-height:1.38;padding:5px 0}
+.items .contest{background:#e2e5ec}.items .boss{background:#ffe85a}.items .road{background:#c13227;color:white}.items .noble{background:#a2d5ff}
+.slab{padding:15px 12px}.member{display:flex;gap:9px;align-items:center;background:#694029;color:white;font-weight:bold;text-align:left;padding:4px 8px}
+.member+.items,.items+.items{margin-top:12px}.items+.member{margin-top:10px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.duo h3{font-size:15px}.duo .scene{margin:8px 0;font-size:13px}
+.duo .bar2{padding:5px 0}.duo .area{margin:12px 7px 8px 11px}.duo .area:before{width:21px;height:21px;font-size:14px}
+.duo .items{grid-template-columns:1fr 1fr;gap:3px}.duo .items b{font-size:11px}.duo .member{padding:2px;gap:3px;font-size:11px}.duo .actor{width:27px;height:27px}
+.duo small{display:block;font-size:13px;line-height:1.45}
+.choice{background:#ffe600;border-radius:9px;width:max-content;margin:17px auto 13px;padding:4px 7px;color:#38200e;font-weight:bold}
+.choice .actor{width:82px;height:76px;background:#97e2ff}.value{background:#171717;color:white;border-radius:3px;font-size:18px;display:block}
+.power{display:flex;align-items:center;justify-content:space-around;padding:4px 10px}
+.power .choice{outline:2px solid #997000}.power .actor{width:96px;height:91px}
+.power .area{padding:2px}.power .area:before{left:-23px;top:3px}
+.power .other{padding:18px 13px;background:#e2ce9b;border:2px dashed #876950;border-radius:8px;font-size:14px}
+.compare{display:flex;flex-direction:column;gap:6px;padding:10px 6px}.compare b{display:block;border-radius:5px;padding:6px;background:#fff9eb;border:1px solid #b98f50}
+.compare .over{background:#c2e5ff;border-color:#1763b5}.compare .miss{border:2px dashed #b81c28;color:#a3141f;background:#fbe3d9}
+.compare .setA,.compare .setB{border:2px solid #824e23;border-radius:8px;padding:6px;background:#f2e1ba;display:grid;gap:4px;font-size:13px}
+.ok{color:#176131}.bad{color:#a3141f}
+.panel{background:#f5e6c3;border-radius:12px;border:1px solid #caaa71;padding:16px}
+.panel b,.pill{display:block;background:var(--paper);border:1.5px solid var(--rim);padding:10px 5px;border-radius:10px;line-height:1.45}
+.panel em{display:block;font-style:normal;color:#7e4311;font-size:20px;line-height:1.4}
+.panel b.mark{background:linear-gradient(#ffe698,#ffc368);border:2px solid var(--wood)}
+.panel .pill{font-weight:bold}.panel .area{margin:10px 0 4px;padding:8px}
+.family{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.family .parent{grid-column:span 2;background:#d7e9ff}.family .kid{grid-column:2 / span 2;background:#ffdc81}
+.family em{grid-column:span 2}
+.browser{max-width:282px;margin:auto;text-align:left;border:3px solid #513222;border-radius:20px;overflow:hidden;background:#f0f3f7}
+.browser .url{display:flex;align-items:center;gap:5px;padding:10px;background:#fff;border-bottom:1px solid #d5d8db;font-size:14px;font-weight:bold}
+.browser .url span:last-child{margin-left:auto}.browser .body{padding:15px 14px 20px}
+.browser .msg{background:#fff;border-radius:12px;margin-top:8px;padding:14px}
+.browser .line{height:9px;background:#d5d8db;border-radius:10px;margin-top:8px;width:85%}
+.browser .line+.line{width:60%}
+.browser .area{margin-top:16px;text-align:center;padding:10px 2px;font-weight:bold;color:#352414}.browser .link{color:#174f96;text-decoration:underline}
+.browser img{width:52px;height:52px;border-radius:12px}
+.brand{display:flex;gap:12px;align-items:center;background:linear-gradient(#8f5a2c,#6b3d18);color:#fff6de;padding:13px;font-size:20px}
+.browser .menu{padding:8px;border-radius:10px;background:#fff;font-size:15px;line-height:1.55}
+.seg{display:flex;gap:6px;margin:0 auto 12px;max-width:320px}
+.seg button{flex:1;min-height:44px;font-size:14px;border:1px solid var(--wood);border-radius:12px;background:var(--paper)}
+.seg [aria-pressed=true]{background:#663915;color:#fff8e6}
+.scores{width:100%;border-spacing:0 4px;font-size:15px}
+.scores th,.scores td{padding:7px 3px;background:#f4e4c4}.scores th:first-child{border-radius:7px 0 0 7px}.scores td:last-child{border-radius:0 7px 7px 0}
+.scores thead th{background:var(--wood);color:white}
+.scores tbody th{font-size:20px;line-height:1.2}
+@media(max-width:365px){.bar,.page{padding-left:9px;padding-right:9px}.bar{gap:6px}.bar h1{font-size:16px}.bar a{font-size:13px}.btn{padding:0 8px}.topics{gap:10px 8px}.topics a{font-size:14px}.duo{gap:6px}.slab{padding-left:11px;padding-right:8px}.items b{font-size:12px}.panel{padding:12px 9px}.duo .items b{font-size:10px}}
+@media(max-height:690px){.bar{padding-block:6px}.topics a{padding-block:6px}.topics .icon{width:32px;height:32px;padding:5px}figure{margin:10px 0}.controls{padding-top:14px}article{padding-block:12px}#menu h2{margin:5px 0 12px}}
+@media(min-width:510px){.duo .items b{font-size:14px}.duo .member{font-size:15px}.topics a{min-height:92px}.duo .scene{font-size:16px}}
+@media(max-height:625px){
+ .bar{padding-block:3px}.page{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+ #topic{min-height:calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ article{margin-top:6px;padding:8px}.controls{padding-top:10px}.controls a{min-height:45px}
+ p{font-size:15px;line-height:1.46}figure{margin:7px 0}.duo .scene{margin:6px 0}
+ .compare{padding:5px 4px}.compare b{padding:4px 1px}.compare .setA,.compare .setB{padding:4px}
+ .slab{padding-block:10px}.member+.items,.items+.items{margin-top:9px}.items b{padding-block:3px}
+ .browser .body{padding-block:8px}.browser .area{padding-block:7px}.seg{margin-bottom:6px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><a href="./#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
+<main class="page">
+<section id="menu"><h2>何をしたいですか？</h2><nav class="topics" aria-label="使い方を選ぶ"></nav></section>
+<section id="topic" hidden>
+<div class="path"><span id="name"></span><div class="progress" aria-hidden="true"></div><span id="step"></span></div>
+<article><h2 id="title" tabindex="-1"></h2><figure></figure><div id="copy"></div></article>
+<nav class="controls" aria-label="手順を移動"><a id="prev" class="btn"></a><a id="next" class="btn main"></a></nav>
+</section>
+<noscript>ガイドを表示するには、ブラウザのJavaScriptをオンにしてください。</noscript>
 </main>
-</body></html>
+<script>
+'use strict';
+const find=s=>document.querySelector(s);
+const capture=(src,alt)=>`<img class="capture" src="guide/${src}.png" alt="${alt}">`;
+const example=(html,caption='ゲーム画面の例（模式図）')=>`${html}<figcaption>${caption}</figcaption>`;
+const arrowSteps=(...steps)=>`<div class="panel">${steps.map((t,i)=>`<b${i===steps.length-1?' class="mark"':''}>${t}</b>`).join('<em>↓</em>')}</div>`;
+
+// ゲームの画像は使わず、読む範囲を示す。暗い部分も含めて画面全体を撮影する。
+const actor=`<span class="actor"><svg viewBox="0 0 48 48" role="img" aria-label="顔のアイコン"><path d="M14 19Q5 0 13 3Q22 5 23 16Q27 0 36 3Q42 5 34 18Q45 27 42 36Q38 46 23 45Q7 46 5 35Q3 26 14 19Z" fill="#ec8334" stroke="#6c370b" stroke-width="1.5"/><ellipse cx="24" cy="33" rx="14" ry="10" fill="#fff1d7"/><g fill="#4f2709"><circle cx="17" cy="27" r="2.2"/><circle cx="31" cy="27" r="2.2"/><path d="M21 31H27L24 34Z"/></g><path d="M20 36Q24 39 28 36" stroke="#4f2709" stroke-linecap="round" stroke-width="1.7" fill="none"/></svg></span>`;
+const shade='<div class="shade"></div>';
+const cards='<b class="contest">大会秘伝</b><b class="noble">ノーブル<br>★★★</b><b class="boss">ボスモン<br>★★</b><b class="road">ロード<br>★★★</b>';
+const needed=example(`<div class="duo">
+<div><h3>必須　2〜3枚</h3><div class="scene"><div class="bar2">秘伝一覧</div>${shade}
+<div class="area" data-number="1"><div class="member">${actor}ラピス</div><div class="items">${cards}</div></div></div></div>
+<div><h3>任意　1枚</h3><div class="scene"><div class="bar2">伝授モンスター</div><div class="choice">1体目</div>${shade}
+<div class="area" data-number="2">${actor}<b class="value">52,200</b></div></div></div>
+</div>`);
+const secrets=example(`<div class="scene">
+<div class="bar2">秘伝一覧</div>
+<div class="slab">${shade}<div class="member area" data-number="1">${actor} ラピス</div>
+<div class="items"><b>ライフ</b><b>ちから</b><b>命中</b></div>
+<div class="items area" data-number="2">${cards}<b class="contest">大会秘伝</b><b class="contest">大会秘伝</b></div>
+</div></div>`);
+const compare=example(`<div class="duo">
+<div><h3 class="ok">○ よい撮り方</h3><div class="scene compare">
+<div class="setA">1枚目<b>親と秘伝</b><b class="over">祖父と秘伝</b></div>
+<div class="setB">2枚目<b class="over">祖父と秘伝</b><b>祖母と秘伝</b></div></div><small>同じ所が両方に写る</small></div>
+<div><h3 class="bad">× だめな撮り方</h3><div class="scene compare">
+<div class="setA">1枚目<b>親と秘伝</b><b class="miss">祖父が切れる</b></div>
+<div class="setB">2枚目<b class="miss">続きがない</b><b>祖母と秘伝</b></div></div><small>間が抜けてしまう</small></div>
+</div>`,'秘伝一覧を2枚に分ける例');
+const power=example(`<div class="scene"><div class="bar2">伝授モンスターの選択</div><div class="power">
+<div class="choice">1体目${shade}<div class="area" data-number="1">${actor}<b class="value">52,200</b></div></div><div class="other">2体目<br>未選択</div>
+</div></div>`);
+
+const browser=(bar,body)=>`<div class="browser"><div class="url">${bar}</div><div class="body">${body}</div></div>`;
+const destination='あつ～る <span>⋯</span>';
+const webExample=html=>example(html,'画面の例（機種によって異なります）');
+const lines='<div class="line"></div><div class="line"></div>';
+const link=webExample(browser('投稿・トーク',`<div class="msg">あつ～る${lines}<div class="link area" data-number="1">aknkakykhk-maker<br>.github.io/atsutool/</div></div>`));
+const opened=webExample(browser('aknkakykhk-maker.github.io',`<div class="brand"><img src="icon-180-v2.png" alt=""><b>あつ～る</b></div><div class="msg">相性計算と、秘伝の管理${lines}</div>`));
+const external=webExample(browser(destination,`<div class="menu">リンクをコピー<br>共有<div class="area" data-number="3">ブラウザで開く</div></div>`));
+const apple=browser('Safari <span>⋯</span>',`<div class="menu">共有　↑<br>リンクをコピー<div class="area" data-number="4">⊞ ホーム画面に追加</div></div>`);
+const android=browser('Chrome <span>︙</span>',`<div class="menu">ブックマーク<br>履歴<div class="area" data-number="4">⊞ ホーム画面に追加</div></div>`);
+const install=webExample(`<div class="seg" role="group" aria-label="端末を選択"><button data-os="ios" aria-pressed="true">iPhone</button><button data-os="android" aria-pressed="false">Android</button></div><div data-guide="ios">${apple}</div><div data-guide="android" hidden>${android}</div>`);
+
+const transfer=arrowSteps('手持ち','登録・引き継ぎ','データ引き継ぎ');
+const tree=`<div class="panel family"><b>祖父</b><b>祖母</b><b>祖父</b><b>祖母</b><em>↓</em><em>↓</em><b class="parent">親①</b><b class="parent">親②</b><em>↘</em><em>↙</em><b class="kid">子</b></div>`;
+const scores=`<table class="scores"><thead><tr><th>マーク</th><th>両親</th><th>片親</th></tr></thead><tbody>
+${[['△',258,111],['○',375,161],['◎',491,211],['☆',612,261],['冠',660.5,311]].map(([mark,a,b])=>`<tr><th>${mark}</th><td>${a}〜</td><td>${b}〜</td></tr>`).join('')}</tbody></table>`;
+const common=`<div class="panel"><b>親 ＋ 祖父の2体</b><em>Ⅱ　＋5</em><b>親 ＋ 祖父 ＋ 祖母の3体</b><em>Ⅲ　＋12.5</em></div>`;
+
+const confirmRestore=['セット数と戻し方を確認',capture('confirm','今の登録に足す、置き換えるの選択と「復元する」'),
+'「足す」は同じ番号のセットを今のまま残します。「置き換える」は手持ち全体を入れ替えます。確認して「復元する」を押します。'];
+const topics={
+ shot:{name:'スクショで登録',color:'#ffc36d',icon:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ go:'reg',action:'登録画面へ',steps:[
+ ['ゲームで撮るスクショ',needed,'<b>① 秘伝一覧</b>　名前、アイコン、大会秘伝、ノーブル、ボスモン、ロードと★。<br><b>② 伝授モンスターの選択</b>　総合力は親を「1体目」に選んだ画面で。'],
+ ['秘伝一覧を上から順に撮る',secrets,'① 名前とアイコン、② 秘伝と★が必要です。親、祖父、祖母の順に画面全体を撮ります。'],
+ ['少し重ねて次の1枚を撮る',compare,'前の写真と同じ名前や秘伝を次にも入れます。祖母の最後のカードまで撮ります。'],
+ ['総合力も入れるなら、もう1枚',power,'親を「1体目」に選び、① 顔と黒い札の数字が写るように撮ります。'],
+ ['写真をまとめて選ぶ',capture('reg','スクショから登録の「スクショを選ぶ」'),'「手持ち」→「登録・引き継ぎ」で「スクショを選ぶ」を押します。読み取りは端末内で行います。'],
+ ['気になる所を確かめる',capture('fix','親の名前の下にある「★と秘伝を直す」'),'名前をタップして修正。「★と秘伝を直す」でカードや★を直します。読めなかったカードは、直してから「解決済みにする」を押します。'],
+ ['更新するセットを確認',arrowSteps('名前が同じセットが複数ある','秘伝・★・総合力を見比べる','更新先 または 別のセットで追加'),'候補が出たら、更新するセットを選びます。写真の続きが分からない時は、どのセットにつなぐかも選びます。'],
+ ['チェックの付いたセットを登録',capture('save','選んだセットの数が出る「まとめて登録」'),'更新時は、1体全部が読めたら入れ替え、途中までなら前の秘伝も残します。変更内容と件数を見て「まとめて登録」を押します。']
+ ]},
+ hold:{name:'手持ちを探す',color:'#ffd79e',icon:'M3 4h18v6H3ZM3 14h18v6H3ZM6 7h2M6 17h2',
+ go:'list',action:'手持ち一覧へ',steps:[
+ ['名前や条件で探す',capture('list','手持ちの検索欄、絞り込み、並び替え'),'「手持ち」の「一覧」で名前を入れます。「絞り込み」で条件を選び、「並び替え」で総合力や★の順にできます。'],
+ ['ボスモン・ロードから探す',capture('boss','ボスモン「ムー」を持つセットが3つある例'),'「ボスモン・ロード」で名前や色を押します。横の数字はその秘伝を持つセットの数です。'],
+ ['セットを開いて使う',capture('set','セットの詳細の下にある「直す」「①に入れる」「②に入れる」'),'「①に入れる」で親①へ、「②に入れる」で親②へ。名前や★、秘伝の修正は「直す」からできます。']
+ ]},
+ plan:{name:'組み合わせを探す',color:'#acdafa',icon:'M9 3h6v6H9ZM12 9v4M5 16v-3h14v3M2 16h6v5H2ZM16 16h6v5h-6Z',
+ go:'plan',action:'組み合わせへ',steps:[
+ ['育てたい子を選ぶ',capture('kid','「育てる子」でドラゴンを選ぶ例'),'下の「組み合わせ」を開き、育てたいモンスターを押します。'],
+ ['親と祖父母を決める',capture('pick','親①の候補からゴーレムを選ぶ例'),'上の枠を選び、下の候補を押します。選んだ候補をもう一度押すと外れます。'],
+ ['空いた枠を自動で埋める',capture('auto','「残りを最適化」の場所'),'「残りを最適化」を押すと、選んだ枠を残して、合算がいちばん高くなる候補が入ります。'],
+ ['結果を見る',capture('result','合算484、判定○、◎まであと7の例'),'合算の横が判定のマークです。家系図の枠を押すと、数字の内訳が見られます。']
+ ]},
+ rev:{name:'親から逆引き',color:'#ffbfcb',icon:'M9 15h6v6H9ZM12 15v-4M5 8v3h14V8M2 3h6v5H2ZM16 3h6v5h-6Z',
+ go:'rev',action:'逆引きへ',steps:[
+ ['決まっている枠を選ぶ',capture('reverse','「親・祖父母」の隣にある「子の順位」'),'下の「逆引き」で使いたい親や祖父母を選びます。空いた枠はそのままで「子の順位」を押します。'],
+ ['順位から子を選ぶ',capture('rank','合算の高い子から順に並ぶ画面'),'空いた枠も埋めた合算が高い順です。気になる子を押すと「組み合わせ」に進みます。']
+ ]},
+ table:{name:'相性表から選ぶ',color:'#b6e7a3',icon:'M3 3h18v18H3ZM3 9h18M3 15h18M9 3v18M15 3v18',
+ go:'ref',action:'早引き表へ',steps:[
+ ['子と親の交わる数字を押す',capture('table','左のドラゴンと上のケンタウロスが交わる27のマス'),'下の「早引き表」で「全部」を選びます。左が子、上が親です。数字が大きいほど相性が良くなります。'],
+ ['そのまま組み合わせに入れる',capture('pair','表の下にある「親①に入れる」「親②に入れる」'),'下に出た2体を確認して「親①に入れる」か「親②に入れる」を押します。残りの枠は後から選べます。']
+ ]},
+ numbers:{name:'数字の見方',color:'#ffd966',icon:'M3 20V9h4v11ZM10 20V4h4v16ZM17 20v-8h4v8Z',
+ go:'plan',action:'組み合わせへ',steps:[
+ ['判定の目安を見る',scores,'この数字からマークが変わります。冠は仮の目安です。相性表の値には±2ほどのずれがあります。'],
+ ['共通秘伝の加点を見る',common,'親と祖父母の3体のうち、同じ大会秘伝を持つ数で決まります。どの2体でも＋5。3体なら合計で＋12.5です。']
+ ]},
+ app:{name:'ホーム画面に追加',color:'#e4c5ff',icon:'M4 20V10l8-7 8 7v10H4ZM9 14h6M12 11v6',
+ go:'home',action:'あつ～るを開く',steps:[
+ ['リンクを押す',link,'投稿やトークから「あつ～る」のリンクを押します。'],
+ ['あつ～るの画面が開く',opened,'名前とアイコンが出たら、どのアプリで開いているか確認します。'],
+ ['XやLINEの中ならブラウザで開く',external,'「…」や共有メニューから「ブラウザで開く」を選びます。SafariやChromeで開いていたらそのまま次へ。'],
+ ['ホーム画面に追加する',install,'<span data-guide="ios">Safariの共有ボタン（または「…」→「共有」）から「ホーム画面に追加」→「追加」。</span><span data-guide="android" hidden>Chromeの「︙」から「ホーム画面に追加」を選び、「追加」か「インストール」を押します。</span><br><a href="#move">Safariの手持ちが出ない時</a>']
+ ]},
+ backup:{name:'データ引き継ぎ',color:'#c2e9df',icon:'M3 13v7h18v-7M12 3v12M7 10l5 5 5-5',
+ go:'transfer',action:'データ引き継ぎへ',steps:[
+ ['今の端末で引き継ぎを開く',transfer,'登録済みの秘伝を保存できます。ゲーム画面の画像と下書きは含みません。'],
+ ['ファイルを残す',capture('backup','バックアップの「ファイルを保存」'),'「ファイルを保存」を押し、移す先で開ける場所に残します。iPhoneで共有画面が出たら「ファイルに保存」を選びます。'],
+ ['コードで残す方法もあります',capture('code','コードで保存の「バックアップコードを作成」'),'「バックアップコードを作成」→「コピーする」で、メモなどに貼り付けます。ファイルとコードのどちらか片方で十分です。'],
+ ['移す先で「復元」を開く',capture('restore','復元の「ファイルから復元」'),'「ファイルから復元」で保存したファイルを選びます。コードなら貼り付けて「コードから復元」。以前の控えも使えます。'],
+ confirmRestore
+ ]},
+ move:{name:'Safariから移す',color:'#a1d6f8',icon:'M5 2h14v20H5ZM11 18h2M8 10h8M13 7l3 3-3 3',
+ go:'restore',action:'復元画面へ',steps:[
+ ['Safariで手持ちを確認',transfer,'iPhoneではSafariとホーム画面の保存場所が別になることがあります。手持ちが見えるSafariで「データ引き継ぎ」を開きます。'],
+ ['バックアップコードをコピー',capture('code','コードで保存の「バックアップコードを作成」'),'「バックアップコードを作成」→「コピーする」。ゲームの画面の絵と下書きは移りません。'],
+ ['ホーム画面のアイコンから開く',arrowSteps('あつ～る → 手持ち → 登録・引き継ぎ','データ引き継ぎ → 復元','コードを貼り付け → コードから復元'),'ホーム画面から開いた方で、Safariからコピーしたコードを貼り付けます。'],
+ confirmRestore
+ ]},
+ words:{name:'子・親・祖父母とは',color:'#edcc8e',icon:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1ZM12 6v15',
+ go:'plan',action:'組み合わせへ',steps:[
+ ['子を中心に家系図を見る',tree,'育てたいモンスターが「子」です。伝授モンスターの2体が「親①」「親②」で、それぞれに祖父と祖母がいます。'],
+ ['手持ちの1セットを知る',arrowSteps('祖父 ＋ 祖母','親','この3体で1セット'),'親とその祖父母の秘伝をまとめて登録できます。親①、親②にそれぞれ1セットずつ使えます。']
+ ]}
+};
+function makeTile(key,t){
+ return `<a href="#${key}"><span class="icon" style="--accent:${t.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${t.icon}"/></svg></span>${t.name}</a>`
+}
+find('.topics').innerHTML=Object.entries(topics).map(([id,t])=>makeTile(id,t)).join('');
+function selectOS(os){
+ document.querySelectorAll('[data-guide]').forEach(el=>el.hidden=el.dataset.guide!==os);
+ document.querySelectorAll('[data-os]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.os===os)))
+}
+find('figure').addEventListener('click',e=>{
+ const button=e.target.closest('[data-os]');
+ if(button)selectOS(button.dataset.os)
+});
+function render(){
+ const [key,num]=location.hash.slice(1).split('/');
+ const t=Object.prototype.hasOwnProperty.call(topics,key)?topics[key]:null;
+ find('#topic').hidden=!t;
+ find('#tocLink').hidden=!t;
+ find('#menu').hidden=!!t;
+ if(t){
+  const count=t.steps.length,step=Number.isInteger(+num)&&+num>=1&&+num<=count?+num:1;
+  const [title,figure,copy]=t.steps[step-1];
+  document.title=title+'｜あつ～るの使い方';
+  find('#name').textContent=t.name;
+  find('#step').textContent=step+' / '+count;
+  find('.progress').innerHTML='<i class="done"></i>'.repeat(step)+'<i></i>'.repeat(count-step);
+  find('#title').textContent=title;
+  find('figure').innerHTML=figure;
+  find('#copy').innerHTML=`<p>${copy}</p>`;
+  if(key==='app'&&step===4)selectOS(/Android/i.test(navigator.userAgent)?'android':'ios');
+  find('#prev').textContent=step===1?'目次':'前へ';
+  find('#prev').href=step===1?'#toc':'#'+key+(step===2?'':'/'+(step-1));
+  find('#next').textContent=step===count?t.action:'次へ';
+  find('#next').href=step===count?'./#'+t.go:'#'+key+'/'+(step+1);
+  find('#title').focus({preventScroll:true})
+ }else{
+  document.title='使い方ガイド｜あつ～る';
+  find('#menu h2').tabIndex=-1;
+  find('#menu h2').focus({preventScroll:true})
+ }
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>
