@@ -981,6 +981,39 @@ main h2,.sheet h3{color:#4a2609}
  #hfs .typePick{padding:5px}
  #hfs .typePick span:last-child{font-size:13.5px}
 }
+/* 保存したゲーム画面。元の札の文字や★の上に印を置かない。 */
+#hsd .gamePart .unitLine{padding-left:0;margin:0}
+#hsd .gamePart .trioLabel{border-radius:12px;min-height:36px;font-size:14px;padding:4px 10px}
+#hsd .gamePart .trioLabel .hic{width:30px;height:30px}
+#hsd .gamePart .gim{margin:0}
+.spotNote .cutsBtn{min-height:44px;font-size:13px;padding:0 10px;border-radius:10px}
+.spotNote .cutsBtn.on{background:var(--ink);color:white}
+.spotNote:has(.cutsBtn){gap:5px}
+.spotNote:has(.cutsBtn) button{padding-inline:4px}
+.photoFrame{position:relative;min-width:0}
+.photoFrame img,.gim .photoFrame img,#trio.large .trioShots .photoFrame img{display:block;width:100%;height:auto;margin:0}
+.trioShots .photoFrame{flex:1;align-self:center}
+#trio.large .trioShots .photoFrame+.photoFrame,.gameShots .photoFrame+.photoFrame{margin-top:6px}
+.photoFrame .gameMark{--outline:var(--b);position:absolute;min-height:0;min-width:0;padding:0;border:0;border-radius:6px;box-shadow:0 0 0 2px var(--outline),0 0 0 3px #fff;cursor:pointer}
+.photoFrame .gameMark.III{--outline:var(--red)}
+.photoFrame .gameMark span{position:absolute;top:-2px;left:-2px;background:var(--outline);border-radius:5px 0 6px 0;line-height:1.2;padding:1px 3px;font-size:10.5px;font-weight:800;color:white}
+#trio:not(.large) .gameMark span{font-size:9px;padding:0 2px}
+#trio:not(.large) .trioShots:has(.photoFrame+.photoFrame) .gameMark span{display:none}
+.gameGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:6px}
+.gameGrid .kc small{font-size:11px;line-height:1.3;color:var(--sub)}
+.gameGrid .kc{display:flex;cursor:pointer;min-width:0}
+.gameGrid .cut,#trioPage .gameGrid .kc.cut{display:block;height:auto;padding:2px;min-height:44px;gap:2px;align-items:stretch}
+.gameGrid .cut i,#trioPage .gameGrid .kc.cut i{display:block;position:static;text-align:center;font-size:12px;line-height:1.45}
+.gameGrid .cut canvas{width:100%;height:auto;display:block;border-radius:6px;max-width:246px;margin:auto}
+.gameGrid .cut em{align-self:center}
+.gameGrid.allCuts,#trioPage .gameGrid.allCuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.gameGrid.allCuts .cut:not(.III,.II){box-shadow:none;background:none;border:0;padding:0;cursor:default}
+.gameGrid.allCuts button.cut[data-hlight]{cursor:pointer}
+#trio:not(.large) .gameGrid{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));padding:4px}
+#trio:not(.large) .gameGrid.allCuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+#trio.large .gameGrid.allCuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+#trio:not(.large) .gameGrid .kc.cut:only-child{grid-column:1/-1;width:52%;justify-self:center}
+@media(max-width:350px){.spotNote:has(.cutsBtn) button{font-size:12px}}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -2235,7 +2268,70 @@ async function ocrNum(cv){
   return first
  }catch(e){return ''}
 }
-window.__SHOT={readShot,assemble};return{readShot,readSlot,assemble,readTournaments,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+// 保存済みの秘伝一覧は、元の画面幅1170に対する x=80 から1005の幅。
+// 親と伝授元の2通りの3列を探す。登録内容や元の画像には書き込まない。
+function scanSaved(img){
+ const {d,W,H}=getData(img),k=W/1005,w=W>>1,h=H>>1,mask=new Uint8Array(w*h);
+ for(let y=0;y<h;y++)for(let x=Math.round(22*k);x<w-2;x++){
+  const p=(y*W+x)*8;
+  if(Math.abs(d[p]-254)+Math.abs(d[p+1]-250)+Math.abs(d[p+2]-220)>45)mask[y*w+x]=1
+ }
+ const boxes=[];
+ for(const r of label(open(mask,w,h),w,h)){
+  const x=r.x0*2,y=r.y0*2,bw=(r.x1-r.x0)*2,bh=(r.y1-r.y0)*2;
+  if(bw<250*k||bw>318*k||bh<95*k)continue;
+  const parent=bw>288*k,pitch=(parent?122:115)*k;
+  if(!(parent?[72,384,696]:[98,394,688]).some(u=>Math.abs(x-u*k)<17*k))continue;
+  // JPEGの色にじみで同じ列の上下の枠がつながる場合がある。
+  const n=Math.round(bh/pitch);
+  if(n<1||Math.abs(bh-n*pitch)>15*k)continue;
+  for(let i=0;i<n;i++){
+   const y0=y+Math.round(i*bh/n),y1=y+Math.round((i+1)*bh/n);
+   boxes.push({x0:x,y0,x1:x+bw,y1})
+  }
+ }
+ boxes.sort((a,b)=>Math.abs(a.y0-b.y0)<35*k?a.x0-b.x0:a.y0-b.y0);
+ const cards=boxes.map(b=>{
+  const {x0:x,y0:y}=b,w=b.x1-x,h=b.y1-y;
+  // 中央色の中央値で、青い能力札とノーブル、黄色い札とボスモンを区別する。
+  const rgb=[[],[],[]],step=Math.max(2,Math.round(7*k));
+  for(let j=y+step;j<b.y1-30*k;j+=step)for(let i=x+step;i<b.x1-step;i+=step){
+   const p=(j*W+i)*4;for(let a=0;a<3;a++)rgb[a].push(d[p+a])
+  }
+  const [r,g,bl]=rgb.map(u=>u.sort((a,b)=>a-b)[u.length>>1]),mean=(r+g+bl)/3;
+  const silver=Math.max(r,g,bl)-Math.min(r,g,bl)<22&&mean>175&&mean<245;
+  let kind=silver?'t':bl-r>65&&bl>g?'nob':r>200&&g>200&&bl<130?'bm':r>180&&g<100?'ld':'other';
+  let name='',score=0;
+  if(kind==='nob'){name='ノーブル';score=1}
+  else if(silver||kind==='bm'||kind==='ld'){
+   const sf=silver?feat(d,W,x+.685*w,y+.32*h,x+.80*w,y+.59*h,24,24):
+    feat(d,W,x+.19*w,y+.22*h,x+.38*w,y+.58*h,32,20);
+   const sample=(dx,dy,ax=dx,ay=dy)=>{
+    const f=feat(d,W,x+10*k+dx,y+8*k+dy,b.x1-10*k+ax,b.y1-34*k+ay,96,28);
+    return silver?classify(f,sf):classifyBL(kind==='bm'?'boss':'lord',f,sf)
+   };
+   let cls=sample(0,0);
+   // 保存時の縮小とJPEG圧縮で枠が数pxにじむ。近い場合だけ枠の読み位置を微調整し、
+   // 最初の候補と同じ名前で十分な近さになったときだけ採用する。
+   const limit=silver?.90:.80;
+   if(cls.score>.7&&cls.score<limit){
+    const trim=Math.max(0,w-Math.round((w>288*k?296:278)*k));
+    for(const [dx,dy,ax,ay] of [[1,1,-1,-1],[2,0],[1,0,-1,0],[1,0],[0,2],[trim*.6,0,-trim*.4,-1],[1,0,-1,-2],[1,1,-1,-2]]){
+     const check=sample(dx,dy,ax,ay);
+     if(check.label===cls.label&&check.score>cls.score)cls=check;
+     if(cls.score>=limit)break
+    }
+   }
+   score=Math.max(0,Math.min(1,cls.score));
+   if(silver&&strongSample(cls)&&cls.label==='EX')kind='other';
+   else if(silver?strongSample(cls):score>=.8)name=cls.label||''
+  }
+  return {x,y,w,h,kind,name,score}
+ });
+ return {width:W,height:H,cards}
+}
+
+window.__SHOT={readShot,assemble};return{readShot,readSlot,assemble,scanSaved,readTournaments,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
@@ -2955,22 +3051,23 @@ function renderHold(){
  :HL.length?'<div class="empty">条件に合うセットがありません<br><button class="gb" data-hfc="1">条件を外す</button></div>':'<div class="empty"><b>まだ登録がありません</b><br>ゲームのスクショを選ぶだけで登録できます<br><button class="mb" data-go="reg">スクショで登録する</button></div>')}
 
 // 強調は今開いているセットだけ。保存データや加点には使わない。
-let cardFocus='';
+let cardFocus='',detailView='';
 const focusKinds={all:'全部',common:'共通',nob:'ノーブル',bm:'ボスモン',ld:'ロード'};
 function focusMenu(u,C,game){
  const has={all:true,common:!!(C.III.length+C.II.length),nob:!!C.nb,bm:u.m.some(x=>x.bm?.length),ld:u.m.some(x=>x.ld?.length)};
- if(!u.m.some(x=>x.t.length)&&!has.nob&&!has.bm&&!has.ld)return '';
+ if(!game&&!u.m.some(x=>x.t.length)&&!has.nob&&!has.bm&&!has.ld)return '';
  const k=cardFocus,shared=['common','III','II'].includes(k);
  const btn=(key,label,active,enabled,cl='')=>`<button data-hlight="${key}" aria-pressed="${active}" class="${cl}${active?' on':''}"${enabled?'':' disabled'}>${label}</button>`;
  const group=Object.entries(focusKinds).map(([key,label])=>btn(key,label,key==='all'?!k:key==='common'?shared:k===key,has[key])).join('');
- let hint=game?'種類を押すと、登録した札を表示します':'札を押すと、同じ秘伝だけを表示します';
- if(shared){
+ let hint=game?'種類を押すと、その札だけを表示します':'札を押すと、同じ秘伝だけを表示します';
+ if(shared||game&&has.common&&(!k||k==='cards')){
   hint=['III','II'].map((q,i)=>btn(q,`${3-i}体共通　${C[q].length}種`,k===q,C[q].length,'hcp '+q)).join('')
- }else if(k){
+ }else if(k&&k!=='cards'){
   const name=k.slice(k.indexOf(':')+1);
   const roles=ROLE3.filter((_,i)=>visibleCards(u.m[i],C).length).join('・');
   hint=`<b>${esc(focusKinds[k]||name)}</b><span>${roles}</span>`
  }
+ if(game)hint+=btn('cards','札ごと',k==='cards',true,'gb cutsBtn');
  return `<div class="spot"><div class="sg" role="group" aria-label="見たい秘伝">${group}</div><div class="spotNote" aria-live="polite">${hint}</div></div>`
 }
 // 詳細と3体表示は同じ札と共通判定を使う。名前で見るときも種類を区別する。
@@ -2978,7 +3075,7 @@ function visibleCards(x,C){
  const parts=[];
  function add(kind,label,name,stars,shared=''){
   const id=kind==='nob'?kind:kind+':'+(name||'？');
-  if(cardFocus&&cardFocus!==id&&cardFocus!==kind&&!(shared&&(cardFocus==='common'||cardFocus===shared)))return;
+  if(cardFocus&&cardFocus!=='cards'&&cardFocus!==id&&cardFocus!==kind&&!(shared&&(cardFocus==='common'||cardFocus===shared)))return;
   parts.push({kind,label,name,stars,shared,id})
  }
  if(x.nb)add('nob','ノーブル','ノーブル',x.nb);
@@ -2999,18 +3096,17 @@ function renderSet(){const u=HE||hby(SETID);if(!u){SHT='';SETID='';return}
  $('seth').textContent=HE?(HE.isNew?'セットを追加':'セットを直す'):u.n;$('hsd').hidden=!!HE;$('hed').hidden=!HE;document.querySelector('#sh_set .shx').hidden=!!HE;
  if(HE){renderEdit();return}
  const gn=gN(u),C=ucnt(u);
- if(cardFocus&&!u.m.some(x=>visibleCards(x,C).length))cardFocus='';
- // 画像に札の位置は残らないので、強調の間だけ登録した札に切り替える。
- const baseView=S.hsv||(gn?'g':'d'),sv=cardFocus?'d':baseView;
+ const sv=detailView||(gn?'g':'d');
+ if(cardFocus==='cards'?sv!=='g'||!gn:cardFocus&&!u.m.some(x=>visibleCards(x,C).length))cardFocus='';
  const inA=S.unit.a===u.id,inB=S.unit.b===u.id,v=C.III.length*12.5+C.II.length*5;
  $('hsd').innerHTML=`<div class="dsum"><div class="ds1"><label class="hqpw"><small>総合力</small><input id="hqpw" data-hqpw="${esc(u.id)}" value="${esc(u.pw)}" inputmode="numeric" placeholder="未入力" maxlength="7"></label><div><small>相性に足す分</small><b>＋${f(xval(u))}</b></div></div>
  <div class="ds2"><span>共通秘伝<b><i class="r3">Ⅲ${C.III.length}</i>・<i class="r2">Ⅱ${C.II.length}</i></b>＋${f(v)}</span><span>ノーブル<b>★${C.nb}</b>＋${f(nv(C.nb))}</span></div></div>
  <div class="dtool"><div class="sg hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
- <button class="gb trioOpen" data-trio="${baseView}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg><span>3体を<br>まとめて見る</span></button></div>
- ${focusMenu(u,C,sv==='g')}
+ <button class="gb trioOpen" data-trio="${sv}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg><span>3体を<br>まとめて見る</span></button></div>
+ ${focusMenu(u,C,sv==='g'&&gn)}
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
- :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${showCards(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
- :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${inferred(u).sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u);
+ :u.m.map((x,i)=>`<section class="hmx${sv==='g'?' gamePart':''}">${sv==='g'?`<div class="trioLabel">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b></div>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${sv==='g'?`<div class="gim" data-gi="${i}"><p class="note">画像を準備中…</p></div>`:`<div class="kcs">${showCards(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">共通の枠は登録した大会が対象です。画像で特定できない札は文字で表示します。画像はこの端末だけに残ります。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
+ :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${inferred(u).sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u,C);
  const pending=prepareUnit(u);
  if(pending)pending.then(()=>{
   if(SHT!=='set'||HE||hby(SETID)!==u)return;
@@ -3993,14 +4089,173 @@ const gImages=async u=>{if(!GIM||GIM.id!==u.id||GIM.n!==gN(u)){const im=await Pr
  return GIM.im
 };
 const shotUrls=v=>Array.isArray(v)?v.filter(s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,/i.test(s)):[];
-const gFill=async u=>{
- const images=await gImages(u);
- if(SETID!==u.id||HE)return;
- document.querySelectorAll('#hsd [data-gi]').forEach(e=>{
-  const i=+e.dataset.gi,shots=shotUrls(images[i]);
-  if(shots.length)e.innerHTML=shots.map(s=>`<button data-trio="g" aria-haspopup="dialog" aria-label="${ROLE3[i]}の画面から3体をまとめて見る"><img src="${esc(s)}" alt="ゲームの秘伝一覧（${ROLE3[i]}）"></button>`).join('')
- })
-};
+// 保存した絵を開いている間だけ、札の位置を調べる。元の画像と登録データは書き換えない。
+const shotParts=new WeakMap();
+async function gamePages(u){
+ const data=await gImages(u);
+ if(!shotParts.has(data)){
+  const decode=async(src,i,j)=>{
+   const img=new Image();img.alt=ROLE3[i]+'の秘伝一覧 '+(j+1)+'枚目';img.src=src;
+   try{await img.decode()}catch{return null}
+   // 古い画像などで枠が分からない場合も元の絵は表示できる。
+   let cards=[];
+   try{cards=SHOT.scanSaved(img).cards}catch{}
+   return {img,cards}
+  };
+  shotParts.set(data,Promise.all(data.map(async(a,i)=>{
+   const parts=[];
+   for(const [j,src] of shotUrls(a).entries()){
+    const page=await decode(src,i,j);
+    if(page)parts.push(page)
+   }
+   return parts
+  })))
+ }
+ return shotParts.get(data)
+}
+function shotCardId(c){
+ if(c.kind==='other'||!c.name)return '';
+ return c.kind==='nob'?'nob':c.kind+':'+c.name
+}
+function cropCard(img,c){
+ const tile=document.createElement('canvas');
+ tile.width=c.w+4;tile.height=c.h+4;
+ tile.getContext('2d').drawImage(img,c.x-2,c.y-2,tile.width,tile.height,0,0,tile.width,tile.height);
+ return tile
+}
+// 「全部」は保存画像のまま。登録済みの共通秘伝と名前が一致した枠だけを強調する。
+function gameOriginal(pages,records,trioMode){
+ const shots=document.createElement('div');
+ shots.className=trioMode?'trioShots':'gameShots';
+ for(const {img,cards} of pages){
+  const frame=document.createElement('div');
+  frame.className='photoFrame';
+  const pic=img.cloneNode();
+  pic.width=img.naturalWidth;pic.height=img.naturalHeight;
+  if(!trioMode){
+   const open=document.createElement('button');
+   open.dataset.trio='g';open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-label',img.alt+'から3体をまとめて見る');
+   open.append(pic);frame.append(open)
+  }else frame.append(pic);
+  for(const c of cards){
+   const match=records.get(shotCardId(c));
+   if(!match?.shared)continue;
+   const mark=document.createElement('button'),tag=match.shared==='III'?'3体':'2体';
+   mark.className='gameMark '+match.shared;
+   mark.dataset.hlight=match.id;
+   mark.setAttribute('aria-label',tag+'共通の'+match.name+'を見比べる');
+   mark.innerHTML='<span>'+tag+'</span>';
+   const px=100/img.naturalWidth,py=100/img.naturalHeight;
+   Object.assign(mark.style,{left:c.x*px+'%',top:c.y*py+'%',width:c.w*px+'%',height:c.h*py+'%'});
+   frame.append(mark)
+  }
+  shots.append(frame)
+ }
+ return shots
+}
+// 1枚ずつ見るときは、重ねて撮った区間の同じ札を1回だけ表示する。
+// 名前を判定しない能力・技などは、別画像の同じ列に同じ絵があり、さらに
+// 同じ縦ずれで他の札も重なる場合に限り、重ね撮りとして扱う。
+function repeatedCells(pages){
+ const overlaps=new Set(),prev=[];
+ const sample=(img,c)=>{
+  const a=document.createElement('canvas');a.width=24;a.height=12;
+  const g=a.getContext('2d');g.drawImage(img,c.x,c.y,c.w,c.h,0,0,24,12);
+  return g.getImageData(0,0,24,12).data
+ };
+ const alike=(a,b)=>{
+  if(a.c.kind!==b.c.kind||Math.abs(a.c.x-b.c.x)>10)return false;
+  if(a.id&&b.id)return a.id===b.id;
+  let d=0;
+  for(let i=0;i<a.rgb.length;i++)d+=Math.abs(a.rgb[i]-b.rgb[i]);
+  return d/a.rgb.length<10
+ };
+ for(const {img,cards} of pages){
+  const now=cards.map(c=>({c,id:shotCardId(c),rgb:sample(img,c)}));
+  for(const before of prev){
+   const pairs=[];
+   for(const a of before)for(const b of now)if(alike(a,b))pairs.push({a,b,dy:b.c.y-a.c.y});
+   for(const p of pairs){
+    if(!p.b.id&&pairs.some(q=>q.b!==p.b&&q.a!==p.a&&Math.abs(q.dy-p.dy)<10))overlaps.add(p.b.c)
+   }
+  }
+  prev.push(now)
+ }
+ return overlaps
+}
+const cachedCuts=new WeakMap();
+function gameCuts(pages){
+ if(cachedCuts.has(pages))return cachedCuts.get(pages);
+ const all=[],byId=new Map(),overlaps=pages.length>1?repeatedCells(pages):null;
+ for(const {img,cards} of pages){
+  for(const c of cards){
+   if(overlaps?.has(c))continue;
+   const id=shotCardId(c),prev=id&&byId.get(id);
+   if(prev){
+    if(prev.c.score<c.score)Object.assign(prev,{img,c});
+    continue
+   }
+   const item={img,c,id};
+   if(id)byId.set(id,item);
+   all.push(item)
+  }
+ }
+ const result={all,byId};cachedCuts.set(pages,result);return result
+}
+function paintGame(host,pages,x,C,trioMode){
+ const fields=visibleCards(x,C),records=new Map(fields.map(v=>[v.id,v]));
+ if(!cardFocus&&pages.length){
+  host.replaceChildren(gameOriginal(pages,records,trioMode));return
+ }
+ const grid=document.createElement('div');
+ grid.className=(trioMode?'trioGrid':'kcs')+' gameGrid';
+ const {all,byId}=gameCuts(pages);
+ const cuts=cardFocus==='cards';
+ if(cuts&&all.length){
+  grid.classList.add('allCuts');
+  for(const {img,c,id} of all){
+   const record=records.get(id);
+   const box=document.createElement(record?'button':'div');
+   box.className='kc cut '+(record?.shared||'');
+   if(record){
+    box.dataset.hlight=record.id;
+    box.setAttribute('aria-label',record.name+'を見比べる')
+   }
+   if(record?.shared)box.innerHTML='<i>'+(record.shared==='III'?'3体':'2体')+'共通</i>';
+   box.append(cropCard(img,c));grid.append(box)
+  }
+ }else if(cuts&&pages.length){
+  grid.innerHTML='<p class="note">札を分けられないため、元の画像を表示します。</p>';
+  host.replaceChildren(grid,gameOriginal(pages,records,trioMode));return
+ }else{
+  grid.innerHTML=showCards(x,C,trioMode);
+  for(const b of grid.querySelectorAll('button.kc')){
+   const id=b.dataset.hlight,field=records.get(id);
+   let cut=byId.get(id);
+   if(!cut&&!field.name&&['bm','ld'].includes(field.kind)){
+    const choices=all.filter(v=>!v.id&&v.c.kind===field.kind);
+    if(choices.length===1&&fields.filter(v=>v.id===id).length===1)cut=choices[0]
+   }
+   if(!cut){
+    const text=document.createElement('small');text.textContent='登録内容';b.append(text);continue
+   }
+   b.classList.add('cut');
+   b.setAttribute('aria-label',b.innerText||b.textContent);
+   b.querySelector('b').replaceWith(cropCard(cut.img,cut.c))
+  }
+ }
+ if(!pages.length&&!cardFocus)grid.insertAdjacentHTML('afterbegin','<p class="note">この体の画像がないため、登録内容を表示します。</p>');
+ host.replaceChildren(grid)
+}
+async function gFill(u,C){
+ const hosts=[...document.querySelectorAll('#hsd [data-gi]')];
+ const pages=await gamePages(u);
+ if(SETID!==u.id||HE||!hosts[0]?.isConnected)return;
+ for(const host of hosts){
+  const i=+host.dataset.gi;
+  paintGame(host,pages[i],u.m[i],C,false)
+ }
+}
 
 // 元の詳細のスクロール位置とモードは変えず、表示中だけ大きさを合わせる。
 const trio=$('trio'),trioView=$('trioView'),trioPage=$('trioPage');
@@ -4042,25 +4297,17 @@ async function openTrio(game){
  trio.showModal();zoomTrio(false);
  let originals=[];
  refreshTrio=()=>{
-  const images=cardFocus?[]:originals;
-  $('trioTools').innerHTML=focusMenu(u,C,game&&!cardFocus);
+  $('trioTools').innerHTML=focusMenu(u,C,game&&gN(u));
   trioPage.innerHTML=u.m.map((x,i)=>`<section class="trioPart">
    <div class="trioLabel">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b>${!i&&u.pw?`<small>総合力 ${esc(u.pw)}</small>`:''}</div>
-   ${images[i]?.length?'<div class="trioShots"></div>':`<div class="trioGrid">${showCards(x,C,true)}</div>`}
+   ${originals.length?'<div class="trioContent"></div>':`<div class="trioGrid">${showCards(x,C,true)}</div>`}
    </section>`).join('');
-  images.forEach((a,i)=>{if(a.length)trioPage.children[i].querySelector('.trioShots').append(...a)});
+  originals.forEach((a,i)=>paintGame(trioPage.children[i].querySelector('.trioContent'),a,u.m[i],C,true));
   fitTrio()
  };
  refreshTrio();
- if(!game)return;
- const data=await gImages(u);
- const images=await Promise.all([0,1,2].map(async i=>{
-  const out=await Promise.all(shotUrls(data[i]).map(async (src,j)=>{
-   const img=new Image();img.alt=`${ROLE3[i]}の秘伝一覧 ${j+1}枚目`;img.src=src;
-   try{await img.decode();return img}catch{return null}
-  }));
-  return out.filter(Boolean)
- }));
+ if(!game||!gN(u))return;
+ const images=await gamePages(u);
  if(trio.open&&trioRequest===ticket&&SETID===u.id){originals=images;refreshTrio()}
 }
 $('trioZoom').onclick=()=>zoomTrio(!trio.classList.contains('large'));
@@ -4344,14 +4591,17 @@ document.addEventListener('click',async e=>{
   return
  }
  if(el=q('[data-trio]')){openTrio(el.dataset.trio==='g');return}
- if(el=q('[data-hsv]')){cardFocus='';S.hsv=el.dataset.hsv;save();renderSet();return}
+ if(el=q('[data-hsv]')){
+  if(cardFocus==='cards')cardFocus='';
+  detailView=el.dataset.hsv;renderSet();return
+ }
  if(el=q('[data-hfp]')){S.hfp=!S.hfp;save();renderHold();renderHF();return}
  if(el=q('[data-hfc]')){clearHandSearch();render();return}
  if(el=q('[data-hopen]')){
   const id=el.dataset.hopen,view=S.view,toLoad=prepareUnit(hby(id));
   if(toLoad)await toLoad;
   if(S.view!==view||!el.isConnected||!hby(id))return;
-  cardFocus='';SETID=id;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
+  cardFocus=detailView='';SETID=id;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
  if(el=q('[data-hadd]')){editBase=undefined;HE=hnorm({n:' ',sub:[]});HE.n='';HE.isNew=true;HE.op=0;SHT='set';render();return}
  if(el=q('[data-hedit]')){editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));
   HE.op=el.dataset.species==null?-1:+el.dataset.species;render();
