@@ -1084,7 +1084,7 @@ main h2,.sheet h3{color:#4a2609}
 .affGraph .agNowPin{left:var(--ag-progress);width:14px;height:14px;z-index:5;border:2px solid var(--beam-cream);background:radial-gradient(circle at 35% 30%,#fff 0%,var(--beam-cream) 42%,var(--beam-lit) 72%,var(--beam-deep) 100%);box-shadow:0 0 0 1px var(--beam-rim),0 0 8px 3px var(--beam-aura)}
 .affGraph .agNowPin::before{content:"";position:absolute;left:50%;bottom:6px;width:2px;height:19px;transform:translateX(-50%);background:linear-gradient(0deg,var(--beam-cream),var(--beam-cream) 30%,transparent);box-shadow:0 0 4px var(--beam-aura)}
 .affGraph .agNowPin::after{content:"";position:absolute;left:50%;top:50%;width:29px;height:29px;transform:translate(-50%,-50%);background:url("assets/gauge-energy/beam-tip.webp") center/contain no-repeat;opacity:0;pointer-events:none}
-.affGraph[data-aff-rank="4"] .agNowPin::after{opacity:.47}.affGraph[data-aff-rank="5"] .agNowPin::after{opacity:.82;width:34px;height:34px}
+
 .affGraph[data-aff-rank="5"] .agEnergy .agBeamFill{background:linear-gradient(180deg,#99651e,#dea33c 15%,#a5752a 29%,#ffd96d 44%,#fffef1 57%,#ffcf52 67%,#94600d 89%,#dca33e);opacity:1}
 .affGraph[data-aff-rank="5"] .agTrack{box-shadow:inset 0 2px 7px #0a0612,inset 0 -1px 0 #e0bb70,0 0 0 1.5px #ffe7a3,0 2px 0 2px #6b491f,0 0 8px #ffcb64a1}
 .affGraph[data-aff-rank="5"] .agEnergy::after{border-top-color:#fff7b4b0;border-bottom-color:#ffdd7eb0}
@@ -1096,32 +1096,117 @@ main h2,.sheet h3{color:#4a2609}
 @media(prefers-reduced-motion:no-preference){
  .affGraph .agTrack{animation:agReach .44s cubic-bezier(.19,.75,.26,1) both}
  .affGraph[data-aff-rank="2"] .agBeamPulse,.affGraph[data-aff-rank="3"] .agBeamPulse,.affGraph[data-aff-rank="4"] .agBeamPulse,.affGraph[data-aff-rank="5"] .agBeamPulse{animation:agEnergyShine var(--beam-time) ease-out infinite}
- .affGraph[data-aff-rank="5"] .agNowPin::after{animation:agEnergyTip 2.1s ease-in-out infinite}
+
 }
 @media(prefers-reduced-motion:reduce){.affGraph .agTrack,.affGraph .agBeamPulse,.affGraph .agNowPin::after{animation:none!important}}
 @media(max-width:355px){.affGraph .agTrack{height:50px}.affGraph .rankBand .rankStage{font-size:21px}.affGraph .rankBand .rankStage[data-stage="5"]{font-size:14px}.affGraph .rankBand .rankStage[data-stage="0"] .rankGlyph,.affGraph .rankBand .rankStage[data-stage="2"] .rankGlyph{width:22px;height:22px}.affGraph .meter{padding:7px}.agEnd .affMark{min-width:23px;height:23px;font-size:15px}}
-/* 実生成した6つの宝石・金属のランク章。記号文字は読み上げ用に保持し、絵を表面に使う。 */
+/* 記号を一貫した平面の線画にする。宝石画像はファイルを残し、ゲージからの参照だけ外す。 */
 .rankEmblem,.affGraph .rankGlyph{
- --emblem-row:0%;display:inline-block;flex:none;aspect-ratio:1;background-image:url("assets/gauge-energy/rank-emblems.webp");background-size:100% 600%;background-position:0 var(--emblem-row);background-repeat:no-repeat;
- color:transparent!important;font-size:0!important;text-shadow:none!important;line-height:0;box-sizing:border-box
+ display:inline-flex;align-items:center;justify-content:center;position:relative;flex:none;box-sizing:border-box;font-style:normal;line-height:1
 }
-.rankEmblem[data-emblem="1"],.rankStage[data-stage="1"] .rankGlyph{--emblem-row:20%}
-.rankEmblem[data-emblem="2"],.rankStage[data-stage="2"] .rankGlyph{--emblem-row:40%}
-.rankEmblem[data-emblem="3"],.rankStage[data-stage="3"] .rankGlyph{--emblem-row:60%}
-.rankEmblem[data-emblem="4"],.rankStage[data-stage="4"] .rankGlyph{--emblem-row:80%}
-.rankEmblem[data-emblem="5"],.rankStage[data-stage="5"] .rankGlyph{--emblem-row:100%}
-.affGraph .rankBand .rankStage .rankGlyph{width:min(29px,100%);height:auto;filter:drop-shadow(0 1px 1px #171320)}
-.affGraph .rankBand .rankStage[data-stage="0"] .rankGlyph,.affGraph .rankBand .rankStage[data-stage="2"] .rankGlyph{width:min(29px,100%);height:auto}
-.affGraph .rankBand .rankStage[data-stage="0"] .rankGlyph:before,.affGraph .rankBand .rankStage[data-stage="2"] .rankGlyph:before{content:none}
-.affGraph .rankBand .rankStage:not([data-reached="1"]):not(.on) .rankGlyph{filter:grayscale(1) brightness(1.78) contrast(.87) drop-shadow(0 1px 1px #171320);opacity:.96}
-.affGraph .rankBand .rankStage.on .rankGlyph{filter:drop-shadow(0 1px 1px #171320) drop-shadow(0 0 3px var(--beam-cream));opacity:1}
-.affGraph .rankBand .rankStage[data-stage="5"] .rankGlyph{width:min(31px,100%)}
-.affGraph .rankBand .rankStage[data-stage="5"].on .rankGlyph{filter:drop-shadow(0 1px 1px #5a2d00) drop-shadow(0 0 4px #ffda5e) drop-shadow(0 0 5px #fff6bb)}
-.affGraph .rankEmblem{width:27px;margin-left:2px;filter:drop-shadow(0 1px 1px #4d362077)}
-.affGraph .rankEmblem[data-emblem="5"]{width:32px;filter:drop-shadow(0 1px 1px #62370077) drop-shadow(0 0 3px #ffcc5e)}
-.hero .hv .rankEmblem{width:42px;filter:drop-shadow(0 2px 1px #291a2b88);margin-left:-4px}
-.hero .hv .rankEmblem[data-emblem="5"]{width:58px;filter:drop-shadow(0 2px 1px #69460eb0) drop-shadow(0 0 5px #ffe383)}
-@media(max-width:355px){.affGraph .rankBand .rankStage .rankGlyph,.affGraph .rankBand .rankStage[data-stage="0"] .rankGlyph,.affGraph .rankBand .rankStage[data-stage="2"] .rankGlyph{width:min(25px,100%)}.affGraph .rankEmblem{width:24px}.affGraph .rankEmblem[data-emblem="5"]{width:29px}.hero .hv .rankEmblem{width:37px}.hero .hv .rankEmblem[data-emblem="5"]{width:50px}}
+.rankEmblem{width:27px;height:27px;border:1.5px solid currentColor;border-radius:7px;background:#fffdf1;color:#6f6357;margin-left:3px}
+.rankEmblem[data-emblem="0"]{color:#8b3548;background:#fff0ed}
+.rankEmblem[data-emblem="1"]{color:#985d1d;background:#fff3dd}
+.rankEmblem[data-emblem="2"]{color:#28633d;background:#e7faeb}
+.rankEmblem[data-emblem="3"]{color:#315b9a;background:#e7f3ff}
+.rankEmblem[data-emblem="4"]{color:#704399;background:#f4eaff}
+.rankEmblem[data-emblem="5"]{color:#996814;background:#fff5cb}
+.rankEmblem svg,.affGraph .rankGlyph svg{width:76%;height:76%;display:block;flex:none;color:inherit}
+.rankEmblem .agSr,.rankGlyph .agSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hero .hv .rankEmblem{width:36px;height:36px;margin-left:-5px;border-radius:9px}
+.affGraph .rankEmblem{width:25px;height:25px;margin-left:2px}
+/* 検索・逆引き・比較・早引き・内訳も同じ記号。画像の章は使わず、本文や表の幅は維持。 */
+.mk[data-emblem],.affMark[data-emblem],.affPlain{
+ display:inline-flex;align-items:center;justify-content:center;position:relative;vertical-align:middle;box-sizing:border-box;line-height:1;flex:none
+}
+.mk[data-emblem],.affMark[data-emblem]{border:1px solid currentColor;border-radius:6px;box-shadow:none;text-shadow:none;text-align:center}
+.mk[data-emblem]{width:1.5em;height:1.5em;min-width:16px;min-height:16px;padding:0 1px}
+.mk.big[data-emblem]{width:1.5em;height:1.5em;padding:0 1px}
+.affMark[data-emblem]{padding:0 2px;width:auto;aspect-ratio:1}
+.mk[data-emblem="0"],.affMark[data-emblem="0"]{color:#8b3548;background:#fff0ed}
+.mk[data-emblem="1"],.affMark[data-emblem="1"]{color:#985d1d;background:#fff3dd}
+.mk[data-emblem="2"],.affMark[data-emblem="2"]{color:#28633d;background:#e7faeb}
+.mk[data-emblem="3"],.affMark[data-emblem="3"]{color:#315b9a;background:#e7f3ff}
+.mk[data-emblem="4"],.affMark[data-emblem="4"]{color:#704399;background:#f4eaff}
+.mk[data-emblem="5"],.affMark[data-emblem="5"]{color:#996814;background:#fff5cb}
+.mk[data-emblem] svg,.affMark[data-emblem] svg{width:82%;height:82%;flex:none;color:inherit;display:block}
+.affPlain{width:18px;height:18px}.affPlain svg{width:100%;height:100%}
+.mk .agSr,.affMark .agSr,.affPlain .agSr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hero .hv[data-scorelong="1"]{font-size:clamp(23px,7.8vw,34px);gap:7px}
+.affV[data-scorelong="1"] .scoreLine{font-size:.80em}
+.affGraph .agNowBadge[data-scorelong="1"]{width:114px;left:clamp(57px,var(--ag-progress),calc(100% - 57px))}
+.affGraph .agNowBadge[data-scorelong="1"] strong{font-size:12px;letter-spacing:-.15px}
+/* 目盛りは発光ビームと同じ正確な軸。段階はビームを覆わず、下に静かな線画で読む。 */
+.affGraph .meter{padding:8px 8px 7px;background:linear-gradient(180deg,#fffaf0,#f6e8c4);border:1.5px solid #bf9959;box-shadow:inset 0 1px 0 #fff}
+.affGraph .agTrack{height:38px;margin-top:33px}
+.affGraph .agTrack::before{inset:3px 0}
+.affGraph .rankBand{overflow:visible;border-radius:0;z-index:3}
+.affGraph .rankBand .rankStage{padding:0;border-right:1px dashed #fff9;align-items:flex-start;color:#72644e;background:none;text-shadow:none;overflow:visible}
+.affGraph .rankBand .rankStage:last-child{border-right:0}
+.affGraph .rankBand .rankStage .rankGlyph,.affGraph .rankBand .rankStage[data-stage="0"] .rankGlyph,.affGraph .rankBand .rankStage[data-stage="2"] .rankGlyph,.affGraph .rankBand .rankStage[data-stage="5"] .rankGlyph{
+ position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);width:min(28px,100%);height:25px;color:#6a6254;border:1px solid transparent;border-radius:5px;filter:none!important;opacity:1!important;text-shadow:none
+}
+.affGraph .rankBand .rankStage .rankGlyph svg{width:min(23px,94%);height:23px;stroke-width:2.3;filter:none}
+.affGraph .rankBand .rankStage[data-stage="0"] .rankGlyph:before,.affGraph .rankBand .rankStage[data-stage="2"] .rankGlyph:before,.affGraph .rankBand .rankStage.on:after{content:none}
+.affGraph .rankBand .rankStage.on .rankGlyph{color:var(--beam-ink);background:var(--beam-card);border-color:var(--beam-rim);box-shadow:0 0 0 1px #fff8;font-weight:900}
+.affGraph .rankBand .rankStage.on .rankGlyph svg{stroke-width:2.8}
+.affGraph .rankBand .rankStage:not(.on) .rankGlyph{color:#77705e}
+.affGraph .agBasePin,.affGraph .agNowPin{top:-3px;bottom:-3px;height:auto;transform:translateX(-50%);border:0;border-radius:2px;pointer-events:none}
+.affGraph .agBasePin{width:3px;background:repeating-linear-gradient(to bottom,#fff 0 4px,#263141 4px 8px);box-shadow:0 0 0 1px #302539;z-index:4}
+.affGraph[data-samepin="1"] .agBasePin{opacity:0}
+.affGraph .agNowPin{width:4px;background:#fff;box-shadow:0 0 0 1.5px #231c29,0 0 3px #231c29;z-index:5}
+.affGraph .agNowPin::before,.affGraph .agNowPin::after{content:"";position:absolute;left:50%;transform:translateX(-50%);height:11px;width:13px;background:#fff;border:0;box-shadow:none;filter:drop-shadow(0 1px 1px #241b29);opacity:1;animation:none!important}
+.affGraph .agNowPin::before{top:-7px;bottom:auto;clip-path:polygon(0 0,100% 0,50% 100%)}
+.affGraph .agNowPin::after{top:auto;bottom:-7px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#fff}
+.affGraph .agNowBadge{position:absolute;z-index:6;bottom:calc(100% + 10px);left:clamp(48px,var(--ag-progress),calc(100% - 48px));transform:translateX(-50%);
+ display:flex;justify-content:center;align-items:center;gap:3px;width:96px;height:26px;box-sizing:border-box;background:var(--beam-card);color:var(--beam-ink);border:1.5px solid var(--beam-rim);border-radius:7px;font-size:12px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 1px 1px #543c2526}
+.affGraph .agNowBadge strong{font-size:14px}.agNowBadge .rankEmblem{width:19px;height:19px;margin-left:0;background:none;border:0;color:inherit}
+.affGraph .agAxis{position:relative;margin-top:29px;height:32px;border-top:1px solid #b69b6e;color:#67573e;font:700 10px/1.15 sans-serif;font-variant-numeric:tabular-nums}
+.affGraph .agTick{position:absolute;top:0;left:var(--t);width:1px;height:4px;background:#a98c5c}
+.affGraph .agTick b{position:absolute;top:5px;left:0;transform:translateX(-50%);font-size:10px;font-weight:700;white-space:nowrap}
+.affGraph .agTick[data-row="1"]{height:18px}.affGraph .agTick[data-row="1"] b{top:19px}
+.affGraph .agTick:first-child b{transform:none}.affGraph .agTick:last-child b{transform:translateX(-100%)}
+.affGraph .agLegend{margin-top:8px;font-size:11px;gap:5px}
+.affGraph .agLegend .agKey{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.affGraph .agKey span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.affGraph .agKey i{display:inline-block;width:4px;height:12px;background:#fff;border:1px solid #4c3b27;border-radius:1px}
+.affGraph .agKey i.base{background:repeating-linear-gradient(to bottom,#fff 0 3px,#6b6559 3px 5px)}
+.affGraph .agKey i.nowMarker{box-shadow:0 0 0 1px #392c27}
+.affGraph .agLegend .agNowText{font-weight:800;color:var(--beam-ink)}
+.affGraph .agEdgeNote{margin-top:3px;text-align:right;font-size:10px;font-weight:700;color:var(--beam-ink)}
+@media(max-width:355px){.hero .hv .rankEmblem{width:31px;height:31px}.affGraph .rankEmblem{width:22px;height:22px}.affGraph .agNowBadge .rankEmblem{width:18px;height:18px}.affGraph .agTrack{height:36px}.affGraph .rankBand .rankStage .rankGlyph{height:24px}.affGraph .agAxis{font-size:9px}.affGraph .agTick b{font-size:9px}}
+
+/* 彩色した手描き記号。宝石風の立体画像ではなく、各判定同じ太い線と淡い地色。 */
+:is(.rankEmblem,.affMark,.mk,.affPlain)[data-emblem="0"],.rankStage[data-stage="0"]{--rank-ink:#bd3045;--rank-paper:#ffe9e9;--rank-rim:#d65f6c}
+:is(.rankEmblem,.affMark,.mk,.affPlain)[data-emblem="1"],.rankStage[data-stage="1"]{--rank-ink:#b96a11;--rank-paper:#fff0d5;--rank-rim:#d99541}
+:is(.rankEmblem,.affMark,.mk,.affPlain)[data-emblem="2"],.rankStage[data-stage="2"]{--rank-ink:#16864e;--rank-paper:#e1f6e7;--rank-rim:#4faa70}
+:is(.rankEmblem,.affMark,.mk,.affPlain)[data-emblem="3"],.rankStage[data-stage="3"]{--rank-ink:#2869b9;--rank-paper:#e6f1ff;--rank-rim:#568fce}
+:is(.rankEmblem,.affMark,.mk,.affPlain)[data-emblem="4"],.rankStage[data-stage="4"]{--rank-ink:#8344b9;--rank-paper:#f1e7ff;--rank-rim:#b07cdb}
+:is(.rankEmblem,.affMark,.mk,.affPlain)[data-emblem="5"],.rankStage[data-stage="5"]{--rank-ink:#a46b06;--rank-paper:#fff2bd;--rank-rim:#e0ab37}
+.rankEmblem[data-emblem],.affMark[data-emblem],.mk[data-emblem]{
+ color:var(--rank-ink);background:var(--rank-paper);border-color:var(--rank-rim)
+}
+.hero .hv .rankEmblem{border-width:1.8px}
+.affPlain[data-emblem]{color:var(--rank-ink)}
+.rankEmblem[data-emblem] svg,.affMark[data-emblem] svg,.mk[data-emblem] svg,.affPlain[data-emblem] svg{
+ stroke-width:3.05;stroke-linecap:round;stroke-linejoin:round;color:inherit;overflow:visible
+}
+.rankEmblem[data-emblem] svg{width:83%;height:83%}
+.affGraph .rankBand .rankStage .rankGlyph,.affGraph .rankBand .rankStage:not(.on) .rankGlyph{color:var(--rank-ink)}
+.affGraph .rankBand .rankStage .rankGlyph svg{stroke-width:3.05}
+.affGraph .rankBand .rankStage.on .rankGlyph{color:var(--rank-ink);background:var(--rank-paper);border:1.5px solid var(--rank-rim);box-shadow:0 0 0 1px #fff9}
+.affGraph .rankBand .rankStage.on .rankGlyph svg{stroke-width:3.4}
+.agTriangle{fill:#ffdfac}
+.agStar{fill:#dcbaff;stroke-width:2.8}
+.agCrown{fill:#ffd754;stroke:#a9720b;stroke-width:2.7}
+.agCrownBase{stroke:#a9720b;stroke-width:2.6}
+.agCrownShine{fill:none;stroke:#fff9d5;stroke-width:1.7}
+.rankEmblem[data-emblem="5"],.affMark[data-emblem="5"],.mk[data-emblem="5"]{box-shadow:0 0 4px #ffce5c77}
+.hero .hv .rankEmblem[data-emblem="5"],.agEnd .rankEmblem[data-emblem="5"]{box-shadow:0 0 5px #ffd46aaf}
+.rankEmblem[data-emblem="5"] svg,.affMark[data-emblem="5"] svg,.mk[data-emblem="5"] svg,.affPlain[data-emblem="5"] svg,
+.affGraph .rankBand .rankStage[data-stage="5"] .rankGlyph svg{filter:drop-shadow(0 0 1.4px #ffd66d90)}
+.affGraph .rankBand .rankStage[data-stage="5"].on .rankGlyph{box-shadow:0 0 4px #ffca5cba}
+.affGraph .agNowBadge .rankEmblem{border:0;background:none;box-shadow:none}
 
 .affQuick{margin:8px 0 13px;padding:9px;background:#fff9ed;border:1px solid #dcc296;border-radius:12px;box-shadow:var(--card)}
 .aqHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}.aqHead b{font-size:14px}.aqHead button{min-height:34px;font-size:12px;padding:2px 7px}
@@ -1643,7 +1728,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
  <div class="skr" id="countRowb"><span class="st"><span class="sl">Ⅲ</span><button data-st="b3" data-d="-1" aria-label="親②のⅢを減らす">−</button><input id="b3" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親②のⅢ"><button data-st="b3" data-d="1" aria-label="親②のⅢを増やす">＋</button></span><span class="st"><span class="sl">Ⅱ</span><button data-st="b2" data-d="-1" aria-label="親②のⅡを減らす">−</button><input id="b2" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親②のⅡ"><button data-st="b2" data-d="1" aria-label="親②のⅡを増やす">＋</button></span></div><p class="note" id="countSumb" aria-live="polite" hidden></p><div class="hdg" id="hdg" hidden></div></div><h3>ノーブル★</h3><div class="skp" id="skNb"><div class="skh" style="margin:0 0 2px">1体ずつの★（黄1〜3・ピンク4〜6）。合計は自動で計算</div><div class="skr nbr"><b>①</b><span class="st"><span class="sl" id="l_an0">親</span><button data-st="an0" data-d="-1" aria-label="親を減らす">−</button><input id="an0" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="親"><button data-st="an0" data-d="1" aria-label="親を増やす">＋</button></span><span class="st"><span class="sl" id="l_an1">父</span><button data-st="an1" data-d="-1" aria-label="父を減らす">−</button><input id="an1" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="父"><button data-st="an1" data-d="1" aria-label="父を増やす">＋</button></span><span class="st"><span class="sl" id="l_an2">母</span><button data-st="an2" data-d="-1" aria-label="母を減らす">−</button><input id="an2" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="母"><button data-st="an2" data-d="1" aria-label="母を増やす">＋</button></span></div><div class="nbs" id="sumA"></div><div class="skr nbr"><b>②</b><span class="st"><span class="sl" id="l_bn0">親</span><button data-st="bn0" data-d="-1" aria-label="親を減らす">−</button><input id="bn0" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="親"><button data-st="bn0" data-d="1" aria-label="親を増やす">＋</button></span><span class="st"><span class="sl" id="l_bn1">父</span><button data-st="bn1" data-d="-1" aria-label="父を減らす">−</button><input id="bn1" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="父"><button data-st="bn1" data-d="1" aria-label="父を増やす">＋</button></span><span class="st"><span class="sl" id="l_bn2">母</span><button data-st="bn2" data-d="-1" aria-label="母を減らす">−</button><input id="bn2" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="母"><button data-st="bn2" data-d="1" aria-label="母を増やす">＋</button></span></div><div class="nbs" id="sumB"></div><input type="hidden" id="an" value="0"><input type="hidden" id="bn" value="0"></div></div><div class="shf"><button class="mb" data-sheet="">これで決める</button></div></div>
 <div class="sheet" id="sh_flt" role="dialog" aria-modal="true" aria-labelledby="fltTitle" hidden><div class="shh"><b id="fltTitle">並び・絞り込み</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb">
  <div class="fr" id="sortRow"><span class="fl">並び順</span><div class="sg"><button data-srt="sum">合計順</button><button data-srt="kid">子との相性順</button></div></div>
- <details class="rd" data-od="f1"><summary>判定や値で絞る<span class="sm" id="fs1"></span></summary><div class="rdb"><div class="fr"><span class="fl">両親の合算（これ以上）</span><div class="seg fs"><button data-mk2="">なし</button><button data-mk2="○">○</button><button data-mk2="◎">◎</button><button data-mk2="☆">☆</button><button data-mk2="王冠">👑</button></div></div><div class="fr"><span class="fl" id="affSideFilterText">片親（これ以上）</span><div class="seg fs"><button data-mk1="">なし</button><button data-mk1="○">○</button><button data-mk1="◎">◎</button><button data-mk1="☆">☆</button><button data-mk1="王冠">👑</button></div></div><div class="fr"><span class="fl">祖父母の値（これ以上）</span><div class="seg fs"><button data-gmin="0">なし</button><button data-gmin="30">30</button><button data-gmin="33">33</button><button data-gmin="35">35</button><button data-gmin="37">37</button></div></div><p class="note" id="affFilterNote">今選んでいるものは、条件から外れても残して表示します。</p></div></details>
+ <details class="rd" data-od="f1"><summary>判定や値で絞る<span class="sm" id="fs1"></span></summary><div class="rdb"><div class="fr"><span class="fl">両親の合算（これ以上）</span><div class="seg fs"><button data-mk2="">なし</button><button data-mk2="○" aria-label="○"><span class="affPlain" data-emblem="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="agSr">○</span></span></button><button data-mk2="◎" aria-label="◎"><span class="affPlain" data-emblem="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg><span class="agSr">◎</span></span></button><button data-mk2="☆" aria-label="☆"><span class="affPlain" data-emblem="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agStar" d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg><span class="agSr">☆</span></span></button><button data-mk2="王冠" aria-label="👑"><span class="affPlain" data-emblem="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agCrown" d="m3.3 7 4.5 4.6L12 4.4l4.2 7.2L20.7 7l-2 9.5H5.3Z"/><path class="agCrownBase" d="M6 20h12"/><path class="agCrownShine" d="M8 13.8h2.4m2.1-3.7.3.7"/></svg><span class="agSr">👑</span></span></button></div></div><div class="fr"><span class="fl" id="affSideFilterText">片親（これ以上）</span><div class="seg fs"><button data-mk1="">なし</button><button data-mk1="○" aria-label="○"><span class="affPlain" data-emblem="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="agSr">○</span></span></button><button data-mk1="◎" aria-label="◎"><span class="affPlain" data-emblem="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg><span class="agSr">◎</span></span></button><button data-mk1="☆" aria-label="☆"><span class="affPlain" data-emblem="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agStar" d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg><span class="agSr">☆</span></span></button><button data-mk1="王冠" aria-label="👑"><span class="affPlain" data-emblem="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agCrown" d="m3.3 7 4.5 4.6L12 4.4l4.2 7.2L20.7 7l-2 9.5H5.3Z"/><path class="agCrownBase" d="M6 20h12"/><path class="agCrownShine" d="M8 13.8h2.4m2.1-3.7.3.7"/></svg><span class="agSr">👑</span></span></button></div></div><div class="fr"><span class="fl">祖父母の値（これ以上）</span><div class="seg fs"><button data-gmin="0">なし</button><button data-gmin="30">30</button><button data-gmin="33">33</button><button data-gmin="35">35</button><button data-gmin="37">37</button></div></div><p class="note" id="affFilterNote">今選んでいるものは、条件から外れても残して表示します。</p></div></details>
  <details class="rd" data-od="f2"><summary>使わないモンスター<span class="sm" id="fxs"></span></summary><div class="rdb"><div class="fr"><span class="fl">外す所</span><div class="seg fs"><button data-exs="all">親と祖父母</button><button data-exs="parent">親だけ</button><button data-exs="gp">祖父母だけ</button></div></div><div class="fx" id="fx"></div></div></details>
  <details class="rd" data-od="f3"><summary>手持ちだけで探す<span class="sm" id="fs3"></span></summary><div class="rdb"><label class="chk"><input type="checkbox" id="ownOn">手持ちだけにする</label><div class="fr"><span class="fl">対象</span><select id="ownScope" aria-label="手持ちで絞る対象"><option value="all">親と祖父母</option><option value="gp">祖父母だけ</option><option value="parent">親だけ</option></select></div><p class="note">持っているモンスターにチェックを付けてください。</p><div class="own" id="own"></div></div></details>
  <details class="rd" data-od="f4"><summary>細かい設定<span class="sm" id="fs4"></span></summary><div class="rdb"><div class="fr"><span class="fl">親②の祖父母</span><select id="gm2" aria-label="親②の祖父母"><option value="auto">自由に選ぶ</option><option value="same">親①側と同じにする</option></select></div><div class="fr"><span class="fl">補正</span><div class="f3"><div><label for="x1">片親①</label><input id="x1" type="text" step="0.5" value="0"></div><div><label for="x2">片親②</label><input id="x2" type="text" step="0.5" value="0"></div><div><label for="xt">両親</label><input id="xt" type="text" step="0.5" value="0"></div></div></div><label class="chk"><input type="checkbox" id="infoOn">3列の時に「→相手」の列も出す</label></div></details>
@@ -1685,7 +1770,19 @@ const j1=t=>t>=311?'王冠':t>=261?'☆':t>=211?'◎':t>=161?'○':t>=111?'△':
 const j2=t=>t>=660.5?'王冠':t>=612?'☆':t>=491?'◎':t>=375?'○':t>=258?'△':'×';
 const jp=t=>t>=87?'☆':t>=71?'◎':t>=55?'○':t>=38?'△':'×';
 const markText=m=>m==='王冠'||m==='冠'?'👑':m;
-const mk=(m,big)=>`<span class="mk${big?' big':''}${m==='王冠'||m==='☆'?' t':''}">${markText(m)}</span>`;
+// 手入力の補正は小数を受け付ける。丸めで判定境界を越えるときだけ表示桁を増す。
+// 計算値・判定・フィルター・保存は一切変更しない。
+function rankScore(v){
+ const r=f(v),same=n=>j1(v)===j1(n)&&j2(v)===j2(n)&&jp(v)===jp(n);
+ if(!Number.isFinite(v)||same(r))return String(r);
+ for(let p=2;p<=4;p++){const q=+v.toFixed(p);if(same(q))return String(q)}
+ // 極端に境目へ近い入力を丸めて別ランクに見せない。
+ return (v<r?'＜':'＞')+String(r)
+}
+const correctionScore=n=>String(Number.isFinite(n)?+n.toPrecision(15):n);
+const scoreGap=n=>n>0&&f(n)===0?((+n.toFixed(2)||+n.toFixed(3)||+n.toFixed(4))||'0.0001未満'):f(n);
+
+const mk=(m,big)=>`<span class="mk${big?' big':''}${m==='王冠'||m==='☆'?' t':''}" data-emblem="${affRank(m)}" role="img" aria-label="${markText(m)}">${affinityGlyph(m)}</span>`;
 const NUMS=['a3','a2','an','b3','b2','bn','x1','x2','xt','an0','an1','an2','bn0','bn1','bn2'];
 // 既存の19件を先頭に固定。大会名・読みは hiden-kouka.json の「大会秘伝」から。
 const TA=['ウィナーズ杯','四大大会完全制覇','グレイテスト4','ワールドモンスターズ杯','M-1グランプリ','桔梗賞制覇','モンスターダービー','ガブリエル記念','毎育新聞杯制覇','六英雄杯・冥','六英雄杯・煌','六英雄杯・蒼','六英雄杯・紅','六英雄杯・琥','六英雄杯・翠','インファイト・チャンピオンズ','ニアライト・チャンピオンズ','四大大会制覇','雪月花賞制覇',"IMa会長賞制覇","サファイア記念","エメラルド記念","プラチナ記念","ルビー記念","アンバー記念","スピネル記念","キュマイラ記念","アルテミス記念","アトロポス記念","アトランタ記念","花水木賞制覇","トーブル豪海杯","マンディー熱砂杯","パパス雪華杯","バレバレ風樹杯","カウレア火群杯","ベルロス記念","ポリトカ記念","スーパーニュートラル杯","スーパーヒールズ杯","ミドルレンジ・チャンピオンズ","ロングレイル・チャンピオンズ","スーパーヒーローズ杯","雪月花賞（夏）","雪月花賞（冬）","桔梗賞（夏）","桔梗賞（冬）","花水木賞（夏）","花水木賞（冬）","毎育新聞杯（春）","毎育新聞杯（秋）","IMa会長賞（春）","IMa会長賞（秋）","マンディーの力","パレパレの力","パパスの力","トーブルの力","カウレアの力","ミカエル記念","マンディーの星","マンディーの速さ","パレパレの星","パレパレの速さ","パパスの星","パパスの速さ","トーブルの星","トーブルの速さ","カウレアの星","カウレアの速さ"];
@@ -2017,35 +2114,48 @@ const snapS=()=>JSON.stringify({S,n:NUMS.map(i=>$(i).value)});
 const undoS=(j,msg)=>flash(msg,()=>{const o=JSON.parse(j);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o.S);S.ed='';NUMS.forEach((i,k)=>$(i).value=o.n[k]);PAIR=null;render()});
 
 // 補正値も含め、両親の合算に実際に入る分（★は6体の合計で換算）。
-const affMark=m=>'<span class="affMark j'+RK[m]+'">'+markText(m)+'</span>';
-const affValue=(v,label='')=>'<span class="v affV">'+(label?'<span class="scoreLabel">'+label+'</span>':'')+'<span class="scoreLine">'+f(v)+affMark(j2(v))+'</span></span>';
+const affMark=m=>'<span class="affMark j'+RK[m]+'" data-emblem="'+affRank(m)+'" role="img" aria-label="'+markText(m)+'">'+affinityGlyph(m)+'</span>';
+const affValue=(v,label='')=>'<span class="v affV" data-scorelong="'+(rankScore(v).length>5?'1':'0')+'">'+(label?'<span class="scoreLabel">'+label+'</span>':'')+'<span class="scoreLine">'+rankScore(v)+affMark(j2(v))+'</span></span>';
 function pickedPair(o){
  if(!o.SH('p1')||!o.SH('p2'))return '';
  const a=o.n('p1'),b=o.n('p2');if(!a||!b)return '';
- const v=parentPair(a,b);return '<div class="pairMini"><span>親① × 親②の相性</span><b>'+f(v)+affMark(jp(v))+'</b></div>'
+ const v=parentPair(a,b);return '<div class="pairMini"><span>親① × 親②の相性</span><b>'+rankScore(v)+affMark(jp(v))+'</b></div>'
 }
 function bonusParts(){
  const common=(num('a3')+num('b3'))*12.5+(num('a2')+num('b2'))*5,star=num('an')+num('bn'),noble=nv(star);
  return {common,star,noble,correction:num('x1')+num('x2')+num('xt')}
 }
-const affinityEmblem=m=>'<span class="rankEmblem" data-emblem="'+RK[m]+'" role="img" aria-label="'+markText(m)+'">'+markText(m)+'</span>';
+const AFF_GLYPH=[
+ '<path d="M5 5l14 14M19 5 5 19"/>',
+ '<path class="agTriangle" d="M12 4 21 20H3Z"/>',
+ '<circle cx="12" cy="12" r="8"/>',
+ '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/>',
+ '<path class="agStar" d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/>',
+ '<path class="agCrown" d="m3.3 7 4.5 4.6L12 4.4l4.2 7.2L20.7 7l-2 9.5H5.3Z"/><path class="agCrownBase" d="M6 20h12"/><path class="agCrownShine" d="M8 13.8h2.4m2.1-3.7.3.7"/>'
+];
+const affRank=m=>m==='冠'||m==='👑'?5:RK[m];
+const affinityGlyph=m=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AFF_GLYPH[affRank(m)]+'</svg><span class="agSr">'+markText(m)+'</span>';
+const affinityEmblem=m=>'<span class="rankEmblem" data-emblem="'+affRank(m)+'" role="img" aria-label="'+markText(m)+'">'+affinityGlyph(m)+'</span>';
 function affinityGraph(total,best=false,region="res"){
  const {common,noble}=bonusParts(),gain=common+noble,before=total-gain;
  const seg=[[200,258,'×'],[258,375,'△'],[375,491,'○'],[491,612,'◎'],[612,660.5,'☆'],[660.5,700,'王冠']];
  const at=n=>Math.max(0,Math.min(100,(n-200)/5)),p0=at(before),p1=at(total);
- // ゲージの描画だけに前回の表示位置を使う。現在の計算値・判定・閾値を変更しない。
+ // 表示の経過だけをアニメーションに使用。点数・判定と両端の座標は以前のまま。
  const last=document.querySelector('#'+region+' .agTrack'),prior=last?parseFloat(getComputedStyle(last).getPropertyValue('--ag-progress')):NaN;
  const from=Number.isFinite(prior)?Math.max(0,Math.min(100,prior)):p0;
-
- const endpoint=(v,cls,label)=>'<div class="agEnd '+cls+'"><span>'+label+'</span><b>'+f(v)+affinityEmblem(j2(v))+'</b></div>';
- return '<div class="affGraph" data-aff-rank="'+RK[j2(total)]+'" aria-label="共通秘伝とノーブルの加算前 '+f(before)+markText(j2(before))+'、加算後 '+f(total)+markText(j2(total))+'">'+
+ const endpoint=(v,cls,label)=>'<div class="agEnd '+cls+'"><span>'+label+'</span><b>'+rankScore(v)+affinityEmblem(j2(v))+'</b></div>';
+ const ticks=[...seg.map(x=>x[0]),700],axis='<div class="agAxis" aria-label="相性の目盛り">'+ticks.map((x,i)=>'<span class="agTick" data-row="'+(i%2)+'" style="--t:'+at(x)+'%"><b>'+x+'</b></span>').join('')+'</div>';
+ const outside=(n,label)=>n<200?label+'：200未満':n>700?label+'：700超':'';
+ const edge=[outside(before,'加算前'),outside(total,'現在')].filter(Boolean).join('／');
+ const next=seg.slice(1).find(([a])=>total<a),nextText=next?markText(next[2])+'まであと'+scoreGap(next[0]-total):'判定は最高';
+ return '<div class="affGraph" data-samepin="'+(p0===p1?'1':'0')+'" data-aff-rank="'+RK[j2(total)]+'" aria-label="共通秘伝とノーブルの加算前 '+before+markText(j2(before))+'、加算後 '+total+markText(j2(total))+'">'+
  '<div class="agNumbers">'+endpoint(before,'base','加算前')+'<div class="agGain"><b>＋'+f(gain)+'</b><span>→</span></div>'+endpoint(total,'added','加算後')+'</div>'+
  '<div class="meter"><div class="agTrack" style="--ag-start:'+p0+'%;--ag-end:'+p1+'%;--ag-from:'+from+'%">'+
  '<div class="agEnergy" aria-hidden="true"><i class="agBeamFill"></i><i class="agBeamSprite"></i><i class="agBeamPulse"></i><i class="agGrowth"></i></div>'+
- '<div class="rankBand" aria-label="判定の段階" style="grid-template-columns:'+seg.map(([a,b])=>(b-a)+'fr').join(' ')+'">'+seg.map(([a,b,m],i)=>'<i class="rankStage '+(m===j2(total)?'on':'')+'" data-stage="'+i+'" data-reached="'+(total>=(a+b)/2?'1':'0')+'"><span class="rankGlyph">'+markText(m)+'</span></i>').join('')+'</div>'+
- '<i class="agBasePin" aria-hidden="true"></i><i class="agNowPin" aria-hidden="true"></i></div></div>'+
- '<div class="agLegend"><span>○ 加算前　<span class="agNowText">● 加算後</span></span><b>'+esc(nxt(total))+'</b></div>'+
- (best?'<p class="mts"><span class="bst">この子でいちばん高い組み合わせ</span></p>':'')+'</div>'
+ '<div class="rankBand" aria-label="判定の段階" style="grid-template-columns:'+seg.map(([a,b])=>(b-a)+'fr').join(' ')+'">'+seg.map(([a,b,m],i)=>'<i class="rankStage '+(m===j2(total)?'on':'')+'" data-stage="'+i+'" data-reached="'+(total>=(a+b)/2?'1':'0')+'" title="'+markText(m)+' '+(i===0?'258未満':i===5?'660.5以上':a+'以上'+b+'未満')+'"><span class="rankGlyph">'+affinityGlyph(m)+'</span></i>').join('')+'</div>'+
+ '<i class="agBasePin" aria-hidden="true"></i><i class="agNowPin" aria-hidden="true"></i><div class="agNowBadge" data-scorelong="'+(rankScore(total).length>5?'1':'0')+'" aria-label="現在 '+total+markText(j2(total))+'"><span>現在</span><strong>'+rankScore(total)+'</strong>'+affinityEmblem(j2(total))+'</div></div>'+axis+'</div>'+
+ '<div class="agLegend"><div class="agKey">'+(before===total?'<span class="agNowText"><i class="nowMarker"></i>加算前＝現在</span>':'<span><i class="base"></i>加算前</span><span class="agNowText"><i class="nowMarker"></i>現在</span>')+'</div><b>'+esc(nextText)+'</b></div>'+
+ (edge?'<div class="agEdgeNote">'+edge+'</div>':'')+(best?'<p class="mts"><span class="bst">この子でいちばん高い組み合わせ</span></p>':'')+'</div>'
 }
 const quickNum=(id,label,side)=>{
  const v=num(id),el=$(id),lim=countLimit(id);
@@ -2061,7 +2171,7 @@ function quickBonus(){
 }
 function bonusDoor(){
  const common=(num('a3')+num('b3'))*12.5+(num('a2')+num('b2'))*5,star=num('an')+num('bn'),noble=nv(star);
- const adjustment=num('x1')+num('x2')+num('xt'),total=common+noble+adjustment,sgn=x=>x<0?'−'+f(-x):'＋'+f(x);
+ const adjustment=num('x1')+num('x2')+num('xt'),total=common+noble+adjustment,sgn=x=>x<0?'−'+correctionScore(-x):'＋'+correctionScore(x);
  return '<button class="bonusDoor" data-sheet="ex" aria-haspopup="dialog"><span class="bdMain"><strong>秘伝と★を入れる</strong><span class="bdDetail">共通 '+sgn(common)+'・ノーブル★'+star+' '+sgn(noble)+(adjustment?'・補正 '+sgn(adjustment):'')+'</span></span><span class="bdTotal">合算 '+sgn(total)+' ›</span></button>'
 }
 let EXT='';
@@ -2074,7 +2184,7 @@ function head(o){const steps=(L,cur,at)=>`<div class="steps" role="tablist">${L.
  const t=tabNow(),tl=(a,b)=>`<h1>${a}${b?`<small>${b}</small>`:''}</h1>`;
  document.documentElement.dataset.v=t;
  $('hd').innerHTML=t==='home'?`<div class="hdh0"><img src="${APPI}" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html">ガイド</a></div>`
- :t==='plan'?tl('組み合わせを探す')+steps([[1,`<i>1</i>${o.c?esc(o.c):'育てる子'}`],[2,'<i>2</i>親・祖父母'],[3,`<i>3</i>結果${o.ALL?` <b>${f(o.tot)}</b>`:''}`]],S.step,'data-step')
+ :t==='plan'?tl('組み合わせを探す')+steps([[1,`<i>1</i>${o.c?esc(o.c):'育てる子'}`],[2,'<i>2</i>親・祖父母'],[3,`<i>3</i>結果${o.ALL?` <b>${rankScore(o.tot)}</b>`:''}`]],S.step,'data-step')
  :t==='rev'?tl('親から逆引き')+steps([[1,'<i>1</i>親・祖父母'],[2,'<i>2</i>子の順位']],S.step>1?2:1,'data-step')
  :t==='hold'?tl('手持ち秘伝',HL.length?`${HL.length}セット`:'')+steps([['list','一覧'],['boss','ボスモン・ロード'],['reg',`登録・引き継ぎ${RV?'<em class="dotn"></em>':''}`]],S.hv,'data-hv')
  :tl('早引き相性表')+steps([['all','一覧'],['mon','1体ずつ'],['conv','判定と★'],['how','計算']],S.rt,'data-rt');
@@ -2189,13 +2299,13 @@ function openAc(k,n){
 function drawAc(){
  const body=$('affCompareBody'),pair=affCompared;
  if(!pair.length){body.innerHTML='<p class="lead">候補をタップすると、同じ条件で比較できます。</p>';return}
- const tr=(label,value,mark='')=>'<tr'+(label==='基礎'?' class="acBaseRow"':'')+'><td>'+label+'</td><td>'+f(value)+(mark?affMark(mark):'')+'</td></tr>';
+ const tr=(label,value,mark='')=>'<tr'+(label==='基礎'?' class="acBaseRow"':'')+'><td>'+label+'</td><td>'+(mark?rankScore(value):f(value))+(mark?affMark(mark):'')+'</td></tr>';
  const max=Math.max(1,...pair.map(x=>x.before+x.common+x.noble));
  const stack=x=>x.before<0?'':'<div class="acStack" aria-label="基礎と加算の内訳"><i class="base" style="width:'+100*x.before/max+'%"></i><i class="common" style="width:'+100*x.common/max+'%"></i><i class="noble" style="width:'+100*x.noble/max+'%"></i></div><div class="acStackLabels"><span>■基礎</span><span class="common">■共通</span><span class="noble">■★</span></div>';
  const family=x=>['c','p1','g1','g2','p2','g3','g4'].map(k=>'<div><span class="acRole">'+({c:'子',p1:'親①',g1:'①祖父',g2:'①祖母',p2:'親②',g3:'②祖父',g4:'②祖母'}[k])+'</span>'+ico(x[k],'pi')+'<b>'+esc(x[k])+'</b></div>').join('');
  body.innerHTML='<p class="acNote">選んだ枠を残して空き枠を最適化した結果です。共通秘伝・ノーブルは現在の入力で比較。片親判定は各側の秘伝・★込み、総合は6体の★で計算します。保存は「採用」を押した時だけ。</p>'+
  (pair.length===2?'<p class="acDiff">差 '+f(Math.abs(pair[0].total-pair[1].total))+'点　'+(pair[0].total===pair[1].total?'同点':pair[0].total>pair[1].total?'Aが高い':'Bが高い')+'</p>':'')+
- '<div class="affCompareGrid">'+pair.map((x,i)=>'<article class="affCompareCard"><h3>'+('AB'[i])+'：'+esc(x.label)+'</h3><div class="acTotal">'+f(x.total)+affMark(j2(x.total))+'</div>'+stack(x)+'<table class="acRows">'+tr('片親①',x.left,j1(x.left))+tr('基礎',x.leftBase)+tr('片親②',x.right,j1(x.right))+tr('基礎',x.rightBase)+tr('親①×親②',x.pp,jp(x.pp))+tr('基礎合計'+(x.correction?'（補正込み）':''),x.before,j2(x.before))+tr('共通秘伝 ＋',x.common)+tr('ノーブル ＋',x.noble)+'</table><div class="acFamily">'+family(x)+'</div><div class="acActions"><button class="mb" data-ac-use="'+i+'">この組を採用</button></div></article>').join('')+(pair.length===1?'<article class="affCompareCard"><h3>B：未選択</h3><p>「別の候補も見る」を押して次の候補をタップ。</p></article>':'')+'</div>'
+ '<div class="affCompareGrid">'+pair.map((x,i)=>'<article class="affCompareCard"><h3>'+('AB'[i])+'：'+esc(x.label)+'</h3><div class="acTotal">'+rankScore(x.total)+affMark(j2(x.total))+'</div>'+stack(x)+'<table class="acRows">'+tr('片親①',x.left,j1(x.left))+tr('基礎',x.leftBase)+tr('片親②',x.right,j1(x.right))+tr('基礎',x.rightBase)+tr('親①×親②',x.pp,jp(x.pp))+tr('基礎合計'+(x.correction?'（補正込み）':''),x.before,j2(x.before))+tr('共通秘伝 ＋',x.common)+tr('ノーブル ＋',x.noble)+'</table><div class="acFamily">'+family(x)+'</div><div class="acActions"><button class="mb" data-ac-use="'+i+'">この組を採用</button></div></article>').join('')+(pair.length===1?'<article class="affCompareCard"><h3>B：未選択</h3><p>「別の候補も見る」を押して次の候補をタップ。</p></article>':'')+'</div>'
 }
 function pickHeading(rank,sel,sub){
  const note=`<p>${sub}</p>`;
@@ -2246,7 +2356,7 @@ function result(o){const {c,SH}=o;
   const n=o.n(k);return`<button class="tl ${g?'tg':'tp'}" data-ed="${k}" aria-label="${NMK[k]} ${esc(n)} の内訳"><span class="icw">${ico(n,'ti')}${o.star(k)}</span><span class="tx"><span class="tr0">${SHORT[k]}${g?` <b>${o.sub(k)}</b>`:''}</span><span class="tn0">${esc(n)}</span>${g?'':`<span class="ts">${o.sub(k)}</span>`}</span></button>`};
  const tile=k=>`<div class="subResult">${mainTile(k)}${subMark(k,SH(k)?o.n(k):'',true)}</div>`;
  const nk=SK.filter(k=>!SH(k));
- $('res').innerHTML=`<div class="hero"><div class="heroTop">${ico(c,'ci')}<div class="htx"><div class="hr1"><span>${esc(c)}</span>${subMark('c',c,subSetting('c')===RARE?true:'name')}</div>${o.ALL?`<b class="hv">${f(o.tot)}${affinityEmblem(j2(o.tot))}</b>`:'<b class="hv no">まだ決まっていません</b>'}</div></div>
+ $('res').innerHTML=`<div class="hero"><div class="heroTop">${ico(c,'ci')}<div class="htx"><div class="hr1"><span>${esc(c)}</span>${subMark('c',c,subSetting('c')===RARE?true:'name')}</div>${o.ALL?`<b class="hv" data-scorelong="${rankScore(o.tot).length>5?'1':'0'}" aria-label="${o.tot}${markText(j2(o.tot))}">${rankScore(o.tot)}${affinityEmblem(j2(o.tot))}</b>`:'<b class="hv no">まだ決まっていません</b>'}</div></div>
  ${o.ALL?` ${affinityGraph(o.tot,o.best)}</div>${quickBonus()}`
  :`</div><p class="lead">空いている枠があと${nk.length}つあります。</p><div class="row2"><button class="mb g" data-act="${nk[0]}">${NMK[nk[0]]}を選ぶ</button><button class="mb gold" data-opt="1">残りを最適化</button></div>`}
  
@@ -2260,7 +2370,7 @@ function result(o){const {c,SH}=o;
 // ホーム：やりたい事から選ぶ。札の色は用途の色（skin.css の k-…）
 const PCAM='<svg '+SV+' aria-hidden="true"><path d="M12.5 20H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 4h12a2.5 2.5 0 0 1 2.5 2.5v6"/><circle cx="8.7" cy="9" r="1.5"/><path d="M4 16.5l4.2-3.8 3.3 2.9 3.2-3.4 2.3 2"/><path d="M18 15.8v6M15 18.8h6"/></svg>';
 function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A=c||'ウンディーネ';
- const cont=!S.rev&&c&&any?(o.ALL?`続き　${esc(c)} ${f(o.tot)} ${markText(j2(o.tot))}`:`続き　${esc(c)} 選びかけ`):'';
+ const cont=!S.rev&&c&&any?(o.ALL?`続き　${esc(c)} ${rankScore(o.tot)} ${markText(j2(o.tot))}`:`続き　${esc(c)} 選びかけ`):'';
  const tx=(t,d,x)=>`<span class="hct"><b>${t}</b><span>${d}</span>${x?`<em>${x}</em>`:''}</span>`;
  const F=HL.filter(u=>u.ic[0]||u.sp[0]).slice(0,5);
  const reg=`<button class="bigb hreg hpHero" data-go="reg"><span class="hpCamera">${PCAM}</span>${tx('スクショから登録する','持っている秘伝を読み取る')}<span class="hpNext" aria-hidden="true">›</span></button>`;
@@ -2437,7 +2547,7 @@ function render(){
    const T1=new Map(l1.map(x=>[x[0],x])),T2=new Map(l2.map(x=>[x[0],x]));
    const bestTotal=(k,p)=>{const x=(k==='p1'?T1:T2).get(p);return k==='p1'?x[3]:x[7]};
    const bestPred=(k,p)=>{const x=(k==='p1'?T1:T2).get(p);if(!x)return '';const total=k==='p1'?x[3]:x[7],side=k==='p1'?x[2]:x[8];
-    return '<span class="pred">片親 <b>'+f(side)+'</b>'+affMark(j1(side))+'</span>'
+    return '<span class="pred">片親 <b>'+rankScore(side)+'</b>'+affMark(j1(side))+'</span>'
    };
    const okP=(k,p)=>{const x=(k==='p1'?T1:T2).get(p),t=k==='p1'?x[3]:x[7],o=k==='p1'?x[2]:x[8];return(!S.mk2||RK[j2(t)]>=RK[S.mk2])&&(!S.mk1||RK[j1(o)]>=RK[S.mk1])};
    const parCol=(k,id)=>{const bk=part((m=>{(k==='p1'?['p1','g1','g2']:['p2','g3','g4']).forEach(q=>delete m[q]);return m})(Object.assign({},base)));const L=P.map(x=>[x,ALL?part(cand(k,x))+CT:part(cand(k,x))-bk]).sort((a,b)=>S.srt==='kid'?cScore(k,b[0])-cScore(k,a[0])||b[1]-a[1]:(ALL?b[1]-a[1]:bestTotal(k,b[0])-bestTotal(k,a[0]))||cScore(k,b[0])-cScore(k,a[0]));const on=L.map(x=>sv(k)===x[0]);
@@ -2466,8 +2576,8 @@ function render(){
   const full=k=>k==='p1'?SH('g1')&&SH('g2'):SH('g3')&&SH('g4');
   const BEST=(b=>b?b.t+KK:0)(solve({}));
   exSum(c13,c12,n1,c23,c22,n2);nbLab(k=>SH(k)?S[k]:'');
-  shell({c,P,SH,n:k=>S[k],star:sb,ALL,tot:r2[4],best:ALL&&r2[4]>=BEST-1e-9,pp:SH('p1')&&SH('p2')?`<small>親①×親②</small> ${f(r2[3])} ${mk(jp(r2[3]))}`:'',
-   sub:k=>k[0]==='p'?`子との相性 <b>${f(childV(k))}</b>${full(k)?`<span class="sideTotal">片親 <b>${f(V[k])}</b>${mk(j1(V[k]))}</span>`:''}`:(SH(k==='g1'||k==='g2'?'p1':'p2')?f(V[k]+shr(k)):f(childV(k)))});
+  shell({c,P,SH,n:k=>S[k],star:sb,ALL,tot:r2[4],best:ALL&&r2[4]>=BEST-1e-9,pp:SH('p1')&&SH('p2')?`<small>親①×親②</small> ${rankScore(r2[3])} ${mk(jp(r2[3]))}`:'',
+   sub:k=>k[0]==='p'?`子との相性 <b>${f(childV(k))}</b>${full(k)?`<span class="sideTotal">片親 <b>${rankScore(V[k])}</b>${mk(j1(V[k]))}</span>`:''}`:(SH(k==='g1'||k==='g2'?'p1':'p2')?f(V[k]+shr(k)):f(childV(k)))});
   }
  {const E=S.ed,G3=r2[5],G4=r2[6];
   const def={p1:['親① '+S.p1,[[c,S.p1],[S.p1,S.p2]],2,''],p2:['親② '+S.p2,[[c,S.p2],[S.p1,S.p2]],4,''],
@@ -2478,13 +2588,13 @@ function render(){
    const D1=E==='p1'||E==='g1'||E==='g2',sv=D1?s1:R2b,P=D1?S.p1:S.p2,GA=D1?S.g1:G3,GB=D1?S.g2:G4,n=D1?n1:n2,k3=D1?c13:c23,k2=D1?c13*0+c12:c22,xc=num(D1?'x1':'x2'),tt=D1?t1:r2[2],pre=D1?'an':'bn';
    const tr=(l,d,v,cl)=>`<tr${cl?` class="${cl}"`:''}><th>${l}</th><td>${d}</td><td class="v">${v}</td></tr>`;
    let det='';
-   if(E[0]==='p'){det=`<table class="edd">${tr('単体',`${esc(c)}→${esc(P)}`,f(sv.a))}${tr('祖父',`MIN(子${f(w(c,GA))}, 親${f(w(P,GA))}) ${esc(GA)}`,f(sv.b))}${tr('祖母',`MIN(子${f(w(c,GB))}, 親${f(w(P,GB))}) ${esc(GB)}`,f(sv.d))}${tr('サブ',subDetail(sv.sub),f(sv.sub.total))}${k3||k2?tr('共通秘伝',`Ⅲ${k3}×12.5＋Ⅱ${k2}×5`,f(k3*12.5+k2*5)):''}${n?tr('ノーブル',`親★${num(pre+'0')}＋父★${num(pre+'1')}＋母★${num(pre+'2')}＝★${n}`,f(nv(n))):''}${xc?tr('補正','',f(xc)):''}${tr('片親','',`${f(tt)}${mk(j1(tt))}`,'sum')}${tr('親×親',`${esc(S.p1)}→${esc(S.p2)} ${f(w(S.p1,S.p2))} ＋ サブ ${f(pairSub(S.p1,S.p2))}`,f(r2[3]))}</table>`}
+   if(E[0]==='p'){det=`<table class="edd">${tr('単体',`${esc(c)}→${esc(P)}`,f(sv.a))}${tr('祖父',`MIN(子${f(w(c,GA))}, 親${f(w(P,GA))}) ${esc(GA)}`,f(sv.b))}${tr('祖母',`MIN(子${f(w(c,GB))}, 親${f(w(P,GB))}) ${esc(GB)}`,f(sv.d))}${tr('サブ',subDetail(sv.sub),f(sv.sub.total))}${k3||k2?tr('共通秘伝',`Ⅲ${k3}×12.5＋Ⅱ${k2}×5`,f(k3*12.5+k2*5)):''}${n?tr('ノーブル',`親★${num(pre+'0')}＋父★${num(pre+'1')}＋母★${num(pre+'2')}＝★${n}`,f(nv(n))):''}${xc?tr('補正','',correctionScore(xc)):''}${tr('片親','',`${rankScore(tt)}${mk(j1(tt))}`,'sum')}${tr('親×親',`${esc(S.p1)}→${esc(S.p2)} ${f(w(S.p1,S.p2))} ＋ サブ ${f(pairSub(S.p1,S.p2))}`,f(r2[3]))}</table>`}
    else{const g=E==='g1'||E==='g3'?GA:GB,mv=E==='g1'||E==='g3'?sv.b:sv.d,sh=shr(E),sg=E==='g1'||E==='g3'?sv.sub.gf:sv.sub.gm;det=`<table class="edd">${tr('子→祖',`${esc(c)}→${esc(g)}`,f(w(c,g)))}${tr('親→祖',`${esc(P)}→${esc(g)}`,f(w(P,g)))}${tr('メイン','小さい方',f(mv))}${tr('サブ',`${subLabel(sg.name)}　MIN(子 ${f(sg.x)}, 親 ${f(sg.y)})`,f(sg.v))}${STAR[E]?tr('ノーブル',`★${STAR[E]}（${D1?'①':'②'}の★${n}で${f(nv(n))}を★の数で分けた分）`,'+'+f(sh)):''}${tr('この枠','',f(mv+sg.v+sh),'sum')}</table>`}
    const isG=E[0]==='g',mn=isG?Math.min(w(def[1][0][0],def[1][0][1]),w(def[1][1][0],def[1][1][1])):null;
    $('edp').innerHTML=`<div class="edh"><b>${esc(def[0])}</b> の内訳</div>${det}<div class="edu">${(k=>{const u=hby(S.unit[k]);return u?`手持ち「<b>${esc(u.n)}</b>」を${k==='a'?'①':'②'}に入れています <button data-hput="${k}" data-id="${esc(u.id)}">外す</button>`:`<button data-hpick="${k}">手持ちから${k==='a'?'①':'②'}に入れる</button>`})(D1?'a':'b')}</div><div class="eds">表の値を直す</div>${rows}<div class="edb"><button data-lk="${E}" class="on">この枠から外す</button><button data-act="${E}">この枠を選び直す</button>${Object.keys(S.ov).length?`<button data-ovall="1">編集した値を全部戻す（${Object.keys(S.ov).length}件）</button>`:''}</div>`}}
  const cm1=c13*12.5+c12*5,cm2=c23*12.5+c22*5,x1=num('x1'),x2=num('x2'),xt=num('xt');
- const sp=v=>v?` ＋ 補正${f(v)}`:'';
- const J=(arr,tot,m)=>arr.filter(x=>x[1]!==0||x[2]).map(x=>`${x[0]}${f(x[1])}`).join(' ＋ ')+` ＝ <span class="eq">${f(tot)}</span> ${m}`;
+ const sp=v=>v?` ＋ 補正${correctionScore(v)}`:'';
+ const J=(arr,tot,m)=>arr.filter(x=>x[1]!==0||x[2]).map(x=>`${x[0]}${x[0]==='補正'?correctionScore(x[1]):f(x[1])}`).join(' ＋ ')+` ＝ <span class="eq">${rankScore(tot)}</span> ${m}`;
  $('calc').innerHTML=!ALL?'':(Object.keys(S.ov).length?`<div class="ovn">✎ 表の値を${Object.keys(S.ov).length}件編集中</div>`:'')+`<div><b>①</b> ${J([['親',s1.a,1],['父',s1.b,1],['母',s1.d,1],['サブ',s1.sub.total,1],[`秘伝(Ⅲ${c13}Ⅱ${c12})`,cm1],[`ノーブル(★${n1})`,nv(n1)],['補正',x1]],t1,mk(j1(t1)))}</div>
  <div><b>②</b> ${J([['親',R2b.a,1],['父',R2b.b,1],['母',R2b.d,1],['サブ',R2b.sub.total,1],[`秘伝(Ⅲ${c23}Ⅱ${c22})`,cm2],[`ノーブル(★${n2})`,nv(n2)],['補正',x2]],r2[2],mk(j1(r2[2])))}</div>
  <div><b>両親</b> ${J([['親×親',r2[3],1],[(n1?'①(ノーブル抜き)':'①'),t1-nv(n1)-x1,1],[(n2?'②(ノーブル抜き)':'②'),r2[2]-nv(n2)-x2,1],[`ノーブル6体(★${n1+n2})`,nb6],['補正',x1+x2+xt]],r2[4],mk(j2(r2[4])))}</div>`;
@@ -6345,13 +6455,13 @@ function renderCalc(o){
  const side=(lab,p,g1,g2,sv,x3,x2_,st_,nn,xc,tot)=>`<table class="ct"><caption>${lab} ${ico(p,'pi')}${esc(p)}</caption>
   ${tr('子×親',`${esc(c)}→${esc(p)}`,f(sv.a))}${tr('祖父 '+ico(g1,'pi'),mn(c,p,g1),f(sv.b))}${tr('祖母 '+ico(g2,'pi'),mn(c,p,g2),f(sv.d))}
   ${tr('サブ',subDetail(sv.sub),f(sv.sub.total))}${tr('共通秘伝',`Ⅲ${x3}×12.5 ＋ Ⅱ${x2_}×5`,f(x3*12.5+x2_*5))}
-  ${tr('ノーブル',`親★${st_[0]}＋父★${st_[1]}＋母★${st_[2]} ＝ ★${nn}`,f(nv(nn)))}${xc?tr('補正','',f(xc)):''}
+  ${tr('ノーブル',`親★${st_[0]}＋父★${st_[1]}＋母★${st_[2]} ＝ ★${nn}`,f(nv(nn)))}${xc?tr('補正','',correctionScore(xc)):''}
   ${tr('合計','',`${f(tot)} ${mk(j1(tot))}`,'sum')}</table>`;
  $('rcalc').innerHTML=(o.ALL?'':'<p class="note">選んでいない枠は、いちばん高くなる組み合わせで計算しています</p>')+side('親①',p1,S.g1,S.g2,s1,c13,c12,A,n1,x1,t1)+side('親②',p2,G3,G4,R2b,c23,c22,B,n2,x2,r2[2])+
-  `<table class="ct"><caption>両親</caption>${tr('親①×親②',`${esc(p1)}→${esc(p2)} ${f(w(p1,p2))}<br>サブ ${subLabel(subOf('p1',p1))}→${subLabel(subOf('p2',p2))} ${f(pairSub(p1,p2))}`,f(r2[3]))}${tr('片親①',`ノーブル抜き（${f(t1)} − ${f(nv(n1))}${x1?` − 補正${f(x1)}`:''}）`,f(t1-nv(n1)-x1))}${tr('片親②',`ノーブル抜き（${f(r2[2])} − ${f(nv(n2))}${x2?` − 補正${f(x2)}`:''}）`,f(r2[2]-nv(n2)-x2))}${tr('ノーブル6体',`★${n1}＋★${n2} ＝ ★${n1+n2}`,f(nb6))}${x1+x2+xt?tr('補正','①＋②＋両親',f(x1+x2+xt)):''}${tr('合算','',`${f(r2[4])} ${mk(j2(r2[4]))}`,'sum')}</table>`;
+  `<table class="ct"><caption>両親</caption>${tr('親①×親②',`${esc(p1)}→${esc(p2)} ${f(w(p1,p2))}<br>サブ ${subLabel(subOf('p1',p1))}→${subLabel(subOf('p2',p2))} ${f(pairSub(p1,p2))}`,f(r2[3]))}${tr('片親①',`ノーブル抜き（${correctionScore(t1)} − ${f(nv(n1))}${x1?` − 補正${correctionScore(x1)}`:''}）`,f(t1-nv(n1)-x1))}${tr('片親②',`ノーブル抜き（${correctionScore(r2[2])} − ${f(nv(n2))}${x2?` − 補正${correctionScore(x2)}`:''}）`,f(r2[2]-nv(n2)-x2))}${tr('ノーブル6体',`★${n1}＋★${n2} ＝ ★${n1+n2}`,f(nb6))}${x1+x2+xt?tr('補正','①＋②＋両親',correctionScore(x1+x2+xt)):''}${tr('合算','',`${rankScore(r2[4])} ${mk(j2(r2[4]))}`,'sum')}</table>`;
  const TH={片親:[[161,'○'],[211,'◎'],[261,'☆'],[311,'王冠']],両親:[[375,'○'],[491,'◎'],[612,'☆'],[660.5,'王冠']],親親:[[55,'○'],[71,'◎'],[87,'☆']]};
- const nx=(v,t)=>{const n=t.find(x=>v<x[0]);return n?`${mk(n[1])}まで あと<b>${f(n[0]-v)}</b>`:'最高'};
- const jr=(lab,v,t,j)=>`<tr><th>${lab}</th><td class="v">${f(v)} ${mk(j(v))}</td><td>${nx(v,t)}</td></tr>`;
+ const nx=(v,t)=>{const n=t.find(x=>v<x[0]);return n?`${mk(n[1])}まで あと<b>${scoreGap(n[0]-v)}</b>`:'最高'};
+ const jr=(lab,v,t,j)=>`<tr><th>${lab}</th><td class="v">${rankScore(v)} ${mk(j(v))}</td><td>${nx(v,t)}</td></tr>`;
  $('rjudge').innerHTML=`<table class="ct jt">${jr('片親①',t1,TH.片親,j1)}${jr('片親②',r2[2],TH.片親,j1)}${jr('親①×親②',r2[3],TH.親親,jp)}${jr('両親 合算',r2[4],TH.両親,j2)}</table>`}
 
 // 数字が高いほど濃い（0〜6の7段）
@@ -6367,7 +6477,7 @@ function renderRef(o){const {c13,c12,c23,c22,n1,n2}=o,c=S.c,p1=c&&filled('p1')?S
  document.querySelectorAll('[data-rs]').forEach(e=>e.hidden=e.dataset.rs!==S.rt);
  $('qTools').hidden=!['mon','all'].includes(S.rt);$('mxzoom').hidden=S.rt!=='all';
  if(S.rt==='conv'){
-  $('rline').innerHTML=`<table class="ct th"><tr><th></th><th>△</th><th>○</th><th>◎</th><th>☆</th><th>👑</th></tr><tr><th>片親</th><td>111</td><td>161</td><td>211</td><td>261</td><td>311</td></tr><tr><th>両親</th><td>258</td><td>375</td><td>491</td><td>612</td><td>660.5</td></tr><tr><th>親×親</th><td>38</td><td>55</td><td>71</td><td>87</td><td>−</td></tr></table><p class="note">👑の下限は仮の値です。片親±10、両親±20くらいのズレがあります。</p>`;
+  $('rline').innerHTML=`<table class="ct th"><tr><th></th><th>${mk('△')}</th><th>${mk('○')}</th><th>${mk('◎')}</th><th>${mk('☆')}</th><th>${mk('王冠')}</th></tr><tr><th>片親</th><td>111</td><td>161</td><td>211</td><td>261</td><td>311</td></tr><tr><th>両親</th><td>258</td><td>375</td><td>491</td><td>612</td><td>660.5</td></tr><tr><th>親×親</th><td>38</td><td>55</td><td>71</td><td>87</td><td>−</td></tr></table><p class="note">👑の下限は仮の値です。片親±10、両親±20くらいのズレがあります。</p>`;
   $('nb').innerHTML=NB.map((x,i)=>{const k=i+1;return `<span class="${k===n1?'h1':''}${k===n2?' h2':''}${k===n1+n2?' h6':''}">★${k}<b>${x}</b></span>`}).join('');
   let h='<tr><th>Ⅲ＼Ⅱ</th>'+[...Array(9).keys()].map(j=>`<th>${j}</th>`).join('')+'</tr>';
   for(let i=0;i<=8;i++){h+=`<tr><th>${i}</th>`+[...Array(9).keys()].map(j=>`<td class="${i===c13&&j===c12?'h1':''}${i===c23&&j===c22?' h2':''}">${f(i*12.5+j*5)}</td>`).join('')+'</tr>'}
