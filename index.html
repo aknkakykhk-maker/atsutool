@@ -2063,10 +2063,26 @@ async function ocrName(cv){
 async function ocrNum(cv){
  const w=await ocrInit();if(!w)return '';
  try{
-  // 数字だけに絞る設定はこの1枚だけ。次の名前の認識には引き継がない。
-  const {data}=await w.recognize(cv,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});
-  const digits=data.text.trim().replace(/\s/g,'');
-  return /^\d{3,7}$/.test(digits)?digits:''
+  const read=async canvas=>{
+   const {data}=await w.recognize(canvas,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});
+   const digits=data.text.trim().replace(/\s/g,'');
+   return data.confidence>=80&&/^\d{3,7}$/.test(digits)?digits:''
+  };
+  const normal=await read(cv);if(normal)return normal;
+  // 薄い縁を白黒にして読み直す。明るさの境目を変えても一致した数字だけ使う。
+  const alt=document.createElement('canvas');alt.width=cv.width;alt.height=cv.height;
+  const g=alt.getContext('2d',{willReadFrequently:true});
+  let first='';
+  for(const threshold of [128,96]){
+   g.drawImage(cv,0,0);
+   const im=g.getImageData(0,0,alt.width,alt.height),d=im.data;
+   for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=d[i]<threshold?0:255;
+   g.putImageData(im,0,0);
+   const digits=await read(alt);
+   if(!digits||first&&digits!==first)return '';
+   first=digits
+  }
+  return first
  }catch(e){return ''}
 }
 window.__SHOT={readShot,assemble};return{readShot,readSlot,assemble,readTournaments,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
