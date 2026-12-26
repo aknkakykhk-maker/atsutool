@@ -880,7 +880,7 @@ function renderHold(){
  $('hfb').innerHTML=`絞り込み${n?` <b>${n}</b>`:''}`;$('hfb').classList.toggle('has',!!n);
  const all=L.length===HL.length;$('hcnt').hidden=all;$('hcnt').innerHTML=all?'':`<span>当てはまる <b>${L.length}セット</b></span><button class="lk" data-hfc="1">条件を外す</button>`;
  const so=HSO[S.hsrt],G=S.hgv==='g'&&!S.pick;$('hsbar').hidden=!HL.length;$('hsob').innerHTML=`<i aria-hidden="true">⇅</i><span><small>並び替え</small><b>${so[0]}</b></span>`;$('hsdb').innerHTML=`${so[S.hsr?2:1]}<i aria-hidden="true">${S.hsr?'↑':'↓'}</i>`;document.querySelectorAll('[data-hgv]').forEach(b=>{b.classList.toggle('on',b.dataset.hgv===S.hgv);b.setAttribute('aria-pressed',b.dataset.hgv===S.hgv)});$('hvwg').hidden=!!S.pick;
- const Z=hsortL(L),nosp=S.hsrt==='sp'?Z.filter(u=>!u.sp[0]).length:0;$('hl').className=G?'hl gg':'hl';
+ const Z=hsortL(L),nosp=S.hsrt==='sp'?Z.filter(u=>!u.sp[0]).length:0;$('hl').className=G&&L.length?'hl gg':'hl';
  $('hl').innerHTML=(nosp?`<p class="note hnt">種類が未設定のセットが${nosp}つあり、後ろに並べています。セットを開いて「直す」で入れられます。</p>`:'')+(L.length?G?Z.map(tileH).join(''):Z.map(u=>{const sub=S.hsrt&&!['pw','n'].includes(S.hsrt)?`<small>${so[0]} ${so[3](u)}</small>`:'';
   return S.pick?`<div class="hrw${inTag(u)?' in':''}"><button class="hrb" data-hopen="${esc(u.id)}">${rowI(u,sub)}</button><button class="mb" data-hput="${S.pick}" data-id="${esc(u.id)}">入れる</button></div>`:rowH(u,sub)}).join('')
  :HL.length?'<div class="empty">条件に合うセットがありません<br><button class="gb" data-hfc="1">条件を外す</button></div>':'<div class="empty"><b>まだ登録がありません</b><br>ゲームのスクショを選ぶだけで登録できます<br><button class="mb" data-go="reg">スクショで登録する</button></div>')}
