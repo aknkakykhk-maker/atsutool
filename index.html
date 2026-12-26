@@ -716,7 +716,7 @@ main h2,.sheet h3{color:#4a2609}
 .subResult .subMark.changed{color:var(--ink);background:#fff0c4}
 .tpp{display:table;margin:-4px auto 0;padding:3px 14px 4px;border-radius:0 0 13px 13px;background:#fdf3dc;border:1.5px solid #dcc291;border-top:0;font-size:14.5px}
 #pres .subBar{justify-content:flex-end;margin:0}
-.excs{border:1.5px solid #dcc291;border-radius:16px;background:var(--bg);box-shadow:var(--card);padding:2px 12px}.exc{display:grid;grid-template-columns:22px minmax(0,1fr) auto}.exc:last-child{border-bottom:0}.exc>div>span>span{display:inline-block;margin-right:10px}
+.excs{border:1.5px solid #dcc291;border-radius:16px;background:var(--bg);box-shadow:var(--card);padding:2px 12px}.exc{display:grid;grid-template-columns:22px minmax(0,1fr) auto}.exc:last-child{border-bottom:0}.exc>div>span>span{display:inline-block;margin-right:10px}.exc>div>span b{white-space:nowrap}
 
 /* 手持ち：道具は2段まで。主役は顔の一覧 */
 .hqr{margin-bottom:8px}.hsb{gap:7px;margin-bottom:12px}
@@ -823,6 +823,8 @@ main h2,.sheet h3{color:#4a2609}
  .dtool .sg button{padding-inline:2px}
  #hsd .dtool .trioOpen svg{width:17px}
 }
+.diffBrief{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 12px;border-top:1px solid var(--line);color:var(--g);font-size:13px;text-align:left}
+.diffBrief b{flex:none}.diffBrief span{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--ink)}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -1750,8 +1752,19 @@ function tournamentCanvas({width,height,pixels}){
 const tournamentText=t=>String(t||'').normalize('NFKC').replace(/[\s・･()]/g,'').toLowerCase();
 const tournamentNames=new Map(TA.map(n=>[tournamentText(n),n]));
 const tournamentGroup=t=>tournamentText(t).replace(/(?:春|秋|夏|冬|(?:完全)?制覇|の力|の星|の速さ)$/,'').replace(/^六英雄杯.$/,'六英雄杯');
+const strongSample=visual=>!!visual?.label&&visual.score>=.90;
 function tournamentName(data,visual){
- const text=tournamentText(data.text);
+ const text=tournamentText(data?.text),exact=tournamentNames.get(text);
+ // 見本が十分近ければ文字読み取りは不要。既に確かな別名がある場合だけ保留する。
+ if(strongSample(visual))return exact&&exact!==visual.label&&data.confidence>=90?'':visual.label;
+ // 縮小画像では濁点が落ちたり、同じ文字が二重に読めたりする。
+ // 文字と見本の両方で一つの大会に絞れた時のみ補う。季節・色違いなどは補わない。
+ if(!exact&&text.length>=5&&visual?.score>=.8&&data.confidence>=65){
+  const key=tournamentText(visual.label),group=tournamentGroup(visual.label);
+  const ocr=key.endsWith('杯')?text.replace(/本$/,'杯'):text;
+  const near=k=>Math.round((1-lev(ocr,k))*Math.max(ocr.length,k.length))<=(k.length>=9?2:1);
+  if(near(key)&&!TA.some(n=>n!==visual.label&&(tournamentGroup(n)===group||near(tournamentText(n)))))return visual.label
+ }
  if(!text||!(data.confidence>=75))return '';
  for(const b of data.blocks||[])for(const p of b.paragraphs||[])for(const line of p.lines||[])
   for(const word of line.words||[])for(const c of word.symbols||[])
@@ -1760,11 +1773,8 @@ function tournamentName(data,visual){
  const key=text.replace(/のカ$/,'の力').replace(/^枯梗賞/,'桔梗賞').replace(/^ウ[イィ]ナ[一ー]ズ杯$/,'ウィナーズ杯')
   .replace(/^m[ー‐−–—-]?1グラン[ブプ]リ$/,'m-1グランプリ');
  const name=tournamentNames.get(key);
- if(!name){
-  if(TA.some(t=>tournamentText(t).includes(text)))return '';
-  return visual?.label==='EX'&&visual.score>=.90&&/^(?:ex|[一-龠]{3})$/.test(text)?'EX':''
- }
- // 見本の近さだけでは採用しない。類似する別の大会と判定が割れた時も保留する。
+ if(!name)return '';
+ // 見本が弱い時、似た大会と文字の判定が割れたら保留する。
  if(visual?.score>=.85&&visual.label!==name){
   if(key!==text||data.confidence<85||tournamentGroup(name)===tournamentGroup(visual.label))return ''
  }
@@ -1773,11 +1783,12 @@ function tournamentName(data,visual){
 async function readTournaments(shots,progress){
  const cards=shots.flatMap(s=>s.cards.filter(c=>c.kind==='silver'));
  if(!cards.length)return;
- const worker=await ocrInit();
+ const worker=cards.some(c=>!strongSample(c.cls)&&c.ink)?await ocrInit():null;
  for(let i=0;i<cards.length;i++){
   if(!progress(i,cards.length))return;
   const c=cards[i];c.tournament='';
-  if(worker&&c.ink)try{
+  if(strongSample(c.cls))c.tournament=tournamentName(c.ocr,c.cls);
+  else if(worker&&c.ink)try{
    const {data}=await worker.recognize(tournamentCanvas(c.ink),{tessedit_pageseg_mode:'6',tessedit_char_whitelist:''},{text:true,blocks:true});
    c.tournament=tournamentName(data,c.cls)
   }catch(e){} // 読めなければ切り抜きを「確かめる」に残す。
@@ -1915,6 +1926,15 @@ function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
  const onGrid=b=>full(b,.348)&&b.y0>top+4*k&&b.y1<bot-4*k&&
   [152,464,776,178,474,768].some(x=>Math.abs(b.x0-x*k)<14*k);
  const cards=raw.filter(b=>full(b,k===1?0.385:0.378)||onGrid(b));
+ // 縮小時に上下の札の縁がつながる場合は、隣の列の高さを使って2枚に戻す。
+ for(const b of raw){
+  const h=b.y1-b.y0;
+  if(h<212*k||h>258*k)continue;
+  const peer=cards.find(a=>Math.abs(a.y0-b.y0)<5*k&&Math.abs(a.x0-b.x0)>220*k&&Math.abs(h-2*(a.y1-a.y0))<12*k);
+  if(!peer)continue;
+  const size=peer.y1-peer.y0,upper={...b,y1:b.y0+size},lower={...b,y0:b.y1-size};
+  if(onGrid(upper)&&onGrid(lower))cards.push(upper,lower)
+ }
  // 圧縮や縮小をされた画像では、色の薄い札が左右に割れて見つからない事がある。同じマスの中のかけらを合わせて、札の大きさになれば1枚と数える（ふつうに見つかった札には触らない）
  {const pc=raw.filter(b=>!cards.includes(b)&&b.x1-b.x0<0.27*W&&b.y1-b.y0>30*k&&b.y1-b.y0<135*k).sort((a,b)=>a.y0-b.y0);
   for(const [X,cw] of [[[152,464,776],296],[[178,474,768],278]])for(const x of X){const L=pc.filter(b=>b.x0>(x-14)*k&&b.x1<(x+cw+14)*k);
@@ -1930,7 +1950,7 @@ function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
   let bl=null;if(kind==='boss'||kind==='lord'){const f=feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),lf=feat(d,W,b.x0+0.19*bw,b.y0+0.22*bh,b.x0+0.38*bw,b.y0+0.58*bh,32,20);bl={f,lf,cls:classifyBL(kind,f,lf),s:stars3(d,W,b)};
    if(kind==='boss'){const cv=document.createElement('canvas'),tw=(bw-60*k)|0,th=(bh-50*k)|0;cv.width=tw*2;cv.height=th*2;cv.getContext('2d').drawImage(c,b.x0+40*k,b.y0+14*k,tw,th,0,0,tw*2,th*2);bl.canvas=cv}}
   const cl=kind==='silver'?classify(feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),feat(d,W,b.x0+0.685*bw,b.y0+0.32*bh,b.x0+0.80*bw,b.y0+0.59*bh,24,24)):null;
-  return{y:b.y0,x:b.x0,kind,cls:cl,nb:kind==='blue'?stars(d,W,b,k):null,bl,ink:cl?tournamentInk(d,W,b):null,cut:cl?cutOut(c,b.x0,b.y0,bw,bh,160):''}});
+  return{y:b.y0,x:b.x0,kind,cls:cl,nb:kind==='blue'?stars(d,W,b,k):null,bl,ink:cl&&!strongSample(cl)?tournamentInk(d,W,b):null,cut:cl?cutOut(c,b.x0,b.y0,bw,bh,160):''}});
  const Hh=heads.map(b=>{const parent=b.x0<210*k;
   const x0=Math.max(b.x0+5*k,(parent?212:244)*k)|0,x1=Math.min(b.x1-20*k,x0+800*k)|0,y0=b.y0+4*k|0,y1=b.y1-4*k|0;const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,pcx=b.x0-(parent?46:35)*k,pcy=b.y0+(parent?14:24)*k;return{y:b.y0,parent,canvas:headCanvas(c,x0,y0,x1-x0,y1-y0),ic:portrait(c,b,parent,k),vec:pvec(c,pcx-sz/2,pcy-sz/2,sz,sz)}});
  // 詳細で見せるための、1体ずつの切り抜き（読み取りには使わない）
@@ -3065,6 +3085,24 @@ function reviewChanges(s,old){
  if(s.m.some((x,i)=>x.gk&&(s.tgt||!GK.has(old.id+':'+i))))d.push('ゲームの画面を更新');
  return d
 }
+// 読めた大会が前の一部なら、写っていない大会を不一致として数えない。
+function differentSet(s,old){
+ let starGap=0,changed=0;
+ for(const [i,x] of s.m.entries()){
+  if(x.missing)continue;
+  const prev=old.m[i],a=new Set(x.t),b=new Set(prev.t);
+  const gap=x.nb&&prev.nb&&!x.nbT?Math.abs(x.nb-prev.nb):0;
+  if(gap){starGap+=gap;changed++}
+  if(!a.size||!b.size)continue;
+  let common=0;
+  for(const name of a)if(b.has(name))common++;
+  const overlap=common/(a.size+b.size-common);
+  // 両方に別の大会があるか、★も食い違う場合は、同名でも自動更新しない。
+  if(common<a.size&&common<b.size&&(overlap<.7||gap>=2))return true;
+  if(gap&&common<a.size&&overlap<.7)return true
+ }
+ return changed>=2&&starGap>=3
+}
 function match(items){
  const seen=new Set();
  items.forEach(s=>{
@@ -3080,10 +3118,9 @@ function match(items){
   const list=reviewCandidates(s),id=s.choice||s.tgt;
   s.candidates=list.map(a=>a.id);
   s.lost=!!(id&&!hby(id));
-  // 同名でも大会が一体分まるごと違う場合は「別のセットで追加」を先に選べるようにする。
-  const closest=list.length&&hby(list[0].id);
-  const different=closest&&s.m.some((x,i)=>!x.missing&&x.t.length>=2&&closest.m[i].t.length>=2&&!x.t.some(t=>closest.m[i].t.includes(t)));
-  s.ambiguous=s.legacyPick||(!id&&(different||list.length>1&&list[0].v-list[1].v<=2));
+  const closest=hby(id||list[0]?.id);
+  const different=closest&&!s.choice&&differentSet(s,closest);
+  s.ambiguous=s.legacyPick||different||(!id&&list.length>1&&list[0].v-list[1].v<=2);
   const old=!s.external&&!s.asNew&&!s.ambiguous&&!s.lost&&hby(id||list[0]?.id);
   s.dup=old?old.id:'';
   s.mode=old?'over':s.external||(!s.asNew&&(s.lost||s.ambiguous))?'pick':'new';
@@ -3139,11 +3176,11 @@ function resolveCard(si,i,j,cup){
 }
 function memberChecks(it,x,i){
  const R=[],role=ROLE3[i];
- if(x.missing&&!(x.n||'').trim())R.push(role+(it.dup?'は画面外（前の登録を使用）':'の名前・秘伝が画面外'));
+ if(x.missing&&!(x.n||'').trim())R.push(role+(it.dup?'は画面外（前のまま）':'の名前・秘伝が画面外'));
  else if(!(x.n||'').trim())R.push(role+'の名前が読めません');
  else if(!x.nT&&(x.sug||x.snap===uncertainName))R.push(role+'の名前を確認');
  const n=unreadCards(x);
- if(n)R.push(role+'の読めないカード'+n+'枚（大会）');
+ if(n)R.push(role+'の大会'+n+'枚が不明');
  if(x.nbT===false&&!x.nb)R.push(role+'のノーブル★');
  for(const k of ['bm','ld']){
   const entries=x[k]||[],fields=[];
@@ -3163,17 +3200,23 @@ const todo=it=>{
 function reviewAlert(s,si){
  const old=hby(s.dup),base=scannedFaces(s,old),v=inferred(base);
  const R=todo(s),optional=[];
- const roles=test=>ROLE3.filter((_,i)=>test(i)).join('・');
+ const roles=test=>{
+  const list=ROLE3.filter((_,i)=>test(i));
+  return list.length===3?'3体':list.join('・')
+ };
  const missingMain=roles(i=>!v.sp[i]);
  const defaultSub=roles(i=>!s.sub?.[i]&&!old?.sub?.[i]&&!faceResults(base,i)?.auto);
  const candidate=roles(i=>!v.sp[i]&&faceResults(base,i)?.choices?.length);
  const partial=roles(i=>!s.m[i].missing&&s.m[i].whole===false&&!s.m[i].edited);
  const missingPower=!powerDigits(s.pw);
- if(missingPower&&!s.pwGuess)optional.push(old?.pw?'総合力は前の値を使用':'総合力は未入力');
- if(missingMain)optional.push('メイン未設定（'+missingMain+'）');
- if(defaultSub)optional.push('サブはレア等で計算（'+defaultSub+'）');
- if(candidate)optional.push('種類の候補あり（'+candidate+'）');
- if(partial)optional.push('秘伝の全体を確認できず（'+partial+'）');
+ if(missingPower&&!s.pwGuess)optional.push(old?.pw?'総合力は前の値を使用':'総合力なし');
+ if(missingMain&&missingMain===defaultSub)optional.push(missingMain+'のメイン未設定・サブはレア等');
+ else{
+  if(missingMain)optional.push(missingMain+'のメイン未設定');
+  if(defaultSub)optional.push(defaultSub+'のサブはレア等')
+ }
+ if(candidate)optional.push(candidate+'に候補あり');
+ if(partial)optional.push(partial+'の全体が不明');
  const link=(target,html)=>`<button type="button" data-check="${si}" data-focus="${target}"><span>${html}</span><span aria-hidden="true">›</span></button>`;
  return (R.length?link('check','<b>要確認</b> '+R.map(esc).join('／')):'')+
   (optional.length?link(missingPower&&!s.pwGuess?'power':missingMain||defaultSub?'types':'all','<b>注意</b> '+optional.map(esc).join('／')):'')
@@ -3367,7 +3410,7 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,kee
  RV={busy:false,items:all,slots:(keep?keep.slots:[]).concat(ls),bad:(keep?keep.bad:[]).concat(bad),noOcr:!SHOT.ocrOK()};draft();render();
  if(S.view!=='hold'||S.hv!=='reg')flash('スクショの読み取りが終わりました',()=>goHold('reg'),'確認する')}
 
-const reviewNotice=(chk,blocked)=>`${chk?`<b class="wn">確かめてほしいセットが${chk}つ</b>あります。`:blocked?'':'注意の項目は、あとからでも入力できます。'}`;
+const reviewNotice=(chk,blocked)=>`${chk?`<b class="wn">確かめてほしいセットが${chk}つ</b>あります。`:blocked?'':'「注意」はあとで直せます。'}`;
 // 入力欄は作り直さず、名前の入力中にも警告を更新する。
 function refreshChecks(t,it){
  const box=t.closest('.rv'),r=todo(it);
@@ -3419,7 +3462,7 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
  if(pending)pending.then(()=>{if(RV?.items===it&&!$('hrev').contains(document.activeElement))renderRev()});
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}
- <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>タップで開いて直せます。`:it.length?'続きの画像を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
+ <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>`:it.length?'続きの画像を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
  ${reviewRows(it)}
  ${RV.slots.map(powerSlot).join('')}
  ${RV.bad.length?`<div class="wbox">
@@ -3445,7 +3488,7 @@ function reviewTarget(s,si){
   return `<button class="tb wide${active?' has':''}" aria-pressed="${active}" data-rvto="${si}" data-id="${esc(id)}">${active?'✓ ':''}${esc(u.n)}　総合力 ${esc(u.pw||'未入力')}　★${c.nb}　Ⅲ${c.III.length}・Ⅱ${c.II.length}<br>${details}</button>`
  }).join('');
  return `<div class="hf">
-  ${s.mode==='pick'?`<p class="wbox">${s.lost?'更新先が見つからなくなりました。':s.external?'別の画面で更新されました。':s.legacyPick?'前の下書きです。':'同じ名前のセットがあり、更新先を決められませんでした。'}更新先を選ぶか、別のセットで追加してください。</p>`:''}
+  ${s.mode==='pick'?`<p class="wbox">${s.lost?'更新先が見つからなくなりました。':s.external?'別の画面で更新されました。':s.legacyPick?'前の下書きです。':'同じ名前のセットがあります。'}更新先を選ぶか、別のセットで追加してください。</p>`:''}
   ${old?`<p>更新先　${esc(old.n)}　総合力 ${esc(old.pw||'未入力')}</p>`:''}
   ${s.candidates.length>1&&old?`<details><summary class="lk">ほかの更新先も見る（${s.candidates.length}件）</summary><div class="hrow">${buttons}</div></details>`:!old?`<div class="hrow">${buttons}</div>`:''}
   <div class="hrow"><button class="tb${s.mode==='new'?' has':''}" aria-pressed="${s.mode==='new'}" data-rvmode="${si}" data-v="new">${s.mode==='new'?'✓ ':''}別のセットで追加</button></div>
@@ -3476,13 +3519,31 @@ function reviewTypeFields(s,si,old){
  ${s.m.map((x,i)=>`<div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:''}<b>${esc(x.n||old?.m[i].n||'名前なし')}</b></div>${faceEditor(types,i,si)}`).join('')}
  </details>`
 }
+// 閉じたままでも変更の種類と量を示し、タップで全項目の差を開く。
+function changeLine(s,si,old){
+ if(!old||!s.diff.length)return '';
+ const parts=[];
+ let plus=0,minus=0;
+ const stars=[];
+ s.m.forEach((x,i)=>{
+  const prev=old.m[i],next=reviewedMember(x,prev);
+  plus+=next.t.filter(n=>!prev.t.includes(n)).length;
+  minus+=prev.t.filter(n=>!next.t.includes(n)).length;
+  if(next.nb!==prev.nb)stars.push(ROLE3[i]+'★'+prev.nb+'→'+next.nb)
+ });
+ if(plus||minus)parts.push('大会'+(plus?'＋'+plus:'')+(minus?'−'+minus:''));
+ if(stars.length)parts.push(stars.length===1?stars[0]:'★変更'+stars.length+'体');
+ if(s.pw&&s.pw!==old.pw)parts.push('総合力 '+(old.pw||'空')+'→'+s.pw);
+ const text=parts.length?parts.join('／'):s.diff.join('／');
+ return `<button class="diffBrief" data-check="${si}" data-focus="all" aria-label="変わる所　${esc(s.diff.join('／'))}"><b>変わる所</b><span>${esc(text)}</span>›</button>`
+}
 function revItem(s,si){const old=hby(s.dup),R=todo(s),st=s.mode==='pick'?'<span class="tgw">更新先を選ぶ</span>':s.same?'<span class="tg0">同じセットの重なり</span>':s.dup&&s.mode==='over'?(s.diff.length?'<span class="tg2x">登録済みを更新</span>':'<span class="tg0">登録済み（変わりなし）</span>'):s.asNew?'<span class="tg1">名前が同じ別のセット</span>':'<span class="tg1">新しいセット</span>';
  const brief=R.length&&!fullReview.has(s);
  const types=scannedFaces(s,old),fromFaces=ROLE3.map((_,i)=>faceResults(types,i));
  const label=fromFaces.some(q=>q?.auto)?'前に選んだ種類':fromFaces.some(q=>q?.choices?.length)?'種類の候補あり':'';
  return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.n||'名前なし')}</b><span class="tgs">${st}${label?`<small class="faceTag">${label}</small>`:''}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力</small><span class="lk">入力</span>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
  <div data-review-alert="${si}">${reviewAlert(s,si)}</div>
- ${s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join('')}
+ ${s.op?s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join(''):changeLine(s,si,old)}
  ${s.op?`<div class="acb">
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
   ${reviewTarget(s,si)}
