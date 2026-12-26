@@ -396,6 +396,12 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 #hrev [data-rvto]{display:block;width:100%;padding:9px 12px;line-height:1.6;overflow-wrap:anywhere}
 #hrev .rv .wbox,#hrev .slot{overflow-wrap:anywhere}
 #hrev [data-join-target]{max-width:100%}
+.tourList{min-width:0;width:100%;margin:8px 0}
+.tourList .tourQ{width:100%;min-height:44px;border:1.5px solid var(--line);padding:8px;border-radius:10px;font-size:16px;background:#fffaf0;color:inherit}
+.tourList .htg button{max-width:100%;white-space:normal;overflow-wrap:anywhere;padding-block:5px}
+.tourList .hn{min-width:0;overflow-wrap:anywhere}
+.tourList .hdr button{flex:none}
+.tourList [role=status]:not(:empty){display:block;margin-top:6px}
 #hrev [data-rvop]{scroll-margin-top:12px}
 #hrev [data-rvall]{min-height:44px}
 #hrev .rvf .mb{padding-inline:5px;font-size:15px}
@@ -531,7 +537,45 @@ const j2=t=>t>=660.5?'王冠':t>=612?'☆':t>=491?'◎':t>=375?'○':t>=258?'△
 const jp=t=>t>=87?'☆':t>=71?'◎':t>=55?'○':t>=38?'△':'×';
 const mk=(m,big)=>`<span class="mk${big?' big':''}${m==='王冠'||m==='☆'?' t':''}">${m==='王冠'?'冠':m}</span>`;
 const NUMS=['a3','a2','an','b3','b2','bn','x1','x2','xt','an0','an1','an2','bn0','bn1','bn2'];
-const TA=['ウィナーズ杯','四大大会完全制覇','グレイテスト4','ワールドモンスターズ杯','M-1グランプリ','桔梗賞制覇','モンスターダービー','ガブリエル記念','毎育新聞杯制覇','六英雄杯・冥','六英雄杯・煌','六英雄杯・蒼','六英雄杯・紅','六英雄杯・琥','六英雄杯・翠','インファイト・チャンピオンズ','ニアライト・チャンピオンズ','四大大会制覇','雪月花賞制覇'];
+// 既存の19件を先頭に固定。大会名・読みは hiden-kouka.json の「大会秘伝」から。
+const TA=['ウィナーズ杯','四大大会完全制覇','グレイテスト4','ワールドモンスターズ杯','M-1グランプリ','桔梗賞制覇','モンスターダービー','ガブリエル記念','毎育新聞杯制覇','六英雄杯・冥','六英雄杯・煌','六英雄杯・蒼','六英雄杯・紅','六英雄杯・琥','六英雄杯・翠','インファイト・チャンピオンズ','ニアライト・チャンピオンズ','四大大会制覇','雪月花賞制覇',"IMa会長賞制覇","サファイア記念","エメラルド記念","プラチナ記念","ルビー記念","アンバー記念","スピネル記念","キュマイラ記念","アルテミス記念","アトロポス記念","アトランタ記念","花水木賞制覇","トーブル豪海杯","マンディー熱砂杯","パパス雪華杯","バレバレ風樹杯","カウレア火群杯","ベルロス記念","ポリトカ記念","スーパーニュートラル杯","スーパーヒールズ杯","ミドルレンジ・チャンピオンズ","ロングレイル・チャンピオンズ","スーパーヒーローズ杯","雪月花賞（夏）","雪月花賞（冬）","桔梗賞（夏）","桔梗賞（冬）","花水木賞（夏）","花水木賞（冬）","毎育新聞杯（春）","毎育新聞杯（秋）","IMa会長賞（春）","IMa会長賞（秋）","マンディーの力","パレパレの力","パパスの力","トーブルの力","カウレアの力","ミカエル記念","マンディーの星","マンディーの速さ","パレパレの星","パレパレの速さ","パパスの星","パパスの速さ","トーブルの星","トーブルの速さ","カウレアの星","カウレアの速さ"];
+const tournamentYomi={"四大大会制覇":"しだいたいかいせいは","モンスターダービー":"もんすたーだーびー","IMa会長賞制覇":"いまかいちょうしょうせいは","サファイア記念":"さふぁいあきねん","エメラルド記念":"えめらるどきねん","プラチナ記念":"ぷらちなきねん","ルビー記念":"るびーきねん","アンバー記念":"あんばーきねん","スピネル記念":"すぴねるきねん","毎育新聞杯制覇":"まいいくしんぶんはいせいは","キュマイラ記念":"きゅまいらきねん","アルテミス記念":"あるてみすきねん","アトロポス記念":"あとろぽすきねん","アトランタ記念":"あとらんたきねん","桔梗賞制覇":"ききょうしょうせいは","雪月花賞制覇":"せつげつかしょうせいは","花水木賞制覇":"はなみずきしょうせいは","六英雄杯・蒼":"ろくえいゆうはいあお","六英雄杯・煌":"ろくえいゆうはいきら","六英雄杯・紅":"ろくえいゆうはいくれない","六英雄杯・冥":"ろくえいゆうはいめい","六英雄杯・翠":"ろくえいゆうはいみどり","六英雄杯・琥":"ろくえいゆうはいこ","トーブル豪海杯":"とーぶるごうかいはい","マンディー熱砂杯":"まんでぃーねっさはい","パパス雪華杯":"ぱぱすゆきはなはい","バレバレ風樹杯":"ばればれふうじゅはい","カウレア火群杯":"かうれあひぐれはい","ベルロス記念":"べるろすきねん","ポリトカ記念":"ぽりとかきねん","スーパーニュートラル杯":"すーぱーにゅーとらるはい","ニアライト・チャンピオンズ":"にあらいとちゃんぴおんず","ウィナーズ杯":"うぃなーずはい","スーパーヒールズ杯":"すーぱーひーるずはい","M-1グランプリ":"えむわんぐらんぷり","グレイテスト4":"ぐれいてすとふぉー","インファイト・チャンピオンズ":"いんふぁいとちゃんぴおんず","ミドルレンジ・チャンピオンズ":"みどるれんじちゃんぴおんず","ロングレイル・チャンピオンズ":"ろんぐれいるちゃんぴおんず","スーパーヒーローズ杯":"すーぱーひーろーずはい","ワールドモンスターズ杯":"わーるどもんすたーずはい","雪月花賞（夏）":"せつげつかしょうなつ","雪月花賞（冬）":"せつげつかしょうふゆ","桔梗賞（夏）":"ききょうしょうなつ","桔梗賞（冬）":"ききょうしょうふゆ","花水木賞（夏）":"はなみずきしょうなつ","花水木賞（冬）":"はなみずきしょうふゆ","毎育新聞杯（春）":"まいいくしんぶんはいはる","毎育新聞杯（秋）":"まいいくしんぶんはいあき","IMa会長賞（春）":"いまかいちょうしょうはる","IMa会長賞（秋）":"いまかいちょうしょうあき","四大大会完全制覇":"しだいたいかいかんぜんせいは","マンディーの力":"まんでぃーのちから","パレパレの力":"ぱれぱれのちから","パパスの力":"ぱぱすのちから","トーブルの力":"とーぶるのちから","カウレアの力":"かうれあのちから","ミカエル記念":"みかえるきねん","ガブリエル記念":"がぶりえるきねん","マンディーの星":"まんでぃーのほし","マンディーの速さ":"まんでぃーのはやさ","パレパレの星":"ぱれぱれのほし","パレパレの速さ":"ぱれぱれのはやさ","パパスの星":"ぱぱすのほし","パパスの速さ":"ぱぱすのはやさ","トーブルの星":"とーぶるのほし","トーブルの速さ":"とーぶるのはやさ","カウレアの星":"かうれあのほし","カウレアの速さ":"かうれあのはやさ"};
+// 画面を描き直しても同じ欄の検索語は残す。端末の保存データには加えない。
+const tourQuery=new Map();
+const tourKana=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・()‐-]/g,'');
+const tourKeys=TA.map(n=>[tourKana(n),tourKana(tournamentYomi[n])]);
+const showTour=(i,selected,all,q)=>q?tourKeys[i].some(k=>k.includes(q)):all||i<19||selected;
+function tourList(key,selected,row,cls='htg'){
+ const {text='',all=false}=tourQuery.get(key)||{},q=tourKana(text);
+ let count=0;
+ const rows=TA.map((n,i)=>{
+  const visible=showTour(i,selected(n),all,q);
+  if(visible)count++;
+  return row(n).replace(' ',visible?' ':' hidden ')
+ }).join('');
+ return `<div class="tourList" data-tours="${key}">
+  <input class="tourQ" type="search" placeholder="大会名・よみがなで探す" aria-label="大会名・よみがなで探す" value="${esc(text)}" autocomplete="off">
+  <button class="lk" data-tourall aria-expanded="${all}"${q?' hidden':''}>${all?'よく使う大会と選択中だけ':'全69件を表示'}</button>
+  <span class="note" role="status">${q?(count?count+'件':'該当する大会はありません'):''}</span>
+  <div class="${cls}">${rows}</div></div>`
+}
+function filterTours(box,toggle){
+ const key=box.dataset.tours,text=box.querySelector('input').value,q=tourKana(text);
+ const all=!!tourQuery.get(key)?.all!==toggle;
+ tourQuery.set(key,{text,all});
+ let count=0;
+ Array.from(box.lastElementChild.children).forEach((el,i)=>{
+  const selected=el.classList.contains('on')||!!el.querySelector('.on');
+  el.hidden=!showTour(i,selected,all,q);
+  if(!el.hidden)count++
+ });
+ const more=box.querySelector('[data-tourall]');
+ more.hidden=!!q;more.textContent=all?'よく使う大会と選択中だけ':'全69件を表示';
+ more.setAttribute('aria-expanded',String(all));
+ box.querySelector('[role=status]').textContent=q?(count?count+'件':'該当する大会はありません'):''
+}
+document.addEventListener('input',e=>{if(e.target.matches('.tourQ'))filterTours(e.target.closest('.tourList'),false)});
+
 
 // ===== 状態（端末に残る。キー lmf_aisho_v1 の中身は前の版と同じ＋追加だけ） =====
 const S={unit:{a:'',b:''},pick:'',lk:{},view:'home',rm:'',fo:false,mk1:'',mk2:'',gmin:'0',ex:[],exs:'all',hd:{a:{},b:{}},hs:'',ov:{},ed:'',skCm:false,skNb:false,det:true,c:'',g1:'',g2:'',p1:'',g3:'',g4:'',p2:'',diff:false,own:[],ownOn:false,ownScope:'all',gm2:'auto',tg:'both',exp:{},act:'p1',cols:false,srt:'sum',hv:'list',hsrt:'',
@@ -866,7 +910,7 @@ function render(){
  ['a','b'].forEach(k=>{const v=[0,1,2].map(i=>+$(k+'n'+i).value||0);$(k+'n').value=v[0]+v[1]+v[2];$(k==='a'?'sumA':'sumB').innerHTML=`親★${v[0]}＋父★${v[1]}＋母★${v[2]} ＝ <b>★${v[0]+v[1]+v[2]}</b> → 相性 <b>+${f(nv(v[0]+v[1]+v[2]))}</b>`});
  $('hdg').hidden=!S.hs;
  if(S.hs){const H=S.hd[S.hs]||(S.hd[S.hs]={});const cnt=n=>(H[n]||[0,0,0]).reduce((x,y)=>x+y,0);
-  $('hdg').innerHTML=`<div class="hdh">${S.hs==='a'?'① 親①・祖父・祖母':'② 親②・祖父・祖母'}の大会秘伝（持っているものをタップ）</div><div class="hdl">${TA.map(n=>{const v=H[n]||[0,0,0],k=cnt(n);return `<div class="hdr k${k}"><span class="hn">${esc(n)}</span>${['親','父','母'].map((l,i)=>`<button class="${v[i]?'on':''}" data-hd="${esc(n)}" data-i="${i}">${l}</button>`).join('')}</div>`}).join('')}</div><div class="hdf">Ⅲ ${$(S.hs+3).value}個・Ⅱ ${$(S.hs+2).value}個 <button data-hdc="1">クリア</button></div>`}
+  $('hdg').innerHTML=`<div class="hdh">${S.hs==='a'?'① 親①・祖父・祖母':'② 親②・祖父・祖母'}の大会秘伝（持っているものをタップ）</div>${tourList('hd'+S.hs,n=>cnt(n)>0,n=>{const v=H[n]||[0,0,0],k=cnt(n);return `<div class="hdr k${k}"><span class="hn">${esc(n)}</span>${['親','父','母'].map((l,i)=>`<button class="${v[i]?'on':''}" data-hd="${esc(n)}" data-i="${i}">${l}</button>`).join('')}</div>`},'hdl')}<div class="hdf">Ⅲ ${$(S.hs+3).value}個・Ⅱ ${$(S.hs+2).value}個 <button data-hdc="1">クリア</button></div>`}
  const c=S.c,P=pool();
  {const GL=G();if(!GL.includes(S.g1))S.g1='';if(!GL.includes(S.g2))S.g2='';if(!GL.includes(S.g3))S.g3='';if(!GL.includes(S.g4))S.g4='';}
  Object.keys(S.lk).forEach(k=>{if(S.lk[k]&&!(k[0]==='p'?P:G()).includes(S[k]))delete S.lk[k]});
@@ -979,6 +1023,62 @@ function best(P,f){let bl=null,bs=-1e18,nb=0;for(const [l,v] of P){let s=0;for(l
 function bestS(P,f,FW,FH){let bl=null,bs=-9;for(const [l,v] of P)for(let dy=-2;dy<=2;dy++)for(let dx=-3;dx<=3;dx++){let t=0,a=0,b=0;for(let y=Math.max(0,-dy);y<FH-Math.max(0,dy);y++){const r=y*FW,rs=(y+dy)*FW;for(let x=Math.max(0,-dx);x<FW-Math.max(0,dx);x++){const p=f[rs+x+dx],q=v[r+x];t+=p*q;a+=p*p;b+=q*q}}t/=Math.sqrt(a*b)||1;if(t>bs){bs=t;bl=l}}return bl}
 function classifyBL(kind,f,lf){const pr=protos(),P=kind==='boss'?pr.B:pr.L;if(!P.length)return{label:null,score:0};let [l,s]=best(P,q24(f));if(kind==='lord'&&pr.L2.length)l=bestS(pr.L2,q24(lf),32,20);return{label:l,score:s}}
 function classify(f,sf){const {P,P2}=protos();let [l,s]=best(P,q24(f));if(l&&l.startsWith('六英雄')&&P2.length)l=best(P2,q24(sf))[0];return{label:l,score:s}}
+
+// 銀の札の文字だけを残す。星・枠・左上の飾りを避け、二段の大会名も含める。
+// 読み取り中に持つのは小さな濃淡データだけ。これを下書きや手持ちには入れない。
+function tournamentInk(d,W,b){
+ const w=b.x1-b.x0,h=b.y1-b.y0,x0=Math.round(w*.10),y0=Math.round(h*.18);
+ const width=w-2*x0,height=Math.round(h*.74)-y0,pixels=new Uint8ClampedArray(width*height);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const i=4*((b.y0+y0+y)*W+b.x0+x0+x);
+  const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+  pixels[y*width+x]=(x+x0<w*.23&&y+y0<h*.30)?255:(gray-65)*2.6
+ }
+ return{width,height,pixels}
+}
+function tournamentCanvas({width,height,pixels}){
+ const src=document.createElement('canvas');src.width=width;src.height=height;
+ const ctx=src.getContext('2d'),im=ctx.createImageData(width,height);
+ for(let i=0;i<pixels.length;i++){const p=i*4;im.data[p]=im.data[p+1]=im.data[p+2]=pixels[i];im.data[p+3]=255}
+ ctx.putImageData(im,0,0);
+ const cv=document.createElement('canvas');cv.width=464;cv.height=24+Math.round(440*height/width);
+ const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+ x.drawImage(src,12,12,cv.width-24,cv.height-24);return cv
+}
+// 表記ゆれだけを吸収。季節、星・速さ、完全の有無、六英雄杯の最後の一字は省略も類推もしない。
+const tournamentText=t=>String(t||'').normalize('NFKC').replace(/[\s・()]/g,'').toLowerCase();
+function tournamentName(data,visual){
+ const text=tournamentText(data.text);
+ if(!text||!(data.confidence>=75))return '';
+ // 全体の確信度が高くても、区別に必要な一文字が読めていない場合は保留。
+ for(const b of data.blocks||[])for(const p of b.paragraphs||[])for(const line of p.lines||[])
+  for(const word of line.words||[])for(const c of word.symbols||[])
+   if(tournamentText(c.text)&&!(c.confidence>=75))return '';
+ const names=TA.filter(t=>tournamentText(t)===text);
+ if(names.length!==1){
+  // 大会以外の銀札（EX）は、文字と除外用の見本の両方を確認できた時のみ除外。
+  if(TA.some(t=>tournamentText(t).includes(text)))return '';
+  return visual?.label==='EX'&&visual.score>=.90&&/^(?:ex|[一-龠]{3})$/.test(text)?'EX':''
+ }
+ const name=names[0];
+ // 特によく似た札では、強い見本判定と文字が食い違っても見本の方へ置き換えない。
+ if(visual?.score>=.85&&visual.label!==name)return '';
+ return name
+}
+async function readTournaments(shots,progress){
+ const cards=shots.flatMap(s=>s.cards.filter(c=>c.kind==='silver'));
+ if(!cards.length)return;
+ const worker=await ocrInit();
+ for(let i=0;i<cards.length;i++){
+  if(!progress(i,cards.length))return;
+  const c=cards[i];c.tournament='';
+  if(worker&&c.ink)try{
+   const {data}=await worker.recognize(tournamentCanvas(c.ink),{tessedit_pageseg_mode:'6',tessedit_char_whitelist:''},{text:true,blocks:true});
+   c.tournament=tournamentName(data,c.cls)
+  }catch(e){} // 読めなければ切り抜きを「確かめる」に残す。
+  delete c.ink;if(c.tournament)c.cut=''
+ }
+}
 function portrait(c,b,parent,k){const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,cx=b.x0-(parent?46:35)*k,cy=b.y0+(parent?14:24)*k;
  const o=document.createElement('canvas');o.width=o.height=96;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,cx-sz/2,cy-sz/2,sz,sz,0,0,96,96);try{return o.toDataURL('image/jpeg',0.8)}catch(e){return ''}}
 // 確認画面に出す切り抜き（読み取りには使わない）
@@ -1027,7 +1127,7 @@ function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
   let bl=null;if(kind==='boss'||kind==='lord'){const f=feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),lf=feat(d,W,b.x0+0.19*bw,b.y0+0.22*bh,b.x0+0.38*bw,b.y0+0.58*bh,32,20);bl={f,lf,cls:classifyBL(kind,f,lf),s:stars3(d,W,b)};
    if(kind==='boss'){const cv=document.createElement('canvas'),tw=(bw-60*k)|0,th=(bh-50*k)|0;cv.width=tw*2;cv.height=th*2;cv.getContext('2d').drawImage(c,b.x0+40*k,b.y0+14*k,tw,th,0,0,tw*2,th*2);bl.canvas=cv}}
   const cl=kind==='silver'?classify(feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),feat(d,W,b.x0+0.685*bw,b.y0+0.32*bh,b.x0+0.80*bw,b.y0+0.59*bh,24,24)):null;
-  return{y:b.y0,x:b.x0,kind,cls:cl,nb:kind==='blue'?stars(d,W,b,k):null,bl,cut:cl&&cl.label!=='EX'&&cl.score<0.7?cutOut(c,b.x0,b.y0,bw,bh,160):''}});
+  return{y:b.y0,x:b.x0,kind,cls:cl,nb:kind==='blue'?stars(d,W,b,k):null,bl,ink:cl?tournamentInk(d,W,b):null,cut:cl?cutOut(c,b.x0,b.y0,bw,bh,160):''}});
  const Hh=heads.map(b=>{const x0=b.x0+10*k|0,x1=Math.min(b.x1,b.x0+700*k)|0,y0=b.y0+4*k|0,y1=b.y1-4*k|0,parent=b.x0<210*k;const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,pcx=b.x0-(parent?46:35)*k,pcy=b.y0+(parent?14:24)*k;return{y:b.y0,parent,canvas:headCanvas(c,x0,y0,x1-x0,y1-y0),ic:portrait(c,b,parent,k),vec:pvec(c,pcx-sz/2,pcy-sz/2,sz,sz)}});
  // 詳細で見せるための、1体ずつの切り抜き（読み取りには使わない）
  const part=raw.filter(b=>b.x1-b.x0>0.2*W&&b.x1-b.x0<0.28*W&&b.y1-b.y0<85*k&&b.y1-b.y0>16*k),htop=b=>b.y0-(b.x0<210*k?60:44)*k,segs=[];
@@ -1055,8 +1155,12 @@ function assemble(shots){const sets=[];
   for(const c of r.cards){let i=-1;for(let j=0;j<H.length;j++)if(H[j].y<c.y)i=j;const role=i>=0?roles[i]:first-1;
    if(i<0&&partial&&!cur.m[role])cur.m[role]=body(null);
    const m=cur.m[role];if(!m)continue;
-   if(c.kind==='other'||c.kind==='blue'&&!c.nb||c.bl&&(!c.bl.s||!c.bl.cls.label||c.bl.cls.score<0.8)||c.kind==='silver'&&(!c.cls.label||c.cls.score<0.7))m.hadUnread=true;
-   if(c.kind==='silver'){const l=c.cls.label;if(l==='EX')continue;if(c.cls.score<0.7){m.unk++;if(c.cut)(m.cuts=m.cuts||[]).push(c.cut);continue}m.t[l]=Math.max(m.t[l]||0,c.cls.score)}
+   if(c.kind==='other'||c.kind==='blue'&&!c.nb||c.bl&&(!c.bl.s||!c.bl.cls.label||c.bl.cls.score<0.8))m.hadUnread=true;
+   if(c.kind==='silver'){
+    if(c.tournament==='EX')continue;
+    if(TA.includes(c.tournament))m.t[c.tournament]=1;
+    else{m.hadUnread=true;m.unk++;(m.cuts??=[]).push(c.cut||'')}
+   }
    else if(c.kind==='blue'&&m.nb==null)m.nb=c.nb;
    else if(c.bl){(c.kind==='boss'?m.bm:m.ld).push(c.bl)}}
   (r.segs||[]).forEach(s=>{const m=cur.m[s.i<0?roles[0]-1:roles[s.i]];if(m)(m.segs=m.segs||[]).push(s)})}
@@ -1071,7 +1175,7 @@ async function ocrInit0(){try{
   await worker.setParameters({tessedit_pageseg_mode:'7'});return worker}catch(e){wfail=true;worker=null;return null}}
 async function ocrName(cv){const w=await ocrInit();if(!w)return '';try{const r=await w.recognize(cv);return r.data.text.replace(/\s/g,'').slice(0,40)}catch(e){return ''}}
 async function ocrNum(cv){const w=await ocrInit();if(!w)return '';try{await w.setParameters({tessedit_char_whitelist:'0123456789'});const r=await w.recognize(cv);await w.setParameters({tessedit_char_whitelist:''});return r.data.text.replace(/[^\d]/g,'').slice(0,7)}catch(e){return ''}}
-window.__SHOT={readShot,assemble};return{readShot,readSlot,assemble,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+window.__SHOT={readShot,assemble};return{readShot,readSlot,assemble,readTournaments,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
@@ -1342,14 +1446,14 @@ function renderEdit(){const u=HE,op=u.op==null?0:u.op;
  <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="7" placeholder="ゲームに出ている数字"></label>
  ${[0,1,2].map(i=>{const x=u.m[i],o=op===i;return`<section class="acc${o?' op':''}"><button class="ach" data-heo="${i}" aria-expanded="${o}"><span class="hrl">${ROLE3[i]}</span>${mico(u,i)}<b>${esc(x.n||'名前なし')}</b><small>★${x.nb}・秘伝${x.t.length}</small><i>${o?'▲':'▼'}</i></button>${o?`<div class="acb"><label class="hf">名前<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label><label class="hf">種族${spSel(i)}</label>
   <div class="hf">ノーブル★<span class="st"><button data-hnb="${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${x.nb}</b><button data-hnb="${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>
-  <div class="hf">大会秘伝（持っているものをタップ）<div class="htg">${TA.map(t=>`<button class="${x.t.includes(t)?'on':''}" aria-pressed="${x.t.includes(t)}" data-ht="${i}" data-tn="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+  <div class="hf">大会秘伝（持っているものをタップ）${tourList('ht'+i,n=>x.t.includes(n),t=>`<button class="${x.t.includes(t)?'on':''}" aria-pressed="${x.t.includes(t)}" data-ht="${i}" data-tn="${esc(t)}">${esc(t)}</button>`)}</div>
   <div class="hf">ボスモン・ロード${blEditor('he',i,x)}</div></div>`:''}</section>`}).join('')}
  ${u.isNew?'':'<button class="gb del" data-hdel="1">このセットを削除する</button>'}`;
  $('setf').innerHTML='<button class="gb" data-hcancel="1">やめる</button><button class="mb" data-hsave="1">保存する</button>'}
 // 手持ちの絞り込み
 function renderHF(){const results=matchingUnits(),n=results.length;
  $('hfs').innerHTML=`<button class="gb wide hfl" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span>ボスモン・ロードで探す</button><h3>持っている大会秘伝</h3><div class="sg wide"><button data-hfs="any" class="${S.hfs==='any'?'on':''}">3体のどれか</button><button data-hfs="p" class="${S.hfs==='p'?'on':''}">親が持つ</button><button data-hfs="3" class="${S.hfs==='3'?'on':''}">3体とも</button></div>
- <div class="htg">${TA.map(t=>{const c=results.filter(u=>hhas(u,t)).length;return`<button class="${S.hf.includes(t)?'on':''}${c?'':' z'}" aria-pressed="${S.hf.includes(t)}" data-hf="${esc(t)}">${esc(t)} <small>${c}</small></button>`}).join('')}</div>
+ ${tourList('hf',n=>S.hf.includes(n),t=>{const c=results.filter(u=>hhas(u,t)).length;return`<button class="${S.hf.includes(t)?'on':''}${c?'':' z'}" aria-pressed="${S.hf.includes(t)}" data-hf="${esc(t)}">${esc(t)} <small>${c}</small></button>`})}
  <h3>総合力</h3><button class="sw${S.hfp?' on':''}" data-hfp="1" role="switch" aria-checked="${S.hfp}"><span>総合力が未入力のセットだけ</span><i></i></button>`;
  $('hfg').textContent=`${n}セットを見る`}
 
@@ -1652,19 +1756,24 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,kee
  const step=(p,msg)=>{if(run!==RUN)return;RV.p=p;RV.msg=msg;if(S.view==='hold'&&S.hv==='reg')renderRev()};
  RV={busy:true,p:0,msg:'準備中',items:[],n:files.length,keep};if(S.view!=='hold'||S.hv!=='reg')goHold('reg');else render();
  SHOT.warm();const shots=[],slots=[],bad=[];
- for(let i=0;i<files.length;i++){step(i/files.length*.5,`画像を読んでいます（${i+1}/${files.length}枚）`);await new Promise(r=>setTimeout(r,0));if(run!==RUN)return;let url='';
+ for(let i=0;i<files.length;i++){step(i/files.length*.3,`画像を読んでいます（${i+1}/${files.length}枚）`);await new Promise(r=>setTimeout(r,0));if(run!==RUN)return;let url='';
   try{url=URL.createObjectURL(files[i]);const img=new Image();img.src=url;await img.decode();const r=SHOT.readShot(img);let ok=r.heads.length>0;if(ok){r.src=files[i].name;shots.push(r)}else SHOT.readSlot(img).forEach(sl=>{slots.push(sl);ok=true});
    if(!ok)bad.push({why:'秘伝一覧でも、総合力の画面でもないようです',im:SHOT.cutOut(img,0,0,img.naturalWidth||img.width,img.naturalHeight||img.height,90)})}catch(e){bad.push({why:'開けませんでした',im:''})}
   if(url)URL.revokeObjectURL(url)}
+ await SHOT.readTournaments(shots,(i,total)=>{
+  if(run!==RUN)return false;
+  step(.3+.45*i/total,`大会名を読んでいます（${i+1}/${total}枚）`);return true
+ });
+ if(run!==RUN)return;
  const sets=SHOT.assemble(shots);let n=0;const tot=sets.reduce((a,s)=>a+[0,1,2].filter(i=>s.m[i]).length,0)+slots.length;
  const items=[];for(const s of sets){const m=[];for(let i=0;i<3;i++){const x=s.m[i];if(!x){m.push({n:'',raw:'',nb:0,t:[],ic:'',unk:0,missing:true,bm:[],ld:[]});continue}
-   step(.5+n++/tot*.5,`名前を読んでいます（${n}/${tot}）`);const raw=x.head?await SHOT.ocrName(x.head.canvas):'';if(run!==RUN)return;
+   step(.75+n++/tot*.25,`名前を読んでいます（${n}/${tot}）`);const raw=x.head?await SHOT.ocrName(x.head.canvas):'';if(run!==RUN)return;
    const bl=async(arr,t)=>{const o={};for(const c of arr){let nm=c.cls.label&&c.cls.score>=0.8?c.cls.label:'';if(!nm&&t==='bm'&&c.canvas)nm=(await SHOT.ocrName(c.canvas)).replace(/[^ぁ-んァ-ヶー・一-龠A-Za-z0-9]/g,'');if(!nm)nm='';const key=nm||('?'+Object.keys(o).length);o[key]={n:nm,s:Math.max(o[key]?o[key].s:0,c.s)}}return Object.values(o)};
    let gk='';if((x.gs||[]).length){gk=shotKey();if(!await gPut(gk,x.gs))gk=''}
    const whole=(x.segs||[]).some(a=>a.top&&a.end),hadUnread=!!(x.hadUnread||x.unk);
    m.push({complete:whole&&!hadUnread,hadUnread,gk,n:raw,raw,nb:x.nb||0,t:TA.filter(t=>x.t[t]!=null),ic:x.head?x.head.ic:'',unk:x.unk,cuts:x.cuts||[],whole,hi:x.head?SHOT.cutOut(x.head.canvas,0,0,x.head.canvas.width,x.head.canvas.height,420):'',bm:await bl(x.bm||[],'bm'),ld:await bl(x.ld||[],'ld')})}
   items.push({use:true,m,partial:!!s.partial,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
- for(const sl of slots){step(.5+n++/tot*.5,'総合力を読んでいます');sl.pw=await SHOT.ocrNum(sl.canvas);if(run!==RUN)return}
+ for(const sl of slots){step(.75+n++/tot*.25,'総合力を読んでいます');sl.pw=await SHOT.ocrNum(sl.canvas);if(run!==RUN)return}
  // 総合力：1セットだけならそのまま、複数なら顔の似ている親のセットへ
  const pi=sl=>SHOT.cutOut(sl.canvas,0,0,sl.canvas.width,sl.canvas.height,160),fs=slots.filter(sl=>sl.pw);slots.filter(sl=>!sl.pw).forEach(sl=>bad.push({why:'総合力の数字が読めませんでした',im:sl.ic}));
  const all=await joinShots(keep,items,tgt);if(run!==RUN)return;
@@ -1773,7 +1882,7 @@ function revItem(s,si){const old=hby(s.dup),R=todo(s),st=s.mode==='pick'?'<span 
    ${x.snap?`<p class="note">${esc(x.snap)}</p>`:''}${x.sug?`<p class="note">${x.guess?`「${esc(x.sug)}」かもしれません。`:`登録済みの「${esc(x.sug)}」と名前が近いです。同じ体なら右を押してください。`}<button class="lk" data-rvsug="${si}-${i}">${x.guess?'この名前にする':'同じ名前にする'}</button></p>`:''}
    ${cardChecks(x,si,i)}
    ${reviewUnseen(x,o,si+'-'+i)}
-   ${e?`<div class="hf">ノーブル★<span class="st"><button data-rvnb="${si}-${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${m.nb}</b><button data-rvnb="${si}-${i}" data-d="1" aria-label="★を増やす">＋</button></span></div><div class="htg">${TA.map(t=>`<button class="${m.t.includes(t)?'on':''}" aria-pressed="${m.t.includes(t)}" data-rvt="${si}-${i}" data-tn="${esc(t)}">${esc(t)}</button>`).join('')}</div>${blEditor('rv'+si,i,{bm:m.bm.slice(0,x.bm.length),ld:m.ld.slice(0,x.ld.length)})}<button class="gb" data-rvo="${si}-${i}">直し終わる</button>`
+   ${e?`<div class="hf">ノーブル★<span class="st"><button data-rvnb="${si}-${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${m.nb}</b><button data-rvnb="${si}-${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>${tourList('rv'+si+'-'+i,n=>m.t.includes(n),t=>`<button class="${m.t.includes(t)?'on':''}" aria-pressed="${m.t.includes(t)}" data-rvt="${si}-${i}" data-tn="${esc(t)}">${esc(t)}</button>`)}${blEditor('rv'+si,i,{bm:m.bm.slice(0,x.bm.length),ld:m.ld.slice(0,x.ld.length)})}<button class="gb" data-rvo="${si}-${i}">直し終わる</button>`
    :`<div class="hcs">${starH(m.nb)}${chipsH(m)}<button class="lk" data-rvo="${si}-${i}">★と秘伝を直す</button></div>`}</section>`}).join('')}</div>`:''}</section>`}
 async function saveRev(){
  if(!RV||RV.busy||RV.joinBusy||hWriting)return;
@@ -1932,6 +2041,8 @@ rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'
 const top0=()=>window.scrollTo(0,0);
 document.addEventListener('click',async e=>{
  const q=s=>e.target.closest(s);let el;
+ if(el=q('[data-tourall]')){filterTours(el.closest('.tourList'),true);return}
+ if(q('[data-sheet],[data-hadd],[data-hedit],[data-hs],[data-rvo],[data-hfc]'))tourQuery.clear();
  if(q('[data-safe-close]')){$('saveError').hidden=true;return}
  if(q('[data-safe-copy]')){
   const txt=hexport(),box=$('saveError');
