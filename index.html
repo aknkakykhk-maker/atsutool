@@ -390,6 +390,22 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 .px{height:44px}
 #moveHint{margin:0 0 12px;padding:10px 12px;text-align:left;font-size:14px;background:var(--sel);border:1px solid var(--bd);border-radius:12px}
 #moveHint button{display:block;margin-top:8px}
+#transfer{margin:24px 0 10px}
+#transfer .rd{padding:14px}
+#transfer h3{margin:0 0 6px}
+#transfer .gb,#transfer .mb,#transfer textarea{width:100%;margin:8px 0 0}
+#transfer textarea{font-size:16px}
+#transfer .sg button{flex:1;padding:0 6px}
+#transfer .note,#hmsg{font-size:14px;overflow-wrap:anywhere}
+#transfer .how{margin-top:10px}
+#transfer label:focus-within{outline:2px solid var(--ink)}
+#hmsg:empty{display:none}
+#transfer input[type=radio]{width:20px;height:20px;margin:0 8px 0 0;flex:none}
+#transfer .transferChoice{display:flex;align-items:center;min-height:48px}
+#transfer .transferChoice:focus-within{outline:none}
+#transfer .transferChoice input:focus-visible{outline:2px solid var(--ink)}
+#transfer .gb,#transfer .mb{white-space:normal;line-height:1.4;padding:8px}
+@media(max-width:375px){.t-hold .steps button{padding-inline:3px;letter-spacing:-.03em}}
 @media(max-width:350px){.hreg{gap:10px;padding:10px 12px}.hreg .hct b{font-size:19px}}
 #saveError{position:fixed;top:calc(12px + var(--sat));left:12px;right:12px;max-width:460px;margin:auto;z-index:100;background:#fff4d6;color:#48230f;border:2px solid #8f401f;border-radius:14px;padding:12px;box-shadow:0 4px 14px #30180355;font-size:14px;max-height:52vh;overflow:auto}
 #saveError span,#saveError textarea{display:block;margin-bottom:8px;width:100%}
@@ -468,12 +484,57 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
    <ul class="how"><li><b>秘伝一覧</b>：親から祖母まで写るように、2〜3枚に分けて撮る</li><li><b>総合力も入れたい時</b>：伝授モンスターで「1体目」に選んだ画面も一緒に選ぶ</li><li><b>何セットでも</b>まとめて選べます</li></ul><a class="gdl sm" data-guide href="guide.html#shot"><b>撮り方を絵で見る</b></a>
    <h2>手で登録</h2>
    <button class="gb" data-hadd="1">名前や秘伝を自分で入れる</button>
-   <h2>控えを取る・戻す</h2>
-   <p class="lead">登録した秘伝は、この端末の中だけに残ります。機種変更の前などに控えを取っておくと安心です。<span id="hbk"></span></p>
-   <details class="rd" data-od="bk1"><summary>控えを取る</summary><div class="rdb"><button class="gb" data-hexp="1">文字にしてコピーする</button><button class="gb" data-hdl="1">ファイルに保存する</button><p class="note">コピーした文字は、メモなどに貼り付けて残してください。</p></div></details>
-   <details class="rd" data-od="bk2"><summary>控えから戻す</summary><div class="rdb"><label class="gb">ファイルを選ぶ<input type="file" id="hfile" accept=".json,.txt,application/json,text/plain"></label><textarea id="htext" rows="4" aria-label="控えの文字" placeholder="控えの文字をここに貼り付け"></textarea><button class="gb" data-himp="1">貼り付けた控えを読み込む</button></div></details>
-   <p class="note" id="hmsg" role="status"></p>
   </div>
+  <section id="transfer" aria-labelledby="transferTitle">
+   <h2 id="transferTitle">データ引き継ぎ</h2>
+   <p class="lead">手持ち秘伝を別の端末やホーム画面版に移せます。スクショの絵と登録途中の下書きは移りません。</p>
+   <div class="sg wide" role="group" aria-label="データ引き継ぎの操作">
+    <button data-tmode="export" class="on" aria-pressed="true">バックアップ</button>
+    <button data-tmode="import" aria-pressed="false">復元</button>
+   </div>
+   <div id="bk1">
+    <p class="note" id="hbk"></p>
+    <section class="rd"><h3>ファイルで保存</h3>
+     <button class="mb" data-hdl>ファイルを保存</button>
+     <ol class="how"><li>iPhoneやiPadで共有画面が出たら「ファイルに保存」を選びます。</li><li>ダウンロードしたファイルを移す先で開ける場所に残します。</li></ol>
+    </section>
+    <section class="rd"><h3>コードで保存</h3>
+     <button class="gb" data-hexp>バックアップコードを作成</button>
+     <div id="hcopyBox" hidden><textarea id="hcode" readonly rows="3" aria-label="作成したバックアップコード"></textarea>
+      <button class="mb" data-hcopy>コピーする</button>
+      <p class="note">コピーしたコードをメモなどに貼り付けて残してください。</p></div>
+    </section>
+   </div>
+   <div id="bk2" hidden>
+    <div id="restoreSource">
+     <p class="note">以前の控えも使えます。読み込んだあと、セット数と復元方法を確認します。</p>
+     <section class="rd"><h3>ファイルで復元</h3>
+      <button class="mb" data-hfile>ファイルから復元</button>
+      <input type="file" id="hfile" hidden accept=".json,.txt,application/json,text/plain">
+      <p class="note">保存した .json または .txt ファイルを選びます。</p></section>
+     <section class="rd"><h3>コードで復元</h3>
+      <textarea id="htext" rows="3" spellcheck="false" aria-label="バックアップコード" placeholder="バックアップコードを貼り付け"></textarea>
+      <button class="gb" data-himp>コードから復元</button>
+     </section>
+     <section class="rd" id="beforeBox" hidden><h3>復元する前のデータ</h3>
+      <p class="note">前回の復元直前にこの端末に残した手持ちに戻せます。</p>
+      <button class="gb" data-hundo>復元前に戻す</button></section>
+    </div>
+    <section class="rd" id="restorePreview" hidden>
+     <h3>復元する内容を確認</h3>
+     <p id="restoreCount"></p>
+     <div id="restoreOptions">
+      <label class="transferChoice"><input type="radio" name="restoreMode" value="add" checked>今の登録に足す</label>
+      <p id="addInfo" class="note"></p>
+      <label class="transferChoice"><input type="radio" name="restoreMode" value="replace">置き換える</label>
+     </div>
+     <p class="wbox" id="replaceInfo"></p>
+     <p class="note">復元直前の手持ちをこの端末に1回分残します。前回の分は更新されます。</p>
+     <button class="mb" data-happly>復元する</button><button class="gb" data-hcancelrestore>やめる</button>
+    </section>
+   </div>
+   <p class="wbox" id="hmsg" role="status"></p>
+  </section>
  </section>
 </div></main>
 
@@ -749,7 +810,7 @@ function head(o){const steps=(L,cur,at)=>`<div class="steps" role="tablist">${L.
  $('hd').innerHTML=t==='home'?`<div class="hdh0"><img src="${APPI}" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html">ガイド</a></div>`
  :t==='plan'?tl('組み合わせを探す')+steps([[1,`<i>1</i>${o.c?esc(o.c):'育てる子'}`],[2,'<i>2</i>親・祖父母'],[3,`<i>3</i>結果${o.ALL?` <b>${f(o.tot)}</b>`:''}`]],S.step,'data-step')
  :t==='rev'?tl('親から逆引き')+steps([[1,'<i>1</i>親・祖父母'],[2,'<i>2</i>子の順位']],S.step>1?2:1,'data-step')
- :t==='hold'?tl('手持ち秘伝',HL.length?`${HL.length}セット`:'')+steps([['list','一覧'],['boss','ボスモン・ロード'],['reg',`登録・控え${RV?'<em class="dotn"></em>':''}`]],S.hv,'data-hv')
+ :t==='hold'?tl('手持ち秘伝',HL.length?`${HL.length}セット`:'')+steps([['list','一覧'],['boss','ボスモン・ロード'],['reg',`登録・引き継ぎ${RV?'<em class="dotn"></em>':''}`]],S.hv,'data-hv')
  :tl('早引き相性表')+steps([['all','一覧'],['mon','1体ずつ'],['conv','判定と★'],['how','計算']],S.rt,'data-rt');
  $('top').className=`top pad t-${t}`;
  $('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===t?'on':''}"${k===t?' aria-current="page"':''}>${svg(k)}<span>${l}</span></button>`).join('')}
@@ -808,7 +869,7 @@ function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A
  const F=HL.filter(u=>u.ic[0]||u.sp[0]).slice(0,5);
  const hold=`<div class="hcg k-hold"><button class="hc" data-go="list">${tx('手持ち秘伝',N?'探す・並べる・直す':'登録すると、ここで探せます')}${N?`<span class="hcnt">${N}セット</span>`:''}${F.length>2?`<span class="p3x">${F.map(u=>mico(u,0)).join('')}</span>`:''}</button>
  <button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>${N?`この${N}セットの中から`:'登録した秘伝の中から'}</span></span></button></div>`;
- const reg=`<button class="bigb hreg" data-go="reg">${PCAM}${tx('スクショで登録',N?'画像を選ぶだけ。控えもここ':'まずはここから。画像を選ぶだけ')}</button>`;
+ const reg=`<button class="bigb hreg" data-go="reg">${PCAM}${tx('スクショで登録',N?'画像を選ぶだけ。引き継ぎもここ':'まずはここから。画像を選ぶだけ')}</button>`;
  $('home').innerHTML=`${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>${RV.items.length}セット。タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
  <button class="hc k-plan" data-tab="plan"><span class="p1x">${ico(A,'pc a')}${ico('ケンタウロス','pc b')}${ico('ニャー','pc c')}</span>${tx('組み合わせを探す','育てる子の、親と祖父母を選ぶ',cont)}</button>
  ${!RV?reg:''}
@@ -1404,12 +1465,12 @@ function renderHold(){
  if(!hint.hidden){
   const device=navigator.standalone===true?'ホーム画面版です。Safariとは保存場所が別です。':
    /iPhone|iPad|iPod/.test(navigator.userAgent)?'Safariとホーム画面版は保存場所が別です。':'';
-  hint.innerHTML=device+'前に登録した人は、控えから戻せます。<button class="gb" data-restore-hint>控えから戻す</button>';
+  hint.innerHTML=device+'前に登録した秘伝は、データ引き継ぎから復元できます。<button class="gb" data-restore-hint>データ引き継ぎで復元</button>';
  }
 
  [['list','hvl'],['boss','hvb'],['reg','hvr']].forEach(([k,id])=>$(id).hidden=S.hv!==k);
  if(S.hv!=='boss')renderBL(true);
- if(S.hv==='reg'){renderRev();$('hbk').textContent=S.bk?`前に控えを取った日：${S.bk}`:'';return}
+ if(S.hv==='reg'){renderRev();transferStatus();return}
  if(S.hv==='boss'){renderBL();return}
  $('hpick').hidden=!S.pick;if(S.pick)$('hpick').innerHTML=`<span><b>${S.pick==='a'?'親①側':'親②側'}</b>に入れるセットを選んでください</span><button class="tb" data-hpickx="1">やめる</button>`;
  const n=hfN(),L=matchingUnits();
@@ -1437,7 +1498,7 @@ function renderSet(){const u=HE||hby(SETID);if(!u){SHT='';SETID='';return}
  <div class="sum3"><span>共通秘伝<b><i class="r3">Ⅲ${C.III.length}</i>・<i class="r2">Ⅱ${C.II.length}</i></b><small>＋${f(v)}</small></span><span>ノーブル<b>★${C.nb}</b><small>＋${f(nv(C.nb))}</small></span><span>合わせて<b>＋${f(xval(u))}</b><small>相性に足す分</small></span></div>
  <div class="sg wide hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
- :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b>${u.sp[i]?`<small>${esc(u.sp[i])}</small>`:''}</div></div>`}${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、控えには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
+ :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b>${u.sp[i]?`<small>${esc(u.sp[i])}</small>`:''}</div></div>`}${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
  :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${u.sp.every(s=>!s)?'種族を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u);
  $('setf').innerHTML=`<button class="gb" data-hedit="${esc(u.id)}">直す</button><button class="${inA?'gb':'mb'}" data-hput="a" data-id="${esc(u.id)}">${inA?'①から外す':'①に入れる'}</button><button class="${inB?'gb':'mb'}" data-hput="b" data-id="${esc(u.id)}">${inB?'②から外す':'②に入れる'}</button>`}
 function renderEdit(){const u=HE,op=u.op==null?0:u.op;
@@ -1474,12 +1535,197 @@ function renderBL(only){const cnt={bm:{},ld:{}};const sc=S.bsc||'p',inS=i=>sc===
  const dot=h=>{const k=h.t==='ld'&&LDK.find(([c])=>c+'の先導者'===h.e.n);return k?`<span class="ldot" style="background:${k[1]}"></span>`:''};
  $('bres').innerHTML=`<div class="hsr"><span>${by.size?`${any?'当てはまる':'ボスモン・ロードを持つ'} <b>${by.size}セット</b>（★が多い順）`:any?'当てはまるセットがありません':sc==='all'?'ボスモン・ロードを持つセットが、まだありません':'この範囲で持っているセットがありません'}</span>${any?'<button class="lk" data-bclr="1">条件を外す</button>':''}</div>`+[...by].map(([u,L])=>rowH(u,'',`<span class="bhs">${L.map(h=>`<span class="hcp ${h.t}"><i>${ROLE3[h.i]}</i>${dot(h)}${esc(ldShort(h.e.n)||'？')}${h.e.s?`<b>★${h.e.s}</b>`:''}</span>`).join('')}</span>`)).join('')}
 
-async function himport(txt){let a;try{a=JSON.parse(txt)}catch(e){return '読み込めませんでした（控えの文字ではないようです）'}
- if(!Array.isArray(a))a=a&&Array.isArray(a.units)?a.units:null;a=a&&a.filter(r=>r&&typeof r==='object'&&Array.isArray(r.m));if(!a||!a.length)return '読み込めませんでした（控えの文字ではないようです）';
- const rows=new Map(a.map(r=>{const u=hnorm(r);return [u.id,u]}));
- const changes=Array.from(rows.values(),after=>({before:hby(after.id),after}));
- const bk=await hCommit(changes,{append:true});if(!bk)return '読み込みを中止しました。控えの内容はそのままです。';
- const up=changes.filter(x=>x.before).length,t=`${changes.length-up}セット追加、${up}セット更新しました`;undoH(bk,t);return t}
+// データ引き継ぎ。外部に渡すのは従来の v1 の登録済みセットだけ。
+const TRANSFER_KEY='lmf_transfer_slot';
+let transferPreview=null,transferToken=0;
+function transferMsg(msg){
+ $('hmsg').textContent=msg;
+ if(msg&&S.view==='hold'&&S.hv==='reg')$('hmsg').scrollIntoView({block:'nearest'})
+}
+function transferStatus(){
+ $('hbk').textContent=`手持ち ${HL.length}セット`+(S.bk?`　前回のバックアップ操作 ${S.bk}`:'');
+ try{$('beforeBox').hidden=!localStorage.getItem(TRANSFER_KEY)}catch(e){$('beforeBox').hidden=true}
+ if(!$('hcopyBox').hidden&&$('hcode').value!==hexport()){
+  $('hcopyBox').hidden=true;$('hcode').value='';
+  transferMsg('手持ちが変わりました。コードを作り直してください。')
+ }
+}
+function transferMode(mode){
+ transferPreview=null;transferToken++;
+ const restoring=mode==='import';
+ $('bk1').hidden=restoring;$('bk2').hidden=!restoring;
+ $('restoreSource').hidden=false;$('restorePreview').hidden=true;
+ document.querySelectorAll('[data-tmode]').forEach(b=>{
+  const on=b.dataset.tmode===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)
+ });
+ transferMsg('');transferStatus()
+}
+function openTransfer(mode){
+ goHold('reg');transferMode(mode);
+ requestAnimationFrame(()=>$('transfer').scrollIntoView({block:'start'}))
+}
+function backupDone(msg){S.bk=today();save();transferStatus();transferMsg(msg)}
+async function makeBackup(file){
+ hSync();
+ let list;try{list=hRead()}catch(e){transferMsg('手持ちを読み込めませんでした。');return}
+ if(!list.length){transferMsg('バックアップできる手持ちがまだありません。');return}
+ const code=JSON.stringify({app:'lmf-aisho',v:1,units:list});
+ if(!file){
+  $('hcode').value=code;$('hcopyBox').hidden=false;transferMsg('');
+  $('hcopyBox').scrollIntoView({block:'nearest'});return
+ }
+ try{
+  const name='lmf_hiden_'+today().replaceAll('/','-');
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone===true||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1){
+   const f=navigator.share&&navigator.canShare&&[['.json','application/json'],['.txt','text/plain']].map(([ext,type])=>new File([code],name+ext,{type})).find(file=>navigator.canShare({files:[file]}));
+   if(f){
+    await navigator.share({files:[f]});backupDone(`${list.length}セットのファイルを共有先に渡しました。保存先を確認してください。`);return
+   }
+  }
+  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([code],{type:'application/json'}));
+  a.href=url;a.download=name+'.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  backupDone(`${list.length}セットのダウンロードを開始しました。保存先を確認してください。`)
+ }catch(e){transferMsg(e.name==='AbortError'?'保存をやめました。':'ファイルを保存できませんでした。コードで保存してください。')}
+}
+async function copyBackup(){
+ const t=$('hcode');
+ if(!t.value||t.value!==hexport()){transferMsg('手持ちが変わりました。コードを作り直してください。');return}
+ try{await navigator.clipboard.writeText(t.value);backupDone('コードをコピーしました。メモなどに貼り付けて残してください。')}
+ catch(e){t.focus();t.select();transferMsg('自動コピーができませんでした。上のコードを長押しして、すべてコピーしてください。')}
+}
+// 不明な大会名や欠けたセットを、正規化で落としてしまう前に中止する。
+function transferUnits(text){
+ const obj=JSON.parse(text.trim()),rows=Array.isArray(obj)?obj:obj?.units;
+ const bad=()=>{throw Error('あつ～るのバックアップを確認してください。一部が欠けているか、形式が違います。')};
+ if(!Array.isArray(rows)||!rows.length||obj.app&&obj.app!=='lmf-aisho'||obj.v!=null&&obj.v!==1)bad();
+ const ids=new Set();
+ return rows.map(r=>{
+  if(!r||!Array.isArray(r.m)||r.m.length!==3||r.ic&&!Array.isArray(r.ic)||r.sp&&!Array.isArray(r.sp))bad();
+  for(const x of r.m){
+   if(!x||typeof x!=='object'||Array.isArray(x)||!Array.isArray(x.t))bad();
+   const unknown=x.t.filter(t=>!TA.includes(t));
+   if(unknown.length)throw Error('未対応の大会秘伝があるため復元を止めました。'+unknown.join('、')+'。最新版でお試しください。');
+   for(const k of ['bm','ld'])if(x[k]!=null&&(!Array.isArray(x[k])||x[k].length>12||x[k].some(e=>!e||typeof e.n!=='string')))bad()
+  }
+  if((r.ic||[]).some(v=>v&&!/^data:image\/(?:jpeg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)))bad();
+  const u=hnorm(r);
+  if(ids.has(u.id))throw Error('同じセット番号が複数あります。復元せず、元のファイルやコードを確認してください。');
+  ids.add(u.id);return u
+ })
+}
+function previewCode(text){
+ try{previewTransfer(transferUnits(text))}
+ catch(e){transferMsg(e.name==='Error'?e.message:'コードやファイルが読み取れません。途中で切れていないか確認してください。')}
+}
+function previewTransfer(units,before=null){
+ transferToken++;hSync();
+ const current=hRead(),byId=new Map(current.map(u=>[u.id,u]));
+ const add=units.filter(u=>!byId.has(u.id)),changed=units.filter(u=>byId.has(u.id)&&!hEqual(u,byId.get(u.id)));
+ transferPreview={current,units,add,before};
+ $('restoreCount').textContent=`今の登録は${current.length}セット、${before?'復元前の記録':'読み込んだデータ'}は${units.length}セットです。`;
+ $('addInfo').textContent=`${add.length}セットを追加して合計${current.length+add.length}セットになります。`+
+  (add.length===units.length?'':`同じ番号の${units.length-add.length}セットは今の登録を残します。`)+
+  (changed.length?`そのうち${changed.length}セットは内容が異なります。`:'');
+ $('restoreOptions').hidden=!!before;
+ document.querySelector('[name="restoreMode"][value="add"]').checked=true;
+ $('restoreSource').hidden=true;$('restorePreview').hidden=false;
+ updateRestoreMode();transferMsg('');$('transfer').scrollIntoView({block:'start'})
+}
+function updateRestoreMode(){
+ const v=transferPreview;if(!v)return;
+ const replace=v.before||document.querySelector('[name="restoreMode"]:checked').value==='replace';
+ $('replaceInfo').hidden=!replace;
+ $('replaceInfo').textContent=`今の${v.current.length}セットをすべて外し、${v.units.length}セットに置き換えます。`+
+  (v.before?'その時のスクショの絵も戻します。':'読み込んだデータにないセットは一覧から消えます。');
+ const btn=document.querySelector('[data-happly]');
+ btn.disabled=!replace&&!v.add.length;
+ btn.textContent=v.before?'復元前の状態に戻す':!replace&&!v.add.length?'追加できるセットがありません':'復元する'
+}
+// 端末内だけの直前の控え。IDとスクショを別のデータベースに退避し終わるまで手持ちを変更しない。
+function transferStore(mode,fn){
+ return new Promise((ok,ng)=>{
+  const req=indexedDB.open('lmf_transfer_v1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('before');
+  req.onerror=req.onblocked=()=>ng(req.error);
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const tx=db.transaction('before',mode),r=fn(tx.objectStore('before'));
+    tx.oncomplete=()=>ok(r.result);tx.onabort=()=>ng(tx.error)
+   }catch(e){ng(e)}finally{db.close()}
+  }
+ })
+}
+async function previewPrevious(){
+ const ticket=++transferToken;
+ try{
+  const id=localStorage.getItem(TRANSFER_KEY),old=id&&await transferStore('readonly',s=>s.get(id));
+  if(ticket!==transferToken)return;
+  if(!old||!Array.isArray(old.units))throw Error();
+  previewTransfer(old.units,{...old,id})
+ }catch(e){transferMsg('復元前のデータを読み込めませんでした。今の登録はそのままです。')}
+}
+async function captureScreens(list){
+ const images=[];
+ await gTx('readonly',store=>{
+  for(const u of list)for(let i=0;i<3;i++){
+   const k=u.id+':'+i,r=store.get(k);
+   r.onsuccess=()=>{if(r.result)images.push([k,r.result])}
+  }
+ });
+ return images
+}
+async function commitRestore(){
+ const v=transferPreview;
+ if(!v||hWriting)return;
+ const replace=v.before||document.querySelector('[name="restoreMode"]:checked').value==='replace';
+ const target=replace?v.units:v.current.concat(v.add);
+ const key=Date.now()+'-'+Math.random().toString(36).slice(2);
+ const del=id=>transferStore('readwrite',s=>s.delete(id)).catch(()=>{});
+ let previous,changed=false;
+ hWriting=true;
+ const btn=document.querySelector('[data-happly]');btn.disabled=true;
+ document.querySelectorAll('[name="restoreMode"]').forEach(b=>b.disabled=true);
+ transferMsg('復元前の手持ちと画像を残しています…');
+ try{
+  previous=localStorage.getItem(TRANSFER_KEY);
+  const images=await captureScreens(v.current);
+  await transferStore('readwrite',s=>s.put({units:v.current,images},key));
+  await hLock(()=>{
+   if(!hEqual(hRead(),v.current)||previous!==localStorage.getItem(TRANSFER_KEY)||v.before&&v.before.id!==previous){changed=true;return}
+   localStorage.setItem(TRANSFER_KEY,key);
+   try{localStorage.setItem(HK,JSON.stringify(target))}
+   catch(e){
+    if(previous)localStorage.setItem(TRANSFER_KEY,previous);else localStorage.removeItem(TRANSFER_KEY);
+    throw e
+   }
+  });
+  if(changed)throw Error()
+ }catch(e){
+  del(key);hWriting=false;
+  if(changed){transferMode('import');hSync()}
+  transferMsg(changed?'ほかの画面で手持ちが変わりました。もう一度読み込んでください。':'復元できませんでした。今の登録はそのままです。空き容量や保存設定を確認してからやり直してください。');
+  updateRestoreMode();return
+ }finally{document.querySelectorAll('[name="restoreMode"]').forEach(b=>b.disabled=false)}
+ if(RV&&!RV.busy)guardReview(target);
+ hRefresh(target);
+ let warning='';
+ if(v.before){
+  try{
+   await gTx('readwrite',store=>{for(const [k,im] of v.before.images)store.put(im,k)});
+   v.before.images.forEach(([k])=>GK.add(k));GIM=null
+  }catch(e){
+   warning='画像を戻せませんでした。空き容量を確認して再度「復元前に戻す」をお試しください。';
+   if(localStorage.getItem(TRANSFER_KEY)===key){localStorage.setItem(TRANSFER_KEY,previous);del(key)}
+  }
+ }
+ if(previous&&!warning)del(previous);
+ hWriting=false;if(hPending)setTimeout(hSync,0);
+ $('htext').value='';$('hcode').value='';$('hcopyBox').hidden=true;
+ transferMode('import');render();
+ transferMsg(`${target.length}セットに復元しました。${warning||'「手持ち」の「一覧」で確認できます。'}`)
+}
 const hexport=()=>JSON.stringify({app:'lmf-aisho',v:1,units:HL});
 const today=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 // ===== スクショ登録：選ぶ → 読み取り → 確認 → 登録 =====
@@ -2050,12 +2296,11 @@ document.addEventListener('click',async e=>{
   catch(e){const t=box.querySelector('textarea');t.hidden=false;t.value=txt;t.focus();t.select();box.querySelector('span').textContent='下の文字をすべてコピーしてメモに貼り付けてください。編集中の内容は含みません。'}
   return
  }
- if(hWriting&&q('#hrev,#setf,#hed,[data-himp]'))return;
+ if(hWriting&&q('#hrev,#setf,#hed,#transfer'))return;
  if(el=q('[data-toast]')){const fn=FA;FA=null;$('toast').classList.remove('on');if(fn)fn();return}
  // 用途と手順
  if(q('[data-restore-hint]')){
-  S.od.bk2=true;goHold('reg');
-  document.querySelector('[data-od="bk2"]').scrollIntoView({block:'start'});return
+  openTransfer('import');return
  }
  if(el=q('[data-tab]')){openTab(el.dataset.tab);return}
  if(el=q('[data-go]')){goHold(el.dataset.go);return}
@@ -2154,11 +2399,15 @@ document.addEventListener('click',async e=>{
    }
    x.s=Math.max(0,Math.min(6,x.s+(+el.dataset.d)));red(ctx)}return}
  if(el=q('[data-bld]')){const [ctx,,t,j]=el.dataset.bld.split('|'),m=blTarget(el.dataset.bld);if(m){if(ctx!=='he'){const s=RV.items[+ctx.slice(2)];if(s.dup)s.choice=s.dup;markRemoved(m,t,m[t][+j].n)}m[t].splice(+j,1);red(ctx)}return}}
- // 控え
- if(el=q('[data-hexp]')){if(!HL.length){$('hmsg').textContent='控えにする秘伝がまだありません';return}const t=hexport(),ok=()=>{S.bk=today();save();$('hbk').textContent=`前に控えを取った日：${S.bk}`;$('hmsg').textContent=`${HL.length}セットの控えをコピーしました。メモなどに貼り付けて残してください。`},ng=()=>{S.od.bk2=true;$('htext').value=t;render();$('hmsg').textContent='コピーできませんでした。「控えから戻す」の欄に出した文字を、長押しでコピーしてください。'};try{navigator.clipboard.writeText(t).then(ok,ng)}catch(x){ng()}return}
- if(el=q('[data-hdl]')){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([hexport()],{type:'application/json'}));a.download='lmf_hiden.json';document.body.appendChild(a);a.click();a.remove();S.bk=today();save();$('hmsg').textContent='保存できない画面では「文字にしてコピーする」を使ってください'}catch(x){$('hmsg').textContent='この画面ではファイルに保存できません。「文字にしてコピーする」を使ってください'}return}
- if(el=q('[data-himp]')){const m=await himport($('htext').value);render();$('hmsg').textContent=m;return}
- // 読み取りの確認
+ // データ引き継ぎ
+ if(el=q('[data-tmode]')){transferMode(el.dataset.tmode);return}
+ if(q('[data-hexp]')||q('[data-hdl]')){makeBackup(!!q('[data-hdl]'));return}
+ if(q('[data-hcopy]')){copyBackup();return}
+ if(q('[data-hfile]')){$('hfile').click();return}
+ if(q('[data-himp]')){previewCode($('htext').value);return}
+ if(q('[data-hundo]')){previewPrevious();return}
+ if(q('[data-hcancelrestore]')){transferMode('import');return}
+ if(q('[data-happly]')){commitRestore();return}
  if(!RV)return;const at=s=>s.split('-').map(Number);
  if(el=q('[data-rvstop]')){RUN++;RV=RV.keep||null;render();flash('読み取りをやめました');return}
  if(el=q('[data-join]')){chooseJoin(+el.dataset.join,el.dataset.how);return}
@@ -2227,7 +2476,15 @@ document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('label')&&e.target.closest('label').querySelector('#hshot'))SHOT.warm()},{passive:true});
 $('hq').addEventListener('input',()=>renderHold());
 $('bq').addEventListener('input',()=>renderBL());$('bmin').addEventListener('change',()=>renderBL());
-$('hfile').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const r=new FileReader();r.onload=async()=>{const m=await himport(String(r.result));render();$('hmsg').textContent=m};r.onerror=()=>{$('hmsg').textContent='読み込めませんでした'};r.readAsText(fl);e.target.value=''});
+$('hfile').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ e.target.value='';
+ const ticket=++transferToken;
+ try{const text=await f.text();if(ticket===transferToken)previewCode(text)}
+ catch(e){transferMsg('ファイルを読めませんでした。ファイルを選び直してください。')}
+});
+document.querySelectorAll('[name="restoreMode"]').forEach(el=>el.addEventListener('change',updateRestoreMode));
+window.addEventListener('storage',e=>{if(e.key===TRANSFER_KEY)transferStatus()});
 $('gm2').addEventListener('change',()=>{S.gm2=$('gm2').value;S.p2=S.lk.p2?S.p2:'';render()});
 $('ownOn').addEventListener('change',()=>{S.ownOn=$('ownOn').checked;clrU();render()});
 $('infoOn').addEventListener('change',()=>{S.infoOn=$('infoOn').checked;render()});
@@ -2265,13 +2522,8 @@ function gd2(){ // 入口のガイドの下。アイコンから開いている�
  return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
-// iPhoneのアイコンから開いた時は、ふつうの保存が使えないので、共有の画面から「ファイル」に残す
-document.addEventListener('click',e=>{if(navigator.standalone!==true||!e.target.closest('[data-hdl]')||!navigator.canShare||!HL.length)return;
- const t=hexport(),F=[['lmf_hiden.json','application/json'],['lmf_hiden.txt','text/plain']].map(([n,y])=>new File([t],n,{type:y})).find(f=>navigator.canShare({files:[f]}));if(!F)return;
- e.stopImmediatePropagation();e.preventDefault();
- navigator.share({files:[F]}).then(()=>{S.bk=today();save();$('hbk').textContent=`前に控えを取った日：${S.bk}`;$('hmsg').textContent=`${HL.length}セットの控えを、選んだ所に渡しました`},x=>{$('hmsg').textContent=x&&x.name==='AbortError'?'保存をやめました':'ファイルに保存できませんでした。「文字にしてコピーする」を使ってください'})},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- if(['plan','rev','ref'].includes(h))openTab(h,1);else if(['list','boss','reg'].includes(h))goHold(h);else if(h==='home')openTab('home',1)}}
+ if(['plan','rev','ref'].includes(h))openTab(h,1);else if(['list','boss','reg'].includes(h))goHold(h);else if(h==='home')openTab('home',1);else if(['transfer','bk1','restore','bk2'].includes(h))openTransfer(['restore','bk2'].includes(h)?'import':'export')}}
 navReady=true;syncNavigation();
 }
 </script>
