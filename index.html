@@ -167,6 +167,16 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums}
 .unitTypes select{min-height:44px;font-size:16px;padding-inline:5px}
 .unitLine{display:flex;gap:2px 14px;flex-wrap:wrap;color:var(--sub);font-size:14px;margin:5px 0}
 .unitLine span{white-space:nowrap}
+button.unitLine{width:100%;text-align:left;min-height:44px;align-items:center;justify-content:flex-start;gap:2px 10px}
+.unitLine b{margin-left:auto;text-decoration:underline;color:var(--g)}
+.rvTypes{border-top:1px solid var(--line);margin-top:12px}
+.rvTypes summary{font-weight:bold;cursor:pointer;min-height:48px;line-height:1.5;padding:12px 0}
+.rvTypes summary small{font-size:12px;color:var(--sub);margin-left:6px}
+.rvTypes .unitTypes{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+.rvTypes .hmt{margin-top:9px;overflow-wrap:anywhere}
+.rvTypes .hmt .hic{width:32px;height:32px}
+.rvTypes .hf{margin-top:2px;min-width:0}
+.unitTypes select{width:100%;min-width:0}
 .hsvb{margin:14px 0 4px}.hmb{display:flex;align-items:center}.hmb .gf{flex:none;width:52px;height:52px;z-index:1}.hmb .gf .hic{width:52px;height:52px}.hmb>div{flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;background:var(--gd);color:#fff;border-radius:0 17px 17px 0;margin-left:-22px;padding:4px 14px 4px 32px;min-height:34px;line-height:1.35}.hmb .hrl{background:none;color:#cfe8da;padding:0;font-size:12.5px;font-weight:700}.hmb b{font-size:15px;overflow-wrap:anywhere}.hmb small{color:#cfe8da;font-size:12.5px}
 .kcs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}.kc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:15px 3px 4px;border-radius:7px;border:1.5px solid #c3cac6;background:linear-gradient(#fbfcfb,#dfe4e1);text-align:center;line-height:1.25}
 .kc{background:#edf1ee}.kc i{position:absolute;left:5px;top:2px;font-style:normal;font-size:10.5px;font-weight:700;color:#66736b}.kc b{width:100%;font-size:12.5px;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}.kc em{font-style:normal;font-weight:800;font-size:12px;background:var(--gold);color:#3a2500;border-radius:6px;padding:0 6px;line-height:1.45}.kc em.pk{background:#ff7eb6;color:#4a0026}
@@ -206,7 +216,8 @@ button.hcp{display:inline-flex}
 .tgs{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.tg0,.tg1,.tg2x,.tgw{border-radius:7px;font-size:12px;font-weight:700;padding:0 7px;line-height:1.6;background:var(--panel);color:var(--sub);white-space:nowrap}.tg1{background:var(--sel);color:var(--g)}.tg2x{background:#dfe9fd;color:var(--b)}.tgw,.wn{background:#fff0c2;color:#6e4300}.wn{padding:0 5px;border-radius:5px}
 .wbox{background:#fff6da;border-radius:10px;padding:8px 11px;font-size:13px;margin-top:10px}
 .rvm{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.rvm>input{margin-top:8px}.cut{display:block;max-width:100%;height:30px;object-fit:contain;object-position:left;border:1px solid var(--line);border-radius:6px;background:#fff}.hmt .cut{flex:1 1 0}.hf .cut{margin-top:5px}
-.cuts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.cuts img{width:120px;border-radius:6px;display:block}
+.cuts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.cuts select{flex:1;min-width:130px;max-width:100%;font-size:16px;min-height:44px;padding-inline:4px}
+.cuts img{width:120px;border-radius:6px;display:block}
 .pbar{height:14px;border-radius:7px;background:var(--panel);overflow:hidden;margin:6px 0 12px}.pbar i{display:block;height:14px;border-radius:7px;background:var(--g)}
 .rvb .gb{margin-top:16px;width:100%}.bad{display:flex;gap:10px;align-items:center;font-size:13px;padding:6px 0}.bad img{width:48px;border-radius:6px;display:block}
 .slot{border:1.5px solid var(--gold);border-radius:14px;padding:12px;margin-top:10px}.slot .tb .hic{width:28px;height:28px}
@@ -485,6 +496,26 @@ body.example{padding-top:60px}
 body.example .top{top:calc(var(--sat) + 22px)}
 body.example .sheet{max-height:min(88vh,calc(100vh - 64px - var(--sat)));max-height:min(88dvh,calc(100dvh - 64px - var(--sat)))}
 body.example [data-hpick]{display:none}
+/* 1枠ずつなら今の親側、3列なら両方の入口を並べる。 */
+.pickHeading,.pickDoors{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.pickHeading h2{flex:1;line-height:1.35}
+.pickHeading h2 span{display:inline-block}
+.pickDoors{margin-top:6px}
+.pickDoors .handDoor{flex:1}
+.handDoor{width:144px;min-height:48px;gap:5px;padding:3px 6px;line-height:1.3;font-size:14px}
+.handDoor svg{flex:none;width:20px;height:20px}
+.handDoor span{text-align:center}
+.handDoor small{display:block;font-size:12.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.pickb .tb,#hl [data-hput]{flex:none;min-height:44px;padding:0 10px;font-size:14px}
+#hl .hrb{gap:6px}
+#hl .hrb .hpw{flex:none}
+#hl .hrb .hrn b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media(max-width:360px){
+ .pickHeading h2{font-size:18px}
+ #hl .hrw:has(.hrb){gap:6px;padding-inline:7px}
+ #hl .hrb .hic{width:40px;height:40px}
+ #hl [data-hput]{padding-inline:6px}
+}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -1066,6 +1097,20 @@ function strip(o){const show=S.view==='plan'&&(S.rev?S.step===1:S.step===2);$('p
  const tile=k=>{const has=o.SH(k),n=has?o.n(k):'',on=!S.cols&&S.act===k;return`<div class="subSlot"><button class="slt${has?'':' emp'}${on?' act':''}" data-act="${k}" aria-label="${NMK[k]} ${has?esc(n):'未選択'}"${on?' aria-current="true"':''}><span>${SHORT[k]}</span>${has?`<span class="icw">${ico(n,'ti')}${o.star(k)}</span>`:'<b class="pl">＋</b>'}</button>${subMark(k,n)}</div>`};
  $('plan').innerHTML=`<div class="strip">${o.c?`<div class="subSlot kid"><button class="slt" data-step="1" aria-label="育てる子 ${esc(o.c)} を変える"><span>子</span>${ico(o.c,'ti')}</button>${subMark('c',o.c)}</div>`:''}<div class="sg3">${['p1','g1','g2'].map(tile).join('')}</div><div class="sg3">${['p2','g3','g4'].map(tile).join('')}</div></div>`}
 
+function handDoor(k){
+ const u=hby(S.unit[k]),side=k==='a'?'親①側':'親②側';
+ return `<button class="mb k-hold handDoor" data-hpick="${k}">${svg('hold')}<span>${u?'手持ちを変更':'手持ちから選ぶ'}<small>${side}・${u?esc(u.n):'3体分'}</small></span></button>`
+}
+function pickHeading(rank,sel){
+ if(rank)return '<h2>子の順位</h2>';
+ const title=S.cols?'候補を並べて見る':`<span>${NMK[S.act]}</span><span>${sel?'を入れ替える':'を選ぶ'}</span>`;
+ const label=`<h2>${title}</h2>`;
+ if(demo)return label;
+ if(S.cols)return label+`<div class="pickDoors">${handDoor('a')}${handDoor('b')}</div>`;
+ const k=hSide('a').includes(S.act)?'a':'b';
+ return `<div class="pickHeading">${label}${handDoor(k)}</div>`
+}
+
 function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=>!SH(k));LASTO=o;
  head(o);strip(o);
  const P=S.view==='plan',kidPage=P&&!S.rev&&S.step===1,resPage=P&&!S.rev&&S.step===3,pickPage=P&&!kidPage&&!resPage,rank=P&&S.rev&&S.step!==1;
@@ -1074,7 +1119,7 @@ function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=
  // 候補の見出し
  if(pickPage){const g=act[0]==='g',sel=!rank&&SH(act),n=fltN();
   const sub=(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'子ごとの、いちばん高い合算です。')+'子をタップすると組み合わせに進みます。':!c?'数字は、その候補と子の相性のうち、いちばん高い値です。':S.cols?'横にすべらせて見比べます。':o.ALL?'数字は、入れ替えた時の合算です。':any?'数字は、入れると増える相性です。':'数字は、子との相性です。');
-  $('ph').innerHTML=`<div class="pht"><h2>${rank?'子の順位':S.cols?'候補を並べて見る':NMK[act]+(sel?'を入れ替える':'を選ぶ')}</h2><p>${sub}</p></div>
+  $('ph').innerHTML=`<div class="pht">${pickHeading(rank,sel)}<p>${sub}</p></div>
   ${subBar(S.rev?'c':'mode')}
   ${rank?'':`<div class="pt"><div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div><button class="tb${n?' has':''}" data-sheet="flt">並び・絞り込み${n?` <b>${n}</b>`:''}</button>${S.cols?'<div class="arr"><button data-mv="-1" aria-label="左へ">←</button><button data-mv="1" aria-label="右へ">→</button></div>':''}</div>`}
   ${!rank&&(g||S.cols)?`<button class="sw${S.diff?'':' on'}" data-same="1" role="switch" aria-checked="${!S.diff}"><span>祖父と祖母を同じ血統にする</span><i></i></button>`:''}
@@ -1164,6 +1209,7 @@ window.addEventListener('popstate',event=>{
  navMoving=true;
  try{
   SHT='';S.ed='';SETID='';PAIR=null;
+  if(level===0&&S.view==='hold'&&S.pick){endPick();return}
   if(level===0){openTab('home',1);return}
   if(level===1&&tab===tabNow()){
    render();return
@@ -1353,12 +1399,13 @@ function classify(f,sf){const {P,P2}=protos();let [l,s]=best(P,q24(f));if(l&&l.s
 // 銀の札の文字だけを残す。星・枠・左上の飾りを避け、二段の大会名も含める。
 // 読み取り中に持つのは小さな濃淡データだけ。これを下書きや手持ちには入れない。
 function tournamentInk(d,W,b){
- const w=b.x1-b.x0,h=b.y1-b.y0,x0=Math.round(w*.10),y0=Math.round(h*.18);
- const width=w-2*x0,height=Math.round(h*.74)-y0,pixels=new Uint8ClampedArray(width*height);
+ // 1行目や長い大会名の両端を残す。斜めのラベルだけを左上から除く。
+ const w=b.x1-b.x0,h=b.y1-b.y0,x0=Math.round(w*.065),y0=Math.round(h*.095);
+ const width=w-2*x0,height=Math.round(h*.735)-y0,pixels=new Uint8ClampedArray(width*height);
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
   const i=4*((b.y0+y0+y)*W+b.x0+x0+x);
   const gray=.299*d[i]+.587*d[i+1]+.114*d[i+2];
-  pixels[y*width+x]=(x+x0<w*.23&&y+y0<h*.30)?255:(gray-65)*2.6
+  pixels[y*width+x]=(x+x0<w*.22&&(y+y0)/h+(x+x0)/w<.38)?255:(gray-65)*2.6
  }
  return{width,height,pixels}
 }
@@ -1367,28 +1414,32 @@ function tournamentCanvas({width,height,pixels}){
  const ctx=src.getContext('2d'),im=ctx.createImageData(width,height);
  for(let i=0;i<pixels.length;i++){const p=i*4;im.data[p]=im.data[p+1]=im.data[p+2]=pixels[i];im.data[p+3]=255}
  ctx.putImageData(im,0,0);
- const cv=document.createElement('canvas');cv.width=464;cv.height=24+Math.round(440*height/width);
+ const cv=document.createElement('canvas');cv.width=440;cv.height=24+Math.round(416*height/width);
  const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
- x.drawImage(src,12,12,cv.width-24,cv.height-24);return cv
+ x.imageSmoothingQuality='high';x.drawImage(src,12,12,cv.width-24,cv.height-24);return cv
 }
-// 表記ゆれだけを吸収。季節、星・速さ、完全の有無、六英雄杯の最後の一字は省略も類推もしない。
-const tournamentText=t=>String(t||'').normalize('NFKC').replace(/[\s・()]/g,'').toLowerCase();
+// 改行や全半角の差は無視する。差が付きやすい一字は補完しない。
+const tournamentText=t=>String(t||'').normalize('NFKC').replace(/[\s・･()]/g,'').toLowerCase();
+const tournamentNames=new Map(TA.map(n=>[tournamentText(n),n]));
+const tournamentGroup=t=>tournamentText(t).replace(/(?:春|秋|夏|冬|(?:完全)?制覇|の力|の星|の速さ)$/,'').replace(/^六英雄杯.$/,'六英雄杯');
 function tournamentName(data,visual){
  const text=tournamentText(data.text);
  if(!text||!(data.confidence>=75))return '';
- // 全体の確信度が高くても、区別に必要な一文字が読めていない場合は保留。
  for(const b of data.blocks||[])for(const p of b.paragraphs||[])for(const line of p.lines||[])
   for(const word of line.words||[])for(const c of word.symbols||[])
    if(tournamentText(c.text)&&!(c.confidence>=75))return '';
- const names=TA.filter(t=>tournamentText(t)===text);
- if(names.length!==1){
-  // 大会以外の銀札（EX）は、文字と除外用の見本の両方を確認できた時のみ除外。
+ // 別の大会名にならない文字だけを、決まった位置で補正。末尾の季節・色などは原文を使う。
+ const key=text.replace(/のカ$/,'の力').replace(/^枯梗賞/,'桔梗賞').replace(/^ウ[イィ]ナ[一ー]ズ杯$/,'ウィナーズ杯')
+  .replace(/^m[ー‐−–—-]?1グラン[ブプ]リ$/,'m-1グランプリ');
+ const name=tournamentNames.get(key);
+ if(!name){
   if(TA.some(t=>tournamentText(t).includes(text)))return '';
   return visual?.label==='EX'&&visual.score>=.90&&/^(?:ex|[一-龠]{3})$/.test(text)?'EX':''
  }
- const name=names[0];
- // 特によく似た札では、強い見本判定と文字が食い違っても見本の方へ置き換えない。
- if(visual?.score>=.85&&visual.label!==name)return '';
+ // 見本の近さだけでは採用しない。類似する別の大会と判定が割れた時も保留する。
+ if(visual?.score>=.85&&visual.label!==name){
+  if(key!==text||data.confidence<85||tournamentGroup(name)===tournamentGroup(visual.label))return ''
+ }
  return name
 }
 async function readTournaments(shots,progress){
@@ -1417,33 +1468,102 @@ function pvec(src,sx,sy,sw,sh){const cv=document.createElement('canvas');cv.widt
  let mu=0;v.forEach(a=>mu+=a);mu/=v.length;let sd=0;v.forEach(a=>sd+=(a-mu)**2);sd=Math.sqrt(sd/v.length)||1;for(let i=0;i<v.length;i++)v[i]=(v[i]-mu)/sd;return v}
 const vsim=(a,b)=>{if(!a||!b)return -1;let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s/a.length};
 // 伝授モンスター選択の「1体目／2体目」枠：総合力の黒い札と親の顔を読む
-function readSlot(img){const {c,d,W,H}=getData(img);const M=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const p=i*4;if(Math.max(d[p],d[p+1],d[p+2])<70)M[i]=1}
- const yel=(x0,y0,x1,y1)=>{let n=0;x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(W,x1|0);y1=Math.min(H,y1|0);for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){const p=(y*W+x)*4;if(d[p]>225&&d[p+1]>215&&d[p+2]<90)n++}return n};
- const out=[];for(const b of label(M,W,H)){const w=b.x1-b.x0,h=b.y1-b.y0;if(w<40||w/h<2.2||w/h>4.6||b.n<w*h*0.45)continue;
+// 黒い服と数値札がつながっていても、選択枠の下辺と左辺があれば、親の顔の下だけを探せる。
+// 枠の位置は画像の横幅に対する比率。上下の余白は機種ごとに違うので縦位置は決め打ちしない。
+function framedPower(d,W,H){
+ const yellow=(x,y)=>{
+  const i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2];
+  return r>185&&g>167&&r-b>50&&g-b>40&&Math.abs(r-g)<60
+ };
+ const end=Math.min(Math.floor(.45*H),H-1),step=Math.max(1,Math.round(W/260));
+ for(const left of [.38,.68]){
+  for(let y=end;y>.14*W;y--){
+   let line=0;
+   for(let i=0;i<40;i++)if(yellow(Math.round(W*(left+.026+i*.006)),y))line++;
+   if(line<27)continue;
+   let edge=-1,peak=0;
+   for(let x=Math.round((left-.028)*W);x<(left+.032)*W;x++){
+    let count=0;
+    for(let j=0;j<32;j++)if(yellow(x,y-Math.round(W*(.015+j*.004))))count++;
+    if(count>peak){peak=count;edge=x}
+   }
+   if(peak<19)continue;
+   const cx=Math.round(edge+.080*W),hw=Math.round(.057*W);
+   // 黄色枠の直上、黒地に白文字の横一列。画面下の候補一覧は探さない。
+   let top=0,bottom=0,best=0;
+   for(let row=y-Math.round(.046*W);row<=y-Math.round(.014*W);row++){
+    let light=0,dark=0;
+    for(let x=cx-hw;x<=cx+hw;x++){
+     const i=(row*W+x)*4;
+     if(Math.min(d[i],d[i+1],d[i+2])>156)light++;
+     if(Math.max(d[i],d[i+1],d[i+2])<102)dark++
+    }
+    if(light<hw*.13||dark<hw*.42)continue;
+    if(!top||row-bottom>step){top=row;best=0}
+    best=Math.max(best,light);bottom=row
+   }
+   if(!top||bottom-top+1<.011*W||best<.42*hw)continue;
+   const w=Math.round(.135*W),cy=(top+bottom+1)/2;
+   if(y-cy<.021*W||y-cy>.038*W)continue;
+   let black=0;
+   for(let x=cx-hw;x<=cx+hw;x++){
+    const i=(Math.floor(cy)*W+x)*4;
+    if(Math.max(d[i],d[i+1],d[i+2])<98)black++
+   }
+   if(black<hw*.38)continue;
+   return {x0:Math.round(cx-w/2),y0:Math.round(cy-.0152*W),x1:Math.round(cx-w/2)+w,y1:Math.round(cy+.0152*W)}
+  }
+ }
+}
+function readSlot(img){
+ const {c,d,W,H}=getData(img),framed=framedPower(d,W,H);
+ const boxes=framed?[framed]:blackPower(d,W,H);
+ return boxes.slice(0,1).map(b=>{
+  const w=b.x1-b.x0;
+  const by=Math.max(b.y0,Math.round(b.y1-0.225*w)),ph=b.y1-by,sz=w*0.95,cx=(b.x0+b.x1)/2,cy=by-0.5*w;
+  const cw=216,chh=Math.round(216*ph*.8/(w-ph*.5)),cv=document.createElement('canvas');
+  cv.width=cw+40;cv.height=chh+40;
+  const x=cv.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';
+  x.drawImage(c,b.x0+ph*.25,by+ph*.10,w-ph*.5,ph*.80,20,20,cw,chh);
+  const im=x.getImageData(0,0,cv.width,cv.height),dd=im.data;
+  for(let i=0;i<dd.length;i+=4){
+   const v=255-(.299*dd[i]+.587*dd[i+1]+.114*dd[i+2]);dd[i]=dd[i+1]=dd[i+2]=v
+  }
+  x.putImageData(im,0,0);
+  return {y:by,x:b.x0,w,canvas:cv,vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:cutOut(c,cx-sz/2,cy-sz/2,sz,sz,64)}
+ })
+}
+// 旧レイアウトで下辺が写っていない場合は、左の黄色い線と独立した黒い札を探す。
+function blackPower(d,W,H){
+ const hMax=Math.floor(H*.45),M=new Uint8Array(W*hMax);
+ for(let i=0;i<M.length;i++){const p=i*4;if(Math.max(d[p],d[p+1],d[p+2])<70)M[i]=1}
+ const out=[];for(const b of label(M,W,hMax)){const w=b.x1-b.x0,h=b.y1-b.y0;if(w<40||b.x0<W*.30||w>W*.19||w/h<2.2||w/h>4.6||b.n<w*h*0.45)continue;
   let white=0;for(let y=b.y0;y<b.y1;y++)for(let x=b.x0;x<b.x1;x++){const p=(y*W+x)*4;if(d[p]>200&&d[p+1]>200&&d[p+2]>200)white++}if(white<w*h*0.05)continue;
   {let ok=false;const xa=Math.max(0,b.x0-0.5*w|0),ya=Math.max(0,b.y0-1.6*w|0),yb=Math.min(H,b.y1+0.4*w|0);
    for(let xx=xa;xx<b.x0&&!ok;xx++){let run=0,best=0,gap=0;for(let y=ya;y<yb;y++){const p=(y*W+xx)*4;if(d[p]>230&&d[p+1]>230&&d[p+2]<180&&d[p]-d[p+2]>70){run++;gap=0;if(run>best)best=run}else if(++gap>4){run=0}}if(best>1.0*w)ok=true}
    if(!ok)continue} // 選択中の黄色い枠の中の札だけ
-  // 黒いよろいなど、顔の暗い所と札がつながって見える事がある。札の高さは幅で決まるので、下から札の分だけを使う
-  const by=Math.max(b.y0,Math.round(b.y1-0.225*w)),ph=b.y1-by,sz=w*0.95,cx=(b.x0+b.x1)/2,cy=by-0.5*w;
-  const cw=(w-ph*0.5)*3|0,chh=ph*0.76*3|0,cv=document.createElement('canvas');cv.width=cw+40;cv.height=chh+40;const x=cv.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';x.drawImage(c,b.x0+ph*0.25,by+ph*0.12,w-ph*0.5,ph*0.76,20,20,cw,chh);
-  const im=x.getImageData(0,0,cv.width,cv.height),dd=im.data;for(let i=0;i<dd.length;i+=4){const v=255-(0.299*dd[i]+0.587*dd[i+1]+0.114*dd[i+2]);dd[i]=dd[i+1]=dd[i+2]=v}x.putImageData(im,0,0);
-  const pc=document.createElement('canvas');pc.width=pc.height=64;pc.getContext('2d').drawImage(c,cx-sz/2,cy-sz/2,sz,sz,0,0,64,64);
-  out.push({y:by,x:b.x0,w,canvas:cv,vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:pc.toDataURL('image/jpeg',0.8)})}
- out.sort((a,b)=>b.w-a.w);return out.slice(0,1)}
+  out.push(b)
+ }
+ return out.sort((a,b)=>a.x0-b.x0)
+}
 function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
  const cx=Math.round(30*k);let top=0,bot=H-1,f=-1,l=-1;for(let y=0;y<H;y++){const p=(y*W+cx)*4;if(d[p]>235&&d[p+2]>180){if(f<0)f=y;l=y}}if(f>=0){top=f;bot=l}
  const w=W>>1,h=H>>1,M=new Uint8Array(w*h),B=new Uint8Array(w*h),xl=140*k/2,xr=w-90*k/2;
  for(let y=0;y<h;y++){const yy=y*2;if(yy<top||yy>bot)continue;for(let x=0;x<w;x++){const p=(yy*W+x*2)*4,r=d[p],g=d[p+1],b=d[p+2];
   if(x>xl&&x<xr&&Math.abs(r-254)+Math.abs(g-250)+Math.abs(b-220)>45)M[y*w+x]=1;
   if(Math.abs(r-88)+Math.abs(g-50)+Math.abs(b-22)<60)B[y*w+x]=1}}
- const raw=label(open(M,w,h),w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})),full=(b,r)=>{const bw=b.x1-b.x0,bh=b.y1-b.y0;return bw>0.2*W&&bw<0.28*W&&bh>85*k&&bh<135*k&&bh/bw>r},cards=raw.filter(b=>full(b,k===1?0.385:0.378));
+ const raw=label(open(M,w,h),w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})),full=(b,r)=>{const bw=b.x1-b.x0,bh=b.y1-b.y0;return bw>0.2*W&&bw<0.28*W&&bh>85*k&&bh<135*k&&bh/bw>r};
+ // 下辺が細い札（例 149×55）も3列の決まった位置なら拾う。画面の端で切れた札は除く。
+ const onGrid=b=>full(b,.348)&&b.y0>top+4*k&&b.y1<bot-4*k&&
+  [152,464,776,178,474,768].some(x=>Math.abs(b.x0-x*k)<14*k);
+ const cards=raw.filter(b=>full(b,k===1?0.385:0.378)||onGrid(b));
  // 圧縮や縮小をされた画像では、色の薄い札が左右に割れて見つからない事がある。同じマスの中のかけらを合わせて、札の大きさになれば1枚と数える（ふつうに見つかった札には触らない）
  {const pc=raw.filter(b=>!cards.includes(b)&&b.x1-b.x0<0.27*W&&b.y1-b.y0>30*k&&b.y1-b.y0<135*k).sort((a,b)=>a.y0-b.y0);
   for(const [X,cw] of [[[152,464,776],296],[[178,474,768],278]])for(const x of X){const L=pc.filter(b=>b.x0>(x-14)*k&&b.x1<(x+cw+14)*k);
    for(const b of L){if(b.u)continue;const u={x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1},G=[b];
     for(const o of L)if(o!==b&&!o.u&&o.y0<u.y1-4*k&&o.y1>u.y0+4*k&&Math.max(o.y1,u.y1)-Math.min(o.y0,u.y0)<135*k){u.x0=Math.min(u.x0,o.x0);u.y0=Math.min(u.y0,o.y0);u.x1=Math.max(u.x1,o.x1);u.y1=Math.max(u.y1,o.y1);G.push(o)}
-    if(G.length>1&&full(u,0.378)&&!cards.some(c=>c.x0<u.x1&&c.x1>u.x0&&c.y0<u.y1-6*k&&c.y1>u.y0+6*k)){G.forEach(o=>o.u=1);cards.push(u)}}}}
+    if(G.length>1&&(full(u,0.378)||onGrid(u))&&!cards.some(c=>c.x0<u.x1&&c.x1>u.x0&&c.y0<u.y1-6*k&&c.y1>u.y0+6*k)){G.forEach(o=>o.u=1);cards.push(u)}}}}
  const heads=label(B,w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})).filter(b=>b.x1-b.x0>0.5*W&&b.y1-b.y0>35*k&&b.y1-b.y0<70*k).sort((a,b)=>a.y0-b.y0);
  cards.sort((a,b)=>a.y0-b.y0||a.x0-b.x0);
  const C=cards.map(b=>{const ix0=b.x0+8*k|0,ix1=b.x1-8*k|0,iy0=b.y0+8*k|0,iy1=b.y1-30*k|0,R=[],Gc=[],Bc=[];
@@ -1500,7 +1620,15 @@ async function ocrInit0(){try{
   worker=await Tesseract.createWorker('jpn',1,{workerPath:base+'ocrworker.js',corePath:base,langPath:base,gzip:true,workerBlobURL:false});
   await worker.setParameters({tessedit_pageseg_mode:'7'});return worker}catch(e){wfail=true;worker=null;return null}}
 async function ocrName(cv){const w=await ocrInit();if(!w)return '';try{const r=await w.recognize(cv);return r.data.text.replace(/\s/g,'').slice(0,40)}catch(e){return ''}}
-async function ocrNum(cv){const w=await ocrInit();if(!w)return '';try{await w.setParameters({tessedit_char_whitelist:'0123456789'});const r=await w.recognize(cv);await w.setParameters({tessedit_char_whitelist:''});return r.data.text.replace(/[^\d]/g,'').slice(0,7)}catch(e){return ''}}
+async function ocrNum(cv){
+ const w=await ocrInit();if(!w)return '';
+ try{
+  // 数字だけに絞る設定はこの1枚だけ。次の名前の認識には引き継がない。
+  const {data}=await w.recognize(cv,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});
+  const digits=data.text.trim().replace(/\s/g,'');
+  return /^\d{3,7}$/.test(digits)?digits:''
+ }catch(e){return ''}
+}
 window.__SHOT={readShot,assemble};return{readShot,readSlot,assemble,readTournaments,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
@@ -1734,7 +1862,17 @@ const tileH=u=>{const v=HSO[S.hsrt][3](u);return`<button class="gt${inTag(u)?' i
 // 一覧と、ボスモン・ロードで探した結果は、同じ形の行で出す
 const rowH=(u,sub,more)=>`<button class="hrw${inTag(u)?' in':''}${more?' wm':''}" data-hopen="${esc(u.id)}">${rowI(u,sub)}<i class="ar" aria-hidden="true">›</i>${more||''}</button>`;
 const rowI=(u,sub)=>`${mico(u,0)}<span class="hrn"><b>${esc(u.n)}${inTag(u)}${NEWID.has(u.id)?'<span class="hnw">新</span>':''}</b>${sub||''}</span><span class="hpw">${u.pw?`<small>総合力</small>${esc(u.pw)}`:'<small>総合力 未入力</small>'}</span>`;
+function putButton(u,detail=false){
+ const k=S.pick,num=k==='a'?'①':'②',here=S.unit[k]===u.id,other=S.unit[k==='a'?'b':'a']===u.id;
+ const verb=other?num+'へ移す':(detail?num+'に':'')+(here?'入れ直す':'入れる');
+ return `<button class="${here?'gb':'mb'}" data-hput="${k}" data-id="${esc(u.id)}" aria-label="${esc(u.n)}を親${num}側に${other?'移す':here?'入れ直す':'入れる'}">${verb}</button>`
+}
 function renderHold(){
+ $('hpick').hidden=!S.pick;
+ if(S.pick){
+  const side=S.pick==='a'?'親①側':'親②側';
+  $('hpick').innerHTML=`<span><b>${side}に3体分を入れます</b><br>${HL.length?'親・祖父・祖母で1セット':'登録後に一覧から選べます。'}</span><button class="tb" data-hpickx="1">やめる</button>`
+ }
  const hint=$('moveHint');
  hint.hidden=!!HL.length||!!RV||S.hv==='boss';
  if(!hint.hidden){
@@ -1747,7 +1885,6 @@ function renderHold(){
  if(S.hv!=='boss')renderBL(true);
  if(S.hv==='reg'){renderRev();transferStatus();return}
  if(S.hv==='boss'){renderBL();return}
- $('hpick').hidden=!S.pick;if(S.pick)$('hpick').innerHTML=`<span><b>${S.pick==='a'?'親①側':'親②側'}</b>に入れるセットを選んでください</span><button class="tb" data-hpickx="1">やめる</button>`;
  const n=hfN(),L=matchingUnits();
  $('hfb').innerHTML=`絞り込み${n?` <b>${n}</b>`:''}`;$('hfb').classList.toggle('has',!!n);
  const all=!n&&!$('hq').value.trim();$('hcnt').hidden=all;$('hcnt').innerHTML=all?'':`<span>当てはまる <b>${L.length}セット</b></span><button class="lk" data-hfc="1">条件を外す</button>`;
@@ -1758,7 +1895,7 @@ function renderHold(){
  document.querySelectorAll('[data-hgv]').forEach(b=>{b.classList.toggle('on',b.dataset.hgv===S.hgv);b.setAttribute('aria-pressed',b.dataset.hgv===S.hgv)});$('hvwg').hidden=!!S.pick;
  const Z=hsortL(L),nosp=S.hsrt==='sp'?Z.filter(u=>!u.sp[0]).length:0;$('hl').className=G&&L.length?'hl gg':'hl';
  $('hl').innerHTML=(nosp?`<p class="note hnt">種類が未設定のセットが${nosp}つあり、後ろに並べています。セットを開いて「直す」で入れられます。</p>`:'')+(L.length?G?Z.map(tileH).join(''):Z.map(u=>{const sub=S.hsrt&&!['pw','n'].includes(S.hsrt)?`<small>${so[0]} ${so[3](u)}</small>`:'';
-  return S.pick?`<div class="hrw${inTag(u)?' in':''}"><button class="hrb" data-hopen="${esc(u.id)}">${rowI(u,sub)}</button><button class="mb" data-hput="${S.pick}" data-id="${esc(u.id)}">入れる</button></div>`:rowH(u,sub)}).join('')
+  return S.pick?`<div class="hrw${inTag(u)?' in':''}"><button class="hrb" data-hopen="${esc(u.id)}">${rowI(u,sub)}</button>${putButton(u)}</div>`:rowH(u,sub)}).join('')
  :HL.length?'<div class="empty">条件に合うセットがありません<br><button class="gb" data-hfc="1">条件を外す</button></div>':'<div class="empty"><b>まだ登録がありません</b><br>ゲームのスクショを選ぶだけで登録できます<br><button class="mb" data-go="reg">スクショで登録する</button></div>')}
 
 // ゲームの秘伝一覧に似せた札。3列に並べる
@@ -1773,15 +1910,21 @@ function renderSet(){const u=HE||hby(SETID);if(!u){SHT='';SETID='';return}
  <div class="sum3"><span>共通秘伝<b><i class="r3">Ⅲ${C.III.length}</i>・<i class="r2">Ⅱ${C.II.length}</i></b><small>＋${f(v)}</small></span><span>ノーブル<b>★${C.nb}</b><small>＋${f(nv(C.nb))}</small></span><span>合わせて<b>＋${f(xval(u))}</b><small>相性に足す分</small></span></div>
  <div class="sg wide hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
- :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<p class="unitLine"><span>メイン ${esc(u.sp[i]||'未設定')}</span><span>サブ ${esc(unitSub(u,i))}</span></p>${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
+ :u.m.map((x,i)=>`<section class="hmx">${sv==='g'&&GK.has(u.id+':'+i)?`<span class="hrl">${ROLE3[i]}</span>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更"><span>メイン ${esc(u.sp[i]||'未設定')}</span><span>サブ ${esc(unitSub(u,i))}</span><b>${u.sp[i]?'変更':'種類を選ぶ'}</b></button>${sv==='g'?`<div class="gim" data-gi="${i}">${GK.has(u.id+':'+i)?'':'<p class="note">この体の画面は付いていません</p>'}</div>`:`<div class="kcs">${cardsH(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">登録に使ったスクショの絵です。この端末の中だけに残り、引き継ぎ用のコードやファイルには入りません。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
  :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${u.sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u);
- $('setf').innerHTML=`<button class="gb" data-hedit="${esc(u.id)}">直す</button><button class="${inA?'gb':'mb'}" data-hput="a" data-id="${esc(u.id)}">${inA?'①から外す':'①に入れる'}</button><button class="${inB?'gb':'mb'}" data-hput="b" data-id="${esc(u.id)}">${inB?'②から外す':'②に入れる'}</button>`}
+ $('setf').innerHTML=`<button class="gb" data-hedit="${esc(u.id)}">直す</button>`+(S.pick?putButton(u,true):`<button class="${inA?'gb':'mb'}" data-hput="a" data-id="${esc(u.id)}">${inA?'①から外す':'①に入れる'}</button><button class="${inB?'gb':'mb'}" data-hput="b" data-id="${esc(u.id)}">${inB?'②から外す':'②に入れる'}</button>`)}
+function typeFields(u,i,si){
+ const attrs=k=>si==null?`data-h${k}="${i}"`:`data-rvtype="${si}-${i}" data-field="${k}"`;
+ const options=(names,value)=>names.map(n=>`<option${value===n?' selected':''}>${esc(n)}</option>`).join('');
+ return `<div class="unitTypes">
+  <label class="hf">メインの種類<select ${attrs('sp')} aria-label="${ROLE3[i]}のメインの種類"><option value="">未設定</option>${options([...M,RARE],u.sp[i])}</select></label>
+  <label class="hf">サブ（任意）<select ${attrs('sub')} aria-label="${ROLE3[i]}のサブの種類">${options([RARE,...M],unitSub(u,i))}</select></label>
+ </div>`
+}
 function renderEdit(){const u=HE,op=u.op==null?0:u.op;
- const subSel=i=>`<select data-hsub="${i}" aria-label="${ROLE3[i]}のサブの種類">${[RARE,...M].map(n=>`<option${unitSub(u,i)===n?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
- const spSel=i=>`<select data-hsp="${i}" aria-label="${ROLE3[i]}のメインの種類"><option value="">未設定</option>${M.concat([RARE]).map(n=>`<option${u.sp[i]===n?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
  $('hed').innerHTML=`<label class="hf">セットの名前<input id="he_n" data-hn="1" value="${esc(u.n)}" maxlength="40"></label>
  <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="7" placeholder="ゲームに出ている数字"></label>
- ${[0,1,2].map(i=>{const x=u.m[i],o=op===i;return`<section class="acc${o?' op':''}"><button class="ach" data-heo="${i}" aria-expanded="${o}"><span class="hrl">${ROLE3[i]}</span>${mico(u,i)}<b>${esc(x.n||'名前なし')}</b><small>★${x.nb}・秘伝${x.t.length}</small><i>${o?'▲':'▼'}</i></button>${o?`<div class="acb"><label class="hf">名前<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label><div class="unitTypes"><label class="hf">メインの種類${spSel(i)}</label><label class="hf">サブ（任意）${subSel(i)}</label></div>
+ ${[0,1,2].map(i=>{const x=u.m[i],o=op===i;return`<section class="acc${o?' op':''}"><button class="ach" data-heo="${i}" aria-expanded="${o}"><span class="hrl">${ROLE3[i]}</span>${mico(u,i)}<b>${esc(x.n||'名前なし')}</b><small>★${x.nb}・秘伝${x.t.length}</small><i>${o?'▲':'▼'}</i></button>${o?`<div class="acb"><label class="hf">名前<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label>${typeFields(u,i)}
   <div class="hf">ノーブル★<span class="st"><button data-hnb="${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${x.nb}</b><button data-hnb="${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>
   <div class="hf">大会秘伝（持っているものをタップ）${tourList('ht'+i,n=>x.t.includes(n),t=>`<button class="${x.t.includes(t)?'on':''}" aria-pressed="${x.t.includes(t)}" data-ht="${i}" data-tn="${esc(t)}">${esc(t)}</button>`)}</div>
   <div class="hf">ボスモン・ロード${blEditor('he',i,x)}</div></div>`:''}</section>`}).join('')}
@@ -2045,8 +2188,14 @@ function reviewedMember(x,o){
  };
  return {n:x.nT?x.n:o.n||x.n,nb:x.nbT||x.nb?x.nb:o.nb,t,bm:mix('bm'),ld:mix('ld')}
 }
+// 下書きのsp/subは選んだ所だけ。未操作なら更新先を優先し、「未設定」を選んだ場合だけ空にする。
+function reviewTypes(s,old){
+ const sp=ROLE3.map((_,i)=>s.sp?.[i]??old?.sp?.[i]??'');
+ const sub=old&&!old.sub&&!s.sub?undefined:ROLE3.map((_,i)=>s.sub?.[i]??old?.sub?.[i]??RARE);
+ return {sp,sub}
+}
 function buildReviewedUnit(s,old){
- return hnorm({id:old?.id,n:s.n||old?.n||s.m[0].n||'名前なし',sp:old?.sp,sub:old?old.sub:[],
+ return hnorm({id:old?.id,n:s.n||old?.n||s.m[0].n||'名前なし',...reviewTypes(s,old),
   pw:powerDigits(s.pw)||old?.pw||'',ic:s.m.map((x,i)=>x.ic||old?.ic[i]||''),
   m:s.m.map((x,i)=>reviewedMember(x,old?.m[i]))})
 }
@@ -2083,6 +2232,8 @@ function reviewChanges(s,old){
  const bl=a=>JSON.stringify((a||[]).map(e=>[e.n,e.s]).sort());
  u.m.forEach((x,i)=>{
   const o=old.m[i],role=ROLE3[i],p=x.t.filter(t=>!o.t.includes(t)),q=o.t.filter(t=>!x.t.includes(t));
+  if(u.sp[i]!==old.sp[i])d.push(`${role}のメイン ${old.sp[i]||'未設定'} → ${u.sp[i]||'未設定'}`);
+  if(unitSub(u,i)!==unitSub(old,i))d.push(`${role}のサブ ${unitSub(old,i)} → ${unitSub(u,i)}`);
   if(x.n!==o.n)d.push(`${role}の名前 ${o.n} → ${x.n||'未入力'}`);
   if(p.length)d.push(`${role}に ${p.join('、')} を追加`);
   if(q.length)d.push(`${role}から ${q.join('、')} を削除`);
@@ -2107,13 +2258,16 @@ function match(items){
   const list=reviewCandidates(s),id=s.choice||s.tgt;
   s.candidates=list.map(a=>a.id);
   s.lost=!!(id&&!hby(id));
-  s.ambiguous=s.legacyPick||(!id&&list.length>1&&list[0].v-list[1].v<=2);
+  // 同名でも大会が一体分まるごと違う場合は「別のセットで追加」を先に選べるようにする。
+  const closest=list.length&&hby(list[0].id);
+  const different=closest&&s.m.some((x,i)=>!x.missing&&x.t.length>=2&&closest.m[i].t.length>=2&&!x.t.some(t=>closest.m[i].t.includes(t)));
+  s.ambiguous=s.legacyPick||(!id&&(different||list.length>1&&list[0].v-list[1].v<=2));
   const old=!s.external&&!s.asNew&&!s.ambiguous&&!s.lost&&hby(id||list[0]?.id);
   s.dup=old?old.id:'';
   s.mode=old?'over':s.external||(!s.asNew&&(s.lost||s.ambiguous))?'pick':'new';
   if(!s.nTouched)s.n=old?old.n:s.m[0].n||'';
   s.diff=old?reviewChanges(s,old):[];
-  const key=JSON.stringify([s.dup,s.n,s.pw,s.m.map(x=>[x.n,x.nb,[...x.t].sort(),x.bm,x.ld,x.removed])]);
+  const key=JSON.stringify([s.dup,s.n,s.pw,reviewTypes(s,old),s.m.map(x=>[x.n,x.nb,[...x.t].sort(),x.bm,x.ld,x.removed])]);
   s.same=seen.has(key);seen.add(key);
   if(!s.useT)s.use=!s.same&&(!old||!!s.diff.length)
  })
@@ -2136,20 +2290,27 @@ const unreadCards=x=>Math.max(x.unk||0,x.cuts?.length||0);
 function cardChecks(x,si,i){
  const n=unreadCards(x);
  if(!n)return '';
- return `<p class="note">読めなかったカードがあと${n}枚あります。必要な秘伝を直してから、1枚ずつ解決済みにしてください。</p>`+
+ return `<p class="note">読めなかったカードがあと${n}枚あります。大会名を選ぶとその大会が入ります。不要な札や直した札だけ「解決済みにする」を押してください。</p>`+
   Array.from({length:n},(_,j)=>{
    const c=x.cuts?.[j],name=`${ROLE3[i]}の${j+1}枚目`;
-   return `<div class="cuts">${c?`<img src="${esc(c)}" alt="${name}のカード">`:`<span>${j+1}枚目（画像なし）</span>`}<button class="tb" data-rvdone="${si}-${i}-${j}" aria-label="${name}を解決済みにする">解決済みにする</button></div>`
+   return `<div class="cuts">${c?`<img src="${esc(c)}" alt="${name}のカード">`:`<span>${j+1}枚目（画像なし）</span>`}<select data-cupfix="${si}-${i}-${j}" aria-label="${name}の大会名を選んで追加"><option value="">大会名を選ぶ</option>${TA.map(t=>`<option>${esc(t)}</option>`).join('')}</select><button class="tb" data-rvdone="${si}-${i}-${j}" aria-label="${name}を解決済みにする">解決済みにする</button></div>`
   }).join('')
 }
-function resolveCard(si,i,j){
+function resolveCard(si,i,j,cup){
  const review=RV,x=review.items[si].m[i],count=unreadCards(x);
  if(j<0||j>=count)return;
+ const before=x.t,wasRemoved=cup&&removed(x,'t',cup);
+ if(cup){
+  if(!TA.includes(cup))return;
+  x.t=TA.filter(t=>t===cup||before.includes(t));
+  if(wasRemoved)markRemoved(x,'t',cup,false)
+ }
  const cut=x.cuts?.splice(j,1)[0];
  x.hadUnread=true;x.unk=count-1;
  draft();renderRev();
- flash(`${ROLE3[i]}のカード1枚を解決済みにしました`,()=>{
+ flash(cup?`${ROLE3[i]}に「${cup}」を設定しました`:`${ROLE3[i]}のカード1枚を解決済みにしました`,()=>{
   if(RV!==review)return;
+  if(cup){x.t=before;if(wasRemoved)markRemoved(x,'t',cup)}
   if(cut)x.cuts.splice(j,0,cut);
   x.unk=count;draft();renderRev()
  })
@@ -2299,11 +2460,23 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,kee
   items.push({use:true,m,partial:!!s.partial,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
  for(const sl of slots){step(.75+n++/tot*.25,'総合力を読んでいます');sl.pw=await SHOT.ocrNum(sl.canvas);if(run!==RUN)return}
  // 総合力：1セットだけならそのまま、複数なら顔の似ている親のセットへ
- const pi=sl=>SHOT.cutOut(sl.canvas,0,0,sl.canvas.width,sl.canvas.height,160),fs=slots.filter(sl=>sl.pw);slots.filter(sl=>!sl.pw).forEach(sl=>bad.push({why:'総合力の数字が読めませんでした',im:sl.ic}));
+ const pi=sl=>SHOT.cutOut(sl.canvas,0,0,sl.canvas.width,sl.canvas.height,160);
  const all=await joinShots(keep,items,tgt);if(run!==RUN)return;
  const cand=all.filter(it=>!it.joinPending),open=cand.filter(it=>!it.pw&&!it.pwT),fresh=cand.filter(it=>items.includes(it));
- if(!joinBlocked(all)&&fresh.length===1&&fs.length===1){fresh[0].pw=fs[0].pw;fresh[0].pwi=pi(fs[0]);fs[0].put=1}else if(!joinBlocked(all)&&!fresh.length&&open.length===1&&fs.length===1){Object.assign(open[0],{pw:fs[0].pw,pwi:pi(fs[0]),pwGuess:true});fs[0].put=1}else fs.forEach(sl=>{let b=null,bs=-1;cand.forEach(it=>{const v=SHOT.vsim(sl.vec,it.vec);if(v>bs){bs=v;b=it}});if(b&&bs>0.3&&!b.pw&&!b.pwT){b.pw=sl.pw;b.pwi=pi(sl);b.pwGuess=true;sl.put=1}});
- const left=fs.filter(sl=>!sl.put),HV={};
+ // 読めないときも数字の切り抜きを残す。確認画面の手入力を優先する。
+ function attachPower(it,sl,guess){
+  if(!it||it.pw||it.pwT)return;
+  it.pw=sl.pw;it.pwi=pi(sl);it.pwGuess=guess||!sl.pw;sl.put=1
+ }
+ if(!joinBlocked(all)&&slots.length===1&&fresh.length===1)attachPower(fresh[0],slots[0],false);
+ else if(!joinBlocked(all)&&slots.length===1&&!fresh.length&&open.length===1)attachPower(open[0],slots[0],true);
+ else for(const sl of slots){
+  if(!sl.pw)continue;
+  let closest=null,best=.3;
+  for(const it of cand){const score=SHOT.vsim(sl.vec,it.vec);if(score>best){best=score;closest=it}}
+  attachPower(closest,sl,true)
+ }
+ const left=slots.filter(sl=>!sl.put),HV={};
  if(left.length)for(const u of HL){if(!u.ic[0])continue;try{const im=new Image();im.src=u.ic[0];await im.decode();HV[u.id]=SHOT.pvec(im,0,0,im.width,im.height)}catch(e){}}
  if(run!==RUN)return;
  const ls=left.map(sl=>({pw:sl.pw,ic:sl.ic,pwi:pi(sl),c:HL.map(u=>[u.id,SHOT.vsim(sl.vec,HV[u.id])]).filter(x=>x[1]>-1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}));
@@ -2341,16 +2514,38 @@ function reviewRows(items){
  return items.map((s,si)=>({s,si})).sort((a,b)=>priority(a.s)-priority(b.s)).map(({s,si})=>
   s.joinPending?joinChoice(s,si,items):(s.joined?`<p class="note">${si+1}. 続きの画像を${s.joined}枚つなぎました。</p>`:'')+revItem(s,si)).join('')
 }
+// 総合力だけの画像も、入れるセットを選ぶ前に読み直して手で直せる。
+function powerSlot(sl,i){
+ const choices=(sl.c||[]).map(hby).filter(Boolean);
+ return `<section class="slot">
+ <div class="hmt">${sl.ic?`<img class="hic" src="${sl.ic}" alt="">`:''}<b>総合力</b>${sl.pwi?`<img class="cut" src="${sl.pwi}" alt="スクショの数字">`:''}</div>
+ <label class="hf">${sl.pw?'画面と違うときは直してください':sl.pwi?'数字を読み取れませんでした。手入力できます':'数字を手入力'}
+ <input data-slotpw="${i}" inputmode="numeric" maxlength="7" aria-label="総合力を手入力" value="${esc(powerDigits(sl.pw))}" placeholder="親の顔の下にある数字"></label>
+ <p class="note">どのセットの総合力ですか？${choices.length?'顔が近い順です。':''}</p>
+ <div class="hrow">
+ ${RV.items.map((s,k)=>s.pw||s.joinPending?'':`<button class="tb" data-rvslot="${i}" data-id="rv:${k}">${esc(s.n||'名前なし')}（確認中）</button>`).join('')}
+ ${choices.map(u=>`<button class="tb" data-rvslot="${i}" data-id="${esc(u.id)}">${mico(u,0)}${esc(u.n)}</button>`).join('')}
+ ${HL.length?`<select data-rvslotsel="${i}" aria-label="入れるセット"><option value="">${choices.length?'ほかのセット':'セットを選ぶ'}</option>${HL.map(u=>`<option value="${esc(u.id)}">${esc(u.n)}</option>`).join('')}</select>`:''}
+ <button class="lk" data-rvslotx="${i}">使わない</button></div>
+ <p class="note">${HL.length?'登録済みのセットを選ぶと、その総合力を更新します。':'先に秘伝一覧の画像を「スクショを足す」で選べます。'}</p>
+ </section>`
+}
 function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=true;el.innerHTML='';return}el.hidden=false;
  if(RV.busy){const p=Math.round(RV.p*100);el.innerHTML=`<div class="rvb"><h2>読み取っています</h2><div class="pbar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(4,p)}%"></i></div><b>${esc(RV.msg)}</b><p class="note">初回だけ、読み取りの部品（約6MB）を用意するので少し長くかかります。待つ間、ほかの画面を見ていても続きます。</p><button class="gb" data-rvstop="1">読み取りをやめる</button></div>`;return}
  if(RV.joinBusy){el.innerHTML='<p role="status">スクショをつないでいます</p>';return}
  const it=RV.items;match(it);
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}
- <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>タップで開いて直せます。`:it.length?'続きの画像を確認してください。':RV.slots.length?'総合力の画面が見つかりました。入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
+ <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>タップで開いて直せます。`:it.length?'続きの画像を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
  ${reviewRows(it)}
- ${RV.slots.map((sl,i)=>{const C=(sl.c||[]).map(hby).filter(Boolean);return`<section class="slot"><div class="hmt"><img class="hic" src="${sl.ic}" alt=""><b>総合力 ${esc(sl.pw)}</b><img class="cut" src="${sl.pwi||''}" alt=""></div><p class="note">どのセットの総合力ですか？${C.length?'顔が近い順です。':''}</p><div class="hrow">${RV.items.map((s,k)=>s.pw||s.joinPending?'':`<button class="tb" data-rvslot="${i}" data-id="rv:${k}">${esc(s.n||'名前なし')}（確認中）</button>`).join('')}${C.map(u=>`<button class="tb" data-rvslot="${i}" data-id="${esc(u.id)}">${mico(u,0)}${esc(u.n)}</button>`).join('')}<select data-rvslotsel="${i}" aria-label="入れるセット"><option value="">${C.length?'ほかのセット':'セットを選ぶ'}</option>${HL.map(u=>`<option value="${esc(u.id)}">${esc(u.n)}</option>`).join('')}</select><button class="lk" data-rvslotx="${i}">使わない</button></div></section>`}).join('')}
- ${RV.bad.length?`<details class="rd"><summary>使えなかった画像<span class="sm">${RV.bad.length}枚</span></summary><div class="rdb">${RV.bad.map(b=>`<div class="bad">${b.im?`<img src="${b.im}" alt="">`:''}<span>${esc(b.why)}</span></div>`).join('')}</div></details>`:''}
+ ${RV.slots.map(powerSlot).join('')}
+ ${RV.bad.length?`<div class="wbox">
+ <b>使えなかった画像　${RV.bad.length}枚</b>
+ ${RV.bad.map(b=>`<div class="bad">${b.im?`<img src="${b.im}" alt="">`:''}<span>${esc(b.why)}</span></div>`).join('')}
+ ${numSets?`<p class="note">総合力の画面なら、親の顔の下の数字を入れてください。</p>
+ <div class="hrow">${it.map((s,i)=>s.joinPending?'':`<button class="gb" data-manualpower="${i}">${numSets===1?'':esc(s.n||i+1+'件目')+'の'}総合力を手入力</button>`).join('')}</div>`:
+ HL.length&&!RV.slots.length?'<button class="gb wide" data-newpower>登録済みの手持ちに総合力を手入力</button>':''}
+ </div>`:''}
  <label class="gb wide">スクショを足す<input type="file" id="hshot2" accept="image/*" multiple></label>
  ${blocked?`<p class="wbox" role="status">${esc(blocked)}</p>`:''}
  <div class="rvf"><button class="gb" data-rvcancel="1">${RV.ask?'本当にやめる':'やめる'}</button>${it.length?`<button class="mb" data-rvsave="1"${use&&!blocked?'':' disabled'}>${use?`まとめて登録（${use}セット）`:'登録するセットがありません'}</button>`:''}</div>`}
@@ -2367,7 +2562,7 @@ function reviewTarget(s,si){
   return `<button class="tb wide${active?' has':''}" aria-pressed="${active}" data-rvto="${si}" data-id="${esc(id)}">${active?'✓ ':''}${esc(u.n)}　総合力 ${esc(u.pw||'未入力')}　★${c.nb}　Ⅲ${c.III.length}・Ⅱ${c.II.length}<br>${details}</button>`
  }).join('');
  return `<div class="hf">
-  ${s.mode==='pick'?`<p class="wbox">${s.lost?'更新先が見つからなくなりました。':s.external?'別の画面で更新されました。':s.legacyPick?'前の下書きです。':'同じ名前で中身の近いセットがあります。'}更新先を選ぶか、別のセットで追加してください。</p>`:''}
+  ${s.mode==='pick'?`<p class="wbox">${s.lost?'更新先が見つからなくなりました。':s.external?'別の画面で更新されました。':s.legacyPick?'前の下書きです。':'同じ名前のセットがあり、更新先を決められませんでした。'}更新先を選ぶか、別のセットで追加してください。</p>`:''}
   ${old?`<p>更新先　${esc(old.n)}　総合力 ${esc(old.pw||'未入力')}</p>`:''}
   ${s.candidates.length>1&&old?`<details><summary class="lk">ほかの更新先も見る（${s.candidates.length}件）</summary><div class="hrow">${buttons}</div></details>`:!old?`<div class="hrow">${buttons}</div>`:''}
   <div class="hrow"><button class="tb${s.mode==='new'?' has':''}" aria-pressed="${s.mode==='new'}" data-rvmode="${si}" data-v="new">${s.mode==='new'?'✓ ':''}別のセットで追加</button></div>
@@ -2391,15 +2586,23 @@ function reviewUnseen(x,o,key){
  if(!x.nbT&&!x.nb&&o.nb)parts.push(`<button class="tb" data-rvzero="${key}">ノーブル★${o.nb}を残す予定・0にする</button>`);
  return parts.length?`<div class="wbox"><b>今回は写っていない物</b><p>そのままなら残ります。消したい物だけタップしてください。</p><div class="hrow">${parts.join('')}</div></div>`:''
 }
+function reviewTypeFields(s,si,old){
+ const types=reviewTypes(s,old),count=types.sp.filter(Boolean).length;
+ return `<details class="rvTypes" data-types="${si}"><summary>メイン・サブを設定<small>メイン ${count}/3</small></summary>
+ <p class="note">種類は手で選びます。メインを選ぶと組み合わせにも入ります。サブは初めはレアです。</p>
+ ${s.m.map((x,i)=>`<div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:''}<b>${esc(x.n||old?.m[i].n||'名前なし')}</b></div>${typeFields(types,i,si)}`).join('')}
+ </details>`
+}
 function revItem(s,si){const old=hby(s.dup),R=todo(s),st=s.mode==='pick'?'<span class="tgw">更新先を選ぶ</span>':s.same?'<span class="tg0">同じセットの重なり</span>':s.dup&&s.mode==='over'?(s.diff.length?'<span class="tg2x">登録済みを更新</span>':'<span class="tg0">登録済み（変わりなし）</span>'):s.asNew?'<span class="tg1">名前が同じ別のセット</span>':'<span class="tg1">新しいセット</span>';
  const brief=R.length&&!fullReview.has(s);
- return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.n||'名前なし')}</b><span class="tgs">${st}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力なし</small>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
+ return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.n||'名前なし')}</b><span class="tgs">${st}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力</small><span class="lk">入力</span>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
  ${s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join('')}
  ${s.op?`<div class="acb"><p class="wbox" data-rvtodo${R.length?'':' hidden'}>確かめる所：${R.map(esc).join('／')}</p>
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
-  <div${brief&&s.mode!=='pick'?' hidden':''}>${reviewTarget(s,si)}</div>
+  ${reviewTarget(s,si)}
   <label class="hf"${brief?' hidden':''}>セットの名前<input id="rvn${si}" data-rvn="${si}" value="${esc(s.n)}" maxlength="40"></label>
-  <label class="hf"${brief&&!s.pwGuess?' hidden':''}><span>総合力${s.pwGuess?'<span class="tgw">顔の近さで入れました</span>':''}</span>${s.pwi?`<img class="cut" src="${s.pwi}" alt="スクショの数字">`:''}<input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="7" placeholder="なくても登録できます"></label>
+  <label class="hf"><span>総合力（手入力可）${s.pwGuess?`<span class="tgw">${s.pw?'数字を確認':'数字を読み取れませんでした'}</span>`:''}</span>${s.pwi?`<img class="cut" src="${s.pwi}" alt="スクショの数字">`:''}<input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="7" placeholder="親の顔の下の数字（任意）"></label>
+  ${reviewTypeFields(s,si,old)}
   ${s.m.map((x,i)=>{const e=s.ed===i,o=old?.m[i],m=reviewedMember(x,o);return`<section class="rvm"${brief&&!e&&!memberChecks(s,x,i).length?' hidden':''}><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:'<span class="hic none">?</span>'}${x.hi?`<img class="cut" src="${x.hi}" alt="スクショの名前">`:''}</div>
    ${x.missing?`<p class="wbox" data-rvmissing${x.n.trim()?' hidden':''}>${s.dup?'写っていないので、手で直した所以外はそのまま残します。':'写っていませんでした。下の「スクショを足す」で足すか、手で入れてください。'}</p>`:''}
    <input id="rvm${si}_${i}" data-rvmn="${si}-${i}" value="${esc(m.n)}" placeholder="${ROLE3[i]}の名前" maxlength="40" aria-label="${ROLE3[i]}の名前">
@@ -2429,7 +2632,12 @@ async function saveRev(){
  if(!rest)S.hv='list';$('hq').value='';S.hf=[];S.hfp=false;render();window.scrollTo(0,0);
  undoH(bk,[a&&`${a}セット登録`,b&&`${b}セット更新`].filter(Boolean).join('、')+'しました')}
 const putSlot=async(i,id)=>{
- const sl=RV.slots[i];if(!sl)return;
+ const sl=RV.slots[i];if(!sl||hWriting)return;
+ if(!powerDigits(sl.pw)){
+  const sel=document.querySelector(`[data-rvslotsel="${i}"]`);if(sel)sel.value='';
+  flash('総合力を入力してからセットを選んでください');
+  document.querySelector(`[data-slotpw="${i}"]`)?.focus();return
+ }
  if(/^rv:/.test(id)){
   const it=RV.items[+id.slice(3)];
   if(it){it.pwT=true;it.pw=sl.pw;it.pwi=sl.pwi;it.pwGuess=false;RV.slots.splice(i,1);match(RV.items);draft();renderRev()}
@@ -2563,6 +2771,12 @@ const cur=()=>{let best=0,d=1e9;[0,1,2,3,4,5,6,7,8].forEach(i=>{if($('k'+i).hidd
 const toCol=(i,d=1)=>{i=Math.max(0,Math.min(8,i));while($('k'+i).hidden&&i+d>=0&&i+d<=8)i+=d;while($('k'+i).hidden&&i-d>=0&&i-d<=8)i-=d;rail.scrollTo({left:$('k'+i).offsetLeft-rail.offsetLeft,behavior:'smooth'})};
 rail.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();toCol(cur()+(e.key==='ArrowRight'?1:-1),e.key==='ArrowRight'?1:-1)}});
 const top0=()=>window.scrollTo(0,0);
+// 組み合わせ・逆引きの段と枠は、選んでいる間もそのまま。横スクロールだけ画面を戻す時に復元。
+let pickLeft=0;
+function endPick(){
+ S.pick='';S.view='plan';SHT='';SETID='';render();top0();
+ if(S.cols)rail.scrollLeft=pickLeft
+}
 document.addEventListener('click',async e=>{
  const q=s=>e.target.closest(s);let el;
  if(el=q('[data-tourall]')){filterTours(el.closest('.tourList'),true);return}
@@ -2639,10 +2853,26 @@ document.addEventListener('click',async e=>{
   else document.querySelectorAll('.rr').forEach(x=>x.classList.toggle('on',!!PAIR&&x.dataset.pa===a&&x.dataset.pb===b));
   shell(LASTO);syncNavigation();return}
  // 手持ち秘伝
- if(el=q('[data-hpick]')){if(demo)return;const k=el.dataset.hpick;S.view='hold';S.hv='list';SHT='';S.ed='';S.pick=k;render();top0();return}
- if(el=q('[data-hpickx]')){S.pick='';S.view='plan';render();top0();return}
- if(el=q('[data-hput]')){const k=el.dataset.hput,id=el.dataset.id,o=k==='a'?'b':'a',u=hby(id);applyUnit(k,S.unit[k]===id?'':id);if(S.unit[k]&&S.unit[o]===id)applyUnit(o,'');const went=S.pick&&S.unit[k];S.pick='';
-  if(went){S.view='plan';SHT='';SETID='';if(S.c&&!S.rev)S.step=3}render();if(went)top0();if(u)flash(S.unit[k]===id?`「${u.n}」を${k==='a'?'①':'②'}に入れました`:`「${u.n}」を外しました`,!went&&S.unit[k]===id?()=>{openTab('plan');if(S.c){S.step=3;render()}}:null,'結果を見る');return}
+ if(el=q('[data-hpick]')){
+  if(demo)return;
+  pickLeft=rail.scrollLeft;
+  S.pick=el.dataset.hpick;S.view='hold';S.hv=HL.length?'list':'reg';SHT='';S.ed='';render();top0();return
+ }
+ if(el=q('[data-hpickx]')){endPick();return}
+ if(el=q('[data-hput]')){
+  const k=el.dataset.hput,id=el.dataset.id,o=k==='a'?'b':'a',u=hby(id),went=!!S.pick;
+  if(went){
+   if(!u||k!==S.pick){flash('一覧からもう一度選んでください');return}
+   const blocked=u.sp.find((n,i)=>M.includes(n)&&!(i?G():pool()).includes(n));
+   if(blocked){flash(`「${blocked}」は絞り込みの対象外です。条件を外してから選んでください。`);return}
+   if(S.gm2==='same'&&(k==='b'?u.sp[1]||u.sp[2]:S.lk.g3||S.lk.g4)){
+    flash('「並び・絞り込み」で親②の祖父母を「自由に選ぶ」にしてください。');return
+   }
+  }
+  applyUnit(k,!went&&S.unit[k]===id?'':id);
+  if(S.unit[k]&&S.unit[o]===id)applyUnit(o,'');
+  if(went){countMode(k,'auto');endPick()}else render();
+  if(u)flash(S.unit[k]===id?`「${u.n}」を${k==='a'?'①':'②'}に入れました${went&&!S.diff&&u.sp[1]&&u.sp[2]&&u.sp[1]!==u.sp[2]?'。祖父母は手持ちの指定を優先します。':''}`:`「${u.n}」を外しました`,!went&&S.unit[k]===id?()=>{openTab('plan');if(S.c){S.step=3;render()}}:null,'結果を見る');return}
  if(el=q('[data-bsc]')){S.bsc=el.dataset.bsc;save();renderBL();return}
  if(el=q('[data-bsel]')){const n=el.dataset.bsel,a=new Set(S.bsel||[]);a.has(n)?a.delete(n):a.add(n);S.bsel=[...a];save();renderBL();return}
  if(el=q('[data-bclr]')){S.bsel=[];$('bq').value='';$('bmin').value='0';save();renderBL();return}
@@ -2656,7 +2886,11 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-hfc]')){S.hf=[];S.hfp=false;$('hq').value='';render();return}
  if(el=q('[data-hopen]')){SETID=el.dataset.hopen;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
  if(el=q('[data-hadd]')){editBase=undefined;HE=hnorm({n:' ',sub:[]});HE.n='';HE.isNew=true;HE.op=0;SHT='set';render();return}
- if(el=q('[data-hedit]')){editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));HE.op=-1;render();document.querySelector('#sh_set .shb').scrollTop=0;return}
+ if(el=q('[data-hedit]')){editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));
+  HE.op=el.dataset.species==null?-1:+el.dataset.species;render();
+  if(HE.op<0)document.querySelector('#sh_set .shb').scrollTop=0;
+  else document.querySelector('#hed .unitTypes').scrollIntoView({block:'center'});
+  return}
  if(el=q('[data-heo]')){const i=+el.dataset.heo;HE.op=HE.op===i?-1:i;render();return}
  if(el=q('[data-hcancel]')){const nw=HE.isNew;HE=null;if(nw){SHT='';SETID=''}render();return}
  if(el=q('[data-hsave]')){
@@ -2693,6 +2927,15 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-rvstop]')){RUN++;RV=RV.keep||null;render();flash('読み取りをやめました');return}
  if(el=q('[data-join]')){chooseJoin(+el.dataset.join,el.dataset.how);return}
  if(el=q('input[data-rvu]')){const s=RV.items[+el.dataset.rvu];s.use=el.checked;s.useT=true;draft();renderRev();return}
+ if(el=q('[data-manualpower]')){
+  const i=+el.dataset.manualpower;
+  RV.items.forEach((s,k)=>s.op=k===i);renderRev();
+  const input=$('rvp'+i);input.focus();input.scrollIntoView({block:'center'});return
+ }
+ if(q('[data-newpower]')){
+  RV.slots.push({pw:'',ic:'',pwi:'',c:[]});renderRev();
+  document.querySelector('[data-slotpw]')?.focus();return
+ }
  if(el=q('[data-rvall]')){fullReview.add(RV.items[+el.dataset.rvall]);renderRev();return}
  if(el=q('[data-rvop]')){const i=+el.dataset.rvop,o=!RV.items[i].op;RV.items.forEach(s=>s.op=false);RV.items[i].op=o;renderRev();if(o)showReviewRow(i);return}
  if(el=q('[data-rvto],[data-rvmode]')){
@@ -2733,12 +2976,24 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
    if(d.bln.startsWith('rv')){if(!('originalName' in entry))entry.originalName=entry.n;markRemoved(m,tt,entry.originalName)}
    entry.n=t.value
   }}
+ if(RV&&!RV.busy&&d.slotpw!=null){RV.slots[+d.slotpw].pw=powerDigits(t.value);draft();return}
  if(RV&&!RV.busy&&t.closest('#hrev')){if(d.rvn!=null){RV.items[+d.rvn].n=t.value;RV.items[+d.rvn].nTouched=true}if(d.rvpw!=null){const it=RV.items[+d.rvpw];it.pw=powerDigits(t.value);it.pwT=!!it.pw;it.pwGuess=false}
   if(d.rvmn){const [a,b]=d.rvmn.split('-').map(Number),it=RV.items[a],x=it.m[b];x.n=t.value;x.nT=true;x.sug='';if(x.missing)refreshMissingName(t,it,x);if(b===0&&!it.nTouched){it.n=t.value;const g=document.querySelector(`[data-rvn="${a}"]`);if(g)g.value=t.value}}draft()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
+ if(RV&&!RV.busy&&d.cupfix&&t.value){resolveCard(...d.cupfix.split('-').map(Number),t.value);return}
+ if(RV&&!RV.busy&&d.slotpw!=null){t.value=powerDigits(t.value);return}
  if(HE&&d.hpw){HE.pw=finishPower(t,editBase?.pw);return}
  if(RV&&!RV.busy&&d.rvpw!=null){
   const s=RV.items[+d.rvpw];finishPower(t,hby(s.dup)?.pw)
+ }
+ if(RV&&!RV.busy&&d.rvtype!=null){
+  const [si,i]=d.rvtype.split('-').map(Number),s=RV.items[si],key=d.field;
+  if(!s||!['sp','sub'].includes(key))return;
+  (s[key]??=[])[i]=t.value;
+  match(RV.items);draft();renderRev();
+  const panel=document.querySelector(`[data-types="${si}"]`);
+  if(panel){panel.open=true;panel.querySelector(`[data-rvtype="${si}-${i}"][data-field="${key}"]`).focus({preventScroll:true})}
+  return
  }
  if(HE&&d.hsub!=null){HE.sub=unitSubs(HE);HE.sub[+d.hsub]=t.value;return}
  if(HE&&d.hsp!=null){HE.sp[+d.hsp]=t.value;renderEdit();return}
