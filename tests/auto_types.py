@@ -223,6 +223,52 @@ def no_spread(page, url, out):
     print('PASS 間違いを広げない', flush=True)
 
 
+def protected_unset(page, url, out):
+    """明示的な未設定と名前だけの一致を、顔の候補と混同しない。"""
+    icon = al.artificial_icon(page)
+    protected = unit('blank', 'しろ', [icon, '', ''], auto=[2, 0, 0])
+    al.write_examples(page, [protected])
+    sample = draft('ハム', [icon, '', ''])
+    al.open_draft(page, url, sample)
+    value(page, '[data-irpick="0|0|sp"]', '')
+    expect(page.locator('[data-irrole="0|0"] .autoTag')).to_have_count(0)
+    expect(page.locator('[data-book-member="0|0"]')).to_contain_text('正式名と一致')
+    al.in_review(page, '[data-irpick="0|0|sp"]')
+    page.locator('[data-irvalue="ディノ"]').tap()
+    expect(page.locator('[data-faceoffer="0-0"] [data-facealso]')).to_have_count(0)
+    page.locator('[data-rvsave]').tap()
+    page.wait_for_function('JSON.parse(localStorage.lmf_hiden_v1).length===2')
+    actual = next(row for row in saved(page) if row['id'] == protected['id'])
+    assert actual == protected, {k for k in actual.keys() | protected.keys() if actual.get(k) != protected.get(k)}
+    print('PASS 呼び名だけでは自動入力せず、本人の未設定を守る', flush=True)
+
+
+def quick_entry(page, url, out):
+    """1件だけの登録で、本人が見る3行から直接訂正。登録前の手持ちは変えない。"""
+    al.write_examples(page, [])
+    sample = draft('さくら', [face(page, n) for n in NAMES])
+    page.evaluate("""items => localStorage.setItem('lmf_hiden_draft',
+        JSON.stringify({items,slots:[],bad:[],photos:true,t:Date.now()}))""", [sample])
+    page.goto(url + '?quick=sample#reg')
+    expect(page.locator('.qiKind')).to_have_count(3)
+    for i,n in enumerate(NAMES):
+        qi = page.locator(f'[data-qtype="{i}"]')
+        expect(qi).to_contain_text(BOOK[n]['sp'])
+        expect(qi.locator('.autoTag')).to_have_count(1)
+    shot(page, out, 'at_quick', '[data-qtype="1"]')
+    # 祖父の1行を開いても他の2人と登録ボタンは同じ画面。
+    page.locator('[data-qtype="1"]').tap()
+    expect(page.locator('.qiPerson [data-irrole="0|1"]')).to_be_visible()
+    expect(page.locator('.qiKind')).to_have_count(3)
+    expect(page.locator('[data-quick-back]')).to_have_count(0)
+    page.locator('.qiPerson [data-type-verified]').tap()
+    expect(page.locator('[data-qtype="1"] .autoTag')).to_have_count(0)
+    for i in (0, 2):
+        expect(page.locator(f'[data-qtype="{i}"] .autoTag')).to_have_count(1)
+    assert not saved(page)
+    print('PASS 3行のまま確認・訂正', flush=True)
+
+
 def two_choices(page, url, out):
     """同じ顔に2つの種類がある時は、片方を入れて、もう片方を1回で選べる所に出す。"""
     icon = al.artificial_icon(page)
@@ -279,7 +325,7 @@ def main():
         browser = pw.webkit.launch() if args.engine == 'webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         try:
             for width in ([args.width] if args.width else SIZES):
-                for check in (review, stored_sets, keep_choice, no_spread, two_choices, bulk):
+                for check in (review, stored_sets, keep_choice, no_spread, protected_unset, quick_entry, two_choices, bulk):
                     with screen(browser, width, url) as page:
                         page.goto(url)
                         try:

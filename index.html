@@ -2094,6 +2094,7 @@ html:has(#readCard[open]){overflow:hidden}
 .qiKind>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .qiKind b{font-weight:800;font-size:15px}
 .qiKind em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:#865121}
+.qiTypeEdit{margin:0 9px 10px;padding:10px;border-left:3px solid #b99763;background:#fffaf0;border-radius:6px}.qiTypeEdit .unitTypes{margin-top:6px}.qiKind small{font-size:12px;font-weight:400}
 .qiKind.none{border-style:dashed;color:#7a4a1a}
 .qiOther{align-items:center;margin:-2px 9px 9px;font-size:12.5px;font-weight:700}
 .qiSavedKind{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;text-align:center}
@@ -10664,7 +10665,7 @@ const bookOffer=(pos,x,why)=>'<button type="button" class="bookOption" data-book
  bookSymbol(x)+'<span><b>'+esc(x.n)+'</b><small>'+bookPair(x)+bloodNote(x)+'</small></span><em>'+why+' ›</em></button>';
 // 自動で入れた種類は、どこから決めたかと、ほかの候補を同じ場所に出す。1回押せば入れ替わる。
 function autoLine(u,i,si){
- const pos=bookPosition(si,i),list=typeChoices(u,i),same=c=>c.sp===u.sp[i]&&c.sub===unitSub(u,i);
+ const pos=bookPosition(si,i),list=typeChoices(u,i),same=c=>c.sp===u.sp[i]&&c.sub===unitSub(u,i)&&(!c.book||!u.book?.[i]||c.book===u.book[i]);
  const now=list.find(same),from=!now?'顔':now.known?now.auto||now.score<20?'前に選んだ同じ顔':'似ている手持ち':now.why==='正式名と一致'?'図鑑の名前':now.why==='名前と顔'?'図鑑の名前と顔':'図鑑の顔';
  const unsaved=si==null&&editBase&&untyped(editBase,i)?'「保存する」で決まります。':'';
  const others=list.filter(c=>!same(c)).slice(0,3).map(c=>{
@@ -10673,7 +10674,8 @@ function autoLine(u,i,si){
  }).join('');
  const x=monsterBook.current(u,i),member=u.review?.m[i]||u.m?.[i];
  return {head:'<p class="autoLine"><em>自動</em>'+from+'から入れました。'+unsaved+'</p>',
-  tail:(x&&!String(member?.n||'').trim()?'<button type="button" class="gb wide" data-book-suggest="'+pos+'" data-book-id="'+x.id+'">名前も「'+esc(x.n)+'」にする</button>':'')+
+  tail:'<button type="button" class="gb" data-type-verified="'+esc(JSON.stringify([si,i,u.sp[i],unitSub(u,i),x?.id||'']))+'">この種類で合っている</button>'+
+   (x&&!String(member?.n||'').trim()?'<button type="button" class="gb wide" data-book-suggest="'+pos+'" data-book-id="'+x.id+'">名前も「'+esc(x.n)+'」にする</button>':'')+
    (others?'<strong>ちがう時は、ほかの候補</strong>'+others:'')}
 }
 function bookMember(u,i,si,edited){
@@ -10836,7 +10838,7 @@ const untyped=(u,i)=>!u.sp?.[i]&&unitSub(u,i)===RARE;
 // 種類の自動入力。auto は 1＝顔から自動で入れたまま、2＝本人が未設定に戻した、0＝本人が選んだ。
 // 1 の顔は次の照合の見本に使わない。間違いが次の登録へ広がらず、本人の訂正が先に効く。
 const autoMark=(u,i)=>[1,2].includes(u?.auto?.[i])?u.auto[i]:0;
-const openType=(u,i)=>untyped(u,i)||autoMark(u,i)===1;
+const openType=(u,i)=>autoMark(u,i)===1||(untyped(u,i)&&!autoMark(u,i));
 function autoStored(u){
  const auto=ROLE3.map((_,i)=>{const k=autoMark(u,i);return k===1&&!u.sp?.[i]||k===2&&u.sp?.[i]?0:k});
  return auto.some(Boolean)?{auto}:{}
@@ -10852,7 +10854,7 @@ function typeChoices(u,i){
  if(!untyped(v,i))return [];
  const order=w=>w.known?w.auto||w.score<20?0:/照合$/.test(w.why)?2:4:w.why==='名前と顔'?1:w.why==='正式名と一致'?5:3;
  const rows=(faceResults(v,i)?.choices||[]).map(c=>({...c,known:true})).concat(
-  monsterBook.suggestions(v,i).choices.map(({entry:x,why})=>({sp:x.sp,sub:x.calc,book:x.id,why})));
+  monsterBook.suggestions(v,i).choices.filter(c=>c.why!=='正式名と一致').map(({entry:x,why})=>({sp:x.sp,sub:x.calc,book:x.id,why})));
  const list=[];
  for(const c of rows.map((c,j)=>({c,j,k:order(c)})).sort((a,b)=>a.k-b.k||a.j-b.j).map(x=>x.c))
   if(!list.some(x=>x.sp===c.sp&&x.sub===c.sub&&(x.book===c.book||!x.book||!c.book)))list.push(c);
@@ -10912,7 +10914,7 @@ function currentFaces(){
   if(unchanged)for(const [ic,result] of faceIndex.lookup){
    if(keep.has(ic)&&result.done)lookup.set(ic,result)
   }
-  faceIndex={list:HL,all,known,pending:all.filter(({u,i})=>untyped(u,i)),lookup};
+  faceIndex={list:HL,all,known,pending:all.filter(({u,i})=>untyped(u,i)&&!autoMark(u,i)),lookup};
   for(const k of facePixels.keys())if(!keep.has(k))facePixels.delete(k)
  }
  return faceIndex
@@ -11054,7 +11056,7 @@ function spreadTargets(rec){
   if(draft){
    if(!RV?.items.includes(draft)||!draft.use||draft.joinPending||draft.sp?.[i]!=null||draft.sub?.[i]!=null)return false;
    const v=scannedFaces(draft);
-   return v.ic[i]===ic&&untyped(v,i)
+   return v.ic[i]===ic&&openType(v,i)
   }
   if(HE&&u.id===HE.id)return !faceEdits.get(HE)?.[i]&&HE.ic[i]===ic&&openType(HE,i);
   if(!HE&&RV?.items.some(s=>s.use&&s.mode==='over'&&s.dup===u.id))return false;
@@ -11085,7 +11087,7 @@ async function offerFaces(owner,i,si,types){
  for(const draft of drafts){
   const v=scannedFaces(draft);
   v.ic.forEach((image,j)=>{
-   if(image&&(draft!==owner||j!==i)&&untyped(v,j))possible.push({draft,i:j,ic:image})
+   if(image&&(draft!==owner||j!==i)&&openType(v,j))possible.push({draft,i:j,ic:image})
   })
  }
  if(!possible.length)return;
@@ -13579,7 +13581,7 @@ function powerSlot(sl,i){
 // 写りの良い一覧は、そのまま手持ちへ。本人名に同名候補がある場合は
 // 祖父母が違っていても自動では追加しない。再読・追加・下書き再開は明示保存。
 let recentRead=null;
-const handChecked=new WeakSet(),intakePane=new WeakMap();
+const handChecked=new WeakSet(),intakePane=new WeakMap(),quickTypeRole=new WeakMap();
 function intakeItem(rv){
  const s=rv?.items?.length===1&&rv.items[0];
  if(!s||!rv.photos||rv.busy||rv.joinBusy||rv.compact||rv.bad.length||rv.slots.length||rv.noOcr||
@@ -13671,7 +13673,7 @@ function samePhotoView(u){
 }
 function savedTrio(u,counts){
  return `<button type="button" class="qiSaved" data-hopen="${esc(u.id)}" aria-label="登録した3体の秘伝を見る">
- ${u.m.map((x,i)=>`<span>${intakeFace({ic:u.ic[i]},i)}<small>${ROLE3[i]}　${counts[i]}枚</small><b>${esc(x.n||'名前なし')}</b><small class="qiSavedKind">${esc(u.sp[i]||'種類は未設定')}${autoMark(u,i)===1?'<i class="autoTag">自動</i>':''}</small></span>`).join('')}</button>`
+ ${u.m.map((x,i)=>`<span>${intakeFace({ic:u.ic[i]},i)}<small>${ROLE3[i]}　${counts[i]}枚</small><b>${esc(x.n||'名前なし')}</b><small class="qiSavedKind">${u.sp[i]?esc(u.sp[i])+' ／ '+esc(monsterBook.current(u,i)?.sub||unitSub(u,i)):'種類は未設定'}${autoMark(u,i)===1?'<i class="autoTag">自動</i>':''}</small></span>`).join('')}</button>`
 }
 function ancestorRead(x,i){
  if(!i||!x.pwi||x.mpw||x.mpwT)return '';
@@ -13739,10 +13741,12 @@ function intakeView(s){
  // 種類は名前のすぐ下に出す。自動で決めた物には印を付け、押せばその場で選び直せる。
  const kind=i=>{
   const x=monsterBook.current(types,i),auto=autoMark(types,i)===1,sp=types.sp[i];
-  const others=auto?typeChoices(types,i).filter(c=>c.sp!==sp||c.sub!==unitSub(types,i)).slice(0,2):[];
-  return `<button type="button" class="qiKind${sp?'':' none'}" data-quick-full="types" data-qtype="${i}" aria-label="${ROLE3[i]}の種類　メイン ${esc(sp||'未設定')}　サブ ${esc(unitSub(types,i))}${auto?'　顔から自動':''}　変える">
-   <span>${sp?`<b>${esc(sp)}</b> ／ ${esc(x?.sub||unitSub(types,i))}`:'種類は未設定'}</span>${auto?'<i class="autoTag">自動</i>':''}<em>${sp?'変える':'選ぶ'} ›</em></button>`+
-   (others.length?`<div class="qiPicks qiOther"><span>ほかの候補</span>${others.map(c=>`<button type="button" class="tb" data-autopick="${esc(JSON.stringify([0,i,c.sp,c.sub,c.book||'']))}">${esc(c.sp)} ／ ${esc(c.sub)}</button>`).join('')}</div>`:'')
+  const active=quickTypeRole.get(s)===i;
+  const others=auto?typeChoices(types,i).filter(c=>c.sp!==sp||c.sub!==unitSub(types,i)||(c.book&&x&&c.book!==x.id)).slice(0,2):[];
+  return `<button type="button" class="qiKind${sp?'':' none'}" data-qtype="${i}" aria-expanded="${active}" aria-label="${ROLE3[i]}の種類　メイン ${esc(sp||'未設定')}　サブ ${esc(unitSub(types,i))}${auto?'　顔から自動':''}　変える">
+   <span>${sp?`<b>${esc(sp)}</b> ／ ${esc(x?.sub||unitSub(types,i))}`:'未設定 <small>顔から判別できず</small>'}</span>${auto?'<i class="autoTag">自動</i>':''}<em>${active?'閉じる':sp?'変える':'選ぶ'} ›</em></button>`+
+   (active?`<div class="qiTypeEdit" data-irrole="0|${i}">${faceEditor(types,i,0)}<div class="irSpecies" data-irbox hidden></div></div>`:'')+
+   (!active&&others.length?`<div class="qiPicks qiOther"><span>ほかの候補</span>${others.map(c=>`<button type="button" class="tb" data-autopick="${esc(JSON.stringify([0,i,c.sp,c.sub,c.book||'']))}">${c.book?esc(monsterBook.byId.get(c.book)?.n||c.sp):esc(c.sp)+' ／ '+esc(c.sub)}</button>`).join('')}</div>`:'')
  };
  const missing=left.map(i=>ROLE3[i]).join('・'),place=left.includes(0)?'上まで戻って、親の最初の札から':left.includes(1)?'1体目の「伝授元」の名前と札を':'2体目の「伝授元」の名前と札を';
  const row=(x,i)=>{
@@ -14907,11 +14911,15 @@ document.addEventListener('click',async e=>{
  }
  if(el=q('[data-qdone]')){intakeRename(+el.dataset.qdone,el.closest('.qiEdit').querySelector('input').value);return}
  if(el=q('[data-qpick]')){intakeRename(+el.dataset.qpick,el.dataset.value);return}
+ if(el=q('[data-qtype]')){
+  const s=intakeItem(RV),i=+el.dataset.qtype;if(!s||i<0||i>2)return;
+  if(quickTypeRole.get(s)===i)quickTypeRole.delete(s);else quickTypeRole.set(s,i);
+  renderRev();document.querySelector('[data-qtype="'+i+'"]')?.focus({preventScroll:true});return
+ }
  if(el=q('[data-qcards],[data-quick-full]')){
   match(RV.items);const s=intakeItem(RV);
   if(s)intakeFull(s,el.dataset.quickFull||'cards',+el.dataset.qcards);
-  if(+el.dataset.qtype)document.querySelector('[data-irrole="0|'+el.dataset.qtype+'"]')?.scrollIntoView({block:'center'});
-  else{renderRev();top0()}return
+  renderRev();top0();return
  }
  if(q('[data-quick-back]')){
   const s=RV.items[0];intakePane.delete(s);handChecked.delete(s);match(RV.items);draft();renderRev();top0();return
@@ -14980,7 +14988,7 @@ document.addEventListener('click',async e=>{
   return
  }
  if(el=q('[data-book-filter]')){bookFilter(+el.dataset.bookFilter);return}
- if(el=q('[data-autopick]')){const [si,i,sp,sub,book]=JSON.parse(el.dataset.autopick);chooseType(si,i,sp,sub,book);return}
+ if(el=q('[data-autopick],[data-type-verified]')){const [si,i,sp,sub,book]=JSON.parse(el.dataset.autopick||el.dataset.typeVerified);chooseType(si,i,sp,sub,book);return}
  if(el=q('[data-facechoice]')){
   const [ss,k,j]=el.dataset.facechoice.split('-'),si=ss==='e'?null:+ss;
   const pick=faceResults(si==null?HE:scannedFaces(RV.items[si]),+k)?.choices?.[+j];
@@ -15191,7 +15199,7 @@ document.addEventListener('click',async e=>{
    SETID=el.dataset.hedit;SHT='set'
   }
   if(el.closest('[data-learnlist]')){
-   if(!$('faceSave').disabled){flash('選んだ種類を先に保存してください');return}
+   if(faceBatch?.groups.some(g=>g.sp&&!g.mark)){flash('選んだ種類を先に保存してください');return}
    if(!hby(el.dataset.hedit)){flash('手持ちが変わりました。開き直してください');return}
    faceBatch=null;SETID=el.dataset.hedit;SHT='set'
   }

@@ -207,10 +207,16 @@ def review(page, screens):
     page.evaluate('''ic=>{recTest.seed(ic,true);const s=recHarness.review().items[0];
         s.m[0].n=s.m[0].raw=s.n="見本のそら";s.pw="31570";s.asNew=true;recHarness.setReview(s)}''',icons[2])
     # 前に選んだ種類が、押さなくても入る。本人が選んだ印は付かない。
-    assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value') == 'ピクシー'
-    assert page.locator('[data-irpick="0|0|sub"]').get_attribute('value') == 'ライガー'
+    page.wait_for_function("""()=>document.querySelector('[data-irpick="0|0|sp"]')?.value === 'ピクシー' &&
+        document.querySelector('[data-irpick="0|0|sub"]')?.value === 'ライガー'""", timeout=8000)
     assert page.locator('[data-irrole="0|0"] .autoLine').is_visible()
     assert not page.evaluate('()=>recHarness.review().items[0].sp?.some(Boolean)')
+    # Open the actual optional correction form before operating its controls.
+    def show_form():
+        summary=page.locator('.askForm:has([data-drole]):not([open]) > summary')
+        if summary.count():
+            summary.click()
+    show_form()
     if screens:
         screens.mkdir(exist_ok=True,parents=True)
         page.set_viewport_size({'width':390,'height':1700})
@@ -229,6 +235,7 @@ def review(page, screens):
     assert page.locator('[data-drole]').input_value()=='2' and page.locator('[data-dstar]').input_value()=='3'
     assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')=='ピクシー'
     assert page.locator('[data-irpick="0|0|sub"]').get_attribute('value')=='ライガー'
+    show_form()
     page.locator('[data-irstar="2"]').click()
     page.locator('[data-detailuse]').click()
     assert page.evaluate('()=>recHarness.review().items[0].m[2].fx') == [{'n':'森林適性','s':2,'sT':True}]
