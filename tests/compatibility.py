@@ -291,6 +291,7 @@ def picker(browser, root, width, height):
     click('[data-unlock]')
     click('#l1 [data-n="ユグドラシル"]')
     click('#plan [data-act="g1"]')
+    click('#ph [data-pickset]')
     click('#ph [data-sheet=flt]')
     click('[data-srt=best]')
     check_layout()

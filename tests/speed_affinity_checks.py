@@ -93,6 +93,7 @@ def verify_lazy_rows(browser, root):
     assert page.locator('#rail .r, #fx [data-ex]').count() == 0
     page.locator('#lc [data-c=ドラゴン]').click()
     assert page.locator('#rail .r').count() == 34
+    page.locator('#ph [data-pickset]').click()
     page.locator('#ph [data-sheet=flt]').click()
     assert page.locator('#fx [data-ex]').count() == 34
     assert not errors, errors

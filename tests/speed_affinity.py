@@ -69,6 +69,10 @@ def run(browser, url):
     times = {}
     for action in ACTIONS:
         name = action[0]
+        # v10では「1枠ずつ・3列」が「設定」の中にある。開く手間は測る時間に入れない。
+        settings = page.locator('#pick [data-pickset][aria-expanded=false]')
+        if name == 'cols' and settings.count():
+            settings.tap()
         times[name] = page.evaluate(MEASURE, action)
         assert not errors, (name, errors)
         if name in CHECK:
