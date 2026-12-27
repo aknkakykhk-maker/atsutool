@@ -2094,6 +2094,12 @@ html:has(#readCard[open]){overflow:hidden}
 .qiKind>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
 .qiKind b{font-weight:800;font-size:15px}
 .qiKind em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:#865121}
+.typeEvidence{margin:8px 0;padding:8px;border:1px solid #d9b783;border-radius:10px;background:#fff7e6;text-align:left}
+.qiPerson>.typeEvidence{margin:2px 9px 8px}.typeEvidence>b{font-size:13px;color:#6b4618}.teGrid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;margin-top:5px;align-items:start}
+.teSource{display:grid;justify-items:center;gap:4px}.teSource img{width:56px;height:56px;object-fit:contain;background:#f9ebd4;border:1px solid #d1af78;border-radius:7px}.teSource small{font-size:10px;color:#5b4730}
+.teList{display:grid;gap:5px}.tePick{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:4px 6px;text-align:left;background:#fffdf7;border:1px solid #ccba97;border-radius:8px;color:#3e2c1a}
+.tePick:first-child{border-color:#61a28a}.tePick .teFace,.tePick .bookFace{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover}.tePick>span{min-width:0;flex:1}.tePick small,.tePick b,.tePick strong{display:block;overflow-wrap:anywhere}.tePick small{color:#65543c;font-size:10px}.tePick strong{font-size:12px;line-height:1.3}.tePick b{font-size:13px}.tePick em{color:#365b4d;font-size:10px;font-style:normal}.tePick .auraLabel{display:none}
+@media(max-width:359px){.teGrid{grid-template-columns:50px minmax(0,1fr);gap:4px}.teSource img{width:44px;height:44px}.tePick{gap:4px}.tePick em{max-width:3.7em}.tePick .teFace,.tePick .bookFace{width:28px;height:28px}}
 .qiTypeEdit{margin:0 9px 10px;padding:10px;border-left:3px solid #b99763;background:#fffaf0;border-radius:6px}.qiTypeEdit .unitTypes{margin-top:6px}.qiKind small{font-size:12px;font-weight:400}
 .qiKind.none{border-style:dashed;color:#7a4a1a}
 .qiOther{align-items:center;margin:-2px 9px 9px;font-size:12.5px;font-weight:700}
@@ -10629,12 +10635,14 @@ const monsterBook=(()=>{
   const ic=u.ic?.[i],scene=i===0&&u.review?.sourceKind==='detail';
   const stored=byMember.get(m);
   const q=ic&&(stored?.ic===ic&&stored.scene===scene?stored.result:queryCache.get(key(ic,scene))),choices=[];
-  const add=(entry,why)=>{if(entry&&!choices.some(c=>c.entry===entry))choices.push({entry,why})};
+  const add=(entry,why,score,weak=false)=>{if(entry&&!choices.some(c=>c.entry===entry))choices.push({entry,why,score,weak})};
   const candidates=q?.candidates||[],first=candidates[0]?.score||0;
-  const good=first>=(scene ? .705 : .755);
+  const threshold=scene ? .705 : .755,good=first>=threshold;
+  // 絶対点だけでは色や構図が独特の顔も低く出る。受付の境界に近く、次点との差も小さな場合を要確認にする。
+  const weak=first<threshold+.035&&first-(candidates[1]?.score||0)<.104;
   if(good)for(const {entry,score} of candidates){
    if(score<first-.052||score<.680)continue;
-   add(entry,entry===named?'名前と顔':q.manual?'選択画面の顔':q.multiple?'複数の顔':scene?'姿が近い':'顔が近い')
+   add(entry,entry===named?'名前と顔':q.manual?'選択画面の顔':q.multiple?'複数の顔':scene?'姿が近い':'顔が近い',score,weak)
   }
   add(named,'正式名と一致');
   return {choices,failed:q?.failed}
@@ -10663,20 +10671,39 @@ function bookSymbol(x){
 }
 const bookOffer=(pos,x,why)=>'<button type="button" class="bookOption" data-book-suggest="'+pos+'" data-book-id="'+x.id+'">'+
  bookSymbol(x)+'<span><b>'+esc(x.n)+'</b><small>'+bookPair(x)+bloodNote(x)+'</small></span><em>'+why+' ›</em></button>';
-// 自動で入れた種類は、どこから決めたかと、ほかの候補を同じ場所に出す。1回押せば入れ替わる。
-function autoLine(u,i,si){
- const pos=bookPosition(si,i),list=typeChoices(u,i),same=c=>c.sp===u.sp[i]&&c.sub===unitSub(u,i)&&(!c.book||!u.book?.[i]||c.book===u.book[i]);
- const now=list.find(same),from=!now?'顔':now.known?now.auto||now.score<20?'前に選んだ同じ顔':'似ている手持ち':now.why==='正式名と一致'?'図鑑の名前':now.why==='名前と顔'?'図鑑の名前と顔':'図鑑の顔';
- const unsaved=si==null&&editBase&&untyped(editBase,i)?'「保存する」で決まります。':'';
- const others=list.filter(c=>!same(c)).slice(0,3).map(c=>{
-  const x=monsterBook.byId.get(c.book);
-  return x&&!c.known?bookOffer(pos,x,'これにする'):'<button type="button" class="bookOption" data-autopick="'+esc(JSON.stringify([si,i,c.sp,c.sub,c.book||'']))+'"><img class="hic" alt="" src="'+esc(c.ic||'')+'"><span>'+learnedPair(c)+'</span><em>これにする ›</em></button>'
+// 一致が弱いときと複数候補のときだけ、実際に読んだ顔を見本と直接比べられるようにする。
+function typeEvidence(u,i){
+ if(autoMark(u,i)!==1||!u.ic?.[i])return null;
+ const options=typeChoices(u,i),main=options.find(c=>c.sp===u.sp[i]&&c.sub===unitSub(u,i)&&(!c.book||!u.book?.[i]||c.book===u.book[i]));
+ if(!main)return null;
+ const other=options.filter(c=>c!==main);
+ const weak=main.known?!main.auto:main.weak||main.why==='選択画面の顔';
+ if(!other.length&&!weak)return null;
+ const member=u.review?.m[i]||u.m?.[i];
+ return {main,other:other.slice(0,3),ic:main.why==='選択画面の顔'&&member?.altIc||u.ic[i]}
+}
+function evidenceBox(u,i,si,e){
+ if(!e)return '';
+ const label=si==null?'登録した顔':'スクショの顔',first=e.main;
+ const opts=[first,...e.other].map((c,j)=>{
+  const x=monsterBook.byId.get(c.book),picture=c.known&&c.ic?'<img class="teFace" src="'+esc(c.ic)+'" alt="手持ちの見本">':x?bookSymbol(x):'';
+  const action=j===0?'data-type-verified':'data-autopick';
+  return '<button type="button" class="tePick" '+action+'="'+esc(JSON.stringify([si,i,c.sp,c.sub,c.book||'']))+'">'+picture+
+   '<span><small>'+(j===0?'自動で選択中':'ほかの候補')+'</small>'+(x?'<b>'+esc(x.n)+'</b>':'')+
+   '<strong>'+esc(c.sp)+' ／ '+esc(x?.sub||c.sub)+'</strong></span><em>'+(j===0?'合っている':'これにする')+' ›</em></button>'
  }).join('');
- const x=monsterBook.current(u,i),member=u.review?.m[i]||u.m?.[i];
- return {head:'<p class="autoLine"><em>自動</em>'+from+'から入れました。'+unsaved+'</p>',
-  tail:'<button type="button" class="gb" data-type-verified="'+esc(JSON.stringify([si,i,u.sp[i],unitSub(u,i),x?.id||'']))+'">この種類で合っている</button>'+
-   (x&&!String(member?.n||'').trim()?'<button type="button" class="gb wide" data-book-suggest="'+pos+'" data-book-id="'+x.id+'">名前も「'+esc(x.n)+'」にする</button>':'')+
-   (others?'<strong>ちがう時は、ほかの候補</strong>'+others:'')}
+ return '<section class="typeEvidence" aria-label="'+ROLE3[i]+'の顔と候補を見比べる"><b>顔を見比べて確認</b>'+
+  '<div class="teGrid"><div class="teSource"><img src="'+esc(e.ic)+'" alt="'+ROLE3[i]+'の'+label+'"><small>'+label+'</small></div>'+
+  '<div class="teList">'+opts+'</div></div></section>'
+}
+function autoLine(u,i,si){
+ const list=typeChoices(u,i),now=list.find(c=>c.sp===u.sp[i]&&c.sub===unitSub(u,i)&&(!c.book||!u.book?.[i]||c.book===u.book[i]));
+ const from=!now?'顔':now.known?now.auto||now.score<20?'前に選んだ同じ顔':'似ている手持ち':now.why==='名前と顔'?'図鑑の名前と顔':'図鑑の顔';
+ const unsaved=si==null&&editBase&&untyped(editBase,i)?'「保存する」で決まります。':'';
+ const evidence=typeEvidence(u,i),x=monsterBook.current(u,i),member=u.review?.m[i]||u.m?.[i];
+ return {head:'<p class="autoLine"><em>自動</em>'+from+'から入れました。'+unsaved+'</p>'+evidenceBox(u,i,si,evidence),
+  tail:(evidence?'':'<button type="button" class="gb" data-type-verified="'+esc(JSON.stringify([si,i,u.sp[i],unitSub(u,i),x?.id||'']))+'">この種類で合っている</button>')+
+   (x&&!String(member?.n||'').trim()?'<button type="button" class="gb wide" data-book-suggest="'+bookPosition(si,i)+'" data-book-id="'+x.id+'">名前も「'+esc(x.n)+'」にする</button>':'')}
 }
 function bookMember(u,i,si,edited){
  const pos=bookPosition(si,i),chosen=monsterBook.current(u,i),member=u.review?.m[i]||u.m?.[i];
@@ -10854,7 +10881,7 @@ function typeChoices(u,i){
  if(!untyped(v,i))return [];
  const order=w=>w.known?w.auto||w.score<20?0:/照合$/.test(w.why)?2:4:w.why==='名前と顔'?1:w.why==='正式名と一致'?5:3;
  const rows=(faceResults(v,i)?.choices||[]).map(c=>({...c,known:true})).concat(
-  monsterBook.suggestions(v,i).choices.filter(c=>c.why!=='正式名と一致').map(({entry:x,why})=>({sp:x.sp,sub:x.calc,book:x.id,why})));
+  monsterBook.suggestions(v,i).choices.filter(c=>c.why!=='正式名と一致').map(({entry:x,why,score,weak})=>({sp:x.sp,sub:x.calc,book:x.id,why,score,weak})));
  const list=[];
  for(const c of rows.map((c,j)=>({c,j,k:order(c)})).sort((a,b)=>a.k-b.k||a.j-b.j).map(x=>x.c))
   if(!list.some(x=>x.sp===c.sp&&x.sub===c.sub&&(x.book===c.book||!x.book||!c.book)))list.push(c);
@@ -13609,8 +13636,8 @@ function similarPhoto(s,list=HL){
  })
 }
 function safeIntake(rv,list=HL){
- const s=intakeItem(rv);
- return !!s&&!handChecked.has(s)&&!rv.back&&!rv.ask&&!s.partial&&!s.carry&&!s.slotLink&&
+ const s=intakeItem(rv),types=s&&typedFaces(s);
+ return !!s&&!ROLE3.some((_,i)=>typeEvidence(types,i))&&!handChecked.has(s)&&!rv.back&&!rv.ask&&!s.partial&&!s.carry&&!s.slotLink&&
   !s.pwGuess&&!s.pwT&&!s.nTouched&&!s.useT&&!alreadyNamed(s,list)&&!similarPhoto(s,list)&&
   !todo(s).length&&!huxCritical(s)&&!reviewBlocked(rv.items)&&!!fullFamilyKey(s)&&
   s.m.every(x=>x.gk&&x.whole&&x.complete&&!x.hadUnread&&!x.snap&&!x.sug&&x.n?.trim()&&x.n===x.raw)
@@ -13742,11 +13769,11 @@ function intakeView(s){
  const kind=i=>{
   const x=monsterBook.current(types,i),auto=autoMark(types,i)===1,sp=types.sp[i];
   const active=quickTypeRole.get(s)===i;
-  const others=auto?typeChoices(types,i).filter(c=>c.sp!==sp||c.sub!==unitSub(types,i)||(c.book&&x&&c.book!==x.id)).slice(0,2):[];
+  const evidence=auto&&!active?typeEvidence(types,i):null;
   return `<button type="button" class="qiKind${sp?'':' none'}" data-qtype="${i}" aria-expanded="${active}" aria-label="${ROLE3[i]}の種類　メイン ${esc(sp||'未設定')}　サブ ${esc(unitSub(types,i))}${auto?'　顔から自動':''}　変える">
    <span>${sp?`<b>${esc(sp)}</b> ／ ${esc(x?.sub||unitSub(types,i))}`:'未設定 <small>顔から判別できず</small>'}</span>${auto?'<i class="autoTag">自動</i>':''}<em>${active?'閉じる':sp?'変える':'選ぶ'} ›</em></button>`+
    (active?`<div class="qiTypeEdit" data-irrole="0|${i}">${faceEditor(types,i,0)}<div class="irSpecies" data-irbox hidden></div></div>`:'')+
-   (!active&&others.length?`<div class="qiPicks qiOther"><span>ほかの候補</span>${others.map(c=>`<button type="button" class="tb" data-autopick="${esc(JSON.stringify([0,i,c.sp,c.sub,c.book||'']))}">${c.book?esc(monsterBook.byId.get(c.book)?.n||c.sp):esc(c.sp)+' ／ '+esc(c.sub)}</button>`).join('')}</div>`:'')
+   evidenceBox(types,i,0,evidence)
  };
  const missing=left.map(i=>ROLE3[i]).join('・'),place=left.includes(0)?'上まで戻って、親の最初の札から':left.includes(1)?'1体目の「伝授元」の名前と札を':'2体目の「伝授元」の名前と札を';
  const row=(x,i)=>{

@@ -364,7 +364,7 @@ def conflicting_samples(page, url, icon):
     expect(offers).to_have_count(1)
     chosen = main.get_attribute('value')
     assert chosen in ('ハム', 'ライガー'), chosen
-    expect(offers).to_contain_text(('ライガー' if chosen == 'ハム' else 'ハム') + '／ドラゴン')
+    expect(offers).to_contain_text(('ライガー' if chosen == 'ハム' else 'ハム') + ' ／ ドラゴン')
     expect(sub).to_have_attribute('value', 'ドラゴン')
     other = page.context.new_page()
     try:

@@ -83,6 +83,38 @@ def names(page):
     receipt(page, names=['はな', 'もも', 'すず'])
 
 
+def uncertain_faces(page):
+    """図鑑より先に、登録を2件とも確かめた同一顔へ別血統を教える。"""
+    choose(page, [TOP, BOTTOM])
+    receipt(page, auto=True)
+    example = page.evaluate("""()=> JSON.parse(localStorage.lmf_hiden_v1)[0].ic[0]""")
+    assert example
+    page.evaluate("""ic=>{
+      const row=(id,sp)=>({id,n:id,pw:'23450',sp:[sp,'',''],sub:['ライガー','レア等','レア等'],
+        ic:[ic,'',''],m:[id,'甲','乙'].map(n=>({n,t:[],nb:0,bm:[],ld:[]}))});
+      localStorage.lmf_hiden_v1=JSON.stringify([row('見本甲','ハム'),row('見本乙','ディノ')])
+    }""",example)
+    page.reload()
+    page.locator('#nav [data-tab=home]').tap()
+    choose(page, [TOP, BOTTOM], '#home [data-photo-start]')
+    box=page.locator('.qiPerson').first
+    proof=box.locator('.typeEvidence')
+    expect(proof.locator('.teSource img')).to_have_attribute('src',example)
+    expect(proof.locator('.tePick').first).to_contain_text('自動で選択中')
+    expect(proof.locator('.tePick').nth(1)).to_contain_text('ほかの候補')
+    assert page.evaluate('recHarness.library().length')==2
+    expect(box.locator('.qiKind .autoTag')).to_have_count(1)
+    now=box.locator('.qiKind').inner_text()
+    other='ディノ' if 'ハム' in now else 'ハム'
+    proof.locator('[data-autopick]').filter(has_text=other).tap()
+    expect(box.locator('.qiKind')).to_contain_text(other)
+    expect(box.locator('.qiKind .autoTag')).to_have_count(0)
+    page.locator('[data-quick-save]').tap()
+    page.wait_for_function('recHarness.library().length===3')
+    rows=page.evaluate('recHarness.library().map(u=>[u.n,u.sp[0],u.auto?.[0]||0])')
+    assert [NAMES[0],other,0] in rows,rows
+
+
 def corrected(page, role=0):
     choose(page, [TOP, BOTTOM])
     receipt(page, auto=True)
@@ -147,7 +179,7 @@ def power(page):
 
 
 if __name__ == '__main__':
-    cases = {fn.__name__: fn for fn in (home, names, corrected, same_parent, append, resume, power)}
+    cases = {fn.__name__: fn for fn in (home, names, uncertain_faces, corrected, same_parent, append, resume, power)}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', choices=cases)
     parser.add_argument('--webkit', action='store_true')
