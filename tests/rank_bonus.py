@@ -3,7 +3,7 @@ import argparse
 import shutil
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from compatibility import ROOT, URL, local_page, source_data
 
 
@@ -117,6 +117,10 @@ def exercise(browser, root, width, height, output):
 
     start()
     tap('#home [data-easy-rank]')
+    expect(loc('#kinRank')).to_be_visible()
+    tap('[data-rt=mon]')
+    if not loc('#rpick [data-rm=ドラゴン]').is_visible():
+        tap('#rpick [data-rmo]')
     tap('#rpick [data-rm=ドラゴン]')
     left = '#rmon .rm2>div:first-child .rr'
     right = '#rmon .rm2>div:last-child .rr'
@@ -153,6 +157,10 @@ def exercise(browser, root, width, height, output):
 
     start()
     tap('#home [data-easy-rank]')
+    expect(loc('#kinRank')).to_be_visible()
+    tap('[data-rt=mon]')
+    if not loc('#rpick [data-rm=ドラゴン]').is_visible():
+        tap('#rpick [data-rmo]')
     tap('#rpick [data-rm=ドラゴン]')
     loc('#refSlot').select_option('p2')
     tap(right)

@@ -1,4 +1,4 @@
-"""Run against a separate checkout of b24a279, 1919529, b7e3116 or a153a2a, with an actual Chromium HTTP cache."""
+"""Run against a separate checkout of b24a279, 1919529, b7e3116 a153a2a or 2735d00, with an actual Chromium HTTP cache."""
 import argparse
 import hashlib
 import re
@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v7-20261227d'
+V = '?v=v8-20261227a'
 
 
 class Switch(Static):
@@ -225,7 +225,8 @@ def verify(browser, old, url, width):
     expect(p.locator('#res .agNowBadge strong')).to_have_text(score)
     assert p.evaluate("JSON.parse(localStorage.lmf_aisho_v1).c")=='ハム'
     assert '/index.html'+V in Switch.requests
-    assert '/guide/v7/guide-home-reg.webp'+V in Switch.requests
+    assert '/guide/v8/home-reg.webp'+V in Switch.requests
+    assert '/guide/v8/dragon.webp'+V in Switch.requests
     assert not errors,errors
     assert raw==p.evaluate("localStorage.lmf_hiden_v1")
     print(width,len(steps),'topics',total,'steps, warm cache OK',flush=True)
@@ -237,6 +238,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        'e7719b36419cf21578dc5382541d6707a1ac348f777bf6eb149d7f4823dc1b1d',  # 2735d00
         '1b26067504fb19970bb7689d2ff2da304a5c003168e51160a97454bb52bfb816',  # a153a2a
         'f10bb71705e5965a30b5b19d629247a5c819ba1bc29e9797e353a927397e44d5',  # b7e3116
         '05bfd1129cbcb0368283040c219ef3331e17cf2990ba6fd40b0eef3a32387a49',  # b24a279

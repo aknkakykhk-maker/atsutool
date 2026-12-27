@@ -267,6 +267,7 @@ def mobile(browser, width, url, output):
         tap('#nav [data-tab=rev]')
         check('reverse')
         tap('#nav [data-tab=ref]')
+        check('table-family')
         for sub in ['mon','conv','how','all']:
             tap(f'[data-rt={sub}]')
             check('table-'+sub)
