@@ -33,8 +33,18 @@ async function recognitionFixture(){
     const g=cv.getContext('2d');
     g.fillStyle='#111';
     g.fillRect(0,0,cv.width,cv.height);
-    g.filter='brightness('+lum+')';
+    // WebKit may not implement CanvasRenderingContext2D.filter. Apply the
+    // brightness to the photo only, leaving the dark padding unmodified.
+    const nativeFilter='filter' in g;
+    if(nativeFilter)g.filter='brightness('+lum+')';
     g.drawImage(im,left,top,cv.width-left-right,cv.height-top);
+    if(!nativeFilter&&lum!==1){
+      const pic=g.getImageData(left,top,cv.width-left-right,cv.height-top),pixels=pic.data;
+      for(let i=0;i<pixels.length;i+=4){
+        pixels[i]*=lum;pixels[i+1]*=lum;pixels[i+2]*=lum;
+      }
+      g.putImageData(pic,left,top);
+    }
     const label=name+'-'+variant;
     const file=variant==='original'?
       new File([await (await fetch(im.src)).blob()],label+'.png',{type:'image/png'}):
