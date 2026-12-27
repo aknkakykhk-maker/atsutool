@@ -1,6 +1,7 @@
 """Run against a separate checkout of commit 1919529, with an actual Chromium HTTP cache."""
 import argparse
 import hashlib
+import re
 import shutil
 from pathlib import Path
 from threading import Thread
@@ -17,6 +18,28 @@ class Switch(Static):
 
     def do_GET(self):
         self.requests.append(self.path)
+        if self.ranges and self.path=='/guide/v7/start.mp4'+V and 'Range' in self.headers:
+            match = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers['Range'])
+            if match:
+                media = self.current / 'guide/v7/start.mp4'
+                size = media.stat().st_size
+                start = int(match[1])
+                end = min(int(match[2]) if match[2] else size-1, size-1)
+                assert 0 <= start <= end
+                self.send_response(206)
+                self.send_header('Content-Type','video/mp4')
+                self.send_header('Accept-Ranges','bytes')
+                self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
+                self.send_header('Content-Length',str(end-start+1))
+                self.end_headers()
+                self.served_ranges.append((start,end))
+                with media.open('rb') as f:
+                    f.seek(start)
+                    try:
+                        self.wfile.write(f.read(end-start+1))
+                    except (ConnectionResetError, BrokenPipeError):
+                        pass
+                return
         super().do_GET()
 
 
@@ -30,6 +53,8 @@ def verify(browser, old, url, width):
     cdp.send('Network.enable')
     cdp.send('Network.setBlockedURLs',{'urls':['https://*']})
     Switch.current = old
+    Switch.ranges = width==390
+    Switch.served_ranges = []
     Switch.requests = []
     p.goto(url)
     p.evaluate("data=>localStorage.setItem('lmf_hiden_v1',JSON.stringify(data))",sample())
@@ -53,8 +78,16 @@ def verify(browser, old, url, width):
     expect(p.locator('#topic')).to_have_attribute('data-page','start')
     p.locator('figure img.capture').first.tap()
     expect(p.locator('#enlarge')).to_be_visible()
+    start_url = p.url
+    p.go_back()
+    expect(p.locator('#enlarge')).to_be_hidden()
+    assert p.url==start_url
+    p.go_forward()
+    expect(p.locator('#enlarge')).to_be_visible()
     p.locator('#enlarge button').tap()
     expect(p.locator('#enlarge')).to_be_hidden()
+    p.wait_for_function("!history.state?.atsuZoom")
+    assert p.url==start_url
     for i in range(6):
         expect(p.locator('#title')).to_have_attribute('data-num',str(i+1))
         p.locator('#next').tap()
@@ -63,7 +96,49 @@ def verify(browser, old, url, width):
     p.locator('#nav [data-tab=home]').tap()
     p.locator('#hd a[data-guide]').tap()
     p.wait_for_url(url+'guide.html'+V)
-    expect(p.locator('.fgAction')).to_be_visible()
+    expect(p.locator('#menu .fgAction')).to_be_visible()
+    assert not any('start.mp4' in rq or 'start-cover' in rq for rq in Switch.requests)
+    p.locator('.fgWatch').tap()
+    expect(p.locator('#film')).to_be_visible()
+    assert p.url==url+'guide.html'+V+'#watch'
+    p.wait_for_function("document.querySelector('#film').readyState >= 1", timeout=20000)
+    assert p.locator('#film').evaluate(
+        "v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-223)<0.1")
+    assert '/guide/v7/start.mp4'+V in Switch.requests
+    assert '/guide/v7/start-cover.webp'+V in Switch.requests
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    for start in [0,48,103,144,214,0]:
+        target = p.locator(f'.filmParts [data-time="{start}"]')
+        target.tap()
+        p.wait_for_function("""start=>{
+             const video=document.querySelector('#film');
+             return !video.paused && !video.seeking && video.currentTime > start + .1 && video.currentTime < start + 5
+           }""",arg=start,timeout=10000)
+        expect(target).to_have_attribute('aria-current','time')
+    p.locator('.filmNotes summary').tap()
+    times=p.locator('.filmNotes button').evaluate_all('buttons=>buttons.map(b=>+b.dataset.time)')
+    assert len(times)==28 and times==sorted(set(times)) and times[0]==0 and times[-1]==214
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    for start in (times if width==390 else [39,95,206]):
+        btn=p.locator(f'.filmNotes button[data-time="{start}"]')
+        btn.tap()
+        p.wait_for_function("""start=>{
+            const v=document.querySelector('#film');
+            return !v.paused && !v.seeking && v.currentTime>start+.08 && v.currentTime<start+3
+        }""",arg=start,timeout=10000)
+        expect(btn).to_have_attribute('aria-current','time')
+    if Switch.ranges:
+        assert Switch.served_ranges and not any('full=1' in req for req in Switch.requests)
+    else:
+        assert any('start.mp4'+V+'&full=1' in req for req in Switch.requests)
+    p.go_back()
+    expect(p.locator('#menu')).to_be_visible()
+    assert p.locator('#film').evaluate("v=>v.paused")
+    assert p.evaluate("localStorage.lmf_hiden_v1")==raw
+    p.goto(url+'guide.html'+V+'#app/4')
+    for device, topic in [('android','backup'), ('ios','move')]:
+        p.locator(f'[data-os="{device}"]').tap()
+        expect(p.locator('#copy a:visible')).to_have_attribute('href','#'+topic)
     steps = p.evaluate("Object.entries(topics).map(([k,v])=>[k,v.steps.length])")
     assert p.evaluate("Object.values(topics).every(t=>t.steps.every(Array.isArray))")
     total=0
