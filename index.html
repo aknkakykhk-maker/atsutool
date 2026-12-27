@@ -888,7 +888,6 @@ main h2,.sheet h3{color:#4a2609}
 #vref .lead{font-size:13px;line-height:1.5;margin-bottom:8px}
 #sh_quick .qSlots .ic{display:block;flex:none}
 #sh_quick .qSlots button{justify-content:flex-start}
-#sh_quick .qSlots button:has(.zan) small::after{content:"・仮"}
 #sh_quick .shb{scroll-padding-top:229px}
 @media(max-height:480px){#sh_quick .shb{scroll-padding-top:0}}
 @media(max-height:675px){
@@ -2189,11 +2188,140 @@ html:has(#monsterBook[open]){overflow:hidden}
 }
 html.uxKeyboard #hed .editRoles{position:static}
 html.uxKeyboard #sh_set .shb:has(.editRoles){scroll-padding-top:0}
+/* 早引き表。逆親まで同時に見える4列。各順位のスクロールは独立。 */
+.t-ref .steps button{padding-inline:3px}
+html[data-kin] body{display:flex;flex-direction:column;min-height:calc(100vh - var(--sat));min-height:calc(100dvh - var(--sat));padding-bottom:calc(var(--nav) + var(--sab))}
+html[data-kin] #vref{display:flex;flex:1 0 auto;flex-direction:column;padding:9px max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px))}
+html[data-kin] #vref>.wrap{display:flex;flex-direction:column;width:100%;flex:1}
+html[data-kin] #exu,html[data-kin] #sh_ex h3:has(+#exu){display:none}
+#kinRank{display:flex;flex:1;flex-direction:column;gap:7px}
+.kinTools,.kinRight,.kinAlternates,.kinActions,.kinFoot,.kinAdd,#kinHint{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#kinRank .gb{font-size:13px;min-height:44px;padding:4px 10px;gap:5px}
+#kinRank button:focus-visible{outline:3px solid #1767ad;outline-offset:-3px}
+.kinKid{display:flex;align-items:center;gap:7px;position:relative;min-height:46px;border:1.5px solid #8e602c;border-radius:13px;background:linear-gradient(#fffef9,#fff9e8);padding:3px 9px;box-shadow:inset 0 0 0 2px #fffbeb,0 2px 0 #c5a270;flex:1;cursor:pointer}
+.kinKid>b{color:#704222;font-size:13px}
+.kinKid:after,#kinRank [data-kin-detail]:after{content:'';display:block;border:5px solid transparent;border-bottom:0;border-top:6px solid currentColor}
+.kinKid:after{margin-left:auto;flex:none}
+#kinRank [data-kin-detail][aria-expanded=true]:after{transform:rotate(180deg)}
+.kinKid select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.kinKid:focus-within{outline:2px solid #1767ad}
+#kinChildFace{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px;line-height:1.25;white-space:nowrap}
+#kinChildFace .ic{width:31px;height:31px;border-radius:50%;box-shadow:var(--ring)}
+.kinCheck:before{content:'';box-sizing:border-box;flex:none;width:18px;height:18px;border-radius:5px;background:#fff9ea;border:1.5px solid #946630}
+#kinRank .kinCheck[aria-pressed=true]{background:linear-gradient(#ecf9e8,#c5eac4);border-color:#406e48;color:#12442c;box-shadow:inset 0 0 0 1.5px #ffffffbd,0 2px #457845}
+.kinCheck[aria-pressed=true]:before{content:'✓';display:grid;place-content:center;border-color:#136643;background:#146941;color:white;font:bold 15px/1 sans-serif}
+#kinHint{margin:2px 2px 0;font-size:13px;font-weight:600;line-height:1.4;color:#674121}
+#kinHint button{text-decoration:underline;color:#13524b}
+#kinMore,#kinEmpty{border:1px solid #bf9556;background:#fffaea;border-radius:13px;padding:5px 7px;box-shadow:0 2px #daba87}
+#kinMore{margin-top:1px}
+#kinMore:not([hidden])+#kinHint{display:none}
+#kinMore:not([hidden])~#kinGrid{min-height:146px}
+#kinMore [data-kin-explain][aria-expanded=true]{color:#fff;background:var(--wood2)}
+#kinRank .kinActions .gb{padding-inline:3px;font-size:13px}
+#kinRank .kinActions .gb[data-sheet]{flex:1.35}
+#kinRank .kinActions .gb[data-kin-reset]:before{content:'↶';font-size:16px;font-weight:700;line-height:1}
+#kinRank .kinActions .gb[data-kin-explain]:after{content:'▾'}
+#kinRank .kinActions [data-kin-explain][aria-expanded=true]:after{transform:rotate(180deg)}
+.kinRight{margin-bottom:5px}
+.kinAlternates label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;white-space:nowrap;flex:1}
+.kinAlternates select{flex:1;padding:5px 0 5px 3px;min-height:44px;font-size:16px;background:#fffdf5;border:1px solid #c19e62;color:var(--ink)}
+.kinAlternates select:disabled{opacity:1;color:#76522e;-webkit-text-fill-color:#76522e;background:#f4e8cc}
+.kinAdd{padding:7px 4px 6px;border-radius:10px;margin:8px 0 4px;background:#f7e9cd;text-align:center;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}
+.kinAdd span{flex:1}
+.kinAdd b{display:block;font-size:15px}
+.kinAdd i{font-style:normal;color:#84552c}
+#kinBreakdown p{font-size:13px;line-height:1.45;color:#573921}
+.kinActions{margin:4px 0 3px}
+.kinActions button{flex:1}
+#kinGrid{display:grid;contain:size;grid-template-rows:minmax(0,1fr);grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;flex:1;min-height:239px}
+.kinLane{--kdark:#19523c;--k1:#499e6a;--k2:#236040;--kline:#28724a;--kpale:#daf2d1;--kfill:#e8f4dd;--kcur:#bce899;display:flex;flex-direction:column;min-height:0;color:#402711;background:#fffbee;border:1px solid var(--kline);box-shadow:0 2px 0 #5f350b3b;border-radius:12px;overflow:hidden}
+.kinp1{--kdark:#173f6c;--k1:#488bc0;--k2:#245b95;--kline:#2d659e;--kpale:#d4edff;--kfill:#eaf5ff;--kcur:#a3d6ff}
+.kinp2{--kdark:#7d2c29;--k1:#cd6655;--k2:#963b38;--kline:#a54631;--kpale:#ffe2d3;--kfill:#fff0e9;--kcur:#ffbda1}
+.kinTitle{text-align:center;flex-direction:column;width:100%;gap:0;background:linear-gradient(#fffef9,var(--kpale));border-bottom:1px solid var(--kline);box-shadow:0 2px 3px #63390824;z-index:1;font-size:14px;line-height:1.15;min-height:85px;flex-shrink:0}
+.kinTitle>span{display:block;width:100%;padding:5px 0;background:linear-gradient(var(--k1),var(--k2));font-size:15px;font-weight:800;color:white;text-shadow:0 1px #0e0a0059;box-shadow:inset 0 1px 0 #ffffff76}
+.kinTitle small{display:block;font-size:11.5px;line-height:1.45;font-weight:600}
+.kinTitle>b{display:grid;place-items:center;margin:5px 0 3px}
+.kinTitle .ic{width:29px;height:29px;box-shadow:0 0 0 1px #fff,0 0 0 2px var(--kline);border-radius:50%}
+.kinTitle strong{font-size:13px;color:var(--kdark);line-height:1.35;padding:1px 0 4px;letter-spacing:-.02em;white-space:nowrap}
+.kinRows{position:relative;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--k1) transparent;height:0;flex:1}
+.kinRow{text-align:center;display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%;height:55px;border-bottom:1px solid #ead9bf;font-size:14px;line-height:1.25}
+.kinRow:nth-child(even){background:#fbf2df}
+.kinRow[aria-pressed=true]{background:linear-gradient(var(--kfill),var(--kcur));color:var(--kdark);box-shadow:inset 0 0 0 2px var(--kline);border-color:transparent}
+.kinRow:active{background:var(--kcur)}
+.kinName{font-weight:700;font-size:13px;letter-spacing:-.025em;white-space:nowrap}
+.kinPoints{display:flex;align-items:center;justify-content:center;gap:3px;position:relative;line-height:1.1;font-variant-numeric:tabular-nums;min-height:18px}
+.kinPoints small{margin-right:2px;font-size:11px;min-width:1.45em;line-height:1.45;text-align:center;color:#71553b;border-radius:5px;background:#79522213}
+.kinPoints b{font-size:15px;font-weight:800;color:var(--kdark)}
+.kinRow:nth-child(-n+3) small{background:#ebd9ad;color:#604221}
+.kinRow:first-child small{background:#ffc84a;color:#573310}
+.kinRow[aria-pressed=true] small{background:var(--k2);color:#fff}
+.kinRow .affMark,.kinRow .affMark.j2,.kinRow .affMark.j0{font-size:15px;width:16px;height:16px;min-width:16px;padding:0;margin:0;border:0;background:none}
+.kinRow [data-long=true] b{font-size:12px}
+.kinFoot{padding:4px 2px 2px;gap:5px}
+#kinSum{flex:1}
+#kinSum>div{display:flex;align-items:center;gap:4px;line-height:1.2}
+#kinSum small{font-size:12px;font-weight:700}
+#kinSum strong{font-size:24px;font-weight:850;font-variant-numeric:tabular-nums}
+#kinSum>span{display:block;font-size:12px;line-height:1.3;font-weight:600;color:#68411e}
+#kinSum .affMark{margin:0}
+.kinFoot .mb{width:auto;min-height:48px;padding-inline:13px;font-size:15px}
+.kinFoot .mb span[aria-hidden]{font-size:20px}
+#kinHint .kinScroll{font-size:12px;font-weight:500;color:#62432b}
+#kinHint button{white-space:nowrap;flex:none;font-size:12px;min-height:36px;padding:0 3px}
+#kinEmpty .gb{margin-top:8px}
+@media(max-width:365px){#kinHint .kinScroll{font-size:11px;letter-spacing:-.03em}}
+@media(max-width:421px){
+ .kinRows{scrollbar-width:none}
+ .kinRows::-webkit-scrollbar{display:none}
+ #kinRank .gb{padding-inline:7px}
+ .kinTitle[data-size="6"] strong,.kinName[data-size="6"]{font-size:min(13px,3.5vw)}
+ #kinChildFace{font-size:14px}
+ #kinChildFace .ic{width:27px;height:27px}
+ .kinKid{gap:5px;padding:3px 6px}
+ .kinPoints{gap:2px}
+ .kinRow [data-long=true] small{display:none}
+}
+@media(max-width:365px){
+ .kinTools,.kinActions,.kinAlternates,.kinAdd{gap:4px}
+ #kinRank{gap:5px}
+ .kinKid{gap:4px;padding-inline:3px}
+ #kinChildFace{gap:4px;font-size:13px}
+ #kinChildFace .ic{width:22px;height:22px}
+ #kinChildFace{letter-spacing:-.045em}
+ #kinRank .gb{font-size:12px;padding:4px;gap:3px}
+ #kinHint{font-size:12px;margin:3px 0 0}
+ #kinGrid{gap:2px}
+ #kinMore{padding:6px}
+ .kinAlternates select{appearance:none;text-align:center;padding-inline:0}
+ .kinName,.kinTitle strong{font-size:12px}
+ .kinPoints b{font-size:13px}
+ .kinPoints small{font-size:10px;min-width:13px}
+ .kinRow .affMark{min-width:14px;width:14px;height:14px}
+ .kinPoints small{margin-right:0}
+ #kinRank .kinActions .gb{font-size:12px}
+ .kinPoints{gap:2px}
+ .kinRow{height:49px}
+ #kinSum strong{font-size:21px}
+ .kinFoot .mb{font-size:14px;padding-inline:9px}
+}
+@media(max-height:695px){
+ html[data-kin] #top{top:var(--sat);padding-block:4px 7px}
+ html[data-kin] #top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ html[data-kin] #top .steps{margin:0}
+ html[data-kin] #vref{padding-top:5px}
+ .kinTitle{min-height:71px}
+ .kinTitle>span{padding:3px 0;font-size:14px}
+ .kinTitle>b{margin:4px 0 2px}
+ .kinTitle .ic{width:22px;height:22px}
+ .kinTitle strong{padding:0 0 3px}
+ .kinRow{height:47px}
+ .kinFoot .mb{min-height:44px}
+}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad t-home" id="top"><div class="wrap">
-<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html?v=v7-20261227d">ガイド</a></div></div>
+<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html?v=v8-20261227a">ガイド</a></div></div>
 <div id="plan" hidden></div>
 </div></header>
 
@@ -2277,9 +2405,9 @@ html.uxKeyboard #sh_set .shb:has(.editRoles){scroll-padding-top:0}
    <button class="gb hand" data-hadd="1">画像なしで手入力する</button>
    <div class="shootChoices">
     <h3>どちらの画面を撮る？</h3>
-    <a data-guide href="guide.html?v=v7-20261227d#shot"><b>秘伝一覧</b><span>名前の帯を残す。総合力は選択画面で。</span></a>
-    <a data-guide href="guide.html?v=v7-20261227d#detail"><b>モンスター詳細 → 伝授</b><span>前の札を少し残して、下まで順に撮る。</span></a>
-    <a class="helpReview" data-guide href="guide.html?v=v7-20261227d#detail/5">読み取り結果の確認と修正</a>
+    <a data-guide href="guide.html?v=v8-20261227a#shot"><b>秘伝一覧</b><span>名前の帯を残す。総合力は選択画面で。</span></a>
+    <a data-guide href="guide.html?v=v8-20261227a#detail"><b>モンスター詳細 → 伝授</b><span>前の札を少し残して、下まで順に撮る。</span></a>
+    <a class="helpReview" data-guide href="guide.html?v=v8-20261227a#detail/5">読み取り結果の確認と修正</a>
    </div>
    </section>
 
@@ -2340,7 +2468,37 @@ html.uxKeyboard #sh_set .shb:has(.editRoles){scroll-padding-top:0}
 
 <main class="pad" id="vref" hidden><div class="wrap">
  <div id="qTools"><button class="mb g" data-qopen id="qOpen">子・親①・親②を比べる</button><button class="tb" type="button" id="mxzoom" aria-controls="mx" aria-pressed="false">拡大</button></div>
- <section data-rs="mon"><p class="lead"><strong class="easyInitial">まずモンスターを1体選ぶ</strong>子から相手への相性順です。相手の枠を選び、順位表で2候補を比べられます。</p><div id="rpick"></div><div id="rmon"></div></section>
+ <section id="kinRank" data-rs="family" aria-label="子と祖父母から両親の相性順を見る" hidden>
+  <div class="kinTools">
+   <label class="kinKid"><b>子</b><span id="kinChildFace" aria-hidden="true"></span>
+    <select aria-label="育てる子のメイン血統" data-kin-child></select>
+   </label>
+   <button class="gb kinCheck" aria-pressed="true" data-kin-link title="祖母を祖父に合わせる">祖父＝祖母</button>
+   <button class="gb" aria-expanded="false" aria-controls="kinMore" data-kin-detail>詳細</button>
+  </div>
+  <div id="kinMore" hidden>
+   <div class="kinRight"><strong>親②の祖父母</strong><button class="kinCheck gb" data-kin-sync aria-pressed="true">親①と同じ</button></div>
+   <div class="kinAlternates">
+    <label>祖父<select aria-label="親②の祖父" data-kin-alt="g3"></select></label>
+    <label>祖母<select aria-label="親②の祖母" data-kin-alt="g4"></select></label>
+   </div>
+
+   <div class="kinActions">
+    <button class="gb" aria-expanded="false" aria-controls="kinBreakdown" data-kin-explain>点の内訳</button>
+    <button class="gb" data-sheet="ex">共通・ノーブル</button>
+    <button class="gb" data-kin-reset>選び直す</button>
+   </div>
+   <div id="kinBreakdown" hidden></div>
+  </div>
+  <div id="kinHint"></div>
+  <div id="kinEmpty" hidden>現在の条件では親か祖父母の候補がありません。<button class="gb" data-kin-free>全34血統を見る</button></div>
+  <div id="kinGrid"></div>
+  <div class="kinFoot">
+   <div id="kinSum" role="status" aria-live="polite" aria-atomic="true"></div>
+   <button class="mb gold" data-kin-apply><span class="kinActionText">組み合わせへ</span><span aria-hidden="true">›</span></button>
+  </div>
+ </section>
+ <section data-rs="mon" hidden><p class="lead"><strong class="easyInitial">まずモンスターを1体選ぶ</strong>子から相手への相性順です。相手の枠を選び、順位表で2候補を比べられます。</p><div id="rpick"></div><div id="rmon"></div></section>
  <section data-rs="all" hidden><p class="lead"><strong class="easyInitial">相性を知りたい2体を選ぶ</strong>表は左が子、上が親。交わる数字を押すと組み合わせに入れられます。</p><div class="mxbar"><div class="lgd" id="mxl"></div></div><div class="mxw"><table class="mx" id="mx"></table></div><p class="note">人が調べた値なので±2ほどのズレがあります。ワーム・ピクシー・ハム・モッチー・ニャーまわりは最新のツールより1.5〜3.5低い可能性があります。直した値（✎）はここにも反映されます。名前をタップすると、1体ずつの表に移ります。</p></section>
  <section data-rs="conv" hidden>
   <h2>判定の線</h2><div id="rline"></div>
@@ -2349,7 +2507,7 @@ html.uxKeyboard #sh_set .shb:has(.editRoles){scroll-padding-top:0}
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html?v=v7-20261227d#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v8-20261227a#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -2531,7 +2689,7 @@ document.addEventListener('input',e=>{if(e.target.matches('.tourQ'))filterTours(
 
 // ===== 状態（端末に残る。キー lmf_aisho_v1 の中身は前の版と同じ＋追加だけ） =====
 const S={unit:{a:'',b:''},pick:'',lk:{},view:'home',rm:'',fo:false,mk1:'',mk2:'',gmin:'0',ex:[],exs:'all',hd:{a:{},b:{}},hs:'',ov:{},ed:'',skCm:false,skNb:false,det:true,c:'',g1:'',g2:'',p1:'',g3:'',g4:'',p2:'',diff:false,own:[],ownOn:false,ownScope:'all',gm2:'auto',tg:'both',exp:{},act:'p1',cols:false,srt:'sum',hv:'list',hsrt:'',
- v3:0,rev:false,lastC:'',step:1,rt:'all',rmo:false,od:{},hf:[],hfs:'any',hfp:false,bk:''};
+ v3:0,rev:false,lastC:'',step:1,rt:'family',rmo:false,od:{},hf:[],hfs:'any',hfp:false,bk:''};
 let FRESH=true,SHT='',SETID='',PAIR=null,prefsUnreadable=false;
 // ガイドから開いた例はこのページの間だけ。除外、個別の補正、編集中の手持ちを引き継がない。
 const demo=location.hash==='#example'&&window.AtsuExample;
@@ -2623,7 +2781,8 @@ if(!S.v3){S.v3=1;S.rev=!FRESH&&S.c==='';S.step=S.rev?(S.act==='c'?2:1):2;S.view=
 if(S.c)S.rev=false;if(S.lastC&&!M.includes(S.lastC))S.lastC='';
 if(!['home','plan','hold','ref'].includes(S.view))S.view='home';
 if(!['list','boss','reg'].includes(S.hv))S.hv='list';
-if(!['mon','all','conv','how'].includes(S.rt))S.rt='all';
+if(!S.kinVersion||!['family','mon','all','conv','how'].includes(S.rt))S.rt='family';
+S.kinVersion=1;
 if(![1,2,3].includes(S.step))S.step=2;if(!S.rev&&!S.c)S.step=1;
 if(!['c','p1','p2','g1','g2','g3','g4'].includes(S.act))S.act='p1';if(S.srt!=='kid')S.srt='sum';S.cols=!!S.cols;if(!['','pw','n','sp','sub','ex','c3','nb','bm','ld'].includes(S.hsrt))S.hsrt='';S.hsr=!!S.hsr;if(!['g','l'].includes(S.hgv))S.hgv='g';if(!['d','g'].includes(S.hsv))S.hsv='';
 $('gm2').value=S.gm2;$('ownOn').checked=S.ownOn;$('ownScope').value=S.ownScope;
@@ -2971,12 +3130,13 @@ function nbLab(n){[['an','p1','g1','g2'],['bn','p2','g3','g4']].forEach(([k,...K
 function head(o){const steps=(L,cur,at)=>`<div class="steps" role="tablist">${L.map(([k,l])=>`<button role="tab" aria-selected="${String(k)===String(cur)}" class="${String(k)===String(cur)?'on':''}" ${at}="${k}">${l}</button>`).join('')}</div>`;
  const t=tabNow(),tl=(a,b)=>`<h1>${a}${b?`<small>${b}</small>`:''}</h1>`;
  document.documentElement.dataset.v=t;
+ document.documentElement.toggleAttribute('data-kin',kinVisible());
  if(t==='home'){
   if(homeHeading.parentElement!==$('hd'))$('hd').replaceChildren(homeHeading)
  }else $('hd').innerHTML=t==='plan'?tl('組み合わせを探す')+steps([[1,`<i>1</i>${o.c?esc(o.c):'育てる子'}`],[2,'<i>2</i>親・祖父母'],[3,`<i>3</i>結果${o.ALL?` <b>${rankScore(o.tot)}</b>`:''}`]],S.step,'data-step')
  :t==='rev'?tl('親から逆引き')+steps([[1,'<i>1</i>親・祖父母'],[2,'<i>2</i>子の順位']],S.step>1?2:1,'data-step')
  :t==='hold'?`<div class="holdHeading">${tl('手持ち秘伝',HL.length?`${HL.length}セット`:'')}<button class="gb" data-facebulk hidden>顔の学習・一括</button></div>`+steps([['list','一覧'],['boss','ボスモン・ロード'],['reg',`登録・引き継ぎ${RV?'<em class="dotn"></em>':''}`]],S.hv,'data-hv')
- :tl('早引き相性表')+steps([['all','一覧'],['mon','1体ずつ'],['conv','判定と★'],['how','計算']],S.rt,'data-rt');
+ :tl('早引き相性表')+steps([['family','家系順'],['mon','1対1'],['all','全表'],['conv','判定と★'],['how','計算']],S.rt,'data-rt');
  $('top').className=`top pad t-${t}`;
  $('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===t?'on':''}"${k===t?' aria-current="page"':''}>${svg(k)}<span>${l}</span></button>`).join('')}
 
@@ -3262,7 +3422,12 @@ function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('親・祖父母を探す','育てたい子から相性を計算',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
   <button class="hc easyIntent k-rev" data-tab="rev"><span class="easyIcon easyPair">${ico('ケンタウロス','pc')}${ico('ニャー','pc')}</span>${tx('子を探す','使いたい親・祖父母から逆引き')}<span class="easyArrow" aria-hidden="true">›</span></button>
-  <button class="hc easyIntent k-ref" data-tab="ref" data-easy-rank><span class="p2x" aria-hidden="true">${[37,24,39,31,28,40,22,35,33,18,36,29].map(v=>`<i class="${heat(v).trim()}">${v}</i>`).join('')}</span>${tx('相性の順位を見る','血統ごとに早引き表で比較')}<span class="easyArrow" aria-hidden="true">›</span></button>
+  <button class="hc easyIntent k-ref" data-tab="ref" data-easy-rank><svg class="kinHome" width="48" height="44" viewBox="0 0 48 44" aria-hidden="true">
+    <rect x="1" y="2" width="46" height="40" rx="8" fill="#fffae8" stroke="#6b763e" stroke-width="1.6"/>
+    <path d="M6 18h36M6 28h36" stroke="#d9d6b0" stroke-width="1.5"/>
+    <g stroke-linecap="round" stroke-width="6"><path d="M9 11h26" stroke="#288256"/><path d="M9 23h19" stroke="#3679b3"/><path d="M9 34h11" stroke="#b6593c"/></g>
+    <path d="m36 23 2.4 4.9 5.3.8-3.9 3.8.9 5.3-4.7-2.5-4.7 2.5.9-5.3-3.9-3.8 5.3-.8Z" stroke="#874b11" fill="#ffca48" stroke-linejoin="round" stroke-width="1.4"/>
+   </svg>${tx('相性の順位を見る','祖父母から両親まで一度に比較')}<span class="easyArrow" aria-hidden="true">›</span></button>
  </div>
  <div class="hpSection"><span>手持ちを管理する</span></div>
  ${hold}${gd2()}`}
@@ -3342,11 +3507,11 @@ function syncSheet(){if(S.ed)SHT='ed';else if(SHT==='ed')SHT='';if(SHT==='set'&&
  if(trio.open&&(SHT!=='set'||HE||!hby(SETID)))closeTrio();
  if(SHT==='set')renderSet();if(SHT==='hflt')renderHF();if(SHT==='hsort')renderSort();
  if(SHT==='ex'){
-  const el=$('exAffinityLive'),mini=$('exRunning'),o=LASTO;
+  const el=$('exAffinityLive'),mini=$('exRunning'),o=kinVisible()?(kinNow&&{tot:kinNow.total,c:kinNow.family.c,ALL:true}):LASTO;
   const {common,noble}=bonusParts(),gain=common+noble;
   el.hidden=false;
   if(o&&Number.isFinite(o.tot)){
-   const title=!o.c?'子の順位 1位・'+esc(o.top):o.ALL?'共通秘伝・ノーブルの加算':esc(o.c)+'・空き枠を最適化した場合';
+   const title=kinVisible()?'早引き表・'+esc(o.c)+'の合算':!o.c?'子の順位 1位・'+esc(o.top):o.ALL?'共通秘伝・ノーブルの加算':esc(o.c)+'・空き枠を最適化した場合';
    mini.innerHTML='<small>'+(!o.c?'1位 '+esc(o.top):o.ALL?'合算':'最適合算')+'　＋'+f(gain)+'</small><b>'+rankScore(o.tot-gain)+' → '+rankScore(o.tot)+'</b>';
    el.innerHTML='<h3>'+title+'</h3>'+affinityGraph(o.tot,false,'exAffinityLive')
   }else{
@@ -3453,6 +3618,11 @@ function render(){
  if(S.hs){const H=S.hd[S.hs]||(S.hd[S.hs]={});const cnt=n=>(H[n]||[0,0,0]).reduce((x,y)=>x+y,0);
   $('hdg').innerHTML=`<div class="hdh">${S.hs==='a'?'① 親①・祖父・祖母':'② 親②・祖父・祖母'}の大会秘伝（持っているものをタップ）</div>${tourList('hd'+S.hs,n=>cnt(n)>0,n=>{const v=H[n]||[0,0,0],k=cnt(n);return `<div class="hdr k${k}"><span class="hn">${esc(n)}</span>${['親','父','母'].map((l,i)=>`<button class="${v[i]?'on':''}" data-hd="${esc(n)}" data-i="${i}">${l}</button>`).join('')}</div>`},'hdl')}<div class="hdf">Ⅲ ${$(S.hs+3).value}個・Ⅱ ${$(S.hs+2).value}個 <button data-hdc="1">クリア</button></div>`}
  const c=S.c,P=pool();
+ // 家系順は独立した試算。閲覧のために既存の枠を最適化・解除しない。
+ if(kinVisible()&&(!SHT||SHT==='ex')){
+  const o={c,P,SH:()=>false,ALL:false,tot:null};
+  shell(o);views(o);syncSheet();save();return
+ }
  // 手持ちと未選択のホームに、非表示の34血統の逆引き・最適化は不要。
  // 相性画面を開いた時は必ず最新の選択と加点から計算する。
  if((S.view==='hold'||S.view==='home'&&!c)&&!S.ed&&(!SHT||['set','hflt','hsort','faces'].includes(SHT))){
@@ -11678,9 +11848,224 @@ $('mxzoom').addEventListener('click',()=>{
  btn.setAttribute('aria-pressed',String(large));btn.textContent=large?'標準':'拡大';
  box.scrollLeft=x*table.offsetWidth/w;box.scrollTop=y*table.offsetHeight/h;
 });
+// 早引きの選択は「組み合わせへ」を押すまで計算中の家系から独立させる。
+// 指定しない列は常に先頭。祖母を直接選んだ時は祖父との連動を外す。
+const kinSlots=['g1','g2','p1','p2'];
+const kinKey={g1:'祖父',g2:'祖母',p1:'親①',p2:'親②'};
+const kinControls=$('kinRank'),kinChild=kinControls.querySelector('[data-kin-child]');
+const kinSaved=S.kin||{};
+const kin={
+ c:M.includes(kinSaved.c)?kinSaved.c:'',
+ link:kinSaved.link!==false,sync:kinSaved.sync!==false,free:kinSaved.free===true,
+ ...Object.fromEntries(SK.map(k=>[k,M.includes(kinSaved[k])?kinSaved[k]:'']))
+};
+let kinNow=null;
+const kinVisible=()=>S.view==='ref'&&S.rt==='family';
+function kinCalculate(){
+ const Gs=kin.free?M:G(),parents=kin.free?M:pool();
+ if(!kin.c)kin.c=[S.c,S.lastC,S.rm].find(n=>M.includes(n))||M[0];
+ const c=kin.c;
+ if(!Gs.length||!parents.length)return null;
+ // 絞り込みで一時的に隠れた指定は、全血統に戻したときに復帰させる。
+ const chosen=(k,list)=>list.includes(kin[k])?kin[k]:'';
+ const rank=(list,score)=>list.map(n=>[n,score(n)]).sort((a,b)=>b[1]-a[1]);
+ const grand=rank(Gs,n=>w(c,n));
+ const g1=chosen('g1',Gs)||grand[0][0],g2=kin.link?g1:chosen('g2',Gs)||grand[0][0];
+ const g3=kin.sync?g1:chosen('g3',Gs)||g1,g4=kin.sync?g2:chosen('g4',Gs)||g2;
+ const c13=num('a3'),c12=num('a2'),c23=num('b3'),c22=num('b2'),n1=num('an'),n2=num('bn');
+ const left=rank(parents,p=>side(c,p,g1,g2,c13,c12).base+nv(n1)+num('x1'));
+ const p1=chosen('p1',parents)||left[0][0];
+ const a=side(c,p1,g1,g2,0,0).base;
+ // 片親のノーブル換算を足し合わせず、結果画面と同じく6体の星をまとめる。
+ const plus=inventoryBonuses(c13,c12,c23,c22,nv(n1+n2));
+ const sum=p=>a+side(c,p,g3,g4,0,0,'p2').base+parentPair(p1,p);
+ const right=rank(parents,p=>sum(p)+plus);
+ const p2=chosen('p2',parents)||right[0][0],base=sum(p2);
+ return {family:{c,g1,g2,g3,g4,p1,p2},ranks:{g1:grand,g2:grand,p1:left,p2:right},
+  total:base+plus,base,first:a,second:side(c,p2,g3,g4,0,0,'p2').base,pair:parentPair(p1,p2)}
+}
+function kinInit(){
+ if(kinChild.options.length)return;
+ kinChild.replaceChildren(...M.map(n=>new Option(n,n)));
+ $('kinGrid').innerHTML=kinSlots.map((k,i)=>`<div class="kinLane kin${k}" role="group" aria-label="${NMK[k]}の順位">
+  <button class="kinTitle" data-kin-jump="${k}">
+   <span>${kinKey[k]}<small>${['子との相性','子との相性','片親の点','逆親・合算'][i]}</small></span>
+   <b></b><strong></strong>
+  </button>
+  <div class="kinRows" id="kin${k}" role="group" aria-label="${NMK[k]}を選ぶ"></div>
+ </div>`).join('')
+}
+function kinReveal(k,center=false){
+ const list=$('kin'+k),row=list.querySelector('[aria-pressed=true]');
+ if(!row)return;
+ const y=row.offsetTop;
+ if(center||y<list.scrollTop||y+row.offsetHeight>list.scrollTop+list.clientHeight)
+  list.scrollTop=Math.max(0,y-(list.clientHeight-row.offsetHeight)/2)
+}
+function kinPaintColumn(k,model,source){
+ const list=$('kin'+k),head=list.previousElementSibling,n=model.family[k];
+ const rows=model.ranks[k],parent=k[0]==='p',i=rows.findIndex(r=>r[0]===n);
+ const auto=kin[k]!==n&&!(k==='g2'&&kin.link);
+ const action=auto?'先頭':k==='g2'&&kin.link?'祖父と同じ':'選択中';
+ head.setAttribute('aria-label',`${NMK[k]}、${action}の${n}、${i+1}位を表示`);
+ if(head.querySelector('strong').textContent!==n){
+  head.querySelector('b').innerHTML=rankIcon(n);
+  head.querySelector('strong').textContent=n;
+  head.dataset.size=n.length
+ }
+ // 選んだ列のスクロール位置やフォーカスを保持する。並びや得点が同じなら描き直さない。
+ const key=JSON.stringify(rows),initial=!list.firstElementChild;
+ if(list.dataset.order!==key){
+  list.innerHTML=rows.map(([name,v],j)=>{
+   const mark=parent?(k==='p1'?j1(v):j2(v)):'',s=rankScore(v);
+   return `<button class="kinRow" data-kin-slot="${k}" data-kin-name="${name}" data-kin-value="${v}"
+    aria-pressed="${name===n}" aria-label="${NMK[k]}、${j+1}位 ${name} ${s}点 ${mark}">
+    <span class="kinName" data-size="${name.length}">${name}</span>
+    <span class="kinPoints" data-long="${s.length>5}"><small>${j+1}</small><b>${s}</b>${mark?affMark(mark):''}</span>
+   </button>`
+  }).join('');
+  list.dataset.order=key;
+  return !initial||i>0
+ }
+ const prev=list.querySelector('[aria-pressed=true]');
+ if(prev===list.children[i])return false;
+ prev?.setAttribute('aria-pressed','false');list.children[i].setAttribute('aria-pressed','true');
+ return k!==source
+}
+function kinAltOptions(m){
+ for(const e of kinControls.querySelectorAll('[data-kin-alt]')){
+  const choices=kin.free?M:G(),key=choices.join('/');
+  if(e.dataset.items!==key){e.replaceChildren(...choices.map(n=>new Option(n,n)));e.dataset.items=key}
+  e.disabled=kin.sync||!m;
+  if(m&&e.value!==m.family[e.dataset.kinAlt])e.value=m.family[e.dataset.kinAlt]
+ }
+}
+function kinDraw(source){
+ kinInit();
+ const filt=onF2('parent')||onF2('gp')||S.ex.length;
+ if(!filt)kin.free=false;
+ const m=kinNow=kinCalculate();
+ kinControls.querySelector('[data-kin-link]').disabled=!m;
+ kinControls.querySelector('[data-kin-detail]').disabled=!m;
+ if(!m&&!$('kinMore').hidden)kinToggleDetails(false);
+ $('kinEmpty').hidden=!!m;$('kinGrid').hidden=!m;
+ kinControls.querySelector('[data-kin-apply]').disabled=!m;
+ kinControls.querySelector('[data-kin-link]').setAttribute('aria-pressed',String(kin.link));
+ kinControls.querySelector('[data-kin-sync]').setAttribute('aria-pressed',String(kin.sync));
+ if(kinChild.value!==kin.c)kinChild.value=kin.c;
+ $('kinChildFace').innerHTML=rankIcon(kin.c)+'<span>'+esc(kin.c)+'</span>';
+ if(!$('kinMore').hidden)kinAltOptions(m);
+ if(!m){
+  kinControls.querySelector('.kinActionText').textContent='組み合わせへ';
+  for(const id of ['kinSum','kinHint','kinBreakdown'])$(id).textContent='';
+  return
+ }
+ const {family:h,total,base,first,second,pair}=m,{common,noble,correction}=bonusParts();
+ const effect=common+noble,bon=effect?' ＋'+rankScore(effect):'';
+ const specific=SK.some(k=>!(k[0]==='p'?pool():G()).includes(h[k]));
+ kinControls.querySelector('.kinActionText').textContent=specific?'条件を外して反映':'組み合わせへ';
+ $('kinBreakdown').innerHTML=`<div class="kinAdd">
+  <span>親①素点<b>${rankScore(first)}</b></span><i>＋</i><span>親②素点<b>${rankScore(second)}</b></span>
+  <i>＋</i><span>親同士<b>${rankScore(pair)}</b></span><i>＝</i><span>小計<b>${rankScore(base)}</b></span>
+ </div><p>共通 ＋${rankScore(common)}　ノーブル ＋${rankScore(noble)}${correction?'　補正 '+correctionScore(correction):''}
+　<strong>合算 ${rankScore(total)}</strong></p>
+ <p>素点は共通・★と補正を加える前の点です。親①は子と祖父母を含む片親の点、親②は親同士の相性を含む合算順。${usingSub()?'各枠のサブを反映。':''}加点は組み合わせと共通です。</p>`;
+ $('kinHint').innerHTML=(!kin.sync?`<b>親②側　祖父 ${h.g3}・祖母 ${h.g4}</b>`:
+  '<span>左から選ぶと右は1位に更新</span>')+(filt?
+  '<button data-kin-free>'+(kin.free?'絞り込みに戻す':'絞り込み中・全て見る')+'</button>':
+  kin.sync?'<span class="kinScroll">↕ 列ごとにスクロール</span>':'');
+ $('kinSum').innerHTML=`<div><small>合算</small><strong>${rankScore(total)}</strong>${affMark(j2(total))}</div><span>${effect?rankScore(total-effect)+bon+' → '+rankScore(total):nxt(total)}</span>`;
+ // 4列の書き換えを先に済ませ、必要な列だけまとめて位置を読む。
+ const changed=kinSlots.filter(k=>kinPaintColumn(k,m,source));
+ changed.forEach(k=>kinReveal(k));
+ if(SHT==='ex')nbLab(k=>h[k])
+}
+function kinUpdate(k){
+ kinDraw(k);
+ S.kin={...kin};
+ save()
+}
+function kinToggleDetails(open){
+ if(open)kinAltOptions(kinNow);
+ $('kinMore').hidden=!open;
+ $('kinBreakdown').hidden=true;
+ kinControls.querySelector('[data-kin-explain]').setAttribute('aria-expanded','false');
+ const tab=kinControls.querySelector('[data-kin-detail]');
+ tab.setAttribute('aria-expanded',String(open));tab.textContent=open?'閉じる':'詳細';
+ if(kinNow)kinSlots.forEach(k=>kinReveal(k))
+}
+function kinApply(){
+ const m=kinCalculate();if(!m)return;
+ const prior=snapS(),h=m.family;
+ // 全血統で試算したとき、選んだ枠に必要な除外だけ解除する。
+ for(const [scope,names] of [['parent',[h.p1,h.p2]],['gp',[h.g1,h.g2,h.g3,h.g4]]]){
+  if(onF2(scope)&&names.some(n=>!S.own.includes(n)))S.ownOn=false;
+  if(exF(scope))S.ex=S.ex.filter(n=>!names.includes(n))
+ }
+ // 血統と紐づかない手持ちの表示だけ外す。登録内容・サブ・共通と★は残す。
+ const unit={...S.unit};
+ for(const k of ['a','b']){
+  const u=hby(unit[k]);
+  if(!u||hSide(k).some((slot,i)=>u.sp[i]&&u.sp[i]!==h[slot]))unit[k]=''
+ }
+ const unlinked=unit.a!==S.unit.a||unit.b!==S.unit.b;
+ SHT='';PAIR=null;exitCompare();
+ if(S.c!==h.c)delete S.bookChild;
+ Object.assign(S,h,{lastC:h.c,view:'plan',step:3,rev:false,ed:'',act:'p1',opt:false,
+  unit,lk:Object.fromEntries(SK.map(k=>[k,true]))});
+ S.diff=S.diff2=!kin.link||h.g3!==h.g4;
+ // 6枠とも指定済み。手持ちを入れるための「自由に選ぶ」まで固定しない。
+ if(!kin.sync)S.gm2='auto';
+ $('gm2').value=S.gm2;
+ render();top0();
+ undoS(prior,unlinked?'手持ちの指定を外し、サブと加点を引き継ぎました':'早引き表の家系を入れました')
+}
+kinControls.addEventListener('click',e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ if('kinFree' in btn.dataset){kin.free=!kin.free;kinUpdate();return}
+ if(!kinNow)return;
+ const d=btn.dataset,h=kinNow.family;
+ if('kinApply' in d){kinApply();return}
+ if('kinExplain' in d){
+  $('kinBreakdown').hidden=!$('kinBreakdown').hidden;
+  btn.setAttribute('aria-expanded',String(!$('kinBreakdown').hidden));return
+ }
+ if('kinDetail' in d){kinToggleDetails($('kinMore').hidden);return}
+ if(d.kinJump){kinReveal(d.kinJump,true);return}
+ if('kinReset' in d){
+  SK.forEach(k=>kin[k]='');kin.link=kin.sync=true;
+  kinUpdate();kinToggleDetails(false);return
+ }
+ if('kinLink' in d){
+  kin.link=!kin.link;kin.g2=kin.link?'':h.g1;kin.p1=kin.p2='';
+ }else if('kinSync' in d){
+  kin.sync=!kin.sync;kin.g3=kin.sync?'':h.g1;kin.g4=kin.sync?'':h.g2;kin.p2=''
+ }else if(d.kinSlot){
+  const k=d.kinSlot;
+  if(d.kinName===h[k]){kinReveal(k,true);return}
+  if(k==='g2'&&kin.link){
+   kin.link=false
+  }
+  kin[k]=d.kinName;
+  if(k==='g1'||k==='g2')kin.p1='';
+  if(k!=='p2')kin.p2=''
+ }else return;
+ kinUpdate(d.kinSlot)
+});
+kinControls.addEventListener('change',e=>{
+ const select=e.target;
+ if(select===kinChild){
+  kin.c=select.value;kin.g1=kin.g2=kin.p1=kin.p2=''
+ }else if(select.dataset.kinAlt&&!kin.sync){
+  kin[select.dataset.kinAlt]=select.value;kin.p2=''
+ }else return;
+ kinUpdate()
+});
+
 function renderRef(o){const {c13,c12,c23,c22,n1,n2}=o,c=S.c,p1=c&&filled('p1')?S.p1:'',p2=c&&filled('p2')?S.p2:'';
  document.querySelectorAll('[data-rs]').forEach(e=>e.hidden=e.dataset.rs!==S.rt);
  $('qTools').hidden=!['mon','all'].includes(S.rt);$('mxzoom').hidden=S.rt!=='all';
+ if(S.rt==='family')kinDraw();
  if(S.rt==='conv'){
   $('rline').innerHTML=`<table class="ct th"><tr><th></th><th>${mk('△')}</th><th>${mk('○')}</th><th>${mk('◎')}</th><th>${mk('☆')}</th><th>${mk('王冠')}</th></tr><tr><th>片親</th><td>111</td><td>161</td><td>211</td><td>261</td><td>311</td></tr><tr><th>両親</th><td>258</td><td>375</td><td>491</td><td>612</td><td>660.5</td></tr><tr><th>親×親</th><td>38</td><td>55</td><td>71</td><td>87</td><td>−</td></tr></table><p class="note">👑の下限は仮の値です。片親±10、両親±20くらいのズレがあります。</p>`;
   $('nb').innerHTML=NB.map((x,i)=>{const k=i+1;return `<span class="${k===n1?'h1':''}${k===n2?' h2':''}${k===n1+n2?' h6':''}">★${k}<b>${x}</b></span>`}).join('');
@@ -11921,7 +12306,7 @@ document.addEventListener('click',async e=>{
  if(q('[data-restore-hint]')){
   openTransfer('import');return
  }
- if(el=q('[data-tab]')){if(el.hasAttribute('data-easy-rank')&&el.dataset.tab==='ref'){S.rt='mon';S.rmo=true}openTab(el.dataset.tab);return}
+ if(el=q('[data-tab]')){if(el.hasAttribute('data-easy-rank')&&el.dataset.tab==='ref'){S.rt='family'}openTab(el.dataset.tab);return}
  if(el=q('[data-go]')){goHold(el.dataset.go);return}
  if(el=q('[data-step]')){const n=+el.dataset.step;if(!S.rev&&n>1&&!S.c){flash('先に育てる子を選んでください');return}S.step=n;if(S.act==='c')S.act='p1';render();top0();return}
  if(el=q('[data-hv]')){S.hv=el.dataset.hv;if(S.hv!=='list')S.pick='';render();top0();return}
@@ -12442,12 +12827,12 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v7-20261227d#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v7-20261227d#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v8-20261227a#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v8-20261227a#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
- if(h==='example'&&!demo)flash('計算例を開けませんでした。');else if(h==='resume')openTab(S.rev?'rev':'plan',1);else if(['plan','rev','ref'].includes(h))openTab(h,1);else if(['list','boss','reg'].includes(h))goHold(h);else if(h==='home')openTab('home',1);else if(['transfer','bk1','restore','bk2'].includes(h))openTransfer(['restore','bk2'].includes(h)?'import':'export')}
+ if(h==='example'&&!demo)flash('計算例を開けませんでした。');else if(h==='resume')openTab(S.rev?'rev':'plan',1);else if(['plan','rev','ref'].includes(h)){if(h==='ref')S.rt='family';openTab(h,1)}else if(['list','boss','reg'].includes(h))goHold(h);else if(h==='home')openTab('home',1);else if(['transfer','bk1','restore','bk2'].includes(h))openTransfer(['restore','bk2'].includes(h)?'import':'export')}
  // ガイドから本体のタブを開いた時は、ホームを挟まず「戻る」1回で元の手順へ。
  if(['plan','rev','list','ref'].includes(h)&&document.referrer.split('?')[0]===new URL('guide.html',location.href).href){
   try{history.replaceState({...navPosition(),guideRoot:1},'')}catch(e){}
