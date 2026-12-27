@@ -307,6 +307,37 @@ def selection(page,screens):
     print('Selection: 1 explicit choice, 2 masked faces empty, no invented cards.',flush=True)
 
 
+def assign_selection(page):
+    """A nameplate and a separate selection screen stay separate until explicitly paired."""
+    page.set_viewport_size(dict(width=320,height=730))
+    page.locator('#hshot').set_input_files([ROOT/'guide'/f'guide-game-{n}.png'
+                                           for n in ('select','legacy-first')])
+    page.wait_for_function('recHarness.review()?.busy===false',timeout=60000)
+    page.locator('[data-scroll-slot]').tap()
+    button=page.locator('[data-rvslot="0"][data-id="rv:0"]')
+    page.wait_for_function('document.querySelector(".slot").getBoundingClientRect().top < innerHeight/2')
+    assert button.bounding_box()['y'] < page.locator('[data-select-family="0"]').bounding_box()['y']
+    assert not page.evaluate('recHarness.review().items[0].pw')
+    button.tap()
+    assert not page.locator('[data-scroll-slot]').count()
+    offer=page.locator('[data-book-suggest="0|0"]').first
+    offer.wait_for()
+    assert 'グレイスウィッチ' in offer.inner_text()
+    assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')==''
+    page.wait_for_function('JSON.parse(localStorage.lmf_hiden_draft||"{}").items?.[0].pw==="12345"')
+    page.reload()
+    offer.wait_for()
+    assert 'グレイスウィッチ' in offer.inner_text()
+    assert page.evaluate('''()=>{const s=recHarness.review().items[0];
+        return [s.pw,s.m.some((m,i)=>!!(s.sp?.[i]||s.book?.[i])),s.m.slice(1).some(m=>m.altIc)]}
+        ''')==['12345',False,False]
+    page.locator('#rvm0_0').fill('つばさ')
+    offer.tap()
+    assert page.locator('#rvm0_0').input_value()=='つばさ'
+    assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')=='ピクシー'
+    print('Manual pairing: offered the selected face, kept nickname and unchosen roles after reload.',flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--site', type=Path, default=ROOT)
@@ -333,6 +364,8 @@ def main():
         if args.only in (None, 'review'):
             with site(browser,args.site,mobile=True) as page:
                 selection(page,args.screens)
+            with site(browser,args.site,mobile=True) as page:
+                assign_selection(page)
         browser.close()
 
 

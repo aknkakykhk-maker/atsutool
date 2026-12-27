@@ -1333,6 +1333,7 @@ main h2,.sheet h3{color:#4a2609}
 /* 共通秘伝は現行の実際の大会判定そのまま。個別の★とは区別して表記する。 */
 #home .hcs2 .hct b{font-size:14px;white-space:normal;line-height:1.45}
 #home .hcs2 .p4x{width:auto;gap:3px}#home .hcs2 .p4x i{width:11px;height:11px}
+#hrev .powerLink{font-size:14px;color:#703916;margin:0 0 10px;min-height:44px}
 #hrev .hpShared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:5px;padding:7px 8px;border-block:1px solid #e0c89d;background:#f4e8cf}
 #hrev .hpShared>span{display:grid;align-items:center;justify-items:center;background:#fbeae2;border:1px solid #dc9e8d;border-radius:8px;padding:4px 2px;color:#8c3329;font-size:13px}
 #hrev .hpShared>span:nth-child(2){background:#e8eefb;color:#2e5282;border-color:#9eb6d8}
@@ -2121,6 +2122,8 @@ html:has(#monsterBook[open]){overflow:hidden}
 #hrev .slot .hrow .tb{height:auto;padding-block:8px;line-height:1.5;text-align:left;min-height:44px}
 #hrev .rvf.noSets{position:static;background:none;margin:0;border:none;padding-block:8px;justify-content:center}
 #hrev .slot .selectionFaces button{background:linear-gradient(#ffea94,#fdbe50);font-weight:750;color:#552701;border-color:#8a4716;white-space:normal}
+#hrev .slot .selectionFaces .separate{background:#fffaf0;border-color:#bc9259;box-shadow:none}
+#hrev .slot [data-rvslot]{height:auto;min-height:44px;gap:6px;overflow-wrap:anywhere;white-space:normal}
 #hrev .slot .hmt{flex-wrap:wrap}
 #hrev .slot .hmt .cut{max-width:min(44%,140px)}
 #hpick>span{text-wrap:balance}
@@ -7747,8 +7750,11 @@ const monsterBook=(()=>{
     // 各画像で単独に根拠があり、同じ候補群の中に入る場合だけ、見やすい方の順位を使う。
     const src=q.candidates||[],other=secondary.candidates||[];
     const common=src.some(a=>a.score>=.70&&a.score>=src[0].score-.052&&other.some(b=>a.entry===b.entry&&b.score>=.755&&b.score>=other[0].score-.052));
-    const useOther=common&&other[0].score>src[0].score+.015;
-    Object.assign(result,{attempt:q.attempt,done:true,failed:q.failed,candidates:useOther?other:src,multiple:common})
+    // 利用者が対応先を指定した親は、一覧の顔が潰れていても選択画面の顔から候補だけを出す。
+    // 祖父母の左右や、すでに種類を選んだ個体へは推測を広げない。
+    const manual=!common&&i===0&&m.assignedFace&&!scene&&!(src[0]?.score>=.755)&&other[0]?.score>=.755;
+    const useOther=manual||common&&other[0].score>src[0].score+.015;
+    Object.assign(result,{attempt:q.attempt,done:true,failed:q.failed,candidates:useOther?other:src,multiple:common,manual})
    })
   }
   byMember.set(m,{ic,scene,alt:m.altIc,result});return result
@@ -7763,7 +7769,7 @@ const monsterBook=(()=>{
   const good=first>=(scene ? .705 : .755);
   if(good)for(const {entry,score} of candidates){
    if(score<first-.052||score<.680)continue;
-   add(entry,entry===named?'名前と顔':q.multiple?'複数の顔':scene?'姿が近い':'顔が近い')
+   add(entry,entry===named?'名前と顔':q.manual?'選択画面の顔':q.multiple?'複数の顔':scene?'姿が近い':'顔が近い')
   }
   add(named,'正式名と一致');
   return {choices,failed:q?.failed}
@@ -10196,7 +10202,7 @@ async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const r
    m.push({complete:whole&&!hadUnread,hadUnread,gk,n:raw,raw,readNames:x.head?.canvas?.readNames||[],headKey:x.head&&!x.head.canvas.obscured?SHOT.headPrint(x.head.canvas):'',
     ...(raw&&x.head?.canvas.uncertain?{snap:uncertainName}:{}),
     ...(x.nb===0?{nbT:false}:{}),rvCardOrder:legacyReviewOrder(s,shots,i),nb:x.nb||0,t:TA.filter(t=>x.t[t]!=null),ic:x.head?x.head.ic:'',unk:x.unk,cuts:x.cuts||[],whole,hi:x.head?SHOT.cutOut(x.head.canvas,0,0,x.head.canvas.width,x.head.canvas.height,420):'',bm:await bl(x.bm||[],'bm'),ld:await bl(x.ld||[],'ld'),fx:x.fx||[],fxUnknown:x.fxUnknown||[],dc:x.extra||[]})}
-  items.push({use:true,m,pendingDetail:Object.values(s.m).flatMap(x=>x.extraPending||[]),detailAlerts:['旧一覧の一部の札名・大会★・ノーブルの固有名は読めないことがあります。未読は元画像を見ながら確認できます。'],partial:!!s.partial,roleOpen:!!s.roleOpen,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
+  items.push({use:true,m,pendingDetail:Object.values(s.m).flatMap(x=>x.extraPending||[]),detailAlerts:['秘伝一覧で読めなかった札は、元画像と見比べて訂正できます。'],partial:!!s.partial,roleOpen:!!s.roleOpen,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
  for(const sl of slots){step(.75+n++/tot*.25,'総合力を読んでいます');sl.pw=await SHOT.ocrNum(sl.canvas);if(run!==RUN)return}
  // 手動で割り当てる場合にも切り抜きと候補の顔を残す。
  const pi=sl=>sl.pwi||SHOT.cutOut(sl.canvas,0,0,sl.canvas.width,sl.canvas.height,160);
@@ -10265,9 +10271,11 @@ function selectionFaces(sl,i){
   return '<div><span>'+ROLE3[j]+'</span>'+(ic?'<img class="hic" src="'+esc(ic)+'" alt="'+ROLE3[j]+'の顔">':'<i>?</i>')+
    '<b>'+ (labels||'未確認')+'</b></div>'
  });
+ const buttons=powerDestinations(i);
  return '<div class="selectionFaces"><strong>図鑑の候補</strong>'+rows.join('')+
-  '<button type="button" class="gb wide" data-select-family="'+i+'">この顔と総合力から入力する</button>'+
-  '<p>秘伝札も読み取るなら、先に「スクショを足す」で秘伝一覧を選びます。</p></div>'
+  (buttons?'<p>同じ親のセットを選ぶと、総合力を入れられます。</p>'+buttons:'')+
+  '<button type="button" class="gb wide'+(buttons?' separate':'')+'" data-select-family="'+i+'">'+(RV.items.length?'別セットとして入力する':'この顔と総合力から入力する')+'</button>'+
+  (!RV.items.length?'<p>秘伝札も読み取るなら、先に「スクショを足す」で秘伝一覧を選びます。</p>':'')+'</div>'
 }
 function useFamily(i){
  const sl=RV?.slots[i];if(!sl?.family||RV.busy||hWriting)return;
@@ -10279,13 +10287,20 @@ function useFamily(i){
  showReviewRow(RV.items.length-1)
 }
 // 他画面から顔を1枚ずつ補う。手動で選択した種別は変えず、登録時は元の顔だけを保存する。
-function attachSelection(item,sl){
+function attachSelection(item,sl,manual=false){
  if(!sl.family)return;
- item.m=item.m.map((m,i)=>sl.family[i]&&m.ic?{...m,altIc:sl.family[i]}:m)
+ item.m=item.m.map((m,i)=>sl.family[i]&&m.ic?{...m,altIc:sl.family[i],assignedFace:manual&&i===0}:m)
 }
 
 // 選択画面から始めたセットの数字はその顔と組。反対の側の総合力は候補にしない。
 const acceptsPower=s=>!s.pw&&!s.joinPending&&s.sourceKind!=='selection';
+function powerDestinations(i){
+ return RV.items.map((s,k)=>{
+  if(!acceptsPower(s))return '';
+  const face=s.m[0].ic,name=s.n||s.m[0].n;
+  return `<button type="button" class="gb wide" data-rvslot="${i}" data-id="rv:${k}">${face?`<img class="hic" src="${esc(face)}" alt="">`:''}${k+1}件目の親${name?'「'+esc(name)+'」':''}に入れる</button>`
+ }).join('')
+}
 const slotUpdates=new WeakMap();
 const slotCaption=u=>[u.n,'総合力 '+(u.pw||'未入力'),'祖父 '+(u.m[1].n||'？'),'祖母 '+(u.m[2].n||'？')].join(' ／ ');
 function powerGap(part,i,isSlot){
@@ -10313,11 +10328,10 @@ function powerSlot(sl,i){
  <label class="hf">${sl.pw?'画面と違うときは直してください':sl.pwi?'数字を読み取れませんでした。手入力できます':'数字を手入力'}
  <input data-slotpw="${i}" inputmode="numeric" maxlength="24" aria-label="総合力を手入力" value="${esc(powerDigits(sl.pw))}" placeholder="親の顔の下にある数字"></label>
  ${!sl.pw?powerGap(sl.partial,i,true):''}
- ${selectionFaces(sl,i)}
  ${sl.options?.length&&!sl.pw?'<div class="irReadOptions"><b>数字の候補</b>'+sl.options.map(n=>'<button type="button" class="gb" data-slot-power="'+i+'" data-power="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':''}
- <p class="note">${HL.length||RV.items.some(acceptsPower)?'どのセットの総合力ですか？':''}${choices.length?'顔が近い順です。':''}</p>
+ ${selectionFaces(sl,i)||powerDestinations(i)}
+ ${HL.length?`<p class="note">登録済みのセットを更新するとき${choices.length?'（顔が近い順）':''}</p>`:''}
  <div class="hrow">
- ${RV.items.map((s,k)=>!acceptsPower(s)?'':`<button class="tb" data-rvslot="${i}" data-id="rv:${k}">${s.m[0].ic?`<img class="hic" src="${esc(s.m[0].ic)}" alt="本人の顔">`:''}${esc(s.n||'名前なし')}（確認中）</button>`).join('')}
  ${choices.map(u=>`<button class="tb" data-rvslot="${i}" data-id="${esc(u.id)}">${mico(u,0)}${title(u)}</button>`).join('')}
  ${HL.length?`<select data-rvslotsel="${i}" aria-label="入れるセット"><option value="">${choices.length?'ほかのセット':'セットを選ぶ'}</option>${HL.map(u=>`<option value="${esc(u.id)}">${title(u)}</option>`).join('')}</select>`:''}
  ${updating}
@@ -10334,6 +10348,7 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}${RV.back&&RV.compact?'<p class="wbox">容量不足のため一部の確認画像を省いた下書きです。元のスクショも見ながら確認してください。</p>':''}
  <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>`:it.length?'続きの画像を確認してください。':RV.slots.some(s=>s.family)?'顔と総合力を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
+ ${numSets&&RV.slots.length?`<button type="button" class="gb wide powerLink" data-scroll-slot>総合力の割り当てを確認　${RV.slots.length}件　↓</button>`:''}
  ${huxIdentityPanel(it)}
  ${reviewRows(it)}
  ${RV.slots.map(powerSlot).join('')}
@@ -10474,7 +10489,11 @@ const putSlot=async(i,id,confirm=false)=>{
  }
  if(/^rv:/.test(id)){
   const it=RV.items[+id.slice(3)];
-  if(it&&acceptsPower(it)){attachSelection(it,sl);it.pwT=true;it.pw=sl.pw;it.pwi=sl.pwi;it.pwGuess=false;RV.slots.splice(i,1);match(RV.items);draft();renderRev()}
+  if(it&&acceptsPower(it)){
+   attachSelection(it,sl,true);it.pwT=true;it.pw=sl.pw;it.pwi=sl.pwi;it.pwGuess=false;RV.slots.splice(i,1);
+   RV.items.forEach(s=>s.op=s===it);match(RV.items);draft();renderRev();
+   showReviewRow(RV.items.indexOf(it))
+  }
   return
  }
  const u=hby(id);if(!u)return;
@@ -11393,6 +11412,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-rvo]')){const [a,b]=at(el.dataset.rvo),s=RV.items[a];s.ed=s.ed===b?-1:b;draft();renderRev();return}
  if(el=q('[data-slotapply]')){putSlot(+el.dataset.slotapply,el.dataset.id,true);return}
  if(el=q('[data-slotreset]')){slotUpdates.delete(RV.slots[+el.dataset.slotreset]);renderRev();return}
+ if(q('[data-scroll-slot]')){reviewPosition($('hrev').querySelector('.slot'),true);return}
  if(el=q('[data-rvslot]')){putSlot(+el.dataset.rvslot,el.dataset.id);return}
  if(el=q('[data-rvslotx]')){RV.slots.splice(+el.dataset.rvslotx,1);if(!RV.items.length&&!RV.slots.length){RV=null;dropDraft();render()}else{draft();renderRev()}return}
  if(el=q('[data-rvcancel]')){if(hWriting)return;if(RV.items.length&&!RV.ask){RV.ask=true;renderRev();setTimeout(()=>{if(RV&&RV.ask){RV.ask=false;renderRev()}},4000);return}RV=null;dropDraft();render();top0();return}
