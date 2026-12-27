@@ -15,6 +15,13 @@ class Static(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source, outputfile)
+        except (ConnectionResetError, BrokenPipeError):
+            # Navigation may abort a speculative resource request.
+            pass
+
     def end_headers(self):
         self.send_header("Cache-Control", "public,max-age=3600")
         super().end_headers()
@@ -169,6 +176,12 @@ def mobile(browser, width, url, output):
         tap('[data-hgr-op=move]')
         expect(l('.hgrConfirm li')).to_have_count(2)
         check('confirm')
+        page.go_back()
+        expect(l('.hgrConfirm')).to_have_count(0)
+        expect(l('#hgrDialog')).to_be_visible()
+        expect(l('[data-hgr-check]:checked')).to_have_count(2)
+        expect(l('#hgrMove')).to_have_value('g:対戦用')
+        tap('[data-hgr-op=move]')
         tap('[data-hgr-op=move-confirm]')
         expect(l('[data-hgr-check]')).to_have_count(2)
         assert [x.get('grp') for x in inventory(page)[:2]] == ['対戦用'] * 2
@@ -187,7 +200,9 @@ def mobile(browser, width, url, output):
         check('delete',True)
         tap('[data-hgr-op=delete-confirm]')
         expect(l('[data-hgr-op=delete]')).to_have_count(1)
-        tap('[data-hgr-op=close]')
+        page.go_back()
+        expect(l('#hgrDialog')).to_be_hidden()
+        expect(l('#hl')).to_be_visible()
         assert len(inventory(page)) == 9
         l('[data-hgr-filter]').select_option('none')
         check('group-list',True)
@@ -197,6 +212,11 @@ def mobile(browser, width, url, output):
         check('boss',True)
         tap('#nav [data-tab=plan]')
         check('plan')
+        tap('[data-book-open=child]')
+        l('#bookQuery').fill('ミタラシ')
+        page.go_back()
+        expect(l('#monsterBook')).to_be_hidden()
+        expect(l('#lc [data-c=ハム]')).to_be_visible()
         tap('#lc [data-c=ハム]')
         check('parents')
         tap('#actb [data-opt]')

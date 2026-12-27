@@ -3216,6 +3216,14 @@ window.addEventListener('popstate',event=>{
  if(!event.state?.atsutool)return;
  if(navMoving){navMoving=false;syncNavigation();return}
  if(speciesDialog.open){closeSpecies();syncNavigation();return}
+ // 図鑑・札の訂正・グループ管理を残したまま、背面のページだけを変えない。
+ if(bookDialog.open||cardDialog.open){
+  (bookDialog.open?bookDialog:cardDialog).close();
+  syncNavigation();return
+ }
+ if($('hgrDialog')?.open){
+  hGroupBack();syncNavigation();return
+ }
  if(HE||hWriting){
   // 編集中は入力欄を作り直さずに戻る操作を取り消す。
   syncNavigation();
@@ -8318,10 +8326,18 @@ function hGroupWriteLocked(list,groups,expected=localStorage.getItem(HGRK)){
  }catch(e){if(wroteGroup)setRaw(HGRK,expected);if(localStorage.getItem(HK)!==oldHK)setRaw(HK,oldHK);throw e}
 }
 function hGroupSnapshot(){return {records:localStorage.getItem(HK),catalog:localStorage.getItem(HGRK),ids:[...HGR.selected]}}
+function hGroupBack(){
+ const dlg=$('hgrDialog');
+ if(!dlg?.open||HGR.busy)return;
+ if(HGR.mode){
+  HGR.mode='';HGR.name='';HGR.message='';hGroupRenderDialog()
+ }else dlg.close()
+}
 function hGroupDialog(){
  let dlg=document.querySelector('#hgrDialog');if(dlg)return dlg;
  dlg=document.createElement('dialog');dlg.id='hgrDialog';dlg.setAttribute('aria-label','グループ管理');document.body.appendChild(dlg);
- dlg.addEventListener('close',()=>{HGR.mode='';HGR.message='';HGR.selected.clear()});
+ dlg.addEventListener('close',()=>{if(!dlg.open){HGR.mode='';HGR.message='';HGR.selected.clear()}});
+ dlg.addEventListener('cancel',e=>{e.preventDefault();hGroupBack()});
  dlg.addEventListener('click',async e=>{
   const b=e.target.closest('[data-hgr-op]');if(!b||HGR.busy)return;
   const op=b.dataset.hgrOp,name=b.dataset.name||'';
@@ -8332,7 +8348,7 @@ function hGroupDialog(){
    HGR.resume={id:u.id,selected:[...HGR.selected],scroll:dlg.querySelector('.hgrBody').scrollTop};
    dlg.close();cardFocus=detailView='';HE=null;SETID=u.id;SHT='set';render();document.querySelector('#sh_set .shb')?.scrollTo(0,0);return}
   if(op==='rename'||op==='delete'){HGR.mode=op;HGR.name=name;HGR.confirm=hGroupSnapshot();HGR.message='';hGroupRenderDialog();return}
-  if(op==='cancel'){HGR.mode='';HGR.name='';HGR.message='';hGroupRenderDialog();return}
+  if(op==='cancel'){hGroupBack();return}
   if(op==='create'){await hGroupManageChange('create','',dlg.querySelector('#hgrNew').value);return}
   if(op==='rename-confirm'){await hGroupManageChange('rename',HGR.name,dlg.querySelector('#hgrRename').value);return}
   if(op==='delete-confirm'){await hGroupManageChange('delete',HGR.name,'');return}
@@ -11268,7 +11284,7 @@ document.addEventListener('click',async e=>{
 // 使わないモンスターを変えた時：固定していない枠だけ計算し直す（固定した枠が対象なら render が外す）
 const clrU=()=>SK.forEach(k=>{if(!S.lk[k])S[k]=''});
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.od;if(!k)return;if(!!S.od[k]!==e.target.open){S.od[k]=e.target.open;save()}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT&&!trio.open&&!speciesDialog.open&&!bookDialog.open&&!cardDialog.open)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT&&!document.querySelector('dialog[open]'))closeSheet()});
 // 窓は、上の帯を下へ払っても閉じる
 {let y0=null;document.addEventListener('touchstart',e=>{y0=e.target.closest&&e.target.closest('.shh')?e.touches[0].clientY:null},{passive:true});document.addEventListener('touchend',e=>{if(y0!=null&&SHT&&e.changedTouches[0].clientY-y0>50)closeSheet();y0=null},{passive:true})}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
