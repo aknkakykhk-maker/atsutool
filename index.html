@@ -1611,10 +1611,10 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
    <ol class="hpSteps" aria-label="登録する手順"><li><span>1</span><b>画像を選ぶ</b></li><li><span>2</span><b>内容を確認</b></li><li><span>3</span><b>保存する</b></li></ol>
    <label class="bigb hpFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8" cy="9" r="1.4"></circle><path d="M4 17l5-4 4 3 4-5 4 3"></path></svg><span><b>スクショを選ぶ</b><small>複数枚を一度に選べます</small></span><input type="file" id="hshot" accept="image/*" multiple></label>
    <div class="hpFormats"><strong>撮る画面は2通り</strong><div><span>① 秘伝一覧</span><span>② 詳細 → 伝授</span></div><p>名前・総合力・秘伝・★が見えるように、少し重ねて撮影してください。</p></div>
-   <a class="shotGuide" data-guide href="guide.html#shot">
-    <img src="guide/shots.png" width="616" height="1104" loading="lazy" alt="撮り方は2通り。秘伝一覧は名前帯を残して撮り、総合力は選択画面を追加。モンスター詳細は伝授タブで、本人と1体目・2体目の札を少し重ねてスクロール撮影。">
+   <a class="shotGuide" data-guide href="guide.html?v=v6-20261227a#shot">
+    <img src="guide/shots.png?v=v6-20261227a" width="616" height="1104" loading="lazy" alt="撮り方は2通り。秘伝一覧は名前帯を残して撮り、総合力は選択画面を追加。モンスター詳細は伝授タブで、本人と1体目・2体目の札を少し重ねてスクロール撮影。">
     <span class="gdl sm">画面を見ながら撮り方を確認 ›</span>
-   </a><div class="uxGuideLinks"><b>うまく読み取らないとき</b><a data-guide href="guide.html#detail">詳細・伝授タブの撮り方 ›</a><a data-guide href="guide.html#detail/5">読み取り後の確認と総合力 ›</a><a data-guide href="guide.html#types">メイン・サブを手で入れる ›</a></div>
+   </a><div class="uxGuideLinks"><b>うまく読み取らないとき</b><a data-guide href="guide.html?v=v6-20261227a#detail">詳細・伝授タブの撮り方 ›</a><a data-guide href="guide.html?v=v6-20261227a#detail/5">読み取り後の確認と総合力 ›</a><a data-guide href="guide.html?v=v6-20261227a#types">メイン・サブを手で入れる ›</a></div>
    </section>
    <button class="gb hand" data-hadd="1">スクショなしで、手で登録する</button>
   </div>
@@ -1682,7 +1682,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v6-20261227a#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -2183,7 +2183,7 @@ function nbLab(n){[['an','p1','g1','g2'],['bn','p2','g3','g4']].forEach(([k,...K
 function head(o){const steps=(L,cur,at)=>`<div class="steps" role="tablist">${L.map(([k,l])=>`<button role="tab" aria-selected="${String(k)===String(cur)}" class="${String(k)===String(cur)?'on':''}" ${at}="${k}">${l}</button>`).join('')}</div>`;
  const t=tabNow(),tl=(a,b)=>`<h1>${a}${b?`<small>${b}</small>`:''}</h1>`;
  document.documentElement.dataset.v=t;
- $('hd').innerHTML=t==='home'?`<div class="hdh0"><img src="${APPI}" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html">ガイド</a></div>`
+ $('hd').innerHTML=t==='home'?`<div class="hdh0"><img src="${APPI}" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html?v=v6-20261227a">ガイド</a></div>`
  :t==='plan'?tl('組み合わせを探す')+steps([[1,`<i>1</i>${o.c?esc(o.c):'育てる子'}`],[2,'<i>2</i>親・祖父母'],[3,`<i>3</i>結果${o.ALL?` <b>${rankScore(o.tot)}</b>`:''}`]],S.step,'data-step')
  :t==='rev'?tl('親から逆引き')+steps([[1,'<i>1</i>親・祖父母'],[2,'<i>2</i>子の順位']],S.step>1?2:1,'data-step')
  :t==='hold'?tl('手持ち秘伝',HL.length?`${HL.length}セット`:'')+steps([['list','一覧'],['boss','ボスモン・ロード'],['reg',`登録・引き継ぎ${RV?'<em class="dotn"></em>':''}`]],S.hv,'data-hv')
@@ -6973,8 +6973,8 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v6-20261227a#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v6-20261227a#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

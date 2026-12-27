@@ -228,7 +228,7 @@ figure .guide-real figcaption{display:inline-block;margin:.45rem auto 0;padding:
 </style>
 </head>
 <body>
-<header><div class="bar"><a href="./#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
+<header><div class="bar"><a href="./?v=v6-20261227a#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
 <main class="page">
 <section id="menu">
  <h2 class="homeGuideTitle">やりたいことから探す</h2>
@@ -236,7 +236,7 @@ figure .guide-real figcaption{display:inline-block;margin:.45rem auto 0;padding:
  <section class="firstGuide" aria-label="初めての登録">
   <div class="fgKicker">初めての方はここ</div><h3>最初の1セットを登録する</h3>
   <div class="fgSteps"><span><b>1</b>画像を選ぶ</span><span><b>2</b>内容を確認</span><span><b>3</b>保存する</span></div>
-  <div class="fgAction"><a class="btn main" href="#shot">撮り方と登録の手順</a><a class="btn" href="./#reg">登録を始める</a></div>
+  <div class="fgAction"><a class="btn main" href="#shot">撮り方と登録の手順</a><a class="btn" href="./?v=v6-20261227a#reg">登録を始める</a></div>
   <p class="fgFoot">秘伝一覧と、モンスター詳細の「伝授」の両方に対応。相性を知りたいだけなら、下の「相性を計算する・相手を探す」へ。</p>
  </section>
  <nav class="topics" aria-label="使い方を選ぶ"></nav>
@@ -252,7 +252,7 @@ figure .guide-real figcaption{display:inline-block;margin:.45rem auto 0;padding:
 <script>
 'use strict';
 const find=s=>document.querySelector(s);
-const capture=(src,alt)=>`<img class="capture" src="guide/${src}.png" alt="${alt}">`;
+const capture=(src,alt)=>`<img class="capture" src="guide/${src}.png?v=v6-20261227a" alt="${alt}">`;
 const example=(html,caption='ゲーム画面の例（模式図）')=>`${html}<figcaption>${caption}</figcaption>`;
 const arrowSteps=(...steps)=>`<div class="panel">${steps.map((t,i)=>`<b${i===steps.length-1?' class="mark"':''}>${t}</b>`).join('<em>↓</em>')}</div>`;
 
@@ -687,7 +687,7 @@ const topics={
 // 本体の公開ファイルから表・アイコン・例の定義だけを読む。端末の選択や手持ちは使わない。
 let diagramData;
 async function readDiagramData(){
- const response=await fetch('./index.html',{credentials:'omit'});
+ const response=await fetch('./index.html?v=v6-20261227a',{credentials:'omit'});
  if(!response.ok)throw Error();
  const lines=(await response.text()).split('\n');
  const read=key=>JSON.parse(lines.find(row=>row.startsWith(key)).slice(key.length).replace(/;\s*$/,''));
@@ -877,7 +877,7 @@ function render(){
   find('#prev').textContent=step===1?'目次':'戻る';
   find('#prev').href=step===1?'#toc':'#'+key+(step===2?'':'/'+(step-1));
   find('#next').textContent=step===count?t.action:'次へ';
-  find('#next').href=step===count?'./#'+t.go:'#'+key+'/'+(step+1);
+  find('#next').href=step===count?'./?v=v6-20261227a#'+t.go:'#'+key+'/'+(step+1);
   find('#title').focus({preventScroll:true})
  }else{
   document.title='使い方ガイド｜あつ～る';
