@@ -1,1 +1,1 @@
-shot load t:app:0:5 t:app:1:5 t:app:2:5 t:app:3:5 t:app:4:5
+shot measure film t:app:0:8 t:app:1:8 t:app:2:8 t:app:3:8 t:app:4:8 t:app:5:8 t:app:6:8 t:app:7:8

@@ -11,7 +11,7 @@ def run(a):
         r=subprocess.run([sys.executable,'tests/'+a[0],*a[1:]],cwd=R,capture_output=True,text=True,timeout=280);c=r.returncode;o=(r.stdout+r.stderr)
     except subprocess.TimeoutExpired as e: c='時間切れ';o=(e.stdout or b'').decode()+(e.stderr or b'').decode()
     return a,c,time.time()-t,o
-with ThreadPoolExecutor(4) as ex:
+with ThreadPoolExecutor(2 if any('webkit' in a for a in L) else 4) as ex:
     n=0
     for a,c,t,o in ex.map(run,L):
         n+=c==0;print(('OK ' if c==0 else 'NG ')+' '.join(a),f'{t:.0f}s',flush=True)
