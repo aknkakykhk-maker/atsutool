@@ -61,3 +61,6 @@ ask.py --width 430 --engine webkit
 disturb.py
 disturb.py --engine webkit
 title_pairs.py --seeds 21
+auto_types.py --width 390 --engine webkit
+auto_types.py --width 320
+auto_types.py --width 430

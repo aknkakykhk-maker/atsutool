@@ -1,1 +1,1 @@
-one:ask.py,--width,320,--engine,webkit one:ask.py,--engine,webkit,--width,320
+one:auto_types.py,--width,390,--engine,webkit,--out,../out one:auto_types.py,--width,320,--out,../out/w320 one:monster_book.py one:audit_learning.py,--width,390 one:learning.py,--only,ui one:recognition.py one:intake.py one:power_link.py
