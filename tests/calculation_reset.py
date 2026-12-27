@@ -100,6 +100,7 @@ def run(browser, root, width, out):
     reset('an1','#res')
     assert l('#res .zeroDetails[open]').count()==1 and inputs()=={**VALUES,'a2':0,'an1':0}
     restore({**VALUES,'a2':0})
+    tap('#res .aqAll summary')
     l('#res [data-affnum=a2]').select_option('2')
     tap('#res .zeroDetails summary')
     assert inputs()==VALUES
@@ -154,6 +155,7 @@ def run(browser, root, width, out):
     tap('[data-ac-next]')
     tap('#rvkw [data-rvc]:nth-child(2)')
     tap('#affCompareBody [data-ac-adjust]')
+    tap('#affCompareBody .aqAll summary')
     for name,number in [('a3',3),('bn1',2),('an0',4)]:
         l(f'#affCompareBody [data-affnum={name}]').select_option(str(number))
     orig=l('.acPreview .acNumbers span:last-child b').all_text_contents()
