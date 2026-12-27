@@ -305,9 +305,10 @@ def main():
     p.add_argument('--only', choices=['public','original','synthetic','review'])
     p.add_argument('--verbose', action='store_true')
     p.add_argument('--screens', type=Path)
+    p.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
     args = p.parse_args()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        browser = pw.webkit.launch() if args.engine=='webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         if args.baseline:
             with site(browser, args.baseline) as before:
                 print('Baseline', flush=True)

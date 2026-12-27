@@ -388,7 +388,7 @@ def rejected_images(page, url):
     # Application screens contain numbers, coloured cards and annotated boxes
     # that should not be mistaken for a selection screen in the game.
     pictures = [ROOT / 'icon-192-v2.png']
-    pictures.extend(ROOT / 'guide' / f'guide-{name}.png' for name in (
+    pictures.extend(ROOT / 'guide' / 'v7' / f'guide-{name}.webp' for name in (
         'home-reg', 'inventory-list', 'plan-gauge', 'reg-current', 'family',
         'plan-compare', 'group-create'))
     page.goto(url + '#reg')
@@ -431,6 +431,7 @@ def main():
     parser.add_argument('--before', type=Path)
     parser.add_argument('--out', type=Path)
     parser.add_argument('--width', type=int, choices=SIZES)
+    parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
     args = parser.parse_args()
     if args.out:
         args.out.mkdir(parents=True, exist_ok=True)
@@ -440,7 +441,7 @@ def main():
     with ThreadingHTTPServer(('127.0.0.1', 0), Local) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
         url = f'http://127.0.0.1:{server.server_port}/'
-        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        browser = pw.webkit.launch() if args.engine=='webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         try:
             for width in ([args.width] if args.width else SIZES):
                 if args.before:

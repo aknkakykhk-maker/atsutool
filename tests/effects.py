@@ -80,13 +80,14 @@ def check(width,browser,url,out):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',type=Path)
+    parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
     args=parser.parse_args()
     html=(ROOT/'index.html').read_text()
     effects=json.loads(re.search(r'const tournamentEffects=(.*?);', html)[1])
     assert len(effects)==69 and sum(map(bool,effects.values()))==33
     server,url=serve(ROOT)
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+        browser=pw.webkit.launch() if args.engine=='webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         for w in WIDTHS:
             check(w,browser,url,args.out)
         browser.close()

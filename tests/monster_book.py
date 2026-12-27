@@ -226,9 +226,10 @@ if __name__ == '__main__':
     parser.add_argument('--out',type=Path)
     parser.add_argument('--mirror',type=Path)
     parser.add_argument('--only',choices=['data','ui','refs'])
+    parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
     args=parser.parse_args()
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+        browser=pw.webkit.launch() if args.engine=='webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         if args.only in [None,'data','refs']:
             with rec.site(browser,ROOT,mobile=True) as page:
                 check_data(page)

@@ -1,5 +1,6 @@
-"""Run with Python Playwright and Chromium. All fixtures are fictional, stored in an isolated context."""
+"""Run with Python Playwright and Chromium or WebKit. All fixtures are fictional, stored in an isolated context."""
 import argparse
+import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -230,12 +231,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path)
     parser.add_argument('--width',type=int,choices=WIDTHS)
+    parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
     args = parser.parse_args()
     if args.out:
         args.out.mkdir(exist_ok=True,parents=True)
     server,url=serve(ROOT)
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path='/usr/bin/chromium')
+        browser=pw.webkit.launch() if args.engine=='webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         for width in ([args.width] if args.width else WIDTHS):
             mobile(browser,width,url,args.out)
         browser.close()

@@ -437,11 +437,12 @@ if __name__ == '__main__':
     parser.add_argument('--screens', type=Path)
     parser.add_argument('--book-only', action='store_true', help='Only run dictionary-to-inventory cases')
     parser.add_argument('--scale', type=float, default=1, help='Device scale factor for guide screenshots')
+    parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
     args = parser.parse_args()
     if args.screens:
         args.screens.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        browser = pw.webkit.launch() if args.engine=='webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         if not args.book_only:
             checks(browser, args.site.resolve(), args.screens, args.scale)
         for width, height in [(390, 844), (320, 568), (430, 932), (768, 1024)]:
