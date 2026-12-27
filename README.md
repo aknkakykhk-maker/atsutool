@@ -2,13 +2,13 @@
 
 LINEモンスターファームで育てたい子に合う親・祖父母を探し、手持ちの秘伝を管理するブラウザー用ツールです。インストールや会員登録は不要です。
 
-[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v10-20261228e) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v10-20261228e)
+[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v11-20261228a) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v11-20261228a)
 
 [変更前後の画面と検査記録](docs/review.md) に、[改良候補 #3](https://github.com/aknkakykhk-maker/atsutool/pull/3) の `1919529` からの変更をまとめています。
 
 ## スクショを登録して探す
 
-[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v10-20261228e#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v10-20261228e#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
+[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v11-20261228a#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v11-20261228a#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
 
 1. ゲームの「秘伝一覧」か「モンスター詳細 → 伝授」で、親と祖父母の札を最後の★まで撮ります。続きの写真には前の名前の帯や札を少し残します。
 2. ホームの **スクショを選んで登録** から、同じ親の写真をまとめて選びます。「秘伝一覧」で総合力も読み取るなら、親を選んだ「伝授モンスター選択」の写真も加えます。
@@ -17,7 +17,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 相性を調べるだけなら、ホームの **親・祖父母を探す** から始められます。親が決まっているときは **子を探す** で逆引きできます。
 
-**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。列ごとに上下に動かせます。親②の祖父母を変えるには「詳細」から「親①と同じ」を外します。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v10-20261228e#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v10-20261228e#watch/179) ・ [点数と検査結果](docs/lineage.md)
+**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。列ごとに上下に動かせます。親②の祖父母を変えるには「詳細」から「親①と同じ」を外します。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v11-20261228a#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v11-20261228a#watch/179) ・ [点数と検査結果](docs/lineage.md)
 
 ## 保存と相性値
 
