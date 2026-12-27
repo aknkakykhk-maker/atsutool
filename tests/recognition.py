@@ -44,10 +44,10 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def site(browser, root):
+def site(browser, root, mobile=False):
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    page = browser.new_page(locale='ja-JP', viewport={'width': 390, 'height': 950}, device_scale_factor=2)
+    page = browser.new_page(locale='ja-JP', has_touch=mobile, is_mobile=mobile, viewport={'width': 390, 'height': 950}, device_scale_factor=2)
     page.set_default_timeout(5000)
     url = f'http://127.0.0.1:{server.server_port}/'
     html = (root / 'index.html').read_text()
@@ -249,6 +249,49 @@ def review(page, screens):
         page.wait_for_function('n=>recHarness.review().items.length===n',arg=count)
     applied=page.evaluate('''()=>recHarness.review().items[0].m.map(x=>[x.fx.length,x.nb])''')
     assert applied==[[3,0],[3,0],[3,5]],applied
+    gallery=page.locator('.rvGallery').first
+    if not gallery.is_visible():
+        page.locator('[data-rvall]').click()
+    page.set_viewport_size(dict(width=390,height=1640))
+    for mode, name in [('result','reading'),('source','original')]:
+        gallery.locator(f'.rgModeTabs [data-rgmode="0|{mode}"]').click()
+        if mode=='source':
+            gallery.locator('[data-dpics] img').first.wait_for()
+            gallery.locator('[data-dpics] img').evaluate_all('a=>Promise.all(a.map(x=>x.decode()))')
+        else:
+            assert gallery.locator('[data-rgcard]').count() >= 3
+        if screens:
+            gallery.evaluate('e=>e.scrollIntoView({block:"center"})')
+            gallery.screenshot(path=screens/(name+'.png'),animations='disabled')
+
+
+def selection(page,screens):
+    """The public example has one visible face. Blank regions must stay blank."""
+    page.set_viewport_size(dict(width=390,height=1500))
+    page.locator('#hshot').set_input_files(str(ROOT/'guide/guide-game-select.png'))
+    page.wait_for_function('recHarness.review()?.busy===false',timeout=60000)
+    slot=page.locator('.slot').filter(has=page.locator('[data-select-family]'))
+    slot.wait_for()
+    assert slot.locator('.selectionFaces img').count()==1
+    assert slot.locator('.selectionFaces i').count()==2
+    if screens:
+        slot.evaluate('e=>e.scrollIntoView({block:"center"})')
+        slot.screenshot(path=screens/'selection.png',animations='disabled')
+    slot.locator('[data-select-family]').tap()
+    role=page.locator('[data-irrole="0|0"]')
+    offer=role.locator('[data-book-suggest="0|0"]')
+    offer.first.wait_for()
+    assert role.locator('[data-irpick="0|0|sp"]').get_attribute('value')==''
+    if screens:
+        role.evaluate('e=>e.scrollIntoView({block:"center"})')
+        role.screenshot(path=screens/'face-offer.png',animations='disabled')
+    first=offer.first.get_attribute('data-book-id')
+    offer.first.tap()
+    assert role.locator('[data-irpick="0|0|sp"]').get_attribute('value')
+    assert page.evaluate('''()=>{const s=recHarness.review().items[0];
+        return [s.book[0],...s.m.slice(1).map((m,i)=>!!(s.book[i+1]||s.sp[i+1]||m.ic))]}''') == [first,False,False]
+    assert not page.locator('[data-rgcard]').count()
+    print('Selection: 1 explicit choice, 2 masked faces empty, no invented cards.',flush=True)
 
 
 def main():
@@ -273,6 +316,9 @@ def main():
                 synthetic(page)
             if args.only in (None, 'review'):
                 review(page, args.screens)
+        if args.only in (None, 'review'):
+            with site(browser,args.site,mobile=True) as page:
+                selection(page,args.screens)
         browser.close()
 
 

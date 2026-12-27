@@ -34,7 +34,11 @@ def run(page, width, out):
     def take(name,loc):
         if width==390 and out:
             out.mkdir(exist_ok=True,parents=True)
+            if name in ('cards','card-grid'):
+                page.set_viewport_size(dict(width=390,height=1680))
+                loc.evaluate('el=>el.scrollIntoView({block:"center"})')
             loc.screenshot(path=out/(name+'.png'),animations='disabled')
+            if name in ('cards','card-grid'):page.set_viewport_size(dict(width=390,height=844))
     def click(loc):
         loc.evaluate('el=>el.scrollIntoView({block:"center"})')
         loc.click()
@@ -44,6 +48,7 @@ def run(page, width, out):
         dialog.locator('button[type=submit]').click()
     expect(cards).to_have_count(10)
     take('cards',panel)
+    take('card-grid',panel.locator('.rgCardGrid').first)
     keys=cards.evaluate_all('a=>a.map(c=>c.dataset.rgkey)')
     click(cards.first)
     expect(dialog).to_be_visible()

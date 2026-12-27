@@ -36,6 +36,14 @@ BENCH = """async () => {
    counts.otherChoices+=q.choices.filter(x=>!correct(x)).length;
    if(q.auto&&!correct(q.auto))counts.unsafeAuto++
   }
+  // Remove the correct example. Even a very similar neighbor must not auto-fill.
+  counts.absentShown=0;counts.absentAuto=0;
+  for(let j=0;j<icons.length;j++){
+   r.setLibrary(library.filter((_,i)=>i!==j));
+   const q=r.faceQuery(changed(icons[j],...args));await q.ready;
+   if(q.choices.length)counts.absentShown++;
+   if(q.auto)counts.absentAuto++
+  }
   tables[key]=counts
  }
  // Never pick between two identical pictures that have different saved labels.
@@ -56,6 +64,8 @@ def bench(page, current):
     assert result['n'] == 34 and len(result['conflict']) == 2
     assert not any(result[k] for k in ['unsafe', 'stale', 'deleted'])
     assert not any(r['unsafeAuto'] for r in result['tables'].values())
+    if current:
+        assert all(v['top']==34 and not v['absentAuto'] for v in result['tables'].values())
     return result['tables']
 
 
