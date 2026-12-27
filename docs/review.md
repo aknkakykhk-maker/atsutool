@@ -2,7 +2,9 @@
 
 2026年12月27日。比較元は [改良候補 #3](https://github.com/aknkakykhk-maker/atsutool/pull/3) の [1919529](https://github.com/aknkakykhk-maker/atsutool/commit/191952985231ff19fd31611a8c82a4c80a0a030b) です。このコミットから専用の作業枝を作成しました。更新前の公開版 [b24a279](https://github.com/aknkakykhk-maker/atsutool/commit/b24a27917ca4a4e2eac976a65bfdeeac1e23456a) は、古いキャッシュが残った状態の検査にも使用しました。
 
-[あつ～るを開く](https://aknkakykhk-maker.github.io/atsutool/?v=v7-20261227c) · [最初の登録](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227c#start) · [操作動画 3分43秒](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227c#watch) · [字幕一覧](walkthrough.md)
+[あつ～るを開く](https://aknkakykhk-maker.github.io/atsutool/?v=v7-20261227d) · [最初の登録](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227d#start) · [操作動画 3分43秒](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227d#watch) · [字幕一覧](walkthrough.md)
+
+[ガイドの下タブと連続タップ、ノーブルの二重選択の検査](touch.md)
 
 ## 最初に直したこと
 
