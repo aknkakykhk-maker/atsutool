@@ -3822,7 +3822,7 @@ function rgCount(s,x){return detailCount(x)}
 function reviewDetailStatus(s,si){
  const sure=s.m.reduce((v,r)=>v+rgCount(s,r),0),v=galleryState(s),checks=todo(s);
  const priority=s.pendingDetail?.length?'札 '+s.pendingDetail.length+'件':s.pwGuess?'総合力':checks.length+'項目';
- return '<section class="dqStatus" aria-label="秘伝の読み取り状況"><span class="dqKicker">'+(s.sourceKind==='detail'?'モンスター詳細 › 伝授':'秘伝一覧')+'</span>'+
+ return '<section class="dqStatus" aria-label="秘伝の読み取り状況"><span class="dqKicker">'+(s.sourceKind==='mixed'?'秘伝一覧 ＋ モンスター詳細':s.sourceKind==='detail'?'モンスター詳細 › 伝授':'秘伝一覧')+'</span>'+
   '<div class="dqCounts"><span class="dqRead"><b>'+sure+'枚</b> 読み取り済み</span>'+
   (checks.length?'<button type="button" class="dqCheck" data-check="'+si+'" data-focus="check">確認　'+priority+' ›</button>':'')+'</div>'+
   '<section class="rvGallery" data-rg="'+si+'">'+
@@ -8582,6 +8582,7 @@ function huxIdentityPanel(items){
  return huxIdentityGroups(items).map(g=>`<section class="uxCollision${g.ack?' ok':''}" data-ux-group="${g.key}" aria-label="同名個体の確認"><header><b>${g.ack?'✓ 保存する個体を確認済み':'先に同名個体を確認'}</b><small>名前・総合力だけでは同じ個体と決めません。親と伝授元を見比べてください。</small></header>
  <div class="uxIdRows">${g.list.map(({s,i})=>`<article class="${s.use?'selected':''}"><div><b>${i+1}件目　${esc(s.n||s.m[0]?.n||'未確認')}</b><small>総合力 ${esc(s.pw||'未確認')}　${s.use?'今回選択中':'保留'}　${s.mode==='over'?'登録済みを更新':s.mode==='pick'?'更新先未選択':'別セット追加'}</small></div>${huxIdentitySummary(s)}<button type="button" class="tb" data-check="${i}" data-focus="all">札と名前を確かめる</button>${g.list.length>1?`<button type="button" class="gb" data-uxonly="${i}">${i+1}件目だけを保存・残りは保留</button>`:''}</article>`).join('')}
  ${g.old.length?`<details><summary>登録済みと比較（${g.old.length}セット）</summary>${g.old.map(u=>`<article><b>${esc(u.n)}（登録済み）・総合力 ${esc(u.pw||'未入力')}</b>${huxIdentitySummary(u)}</article>`).join('')}</details>`:''}</div>
+ ${sameFamilyButton(g)}
  <p>保留した候補は登録せず、下書きに残ります。選んだ内容が同じか別かはあなたが決めます。</p>
  <button type="button" class="mb" data-uxconfirm="${g.key}"${!g.picked.length||g.picked.some(({s})=>s.mode==='pick')?' disabled':''}>${g.ack?'✓ 確認済み':g.picked.length>1?`選んだ${g.picked.length}件は別個体と確認する`:g.picked[0]?.s.mode==='over'?'選んだ更新先と3体を確認する':'選んだ1件を別個体として確認する'}</button></section>`).join('')
 }
@@ -9894,6 +9895,89 @@ async function chooseJoin(i,how){
  match(items);const next=openReview(items,focus);draft();renderRev();
  if(next&&!joinBlocked(items))showReviewRow(items.indexOf(next))
 }
+// 同じ組を一覧と伝授の両方で撮った場合。自動でまとめるのは同時に選んだ画像だけ。
+// 既存の下書きや訂正、未読の札を別の画面からの推測で消さない。
+function fullFamilyKey(it){
+ if(it.pwT||it.tgt||it.joinPending||it.detailAmbiguous||it.nTouched||it.useT||it.grp!=null||
+    it.pendingDetail?.length||it.cardEdits||it.external||it.asNew||it.choice||it.m?.length!==3)return '';
+ const family=[];
+ let count=0;
+ for(const m of it.m){
+  if(m.missing||m.edited||m.nT||m.mpwT||!m.ic||!m.raw||m.raw!==m.n||
+    unreadCards(m)||m.fxUnknown?.length||m.removed&&Object.keys(m.removed).length)return '';
+  const cards=rgCards(m,{II:[],III:[]});
+  if(cards.length<3||new Set(cards.map(c=>c.k)).size<2||
+     cards.some(c=>!c.s||!c.n||c.k==='ノーブル'&&c.n===c.k))return '';
+  family.push([m.raw,cards.map(c=>JSON.stringify([c.k,c.n,c.s])).sort()]);
+  count+=cards.length
+ }
+ return count>=12?JSON.stringify(family):''
+}
+async function matchScreens(all,fresh){
+ if(!fresh.some(s=>s.sourceKind==='detail')||!fresh.some(s=>!s.sourceKind))return;
+ const pairs=new Map(),newItems=new Set(fresh);
+ for(const s of all){
+  if(!newItems.has(s)||s.sourceKind&&s.sourceKind!=='detail')continue;
+  const key=fullFamilyKey(s);if(!key)continue;
+  if(!pairs.has(key))pairs.set(key,[]);
+  pairs.get(key).push(s)
+ }
+ for(const pair of pairs.values()){
+  if(pair.length!==2)continue;
+  const detail=pair.find(s=>s.sourceKind==='detail'),list=pair.find(s=>!s.sourceKind);
+  if(!detail||!list||!detail.pw||list.pw!==detail.pw||detail.pwGuess||!list.pwGuess||detailConflict(detail,list))continue;
+  const mixed=await mergeScreens(detail,list);
+  if(mixed){Object.assign(list,mixed);all.splice(all.indexOf(detail),1)}
+ }
+}
+async function mergeScreens(detail,list){
+ // 顔は小さな丸いアイコン、名前と総合力は両方の候補を残す。
+ const members=[];
+ for(const [i,x] of list.m.entries()){
+  const y=detail.m[i],m={...x,mpw:y.mpw||x.mpw,pwi:y.pwi||x.pwi,
+   powerOptions:y.powerOptions||[],readNames:[...new Set([...(x.readNames||[]),...(y.readNames||[])])],
+   snap:x.snap&&y.snap?x.snap:'',gk:x.gk||y.gk,complete:false};
+  if(x.gk&&y.gk&&x.gk!==y.gk){
+   const [u,v]=await Promise.all([gGet(x.gk),gGet(y.gk)]),key=shotKey();
+   // 原本が片方しか開けない・容量が足りない場合は両方の候補を残す。
+   if(!u?.length||!v?.length||!await gPut(key,[...new Set(u.concat(v))]))break;
+   m.gk=key
+  }
+  members.push(m)
+ }
+ if(members.length!==3)return;
+ return {...list,sourceKind:'mixed',m:members,joined:(list.joined||0)+(detail.joined||0)+1,
+  pw:detail.pw||list.pw,pwi:list.pwi||detail.pwi,pwGuess:true,detailAlerts:[],agreedPower:!!list.pw&&list.pw===detail.pw}
+}
+// 一覧に総合力がない場合は、同じ3体・同じ札でも利用者が選ぶまで別々に残す。
+function sameFamilyOption(group){
+ if(group.list.length!==2||group.ack)return;
+ const detail=group.list.find(r=>r.s.sourceKind==='detail')?.s,list=group.list.find(r=>!r.s.sourceKind)?.s;
+ if(!detail||!list||!detail.pw||list.pw||detailConflict(detail,list)||
+    [detail,list].some(s=>s.dup||s.mode!=='new'||s.sp?.some(Boolean)||s.book?.some(Boolean)||s.sub?.some(Boolean)))return;
+ const key=fullFamilyKey(detail);
+ if(key&&key===fullFamilyKey(list))return {detail,list}
+}
+function sameFamilyButton(g){
+ return sameFamilyOption(g)?'<p>3体の名前・札・★が同じです。総合力は伝授画面でしか確認できていません。</p>'+
+  '<button class="gb wide" data-cross-join="'+g.key+'">同じ3体として1セットにまとめる</button>':''
+}
+async function joinFamily(key){
+ const rv=RV;if(!rv||rv.busy||rv.joinBusy||hWriting)return;
+ const g=huxIdentityGroups(rv.items).find(x=>x.key===key),pair=g&&sameFamilyOption(g);
+ if(!pair){flash('確認中の内容が変わりました。両方のセットを確認してください');renderRev();return}
+ rv.joinBusy=true;renderRev();
+ try{
+  const mixed=await mergeScreens(pair.detail,pair.list);
+  if(rv!==RV)return;
+  if(!mixed){flash('画像をまとめる空き容量がありません。2件のまま残しました');return}
+  Object.assign(pair.list,mixed);rv.items.splice(rv.items.indexOf(pair.detail),1);
+  match(rv.items);openReview(rv.items,pair.list)
+ }finally{
+  rv.joinBusy=false;
+  if(rv===RV){draft();renderRev();releaseUnusedShots()}
+ }
+}
 async function runShots(files,tgt){
  if(RV?.busy||RV?.joinBusy||hWriting)return;
  const previous=RV,run=RUN+1;
@@ -9968,7 +10052,9 @@ async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const r
  if(run!==RUN)return;
  const ls=left.map(sl=>({pw:sl.pw,ic:sl.family?.[0]||sl.ic,family:sl.family,side:sl.side,options:sl.canvas.options,partial:sl.canvas.partial,pwi:pi(sl),c:HL.map(u=>[u.id,SHOT.vsim(sl.vec,HV[u.id])]).filter(x=>x[1]>.42).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}));
  // 名前の自動補正は、続きの判断を済ませたセットだけで行う。
- snapNames(cand);match(all);
+ if(!tgt&&!joinBlocked(all))await matchScreens(all,items);
+ if(run!==RUN)return;
+ snapNames(all.filter(it=>!it.joinPending));match(all);
  const pendingFaces=prepareReview(all,ls);
  if(pendingFaces){step(.98,'図鑑と手持ちの顔を照合しています');await pendingFaces;if(run!==RUN)return}
  openReview(all);
@@ -10001,7 +10087,7 @@ function showReviewRow(i){
 function reviewRows(items){
  const priority=s=>s.joinPending?0:s.use&&todo(s).length?1:s.use?2:3;
  return items.map((s,si)=>({s,si})).sort((a,b)=>priority(a.s)-priority(b.s)).map(({s,si})=>
-  s.joinPending?joinChoice(s,si,items):(s.joined?`<p class="note">${si+1}. 続きの画像を${s.joined}枚つなぎました。</p>`:'')+revItem(s,si)).join('')
+  s.joinPending?joinChoice(s,si,items):(s.sourceKind==='mixed'?`<p class="note">一覧と伝授で3体の名前とすべての札・★${s.agreedPower?'、親の総合力':''}が一致した1セットです。</p>`:s.joined?`<p class="note">${si+1}. 続きの画像を${s.joined}枚つなぎました。</p>`:'')+revItem(s,si)).join('')
 }
 // 総合力だけの画像も、入れるセットを選ぶ前に読み直して手で直せる。
 // 伝授選択だけでは個体名も所持札も分からない。図鑑で見つかった顔は候補として並べる。
@@ -10765,6 +10851,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-hgr-clear]')){hGroupInput(el,'');return}
  if(el=q('[data-uxfilter]')){huxSetFilter(el.dataset.uxfilter,el.dataset.v);return}
  if(el=q('[data-uxmore]')){const y=window.scrollY;HUX.limit+=HUX_PAGE;renderHold();window.scrollTo(0,y);return}
+ if(el=q('[data-cross-join]')){joinFamily(+el.dataset.crossJoin);return}
  if(el=q('[data-uxonly],[data-uxconfirm],[data-uxwarn],[data-uxskip]')){huxIdentityAction(el);return}
  if(q('[data-ux-delcancel]')){HUX.del='';renderEdit();return}
  if(el=q('[data-irpick]')){irOpenPick(el);return}
@@ -11175,7 +11262,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
   t.closest('.slot')?.querySelector('.slotUpdate')?.remove();draft();return}
  // 更新先は押して確定するまで画面だけの選択。別タブの下書きの版を進めない。
  if(d.rvslotsel!=null)return;
- if(RV&&!RV.busy&&t.closest('#hrev')){if(d.rvn!=null){RV.items[+d.rvn].n=t.value;RV.items[+d.rvn].nTouched=true}if(d.rvpw!=null){const it=RV.items[+d.rvpw];it.pw=powerDigits(t.value);it.pwT=!!it.pw;it.pwGuess=false;refreshChecks(t,it)}
+ if(RV&&!RV.busy&&t.closest('#hrev')){if(d.rvn!=null){RV.items[+d.rvn].n=t.value;RV.items[+d.rvn].nTouched=true}if(d.rvpw!=null){const it=RV.items[+d.rvpw];it.pw=powerDigits(t.value);it.pwT=!!it.pw;it.pwGuess=false;const gap=t.closest('.rv')?.querySelector('.irGap');if(gap)gap.hidden=!!it.pw;refreshChecks(t,it)}
   if(d.rvmn){const [a,b]=d.rvmn.split('-').map(Number),it=RV.items[a],x=it.m[b];x.n=t.value;x.nT=true;x.sug='';x.snap='';
    const missing=t.closest('.rvm').querySelector('[data-rvmissing]');if(missing)missing.hidden=!!x.n.trim();
    refreshChecks(t,it);if(b===0&&!it.nTouched){const old=hby(it.dup);it.n=old&&old.n!==old.m[0].n?old.n:t.value;const g=document.querySelector(`[data-rvn="${a}"]`);if(g)g.value=it.n!==t.value?it.n:''}}draft()}});

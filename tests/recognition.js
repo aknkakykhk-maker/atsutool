@@ -220,5 +220,32 @@ async function recognitionFixture(){
     const entries=await r.SHOT.readDetailCards({cards,frame:{c,d:g.getImageData(0,0,710,340).data,W:710,H:340}});
     return entries.map((e,i)=>[samples[i][0],e.n,e.s]);
   }
-  window.recTest={read,generated,candidates,faces,seed,continuation,unknownTitles};
+  async function sameFamily(test) {
+    const base={mode:'new',pw:'42651',m:['親','祖父','祖母'].map((n,i)=>({
+      raw:n,n,ic:'synthetic'+i,
+      fx:[{n:'ライフ',s:i+1},{n:'火山適性',s:3},{n:'中距離技（黒）',s:1}],
+      dc:[{k:'大会',n:'ウィナーズ杯',s:2}],t:['ウィナーズ杯']
+    }))};
+    const list={...structuredClone(base),pwGuess:true};
+    const detail={...base,sourceKind:'detail'};
+    detail.m[2].powerOptions=['31230','31234'];
+    if(test==='stars')list.m[2].fx[0].s=1;
+    if(test==='name')detail.m[0].raw=detail.m[0].n='あお';
+    if(test==='role')[list.m[2].fx,list.m[1].fx]=[list.m[1].fx,list.m[2].fx];
+    if(test==='empty')list.pw='';
+    if(test==='power')list.pw='42657';
+    if(test==='edit')detail.m[2].edited=true;
+    if(test==='order')detail.m[0].fx.reverse();
+    if(test==='choice')list.choice='old';
+    if(test==='later')list.tgt='old';
+    if(test==='low')detail.pwGuess=true;
+    if(test==='unread')detail.pendingDetail=[{role:1}];
+    if(test==='image')list.m[1].gk='missing-a',detail.m[1].gk='missing-b';
+    const rows=[list,detail];
+    if(test==='third')rows.push(structuredClone(list));
+    const manual=!!r.sameFamilyOption({list:rows.map(s=>({s}))});
+    await r.matchScreens(rows,test==='draft'?[detail]:rows.slice());
+    return [rows.length,list.sourceKind||'',list.m[2].powerOptions?.length||0,manual]
+  }
+  window.recTest={read,generated,candidates,faces,seed,continuation,unknownTitles,sameFamily};
 }

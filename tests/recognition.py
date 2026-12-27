@@ -31,6 +31,7 @@ POWERS = {'detail-first': [0, 1], 'detail-next': [0, 1, 2], 'detail-last': [0, 2
 HARNESS = """
 window.recHarness = {
   SHOT, runShots, rgCards, ucnt, buildReviewedUnit, detailDraft, foldDetails, IC, faceQuery, hnorm,
+  sameFamilyOption:g=>sameFamilyOption(g), matchScreens:(a,b)=>matchScreens(a,b),
   setLibrary:rows=>{HL=rows.map(hnorm)}, library:()=>HL,
   review:()=>RV, reset:()=>{clearTimeout(dT); RV=null},
   setReview:s=>{clearTimeout(dT);RV={items:[s],busy:false,slots:[],bad:[]};match(RV.items);goHold('reg');renderRev()}
@@ -163,6 +164,14 @@ def synthetic(page):
         else:
             assert outcome[:2] == [2,6 if kind in ['soft-both','soft-left-edited'] else 5], (kind,outcome)
     print(f'Continuation: {len(join)} joins and {len(hold)} no-merge cases passed', flush=True)
+    for kind in ['original','order','empty','stars','name','role','power','edit','choice',
+                 'later','low','unread','image','third','draft']:
+        outcome=page.evaluate('kind=>recTest.sameFamily(kind)',kind)
+        if kind in ('original','order'):
+            assert outcome==[1,'mixed',2,False], (kind,outcome)
+        else:
+            assert outcome==[3 if kind=='third' else 2,'',0,kind=='empty'], (kind,outcome)
+    print('Cross-screen family: 2 joins, 1 explicit choice and 12 no-merge cases passed',flush=True)
     unknown = page.evaluate('()=>recTest.unknownTitles()')
     assert len(unknown) == 9 and all(not n and star==2 for _,n,star in unknown), unknown
     print('9 unknown titles with valid stars held for confirmation', flush=True)
