@@ -119,10 +119,10 @@ def public(page, baseline=False, verbose=False, original_only=False):
         print(f"{v} exact={matching}/24 wrong={wrong} category_only={withheld} missed={unrecovered} "
               f"powers={power}/8 wrong_power={power_errors} redacted_text={masked} total_s={ms/1000:.2f}", flush=True)
         if not baseline:
-            assert wrong == power_errors == 0
-            assert matching >= (23 if v == 'original' else 15)
-            if v == 'original':
-                assert power == 8 and masked == 0
+            # All public cards should keep their role, name and star count in every variant.
+            assert wrong == power_errors == masked == 0, (v, wrong, power_errors, masked)
+            assert matching == sum(map(len, LABELS.values())), (v, matching)
+            assert power >= {'original': 8, 'small': 5, 'dark': 7, 'bright': 8}[v], (v, power)
 
 
 def synthetic(page):

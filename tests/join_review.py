@@ -111,6 +111,51 @@ def test(p, url, width, detail, edited, out):
     print(width, 'detail' if detail else 'list', 'edited' if edited else 'raw', 'cancel, choose, reload, save passed')
 
 
+def check_owner(p, url, width):
+    """A continued screenshot stops before the next band, after two repeated and two new cards."""
+    p.goto(url)
+    tile = p.evaluate("""()=>{
+        const c = document.createElement('canvas')
+        c.width=150; c.height=61
+        const ctx=c.getContext('2d')
+        ctx.fillStyle='#dcd5bc';ctx.fillRect(0,0,150,61)
+        ctx.fillStyle='#593b16';ctx.font='20px sans-serif';ctx.fillText('試験用',38,35)
+        return c.toDataURL()
+    }""")
+    row = candidate(True, False)
+    row.update(joined=1, carry=dict(role=1, total=5))
+    rows = [('地形','森林適性',1), ('大会','ウィナーズ杯',1), ('大会','',1),
+            ('ノラモン','モッチー',2), ('EXトレ','育成論',1)]
+    row['pendingDetail'] = [dict(beforeBand=True, role=None, k=k, readTitle=n, s=v, guess=n, cut=tile)
+                            for k,n,v in rows]
+    for case in ['edited', 'wrong_star', 'untouched']:
+        p.evaluate("""([s,test])=>{
+            if(test==='edited')s.pendingDetail[0].edit={n:'火山適性',role:1,s:2,k:'地形'}
+            if(test==='wrong_star')s.pendingDetail[0].s=3
+            localStorage.lmf_hiden_draft=JSON.stringify({items:[s],t:Date.now(),slots:[],bad:[]})
+        }""", [row, case])
+        p.goto(url+'?'+case+'#reg')
+        expect(p.locator('[data-detailcheck]')).to_have_count(5)
+        panel = p.locator('[data-carry-box]')
+        if case != 'untouched':
+            expect(panel).to_have_count(0)
+            continue
+        panel.locator('summary').tap()
+        expect(panel.locator('figure')).to_have_count(5)
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        panel.locator('button').tap()
+        p.wait_for_function("JSON.parse(localStorage.lmf_hiden_draft).items[0].pendingDetail.length===1")
+        p.reload()
+        expect(p.locator('[data-detailcheck]')).to_have_count(1)
+        pending = p.evaluate('JSON.parse(localStorage.lmf_hiden_draft).items[0]')
+        assert not pending.get('carry') and pending['pendingDetail'][0]['role'] == 1
+        m = pending['m'][1]
+        assert len(m['bm']) == 1 and len(m['fx']) == 1
+        assert {(x['n'],x['s']) for x in m['dc']} == {
+            ('ウィナーズ杯',1), ('高貴なる幻霊',1), ('モッチー',2), ('育成論',1)}
+        print(width, 'owner, edited, conflicting stars, unconfirmed title passed')
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', type=Path)
@@ -129,6 +174,9 @@ if __name__ == '__main__':
                     p.route('https://**', lambda route:route.abort())
                     try:
                         test(p, url, w, detail, w == 320, args.out)
+                        if detail:
+                            p.evaluate("localStorage.clear();sessionStorage.clear()")
+                            check_owner(p, url, w)
                         assert not errors, errors
                     finally:
                         if errors:

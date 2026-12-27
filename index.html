@@ -1613,6 +1613,13 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
  #hrev .rgHCard .rgCardName{font-size:min(var(--cardfont),11.5px)}
  #hrev .rgModeTabs button{font-size:13px}
 }
+#hrev .carryReview{background:#fff2c7}
+#hrev .carryReview summary{cursor:pointer;font-weight:800;min-height:44px;padding:10px 0;font-size:14px}
+#hrev .carryReview p{margin:8px 0;line-height:1.65;overflow-wrap:anywhere;font-size:13px}
+#hrev .carryGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px}
+#hrev .carryGrid figure{margin:0;min-width:0}
+#hrev .carryGrid img{display:block;width:100%;height:auto}
+#hrev .carryGrid figcaption{font-size:11px;text-align:center;overflow-wrap:anywhere}
 html:has(#readCard[open]){overflow:hidden}
 #readCard{width:min(440px,calc(100vw - 18px));max-width:none;max-height:96dvh;margin:auto;padding:0;background:#fff6de;color:#422711;border:2px solid #6c4319;box-shadow:0 9px 40px #22180670;border-radius:18px;overflow:hidden}
 #readCard::backdrop{background:#24180cb0}
@@ -3637,11 +3644,11 @@ function detailDraft(view,rows,file){
 
 async function keepDetailPages(view,set){
  const {c,W,H}=view.frame;
- for(const role of (set.carry?.first||set.carry?.edge?[0,1,2,null]:[0,1,2])){
+ for(const role of (set.carry?.total>=3?[0,1,2,null]:[0,1,2])){
   const cards=role===null?view.lead:view.cards.filter(v=>v.role===role);if(!cards.length)continue;
   const margin=Math.max(1,Math.round(W*.007)),first=Math.max(0,Math.min(...cards.map(v=>v.y0))-margin),last=Math.min(H,Math.max(...cards.map(v=>v.y1))+margin);
   if(last<=first)continue;
-  // 持ち主の分かった札だけを端末に保管。別の人の名前や上部ステータスはこの切り抜きには含めない。
+  // 名前や上の能力欄を含めず札だけを保管。持ち主の分からない行は確認前の一時画像。
   const jpg=SHOT.cutOut(c,0,first,W,last-first,Math.min(760,W)),gk=shotKey();
   if(jpg&&await gPut(gk,[jpg])){if(role===null)set.carry.gk=gk;else set.m[role].gk=gk}
  }
@@ -3780,7 +3787,7 @@ async function attachDetailContinuation(s,{c,cards,match}){
   }
  }
  s.pendingDetail=s.pendingDetail.filter(e=>!remove.has(e)).map(e=>cards.includes(e)?{...e,role:c.role}:e);
- if(!s.pendingDetail.some(e=>e.role==null))s.detailAlerts=s.detailAlerts.filter(t=>!t.includes('持ち主の分からない札'));
+ if(!s.pendingDetail.some(e=>e.role==null))s.detailAlerts=(s.detailAlerts||[]).filter(t=>!t.includes('持ち主の分からない札'));
  if(c.gk){
   x.gk=await joinedPictures(x.gk,c.gk);
   if(!x.gk)return false
@@ -3838,6 +3845,7 @@ async function foldDetails(items){
    }
    merged.detailAlerts=[...new Set([...(a.detailAlerts||[]),...(b.detailAlerts||[])])];
    if(extension&&!await attachDetailContinuation(merged,extension))continue;
+   if(!merged.carry)delete a.carry;
    Object.assign(a,merged);
    drop.add(b);g.splice(j,1);again=true;break outer
   }}while(again);
@@ -4282,10 +4290,59 @@ function readChoices(list,attr,label){
  const names=[...new Set((list||[]).map(text40).filter(Boolean))].slice(0,3);
  return names.length?'<div class="irReadOptions"><b>'+esc(label)+'</b>'+names.map(n=>'<button type="button" class="tb" '+attr+' data-irtext="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':''
 }
+// 読み取りだけで前後をつなげないときも、重なる札を自分で確認できる。
+// 画面外の持ち主を推測で登録しない。読めない札は持ち主だけ補い、元画像と共に残す。
+function carryOption(s){
+ const c=s?.carry;
+ if(!c||![0,1].includes(c.role)||s.sourceKind!=='detail'||!s.joined)return;
+ const x=s.m[c.role],next=s.m[c.role+1],cards=(s.pendingDetail||[]).filter(e=>e.beforeBand);
+ if(!x||x.missing||x.edited||!next||next.missing||cards.length<3||cards.length!==c.total||
+    cards.some(e=>e.edit||e.role!=null||!e.cut||!hImageValue(e.cut)))return;
+ const known=rgCards(x,{II:[],III:[]}),seen=new Map();
+ let same=0,unread=0;
+ for(const e of cards){
+  const n=e.readTitle,key=rgKey(e.k,n);
+  if(!n||!e.s){unread++;continue}
+  if(seen.has(key)||e.k==='ノーブル'&&[...seen.values()].includes('ノーブル'))return;
+  seen.set(key,e.k);
+  const old=known.find(t=>t.key===key||e.k==='ノーブル'&&t.k===e.k);
+  if(!old)continue;
+  if(n!==old.n||old.s!==e.s)return;
+  same++
+ }
+ if(same<2||same===cards.length)return;
+ return {c,cards,same,unread}
+}
+function carryPanel(s,si){
+ const offer=carryOption(s);if(!offer)return '';
+ const {c,cards,same,unread}=offer,who=ROLE3[c.role],x=s.m[c.role],name=esc(x.n||'名前未読');
+ return '<details class="wbox carryReview" data-carry-box><summary>持ち主不明の'+cards.length+'枚をまとめて確認</summary>'+
+  '<p>'+who+'「'+name+'」と同じ札が'+same+'枚あります。続きの画像なら、重なった札を1枚ずつにまとめます。</p>'+
+  '<div class="carryGrid">'+cards.map(e=>'<figure><img src="'+esc(e.cut)+'" alt="元の札"><figcaption>'+
+   (e.readTitle&&e.s?esc(e.readTitle)+' ★'+e.s:'要確認')+'</figcaption></figure>').join('')+'</div>'+
+  '<p>追加 '+(cards.length-same-unread)+'枚'+(unread?'　残り'+unread+'枚は1枚ずつ確認':'')+'</p>'+
+  '<button type="button" class="mb wide" data-carry-confirm="'+si+'">'+who+'の続きと確認して加える</button>'+
+  '<p>違う場合はこの欄を閉じ、下の札を1枚ずつ確認してください。</p></details>'
+}
+async function confirmCarry(si){
+ const rv=RV,s=rv?.items[si],offer=carryOption(s);
+ if(!offer||rv.busy||rv.joinBusy||s.external||hWriting)return;
+ const next={...s,m:s.m.slice()},role=offer.c.role;
+ rv.joinBusy=true;renderRev();
+ try{
+  if(!await attachDetailContinuation(next,offer)||rv!==RV){flash('画像をまとめられなかったため、元の状態を残しました');return}
+  next.m[role].edited=true;
+  delete s.carry;Object.assign(s,next);Object.assign(galleryState(s),{role,mode:'result',open:true});
+  match(rv.items)
+ }finally{
+  rv.joinBusy=false;
+  if(rv===RV){draft();renderRev();reviewPosition(document.querySelector('[data-rg="'+si+'"]'),true)}
+ }
+}
 function detailPending(s,si){
  const a=s.pendingDetail||[],alerts=s.detailAlerts||[];if(!a.length&&!s.detailAmbiguous&&!alerts.length)return '';
  return alerts.map(t=>'<p class="wbox">'+esc(t)+'</p>').join('')+(s.detailAmbiguous?'<p class="wbox">名前と総合力だけでは同じ個体と決められませんでした。伝授元を見比べて、別セットかどうかを確認してください。</p>':'')+
- a.map((p,j)=>{const id=si+'|'+j,alias=legacyPendingAlias(s,p),dup=legacyPendingDuplicate(s,p);
+  carryPanel(s,si)+a.map((p,j)=>{const id=si+'|'+j,alias=legacyPendingAlias(s,p),dup=legacyPendingDuplicate(s,p);
   const k=p.edit?.k||p.k,role=p.edit?p.edit.role:p.role,star=p.edit?p.edit.s:p.s;
   const names=[alias&&!dup?alias:'',...(p.options||[]),p.guess].filter(v=>v&&irKnownNames(k).includes(v));
   const value=p.edit?.n??(alias?'':p.guess||'');
@@ -4952,7 +5009,8 @@ function recoverColumn(d,W,H,x0,width,from,to,found,accept){
    if(i-x>w*.15&&i-x<w*.85&&r+g+bl<395)ink++;
    if((i-x<w*.14||i-x>w*.86)&&Math.abs(254-r)+Math.abs(251-g)+Math.abs(218-bl)>48)edge++
   }
-  if(ink>n*.018&&edge>n*.10){
+  // 明るい銀札は両端が紙面に溶ける。濃い題字と左上の無彩色の札印も確かめる。
+  if(ink>n*.018&&(edge>n*.10||edge>n*.055&&ink>n*.04&&printBadge(d,W,b,'gray'))){
    if(old)found.splice(found.indexOf(old),1);
    accept(b)
   }
@@ -6816,7 +6874,7 @@ function scaleTechnique(d,W,b,letter,color){
 }
 async function readDetailCardsBase(detail,progress=()=>true){
  const first=await readDetailCardsNative(detail,progress),meta=detail.frame,{W,H}=meta;
- if(W<420||W>=670||first.length!==detail.cards.length)return first;
+ if(W<370||W>=670||first.length!==detail.cards.length)return first;
  const remainder=first.map((r,i)=>({r,i})).filter(({r})=>!r.outside&&(!r.n||(!r.byParts&&(r.k==='技'||r.k==='間合い'))));
  if(!remainder.length)return first;
  // 同じ札の画素だけを別倍率でもう一度読む。既に確定した結果・持ち主・元画像は変更しない。
@@ -10158,7 +10216,7 @@ function jumpReview(i,target){
  const box=document.querySelector(`[data-review-alert="${i}"]`).closest('.rv');
  let dest=box;
  if(target==='types'){dest=box.querySelector('[data-types]')||box}
- else if(target==='detail'||target==='check'&&s.pendingDetail?.length&&s.mode!=='pick'){dest=box.querySelector('[data-detailcheck],.rvm:not([hidden])')||box}
+ else if(target==='detail'||target==='check'&&s.pendingDetail?.length&&s.mode!=='pick'){dest=box.querySelector('[data-carry-box],[data-detailcheck],.rvm:not([hidden])')||box}
  else if(target==='power'||target==='check'&&s.pwGuess&&s.mode!=='pick')dest=$('rvp'+i);
  else if(target==='check'&&s.mode!=='pick')dest=box.querySelector('.rvm:not([hidden])')||box;
  if(dest.matches('input'))dest.focus({preventScroll:true});
@@ -11813,6 +11871,7 @@ document.addEventListener('click',async e=>{
   const [si,j]=el.dataset.rgpending.split('|').map(Number),s=RV?.items[si];if(!s)return;RV.items.forEach(x=>x.op=x===s);fullReview.add(s);renderRev();reviewPosition(document.querySelector('[data-detailcheck="'+si+'|'+j+'"]'),true);return
  }
  if(el=q('[data-rgedit]')){const [si,r]=el.dataset.rgedit.split('|').map(Number);rgOpenEditor(si,r);return}
+ if(el=q('[data-carry-confirm]')){confirmCarry(+el.dataset.carryConfirm);return}
  if(el=q('[data-djoin]')){manualDetailJoin(+el.dataset.djoin);return}
  if(el=q('[data-detailuse],[data-detailskip]')){
   const [si,j]=(el.dataset.detailuse||el.dataset.detailskip).split('|').map(Number),s=RV.items[si],a=s?.pendingDetail?.[j];if(!a)return;
