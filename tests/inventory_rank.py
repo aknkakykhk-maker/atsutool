@@ -163,6 +163,7 @@ def checks(browser, root, out, scale=1):
 
     start({'c': ''})
     capture('entry')
+    tap('#ivToggle')
     tap('[data-inv-side=a]')
     assert loc('#ivKid').is_visible() and not ids()
     capture('choose')
@@ -182,8 +183,10 @@ def checks(browser, root, out, scale=1):
 
     start()
     before = state()
+    tap('#ivToggle')
     tap('[data-inv-side=b]')
     old = ids()
+    tap('#hsob')
     tap('#hsdb')
     assert ids() == old[::-1]
     verify_order(False)
@@ -192,9 +195,12 @@ def checks(browser, root, out, scale=1):
     assert ids() == list('12347')
     tap('#ivReport [data-inv-sort]')
     assert ids() == old
+    tap('#groupToggle')
     loc('#groupSelect select').select_option('g:春')
     assert set(ids()) == set('134')
+    tap('#hfb')
     tap('#huxquick [data-uxfilter=min3]')
+    tap('#hfg')
     assert set(ids()) == set('14')
     assert '絞り込み内' in loc('#ivReport').inner_text()
     assert verify_order()[0][0] == 1
@@ -220,6 +226,7 @@ def checks(browser, root, out, scale=1):
                 continue
             for idx in ('1', '2', '3'):
                 start(options)
+                tap('#ivToggle')
                 tap('[data-inv-side='+k+']')
                 verify_order()
                 use(k, idx)
@@ -239,10 +246,12 @@ def checks(browser, root, out, scale=1):
     # The same saved set may be applied again, with its tournament counts
     # replacing only the active side's manual overrides.
     tap('#nav [data-tab=hold]')
+    tap('#ivToggle')
     tap('[data-inv-side=b]')
     assert '入れ直す' in loc(key(7)+' [data-hput]').inner_text()
     use('b', '7')
     start({'gm2': 'same'})
+    tap('#ivToggle')
     tap('[data-inv-side=b]')
     assert not ids() and '自由に選ぶ' in loc(key(1)+' .ivReason').inner_text()
     tap(key(1)+' [data-hput]')
@@ -251,13 +260,16 @@ def checks(browser, root, out, scale=1):
     assert state()['gm2'] == 'auto'
     use('b', '2')
     start({'gm2': 'same', 'lk': {'g3': True}, 'g3': 'ハム'})
+    tap('#ivToggle')
     tap('[data-inv-side=a]')
     assert not ids() and '自由に選ぶ' in loc(key(1)+' .ivReason').inner_text()
     start({'ownOn': True, 'own': ['ハム'], 'ownScope': 'parent'})
+    tap('#ivToggle')
     tap('[data-inv-side=b]')
     assert ids() == ['2']
     use('b', '2')
     start({'ex': data[0]})
+    tap('#ivToggle')
     tap('[data-inv-side=a]')
     assert not ids()
     assert loc('#hl .ivReason').count() == len(rows)
@@ -265,6 +277,7 @@ def checks(browser, root, out, scale=1):
 
     many = [dict(rows[i % 4], id=str(i), n='風の便り'+str(i)) for i in range(70)]
     start(inventory=many)
+    tap('#ivToggle')
     tap('[data-inv-side=a]')
     assert len(ids()) == 24
     tap('[data-uxmore]')
@@ -274,11 +287,12 @@ def checks(browser, root, out, scale=1):
     for width, height in [(320, 568), (390, 844), (430, 932), (768, 1024)]:
         page.set_viewport_size(dict(width=width, height=height))
         if width == 320:
+            previous = ids()
             tap('[data-inv-order]')
-            tap('#sortToggle')
+            assert ids() == previous[::-1][:24]
+            tap('#hsob')
             tap('#hsdb')
-            tap('#sortToggle')
-            assert loc('#hsdb').is_hidden()
+            assert loc('#hsdb').is_hidden() and ids() == previous[:24]
         loc('#hl summary').first.tap()
         capture(str(width))
         loc('#hl summary').first.tap()
@@ -345,7 +359,8 @@ def book_checks(browser, root, out, scale, width, height):
         initial = state()
         assert initial['pick'] == k and initial['c'] == main and initial['sub']['c'] == sub
         assert initial['fxFilters'] == ['火山適性'] and initial['hfs'] == 'any' and initial['hf'] == []
-        assert '両親合算' in page.locator('#hsob').inner_text()
+        assert '合算' in page.locator('#hsob').inner_text()
+        assert '両親合算' in page.locator('#hsob').get_attribute('aria-label')
         eligible = page.locator('#hl [data-inv-total]')
         ids = eligible.evaluate_all('rs=>rs.map(x=>x.dataset.invRef)')
         scores = eligible.evaluate_all('rs=>rs.map(x=>+x.dataset.invTotal)')

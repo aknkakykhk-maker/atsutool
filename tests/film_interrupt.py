@@ -95,17 +95,17 @@ def playing(p, seconds):
 
 
 def jump_during_load(browser):
-    with player(browser, '#watch/203') as (p, server):
+    with player(browser, '#watch/196') as (p, server):
         pending(p, server)
         p.locator('#jumpNotes').tap()
-        row = p.locator('.filmNotes button[data-time="203"]')
+        row = p.locator('.filmNotes button[data-time="196"]')
         expect(row).to_be_focused()
         expect(row).to_be_visible()
         expect(row).to_have_attribute('aria-current', 'time')
         server.release.set()
         p.wait_for_function("""() => {
             const v = document.querySelector('#film');
-            return v.paused && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - 203.625) < .1;
+            return v.paused && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - 196.625) < .1;
         }""")
         expect(row).to_be_visible()
         expect(row).to_have_attribute('aria-current', 'time')
@@ -114,7 +114,7 @@ def jump_during_load(browser):
 
 def native_pause(browser):
     with player(browser) as (p, server):
-        chapter(p, 188)
+        chapter(p, 179)
         pending(p, server)
         video = p.locator('#film')
         # Operate the native player directly, without depending on the toolbar layout.
@@ -130,18 +130,18 @@ def native_pause(browser):
 
 def change_selection(browser):
     with player(browser) as (p, server):
-        chapter(p, 188)
+        chapter(p, 179)
         pending(p, server)
-        chapter(p, 224)
-        chapter(p, 32)
+        chapter(p, 217)
+        chapter(p, 31)
         server.release.set()
-        playing(p, 32)
-        expect(p.locator('.filmNotes button[data-time="32"]')).to_have_attribute('aria-current', 'time')
+        playing(p, 31)
+        expect(p.locator('.filmNotes button[data-time="31"]')).to_have_attribute('aria-current', 'time')
 
 
 def leave_during_load(browser):
     with player(browser) as (p, server):
-        chapter(p, 188)
+        chapter(p, 179)
         pending(p, server)
         with cancellation(p):
             p.locator('#tocLink').tap()
@@ -156,7 +156,7 @@ def leave_during_load(browser):
 def back_during_load(browser):
     with player(browser) as (p, server):
         original = p.url
-        p.goto(original + '/224')
+        p.goto(original + '/217')
         pending(p, server)
         with cancellation(p):
             p.go_back()
@@ -169,7 +169,7 @@ def back_during_load(browser):
 
 def recover_start(browser):
     for full_failed in (False, True):
-        with player(browser, '#watch/203', fail_source=True, fail_whole=full_failed) as (p, server):
+        with player(browser, '#watch/196', fail_source=True, fail_whole=full_failed) as (p, server):
             if full_failed:
                 expect(p.locator('#filmError')).to_be_visible()
             else:
@@ -189,19 +189,19 @@ def reopen_error(browser):
         server.fail_source = False
         server.release.set()
         # Same document, same video element. A reload here would hide the failure.
-        p.goto(original + '/203')
+        p.goto(original + '/196')
         p.wait_for_function("""() => {
             const v = document.querySelector('#film');
-            return v.paused && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - 203.625) < .1;
+            return v.paused && !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - 196.625) < .1;
         }""")
         expect(p.locator('#filmError')).to_be_hidden()
-        expect(p.locator('.filmNotes button[data-time="203"]')).to_have_attribute('aria-current', 'time')
+        expect(p.locator('.filmNotes button[data-time="196"]')).to_have_attribute('aria-current', 'time')
 
 
 def direct_links(browser):
-    with player(browser, '#watch/203') as (p,server):
+    with player(browser, '#watch/196') as (p,server):
         server.release.set()
-        p.wait_for_function('Math.abs(document.querySelector("video").currentTime-203.625)<.1')
+        p.wait_for_function('Math.abs(document.querySelector("video").currentTime-196.625)<.1')
         guide=p.url.split('#')[0]
         cues=p.locator('.filmNotes button').evaluate_all('''bs=>bs.map(e=>[
             +e.dataset.time,e.querySelector('time').dateTime,e.querySelector('time').textContent,

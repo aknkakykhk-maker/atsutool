@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from compatibility import ROOT, URL, local_page, source_data
 from inventory_rank import sets
-from lineage_rank import CHILD, COLUMNS, FAMILY, SIZES, Scores
+from lineage_rank import CHILD, COLUMNS, FAMILY, SIZES, Scores, pick_face
 
 PREFS = (*FAMILY, 'lk', 'unit', 'hd', 'countMode', 'sub', 'subMode', 'ov', 'diff', 'diff2',
          'own', 'ownOn', 'ownScope', 'ex', 'exs', 'mk1', 'mk2', 'gmin',
@@ -63,13 +63,13 @@ def check(browser, root, width):
     def check_current(names=None):
         family = {k: loc(f'[data-kin-slot={k}][aria-pressed=true]').get_attribute('data-kin-name')
                   for k in COLUMNS}
-        family['c'] = loc(CHILD).input_value()
-        # These selects are populated when the detail panel is first opened.
+        family['c'] = loc(CHILD).get_attribute('value')
+        # These buttons are updated when the detail panel is first opened.
         closed = not loc('[data-kin-sync]').is_visible()
         if closed:
             tap('[data-kin-detail]')
         for slot in ('g3', 'g4'):
-            family[slot] = loc(f'[data-kin-alt={slot}]').input_value()
+            family[slot] = loc(f'[data-kin-alt={slot}]').get_attribute('value')
         if closed:
             tap('[data-kin-detail]')
         if names:
@@ -126,7 +126,7 @@ def check(browser, root, width):
     check_current({'c': data[0][0]})
     start('empty', c='ドラゴン', ex=data[0])
     before = saved()
-    assert loc(CHILD).input_value() == 'ドラゴン'
+    assert loc(CHILD).get_attribute('value') == 'ドラゴン'
     expect(loc('[data-kin-apply]')).to_be_disabled()
     expect(loc('[data-kin-detail]')).to_be_disabled()
     expect(loc('[data-kin-link]')).to_be_disabled()
@@ -205,7 +205,7 @@ def check(browser, root, width):
 
     # The detailed bonus dialog previews the quick reference, not the current plan.
     start('bonus', c='ザン')
-    loc(CHILD).select_option('ドラゴン')
+    pick_face(page, CHILD, 'ドラゴン')
     pick('g1', 'ガリ')
     tap('[data-kin-detail]')
     tap('#kinMore [data-sheet=ex]')
@@ -249,7 +249,7 @@ def check(browser, root, width):
     verify_storage(original)
     tap('[data-kin-detail]')
     tap('[data-kin-reset]')
-    loc(CHILD).select_option('ゴーレム')
+    pick_face(page, CHILD, 'ゴーレム')
     pick('g1', 'モノリス')
     pick('g2', 'ガリ')
     assert loc('[data-kin-link]').get_attribute('aria-pressed') == 'false'

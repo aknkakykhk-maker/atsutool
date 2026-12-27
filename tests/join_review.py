@@ -62,7 +62,6 @@ def ask(p, detail):
         p.locator(target).select_option('0')
         p.locator('[data-djoin="1"]').tap()
     else:
-        p.locator('[data-join-target="1"]').select_option('0')
         p.locator('[data-join="1"][data-how=add]').tap()
     expect(p.locator('#joinReview')).to_be_visible()
 

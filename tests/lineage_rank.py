@@ -17,7 +17,7 @@ SIZES = {320: 568, 390: 844, 430: 932, 960: 1080}
 COLUMNS = ('g1', 'g2', 'p1', 'p2')
 FAMILY = ('c', 'p1', 'g1', 'g2', 'p2', 'g3', 'g4')
 RARE = 'レア等'
-CHILD = 'select[data-kin-child]'
+CHILD = 'button[data-kin-child]'
 BASE = dict(c='ドラゴン', p1='ユグドラシル', g1='ガリ', g2='ガリ',
             p2='キジン', g3='ジョーカー', g4='ジョーカー')
 BONUS = dict(a3=5, a2=4, an0=3, an1=2, b3=4, b2=2, bn0=1)
@@ -27,6 +27,16 @@ CORRECTIONS = dict(x1=3.46, x2=-1.5, xt=-3.5)
 AUTO = dict(countMode={'a': 'auto', 'b': 'input'}, a3=9, a2=8, b2=2,
             hd={'a': {'ウィナーズ杯': [1, 1, 1], 'グレイテスト4': [1, 0, 1]},
                 'b': {'ウィナーズ杯': [1, 1, 1]}})
+
+
+def pick_face(page, selector, name):
+    button = page.locator(selector)
+    button.tap()
+    expect(page.locator('#speciesDialog')).to_be_visible()
+    page.locator(f'#speciesGrid [data-kind="{name}"]').tap()
+    expect(page.locator('#speciesDialog')).not_to_be_visible()
+    expect(button).to_have_attribute('value', name)
+    expect(button.locator('.kinFace')).to_have_text(name)
 
 
 class Scores:
@@ -144,7 +154,7 @@ def exercise(browser, root, data, width, exhaustive):
         loc('[data-kin-sync]').tap()
         for slot, name in [('g3', g3), ('g4', g4)]:
             detail()
-            loc(f'select[data-kin-alt="{slot}"]').select_option(name)
+            pick_face(page, f'[data-kin-alt="{slot}"]', name)
 
     def inspect(scores, *, right=None, first=False, **expected):
         nonlocal inspected
@@ -154,7 +164,7 @@ def exercise(browser, root, data, width, exhaustive):
             [row.dataset.kinSlot, row.dataset.kinName, row.dataset.kinValue,
              row.getAttribute('aria-pressed') === 'true',
              row.querySelector('[data-emblem]')?.dataset.emblem])""")
-        family = {'c': loc(CHILD).input_value()}
+        family = {'c': loc(CHILD).get_attribute('value')}
         groups = {}
         for slot in COLUMNS:
             group = groups[slot] = [r for r in rows if r[0] == slot]
@@ -217,12 +227,12 @@ def exercise(browser, root, data, width, exhaustive):
     assert initial['g1'] == initial['g2']
     if exhaustive:
         for child in data[0]:
-            loc(CHILD).select_option(child)
+            pick_face(page, CHILD, child)
             selected = inspect(scores, c=child)
             assert selected['g1'] == selected['g2'], selected
         print('PASS all 34 children × 4 columns × 34 eligible bloodlines')
 
-    loc(CHILD).select_option('ドラゴン')
+    pick_face(page, CHILD, 'ドラゴン')
     choose('g1', 'ゴーレム')
     choose('p1', 'ナーガ')
     choose('p2', 'アーク')
@@ -239,12 +249,15 @@ def exercise(browser, root, data, width, exhaustive):
     inspect(scores, g1='ジョーカー', g2='ジョーカー')
     choose('g1', 'ガリ')
     loc('[data-kin-link]').tap()
-    choose('g2', 'モノリス')
+    inspect(scores, g1='ガリ', g2='モノリス')
     independent_right('キジン', 'ザン')
     inspect(scores, g1='ガリ', g2='モノリス', right=('キジン', 'ザン'))
     detail()
     loc('[data-kin-sync]').tap()
     inspect(scores, g1='ガリ', g2='モノリス')
+    loc('[data-kin-sync]').tap()
+    inspect(scores, g1='ガリ', g2='モノリス', right=('キジン', 'ザン'))
+    loc('[data-kin-sync]').tap()
     independent_right('ジョーカー', 'ハム')
     right = ('ジョーカー', 'ハム')
     choose('g1', 'ザン')
@@ -259,7 +272,7 @@ def exercise(browser, root, data, width, exhaustive):
     apply_and_undo(scores, family, original)
 
     scores, original = start('same', {})
-    loc(CHILD).select_option('ザン')
+    pick_face(page, CHILD, 'ザン')
     for slot in ('g1', 'p1', 'p2'):
         choose(slot, 'ザン')
     family = inspect(scores, **dict.fromkeys(FAMILY, 'ザン'))
@@ -275,7 +288,7 @@ def exercise(browser, root, data, width, exhaustive):
                  ('override', {**previous, 'ov': {'ユグドラシル>キジン': 31, 'キジン>ユグドラシル': 60}})]
         for label, options in cases:
             scores, original = start(label, options)
-            loc(CHILD).select_option(BASE['c'])
+            pick_face(page, CHILD, BASE['c'])
             choose('g1', BASE['g1'])
             independent_right(BASE['g3'], BASE['g4'])
             choose('p1', BASE['p1'])

@@ -283,23 +283,54 @@ html:has(dialog[open]) #guideTabs{visibility:hidden}
 /* 動画の下の章ボタンも1行分、タブより上に確保する。 */
 #watch video{max-height:clamp(144px,calc(100dvh - 126px - env(safe-area-inset-top,0px) - var(--guide-tabs)),880px)}
 @media(max-width:355px){.filmParts button{padding-inline:6px;gap:4px;font-size:13px}}
+/* 説明と対象を隣に置き、タップで操作画面全体を見られる。 */
+#topic .guide-window{max-width:390px;margin:auto;border-radius:12px;overflow:hidden;position:relative;border:1px solid #ac844a;background:#faedca;isolation:isolate}
+#topic[data-page] figure .guide-window img.capture{position:absolute;left:0;width:100%;height:auto;max-width:100%;max-height:none;border-radius:0}
+#topic .guide-window:focus-within{outline:3px solid #136659;outline-offset:2px}
+.guide-window i{box-sizing:border-box;pointer-events:none;position:absolute;border-radius:10px;box-shadow:0 0 0 2.5px #007460,0 0 0 4px #fff7dc,0 0 0 999px #2d170f28}
+figure .guide-window+figcaption,figure .sample-pair+figcaption{font-size:12px;line-height:1.45;color:#735333;margin-top:6px}
+#topic .sample-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:445px;margin:auto}
+#topic .sample-pair img.capture{width:100%;height:auto;max-height:none;border-radius:6px}
+.sample-pair b{display:block;margin:0 0 5px;font-size:14px;color:#664221}
+
+
+/* 進捗と手順一覧を1行にまとめ、操作画像のための高さを残す。 */
+#topic .guideJump{margin-block:0}
+#topic .guideJump summary{min-height:44px;gap:6px;padding:4px 9px}
+.guideJump summary .path{display:flex;align-items:center;gap:7px;flex:1;min-width:0;margin:0;padding:0}
+.guideJump summary .path span{color:#5b3617;font-size:13px;font-weight:bold;margin:0}
+.guideJump .path .progress{gap:2px}
+#jumpLabel{display:none}
+#topic .path #name{white-space:normal}
+.guideJump summary strong{color:#6f461d;font-size:13px}
+#topic:not(.mechanism) article{margin-top:7px}
+#topic:not(.mechanism) article:has(img.capture) #copy{margin-top:7px}
+#topic:not(.mechanism) article:has(img.capture) figure{margin-top:9px}
+@media(max-height:690px){
+ .page:has(#topic:not([hidden])){padding-top:4px}
+ #topic:not(.mechanism) article{padding-block:9px 5px}
+ #topic:not(.mechanism) #title{font-size:18px;line-height:1.32}
+ #topic:not(.mechanism) #copy p{line-height:1.46;font-size:15px}
+ #topic .controls{padding-top:7px}
+}
+
 </style>
 </head>
 <body>
-<header><div class="bar"><a href="./?v=v8-20261227c#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
+<header><div class="bar"><a href="./?v=v9-20261227d#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
 <main class="page">
 <section id="menu">
  <h2 class="homeGuideTitle">やりたいことから探す</h2>
  <p class="guide-intro">相性の計算だけなら、秘伝の登録は不要です。</p>
  <section class="firstGuide" aria-label="初めての登録">
-  <div class="fgKicker">初めての方はここ</div><h3>1セットを登録して探す</h3>
-  <div class="fgSteps"><span><b>1</b>画像を選ぶ</span><span><b>2</b>確認・保存</span><span><b>3</b>手持ちで検索</span></div>
-  <div class="fgAction"><a class="btn main" href="#start">実画面で手順を見る</a><a class="btn" href="./?v=v8-20261227c#reg">登録を始める</a></div>
-  <a class="fgWatch" href="#watch"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>剣士モッチーの操作動画 <span>3分58秒</span></a>
-  <p class="fgFoot">1セットは親1体と祖父母2体。グループはあとから付けられる分類です。</p>
+  <div class="fgKicker">初めての方はここ</div><h3>スクショで登録して探す</h3>
+  <div class="fgSteps"><span><b>1</b>上から撮る</span><span><b>2</b>まとめて選ぶ</span><span><b>3</b>手持ちで検索</span></div>
+  <div class="fgAction"><a class="btn main" href="#start">実画面で手順を見る</a><a class="btn" href="./?v=v9-20261227d#reg">登録を始める</a></div>
+  <a class="fgWatch" href="#watch"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>剣士モッチーの操作動画 <span>3分51秒</span></a>
+  <p class="fgFoot">読み取れたら自動で登録。直したい所だけ、あとから変更できます。</p>
  </section>
  <nav class="topics" aria-label="使い方を選ぶ"></nav>
- <section class="short-help" aria-label="よくある困りごと"><h3>困ったときはここから</h3><a href="#detail/5">読み取り結果・要確認の見方 <span>›</span></a><a href="#types">顔や正式名から種類を選ぶ <span>›</span></a><a href="#match">手持ちを相性順に見る <span>›</span></a><a href="#detail/16">同じ名前の個体がいる <span>›</span></a><a href="#hold/17">共通Ⅲ・Ⅱが多い親を探したい <span>›</span></a><a href="#types">メイン・サブが分からない <span>›</span></a><a href="#update">更新が反映されない・データを守る <span>›</span></a><a href="#move">Safariとホーム画面で登録が違う <span>›</span></a><a href="#faq">よくある質問をまとめて見る <span>›</span></a></section>
+ <section class="short-help" aria-label="よくある困りごと"><h3>困ったときはここから</h3><a href="#detail/5">読み取り結果・要確認の見方 <span>›</span></a><a href="#types">顔や正式名から種類を選ぶ <span>›</span></a><a href="#match">手持ちを相性順に見る <span>›</span></a><a href="#extra/5">同じ名前の個体がいる <span>›</span></a><a href="#conditions">共通Ⅲ・Ⅱが多い親を探したい <span>›</span></a><a href="#types">メイン・サブが分からない <span>›</span></a><a href="#update">更新が反映されない・データを守る <span>›</span></a><a href="#move">Safariとホーム画面で登録が違う <span>›</span></a><a href="#faq">よくある質問をまとめて見る <span>›</span></a></section>
  </section>
 <section id="watch" hidden aria-labelledby="filmTitle">
  <h2 id="filmTitle" tabindex="-1">剣士モッチーと見る、秘伝の登録から早引き表まで</h2>
@@ -307,101 +338,101 @@ html:has(dialog[open]) #guideTabs{visibility:hidden}
  <p id="filmStatus" role="status" hidden>指定した位置から再生する準備をしています…</p>
  <p id="filmError" role="alert" hidden>再生できません。「画像で手順を見る」からも確認できます。</p>
  <div class="filmParts" role="group" aria-label="見たいところから再生">
-  <button type="button" data-time="0"><time datetime="PT0S">0:00</time>写真を選ぶ</button>
-  <button type="button" data-time="32"><time datetime="PT32S">0:32</time>読み取り確認</button>
-  <button type="button" data-time="81"><time datetime="PT81S">1:21</time>顔と名前</button>
-  <button type="button" data-time="126"><time datetime="PT126S">2:06</time>手持ち検索</button>
-  <button type="button" data-time="149"><time datetime="PT149S">2:29</time>相性計算</button>
-  <button type="button" data-time="188"><time datetime="PT188S">3:08</time>早引き表</button>
-  <button type="button" data-time="224"><time datetime="PT224S">3:44</time>控えの保存</button>
+  <button type="button" data-time="0"><time datetime="PT0S">0:00</time>撮って登録</button>
+  <button type="button" data-time="31"><time datetime="PT31S">0:31</time>数字と札</button>
+  <button type="button" data-time="74"><time datetime="PT74S">1:14</time>顔と種類</button>
+  <button type="button" data-time="111"><time datetime="PT111S">1:51</time>手持ち検索</button>
+  <button type="button" data-time="134"><time datetime="PT134S">2:14</time>相性計算</button>
+  <button type="button" data-time="179"><time datetime="PT179S">2:59</time>早引き表</button>
+  <button type="button" data-time="217"><time datetime="PT217S">3:37</time>控えの保存</button>
   <button type="button" id="jumpNotes">字幕から探す</button>
  </div>
  <details class="filmNotes"><summary>字幕と手順から選ぶ</summary>
-   <details><summary>0:00　写真を選ぶ</summary>
-    <button type="button" data-time="0"><time datetime="PT0S">0:00</time>親と祖父母で1セット<span>スクショ3枚で1セット作ろう。</span></button>
-    <button type="button" data-time="4"><time datetime="PT4S">0:04</time>親の顔と総合力<span>選択画面で、親の顔と総合力を撮ろう。</span></button>
-    <button type="button" data-time="8"><time datetime="PT8S">0:08</time>秘伝一覧の最初<span>「秘伝一覧」を開き親の名前から撮ろう。</span></button>
-    <button type="button" data-time="12"><time datetime="PT12S">0:12</time>札を1段重ねて撮る<span>次のスクショにも同じ札を1段残そう。</span></button>
-    <button type="button" data-time="17"><time datetime="PT17S">0:17</time>スクショから登録する<span>ホームでここをタップしよう。</span></button>
-    <button type="button" data-time="20"><time datetime="PT20S">0:20</time>スクショを選ぶ<span>このボタンで写真を選ぼう。</span></button>
-    <button type="button" data-time="23"><time datetime="PT23S">0:23</time>写真をまとめて追加<span>この3枚を選んで追加しよう。</span></button>
-    <button type="button" data-time="29"><time datetime="PT29S">0:29</time>読み取り中の表示<span>3枚とも入ったよ！読み取りを待とう。</span></button>
+   <details><summary>0:00　撮って登録</summary>
+    <button type="button" data-time="0"><time datetime="PT0S">0:00</time>案内役・剣士モッチー<span>スクショから秘伝を登録！</span></button>
+    <button type="button" data-time="3"><time datetime="PT3S">0:03</time>ゲームで撮る位置<span>「秘伝一覧」を親の名前から撮ろう。</span></button>
+    <button type="button" data-time="7"><time datetime="PT7S">0:07</time>最後の★まで<span>前の写真と同じ札を少し重ねて撮ろう。</span></button>
+    <button type="button" data-time="12"><time datetime="PT12S">0:12</time>ホームから写真を選ぶ<span>あつ～るを開いたらここを押そう。</span></button>
+    <button type="button" data-time="15"><time datetime="PT15S">0:15</time>端末の写真の選択例<span>上と下の写真をまとめて選んでね。</span></button>
+    <button type="button" data-time="20"><time datetime="PT20S">0:20</time>2枚を読み取り中<span>選んだ写真を読み取り中だよ。</span></button>
+    <button type="button" data-time="23"><time datetime="PT23S">0:23</time>選んだ後の手持ち<span>39枚の札を登録！名前も入ったよ。</span></button>
+    <button type="button" data-time="27"><time datetime="PT27S">0:27</time>登録後に直す所<span>間違いはここで修正。取り消しもできるよ。</span></button>
    </details>
-   <details><summary>0:32　読み取りを確かめる</summary>
-    <button type="button" data-time="32"><time datetime="PT32S">0:32</time>続きの写真を見分ける<span>「続きのセット」で1件目を選ぼう。</span></button>
-    <button type="button" data-time="37"><time datetime="PT37S">0:37</time>選んだセットに足す<span>同じ札を確かめて選んだセットに足そう。</span></button>
-    <button type="button" data-time="41"><time datetime="PT41S">0:41</time>総合力の割り当てを確認<span>総合力も親に結び付けよう。</span></button>
-    <button type="button" data-time="44"><time datetime="PT44S">0:44</time>親と数字を照合<span>総合力は12,345。1件目の親に入れよう。</span></button>
-    <button type="button" data-time="48"><time datetime="PT48S">0:48</time>親・祖父・祖母を切り替える<span>親と祖父母の札を切り替えて見よう。</span></button>
-    <button type="button" data-time="53"><time datetime="PT53S">0:53</time>元の秘伝画像<span>元の写真は左のタブだよ。</span></button>
-    <button type="button" data-time="56"><time datetime="PT56S">0:56</time>秘伝の名前と★を確認<span>青い札は「丈夫さ」。星は2個だね。</span></button>
-    <button type="button" data-time="60"><time datetime="PT60S">1:00</time>読み取り結果<span>右のタブで結果に戻ろう。</span></button>
-    <button type="button" data-time="63"><time datetime="PT63S">1:03</time>写真と読み取り結果を比較<span>「丈夫さ」が★2。ぴったりだね！</span></button>
-    <button type="button" data-time="68"><time datetime="PT68S">1:08</time>直す札を選ぶ<span>札をタップすると直せるよ。</span></button>
-    <button type="button" data-time="71"><time datetime="PT71S">1:11</time>持ち主・秘伝名・★<span>持ち主や秘伝名、星を直せるよ。</span></button>
-    <button type="button" data-time="75"><time datetime="PT75S">1:15</time>訂正を反映<span>直したときは「訂正を反映」だよ。</span></button>
-    <button type="button" data-time="78"><time datetime="PT78S">1:18</time>そのまま閉じる<span>今回は合ってるから閉じよう。</span></button>
+   <details><summary>0:31　数字と札を確認</summary>
+    <button type="button" data-time="31"><time datetime="PT31S">0:31</time>選択中の親の数字<span>総合力も入れるならこの画面も撮ろう。</span></button>
+    <button type="button" data-time="36"><time datetime="PT36S">0:36</time>確認が必要なとき<span>3枚を選んだ例だよ。数字は合ってる？</span></button>
+    <button type="button" data-time="40"><time datetime="PT40S">0:40</time>名前と鉛筆の場所<span>名前が違うときはその名前を押してね。</span></button>
+    <button type="button" data-time="44"><time datetime="PT44S">0:44</time>名前の訂正欄<span>元の名前を見て直せるよ。</span></button>
+    <button type="button" data-time="48"><time datetime="PT48S">0:48</time>秘伝と元画像<span>札を見たいときはここを押そう。</span></button>
+    <button type="button" data-time="51"><time datetime="PT51S">0:51</time>親・祖父・祖母の切り替え<span>顔を切り替えると3体分の札が見えるよ。</span></button>
+    <button type="button" data-time="56"><time datetime="PT56S">0:56</time>元画像への切り替え<span>元の秘伝画像も見てみよう。</span></button>
+    <button type="button" data-time="59"><time datetime="PT59S">0:59</time>写真と結果の比較<span>同じ並びで見比べられるよ。</span></button>
+    <button type="button" data-time="63"><time datetime="PT63S">1:03</time>最初の1段を拡大<span>「丈夫さ」が★2。同じだね！</span></button>
+    <button type="button" data-time="67"><time datetime="PT67S">1:07</time>札の選択<span>違っていたらその札を押そう。</span></button>
+    <button type="button" data-time="70"><time datetime="PT70S">1:10</time>持ち主と★の訂正<span>持ち主や秘伝名、星も直せるよ。</span></button>
    </details>
-   <details><summary>1:21　顔と名前を登録</summary>
-    <button type="button" data-time="81"><time datetime="PT81S">1:21</time>顔の候補を選ぶ<span>顔が合っていたら候補を選ぼう。</span></button>
-    <button type="button" data-time="85"><time datetime="PT85S">1:25</time>メイン・サブと顔の学習<span>メインとサブもここで選べるよ。</span></button>
-    <button type="button" data-time="89"><time datetime="PT89S">1:29</time>正式名から選ぶ<span>祖父はここから正式名で探そう。</span></button>
-    <button type="button" data-time="92"><time datetime="PT92S">1:32</time>ひらがなで検索<span>祖父は例としてライガーにするよ。</span></button>
-    <button type="button" data-time="97"><time datetime="PT97S">1:37</time>祖母も正式名で選ぶ<span>祖母も同じ手順でモッチーを選ぼう。</span></button>
-    <button type="button" data-time="101"><time datetime="PT101S">1:41</time>3体の血統を確認<span>親と祖父母の3体がそろった！</span></button>
-    <button type="button" data-time="105"><time datetime="PT105S">1:45</time>親の呼び名<span>呼び名を入れよう。親は「さくら」。</span></button>
-    <button type="button" data-time="108"><time datetime="PT108S">1:48</time>祖父母の呼び名<span>祖父は「こはく」、祖母は「すず」に。</span></button>
-    <button type="button" data-time="112"><time datetime="PT112S">1:52</time>グループは任意<span>グループ分けはあとでも大丈夫。</span></button>
-    <button type="button" data-time="115"><time datetime="PT115S">1:55</time>登録時にグループを作る<span>ここでは「育成用」にまとめておくね。</span></button>
-    <button type="button" data-time="119"><time datetime="PT119S">1:59</time>まとめて登録<span>親1体と祖父母2体。確認したら登録！</span></button>
-    <button type="button" data-time="123"><time datetime="PT123S">2:03</time>手持ちに入ったことを確認<span>これで「さくら」が手持ちに入ったよ！</span></button>
+   <details><summary>1:14　顔と種類を選ぶ</summary>
+    <button type="button" data-time="74"><time datetime="PT74S">1:14</time>種類を選ぶ入口<span>3体の確認に戻ってメイン・サブへ。</span></button>
+    <button type="button" data-time="77"><time datetime="PT77S">1:17</time>顔から選ぶ<span>顔が合っていたら候補を選ぼう。</span></button>
+    <button type="button" data-time="81"><time datetime="PT81S">1:21</time>血統を登録<span>メインとサブが一緒に入るよ。</span></button>
+    <button type="button" data-time="85"><time datetime="PT85S">1:25</time>正式名から探す<span>祖父は正式名から探してみよう。</span></button>
+    <button type="button" data-time="88"><time datetime="PT88S">1:28</time>図鑑で検索<span>ひらがなで検索。ライガーを選ぶよ。</span></button>
+    <button type="button" data-time="92"><time datetime="PT92S">1:32</time>祖母を選ぶ<span>祖母も同じ手順でモッチーに。</span></button>
+    <button type="button" data-time="96"><time datetime="PT96S">1:36</time>種類と呼び名を確認<span>これで3体分の種類がそろった！</span></button>
+    <button type="button" data-time="99"><time datetime="PT99S">1:39</time>任意のグループ<span>グループ分けはあとでもできるよ。</span></button>
+    <button type="button" data-time="102"><time datetime="PT102S">1:42</time>グループ名の入力<span>今回は「育成用」にしてみよう。</span></button>
+    <button type="button" data-time="105"><time datetime="PT105S">1:45</time>確認して保存<span>確認ができたらこの内容で登録！</span></button>
+    <button type="button" data-time="108"><time datetime="PT108S">1:48</time>総合力と保存結果<span>総合力つきで登録できたよ。</span></button>
    </details>
-   <details><summary>2:06　手持ちを探す</summary>
-    <button type="button" data-time="126"><time datetime="PT126S">2:06</time>親と祖父母を組み合わせて探す<span>例を7組足したよ。さくらを探せるかな？</span></button>
-    <button type="button" data-time="130"><time datetime="PT130S">2:10</time>3つの検索欄<span>親と祖父母に分けて条件を入れるよ。</span></button>
-    <button type="button" data-time="133"><time datetime="PT133S">2:13</time>間合いと名前で絞る<span>親は中距離。祖父は遠距離。祖母はすず。</span></button>
-    <button type="button" data-time="139"><time datetime="PT139S">2:19</time>結果を見る<span>入力が済んだらここを押そう。</span></button>
-    <button type="button" data-time="142"><time datetime="PT142S">2:22</time>見つかった1セット<span>出てきたのはさくらの1組！</span></button>
-    <button type="button" data-time="146"><time datetime="PT146S">2:26</time>条件を外す<span>条件を外して次は相性を見よう。</span></button>
+   <details><summary>1:51　手持ちを探す</summary>
+    <button type="button" data-time="111"><time datetime="PT111S">1:51</time>一覧で絞り込む<span>手持ちが増えたら絞り込みを使おう。</span></button>
+    <button type="button" data-time="115"><time datetime="PT115S">1:55</time>3体の条件を開く<span>親と祖父母を分けて探せるよ。</span></button>
+    <button type="button" data-time="118"><time datetime="PT118S">1:58</time>3つの条件を入力<span>親は中距離。祖父は遠距離。祖母はすず。</span></button>
+    <button type="button" data-time="124"><time datetime="PT124S">2:04</time>検索の実行<span>「結果を見る」を押そう。</span></button>
+    <button type="button" data-time="127"><time datetime="PT127S">2:07</time>条件が合う親と祖父母<span>見つけた！さくらの1組だね。</span></button>
+    <button type="button" data-time="131"><time datetime="PT131S">2:11</time>条件の解除<span>条件を外して次は相性を見よう。</span></button>
    </details>
-   <details><summary>2:29　相性を比べる</summary>
-    <button type="button" data-time="149"><time datetime="PT149S">2:29</time>組み合わせ<span>下のタブから組み合わせへ。</span></button>
-    <button type="button" data-time="152"><time datetime="PT152S">2:32</time>図鑑から正式名で選ぶ<span>育てる子を図鑑から選ぼう。</span></button>
-    <button type="button" data-time="155"><time datetime="PT155S">2:35</time>育てる子の選択<span>今回は図鑑からエーデルロートを選ぼう。</span></button>
-    <button type="button" data-time="159"><time datetime="PT159S">2:39</time>手持ちから選ぶ<span>手持ちの親を相性順に並べるよ。</span></button>
-    <button type="button" data-time="163"><time datetime="PT163S">2:43</time>合算の内訳<span>1位はあかり。内訳を開こう。</span></button>
-    <button type="button" data-time="166"><time datetime="PT166S">2:46</time>親①に使う<span>空き枠を含めて486。「使う」を押そう。</span></button>
-    <button type="button" data-time="170"><time datetime="PT170S">2:50</time>残りを最適化<span>空いた枠は自動で埋められるよ。</span></button>
-    <button type="button" data-time="173"><time datetime="PT173S">2:53</time>加算後の現在地<span>今は○。あと5点で◎に届くよ。</span></button>
-    <button type="button" data-time="178"><time datetime="PT178S">2:58</time>共通Ⅱの効果を試す<span>親②に共通Ⅱを1個足したら？</span></button>
-    <button type="button" data-time="183"><time datetime="PT183S">3:03</time>◎の境界<span>486 ○ → 491 ◎　5点アップ！</span></button>
+   <details><summary>2:14　相性を比べる</summary>
+    <button type="button" data-time="134"><time datetime="PT134S">2:14</time>相性計算の入口<span>下のタブから組み合わせへ。</span></button>
+    <button type="button" data-time="137"><time datetime="PT137S">2:17</time>図鑑を開く<span>育てる子を図鑑から選ぼう。</span></button>
+    <button type="button" data-time="140"><time datetime="PT140S">2:20</time>育てる子の選択<span>育てる子はエーデルロート。</span></button>
+    <button type="button" data-time="144"><time datetime="PT144S">2:24</time>手持ちの相性順位<span>手持ちの親を相性順に並べるよ。</span></button>
+    <button type="button" data-time="148"><time datetime="PT148S">2:28</time>1位の親の詳細<span>1位はさくら。内訳を見よう。</span></button>
+    <button type="button" data-time="151"><time datetime="PT151S">2:31</time>共通とノーブルの加点<span>両親の合算は559.5。「使う」を押そう。</span></button>
+    <button type="button" data-time="155"><time datetime="PT155S">2:35</time>残りを最適化<span>空いた枠を自動で埋めよう。</span></button>
+    <button type="button" data-time="158"><time datetime="PT158S">2:38</time>ゲージの現在地<span>加算前は437.5。今は559.5で◎！</span></button>
+    <button type="button" data-time="163"><time datetime="PT163S">2:43</time>共通Ⅱを追加<span>親②に共通Ⅱを1個足したら？</span></button>
+    <button type="button" data-time="167"><time datetime="PT167S">2:47</time>加点の比較<span>559.5 → 564.55点アップ！</span></button>
+    <button type="button" data-time="171"><time datetime="PT171S">2:51</time>加点だけリセット<span>共通だけでも消せるよ。今回は加点を全部0に。</span></button>
+    <button type="button" data-time="175"><time datetime="PT175S">2:55</time>枠を外す場所<span>枠も外したいときは右上のリセットへ。</span></button>
    </details>
-   <details><summary>3:08　早引き表</summary>
-    <button type="button" data-time="188"><time datetime="PT188S">3:08</time>下タブから早引き表へ<span>今度は早引き表で親を探そう。</span></button>
-    <button type="button" data-time="191"><time datetime="PT191S">3:11</time>子をドラゴンに変更<span>加点はそのまま。子をドラゴンに。</span></button>
-    <button type="button" data-time="194"><time datetime="PT194S">3:14</time>祖父と祖母の連動<span>「祖父＝祖母」で両方をガリにしよう。</span></button>
-    <button type="button" data-time="199"><time datetime="PT199S">3:19</time>親①を2位に変更<span>親①は相性順だよ。2位を選んでみよう。</span></button>
-    <button type="button" data-time="203"><time datetime="PT203S">3:23</time>親②の合算を確認<span>逆親の点も変わった！親①を1位に戻そう。</span></button>
-    <button type="button" data-time="207"><time datetime="PT207S">3:27</time>詳細を開く<span>合算は523だね。「詳細」を開こう。</span></button>
-    <button type="button" data-time="211"><time datetime="PT211S">3:31</time>親②の祖父母を別にする<span>親②だけ変えるなら「親①と同じ」を外そう。</span></button>
-    <button type="button" data-time="215"><time datetime="PT215S">3:35</time>親②側をジョーカーに変更<span>祖父も祖母もジョーカーを選ぼう。</span></button>
-    <button type="button" data-time="220"><time datetime="PT220S">3:40</time>加算後の合算<span>合算は523から533。10点伸びたね！</span></button>
+   <details><summary>2:59　早引き表</summary>
+    <button type="button" data-time="179"><time datetime="PT179S">2:59</time>早引き表の家系順<span>早引き表で家系を比べよう。</span></button>
+    <button type="button" data-time="182"><time datetime="PT182S">3:02</time>子の選択欄<span>育てる子をここで選ぼう。</span></button>
+    <button type="button" data-time="185"><time datetime="PT185S">3:05</time>アイコンで血統を選ぶ<span>顔からドラゴンを選ぶよ。</span></button>
+    <button type="button" data-time="188"><time datetime="PT188S">3:08</time>左の2列は子との相性順<span>「祖父＝祖母」で両方をガリに。</span></button>
+    <button type="button" data-time="192"><time datetime="PT192S">3:12</time>親①を替えて比較<span>親①は片親の点。2位を押してみよう。</span></button>
+    <button type="button" data-time="196"><time datetime="PT196S">3:16</time>逆親の順位を確認<span>親②の点が変化！親①を1位に戻そう。</span></button>
+    <button type="button" data-time="200"><time datetime="PT200S">3:20</time>親②の合算順<span>合算は482.5だね。「詳細」を開こう。</span></button>
+    <button type="button" data-time="204"><time datetime="PT204S">3:24</time>親②側の祖父母の指定<span>親②側だけ変えるよ。「親①と同じ」を外そう。</span></button>
+    <button type="button" data-time="208"><time datetime="PT208S">3:28</time>違う祖父母で再計算<span>祖父も祖母もジョーカーを選ぼう。</span></button>
+    <button type="button" data-time="213"><time datetime="PT213S">3:33</time>家系の合算を比較<span>482.5から492.5へ。10点伸びたね！</span></button>
    </details>
-   <details><summary>3:44　控えを保存</summary>
-    <button type="button" data-time="224"><time datetime="PT224S">3:44</time>手持ちへ移動<span>最後に手持ちを保存しておこう。</span></button>
-    <button type="button" data-time="227"><time datetime="PT227S">3:47</time>登録・引き継ぎ<span>「登録・引き継ぎ」を開いて、下に進もう。</span></button>
-    <button type="button" data-time="230"><time datetime="PT230S">3:50</time>バックアップ<span>「ファイルを保存」で控えを作ろう。</span></button>
-    <button type="button" data-time="234"><time datetime="PT234S">3:54</time>保存先の確認<span>ファイルの保存先を確かめてね！</span></button>
+   <details><summary>3:37　控えを保存</summary>
+    <button type="button" data-time="217"><time datetime="PT217S">3:37</time>手持ちを開く<span>最後に手持ちの控えを作ろう。</span></button>
+    <button type="button" data-time="220"><time datetime="PT220S">3:40</time>引き継ぎの場所<span>「登録・引き継ぎ」を開いて下に進もう。</span></button>
+    <button type="button" data-time="223"><time datetime="PT223S">3:43</time>バックアップ<span>「ファイルを保存」を押してね。</span></button>
+    <button type="button" data-time="227"><time datetime="PT227S">3:47</time>保存先の確認<span>ファイルの保存先を確かめてね！</span></button>
    </details>
  </details>
  <div class="filmHelp">
-  <p id="aboutFilm">3分58秒・音楽と効果音あり・声なし<br>写真選択の表示は機種によって異なります。</p>
-  <a id="filmFile" href="guide/v8/steps.mp4?v=v8-20261227c">動画ファイルを開く（MP4・約14.3 MB）</a>
+  <p id="aboutFilm">3分51秒・音楽と効果音あり・声なし<br>撮影例と手持ちは説明用です。写真の選択画面は機種によって異なります。</p>
+  <a id="filmFile" href="guide/v9/steps.mp4?v=v9-20261227d">動画ファイルを開く（MP4・約14.2 MB）</a>
  </div>
- <div class="fgAction"><a class="btn" href="#start">画像で手順を見る</a><a class="btn main" href="./?v=v8-20261227c#reg">登録を始める</a></div>
+ <div class="fgAction"><a class="btn" href="#start">画像で手順を見る</a><a class="btn main" href="./?v=v9-20261227d#reg">登録を始める</a></div>
 </section>
 <section id="topic" hidden>
-<div class="path"><span id="name"></span><div class="progress" aria-hidden="true"></div><span id="step"></span></div><details id="guideJump" class="guideJump"><summary>手順一覧 <span id="jumpLabel">必要な箇所へ</span></summary><div id="jumpRows"></div></details>
+<details id="guideJump" class="guideJump"><summary><span class="path"><span id="name"></span><span class="progress" aria-hidden="true"></span><span id="step"></span></span><strong>手順一覧</strong><span id="jumpLabel">必要な箇所へ</span></summary><div id="jumpRows"></div></details>
 <article><h2 id="title" tabindex="-1"></h2><figure></figure><div id="copy"></div></article>
 <nav class="controls" aria-label="手順を移動"><a id="prev" class="btn"></a><a id="next" class="btn main"></a></nav>
 </section>
@@ -409,16 +440,16 @@ html:has(dialog[open]) #guideTabs{visibility:hidden}
 <noscript>ガイドを表示するには、ブラウザのJavaScriptをオンにしてください。</noscript>
 </main>
 <nav class="vtab" id="guideTabs" aria-label="あつ～るの用途">
- <a href="./?v=v8-20261227c#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></a>
- <a href="./?v=v8-20261227c#plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M6 15v-3h12v3"/></svg><span>組み合わせ</span></a>
- <a href="./?v=v8-20261227c#rev" data-tab="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3h12V9M12 12v3"/></svg><span>逆引き</span></a>
- <a href="./?v=v8-20261227c#list" data-tab="hold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="5" rx="1.5"/><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span>手持ち</span></a>
- <a href="./?v=v8-20261227c#ref" data-tab="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.8h16M9.5 4v16M14.8 4v16"/></svg><span>早引き表</span></a>
+ <a href="./?v=v9-20261227d#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></a>
+ <a href="./?v=v9-20261227d#plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M6 15v-3h12v3"/></svg><span>組み合わせ</span></a>
+ <a href="./?v=v9-20261227d#rev" data-tab="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3h12V9M12 12v3"/></svg><span>逆引き</span></a>
+ <a href="./?v=v9-20261227d#list" data-tab="hold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="5" rx="1.5"/><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span>手持ち</span></a>
+ <a href="./?v=v9-20261227d#ref" data-tab="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.8h16M9.5 4v16M14.8 4v16"/></svg><span>早引き表</span></a>
 </nav>
 <script>
 'use strict';
 const find=s=>document.querySelector(s);
-const capture=(src,alt)=>`<img class="capture" role="button" tabindex="0" aria-label="拡大　${alt}" src="guide/${src}.${/^v[78]\//.test(src)?'webp':'png'}?v=v8-20261227c" alt="${alt}">`;
+const capture=(src,alt)=>`<img class="capture" role="button" tabindex="0" aria-label="拡大　${alt}" src="guide/${src}.${/^v[789]\//.test(src)?'webp':'png'}?v=v9-20261227d" alt="${alt}">`;
 const example=(html,caption='ゲーム画面の例（模式図）')=>`${html}<figcaption>${caption}</figcaption>`;
 const arrowSteps=(...steps)=>`<div class="panel">${steps.map((t,i)=>`<b${i===steps.length-1?' class="mark"':''}>${t}</b>`).join('<em>↓</em>')}</div>`;
 
@@ -668,6 +699,14 @@ const confirmRestore=['セット数と戻し方を確認',capture('v7/confirm','
 
 const gameReal=(src,alt)=>'<div class="guide-real">'+capture(src,alt)+'<figcaption>実際のゲーム画面（個人情報は非表示・数字は例示値）</figcaption></div>';
 const real=(src,alt)=>'<div class="guide-real">'+capture(src,alt)+'<figcaption>実際のあつ～る（説明用データ）</figcaption></div>';
+// 画像は架空の手持ちを登録した実画面。表示位置だけを変え、拡大時は画面全体を開く。
+const guideView=(file,alt,y,h,spot)=>{
+ const line=spot?`<i aria-hidden="true" style="left:${spot[0]/3.9}%;top:${(spot[1]-y)*100/h}%;width:${spot[2]/3.9}%;height:${spot[3]*100/h}%"></i>`:'';
+ const img=capture('v9/'+file,alt).replace('<img ',`<img style="top:${-100*y/h}%" `);
+ return `<div class="guide-window" style="aspect-ratio:390/${h}">${img}${line}</div><figcaption>あつ～るの操作例　タップで全体を表示</figcaption>`
+};
+const samplePhoto=(name,alt)=>capture('v9/photo-'+name,alt)+'<figcaption>撮影範囲の例（説明用の架空データ）</figcaption>';
+const samplePair=`<div class="sample-pair"><div><b>① 親から</b>${capture('v9/photo-a','親と最初の伝授元の札')}</div><div><b>② 続きから</b>${capture('v9/photo-b','最初の伝授元の札を重ね、最後の札まで')}</div></div><figcaption>撮影範囲の例　タップで拡大（架空データ）</figcaption>`;
 const shotRoutes='<div class="route-card"><a href="#shot/2"><span class="route-badge">A</span><span><strong>秘伝一覧から</strong><small>伝授モンスター選択から「秘伝一覧」を開きます。</small></span><span>›</span></a><a href="#detail"><span class="route-badge">B</span><span><strong>モンスター詳細の「伝授」から</strong><small>本人・伝授元の名前と総合力、個別の秘伝名・★まで。</small></span><span>›</span></a></div>';
 const dtCards=(a,b,c)=>'<div class="dt-row"><span>'+a+'</span><span>'+b+'</span><span>'+c+'</span></div>';
 const tag1='<div class="dt-tag red">1体目　見本かえで　<b>39,000</b></div>';
@@ -676,16 +715,16 @@ const rootCards=dtCards('かしこさ<i>★★</i>','森林適性<i>★★★</i
 const grandCards=dtCards('大会<i>★★★</i>','ノーブル<i>★5</i>','モン種<i>★★</i>');
 const detailSheet=part=>'<div class="detail-diagram"><div class="detail-mini"><h3>モンスター詳細</h3><div class="dt-head"><span class="face">顔</span><div><strong>見本さくら</strong><em>41,000　総合力</em></div></div><div class="dt-tabs"><b>技</b><b>能力</b><b class="current">伝授</b><b>育成情報</b></div>'+(part===0?'<div class="dt-tag">秘伝（本人）</div>'+rootCards+tag1:tag1+grandCards+tag2)+'</div><div class="dt-help">赤い枠のタブや見出しと、札の最後の★まで写す</div><figcaption>ゲーム画面の例（説明用の模式図）</figcaption></div>';
 const detailOverlap='<div class="detail-diagram"><div class="dt-side"><div class="detail-mini"><h3>1枚目</h3><b>本人＋秘伝</b>'+rootCards+'<div class="dt-tag dt-overlap">1体目　見本かえで<b>39,000</b></div>'+grandCards+'</div><div class="detail-mini"><h3>2枚目</h3><div class="dt-tag dt-overlap">1体目　見本かえで<b>39,000</b></div>'+grandCards+tag2+dtCards('地形<i>★★</i>','大会<i>★★</i>','育成論<i>★★</i>')+'</div></div><div class="dt-help">青い見出し・総合力と札が両方に写るようにスクロール。札が切れるときは、もう1枚。</div><figcaption>続きのスクショを撮る例（模式図）</figcaption></div>';
-const guideProtect='<div class="guide-shortcuts"><a href="./?v=v8-20261227c&amp;refresh='+Date.now()+'">最新版のあつ～るを開く ›</a><a href="#backup">登録データの引き継ぎ方法 ›</a><div class="guide-callout">サイトデータや履歴を消さないでください。</div></div>';
+const guideProtect='<div class="guide-shortcuts"><a href="./?v=v9-20261227d&amp;refresh='+Date.now()+'">最新版のあつ～るを開く ›</a><a href="#backup">登録データの引き継ぎ方法 ›</a><div class="guide-callout">サイトデータや履歴を消さないでください。</div></div>';
 
 
 const faqRows=[
- ['画像を読み取れない・「要確認」が出た','まず「秘伝一覧」か「モンスター詳細」の「伝授」かを確かめます。画像は切り取らず、文字・名前・札の★が見える状態で撮ってください。縮小・圧縮で読みにくくなることがあります。要確認の札は、元画像を見て手入力し「確認して加える」を押せます。確定分だけ保存する方法もあります。','#detail/7','要確認の札を直す'],
- ['続きの画像が別々に出た','同じ3体だと分かるときだけ、続きのセットを選びます。名前の帯が1つなら、その帯の持ち主も選んでください。写っていない部分を補うには「スクショを足す」を押します。','#detail/22','重なった札を見比べる'],
- ['同じ名前のモンスターがいる','たとえば名前が同じでも、総合力や伝授元の名前・総合力が違うなら別の個体です。同じ名前だけで更新先に決めないでください。続きの画像を手でまとめる場合も同じ個体か確認し、迷うセットは保留してください。','#detail/16','同名個体の確認と保留'],
+ ['「要確認」が出たら？','名前や数字は、横の元画像と同じならそのまま登録できます。読めない札は「要確認の所を見る」で元画像を確かめます。判断がつかない札は保留できます。','#fix/5','要確認の札を直す'],
+ ['続きの画像が別々に出た','同じ3体だと分かるときだけ、続きの画像をまとめます。名前の帯が1つなら、その帯の持ち主も選んでください。写っていない部分を補うには「スクショを足す」を押します。','#extra/6','重なった札を見比べる'],
+ ['同じ名前のモンスターがいる','たとえば名前が同じでも、総合力や伝授元の名前・総合力が違うなら別の個体です。同じ名前だけで更新先に決めないでください。続きの画像を手でまとめる場合も同じ個体か確認し、迷うセットは保留してください。','#extra/5','同名個体の確認と保留'],
  ['札が途中で切れた・上下だけ撮った','名前や★、持ち主が読めないときは、前後で同じ伝授元の名前・総合力・札が重なるように画面全体を撮り直し、「スクショを足す」で追加します。','#detail/3','続きのスクショの撮り方'],
  ['顔が似ているときはどうする？','一覧の顔とゲーム内の呼び名は別です。違う候補なら「正式名から選ぶ」で探します。前に登録した顔の種類は、手持ちの「顔の学習・一括」で直せます。','#types','顔の候補を確認する'],
- ['地形など細かい秘伝は読める？','能力・距離・地形・技、大会・ノーブルなどの登録・検索に対応しています。ただし地形の札は実画像を使った確認がまだ不足しており、読み取り精度を保証できません。読めない札は要確認になる場合があります。画像にあるのに出ない札も、元画像を確認して手で加えられます。','#detail/10','個別の札と★を確認する'],
+ ['地形など細かい秘伝は読める？','能力・間合い・地形・技・大会・ノーブルに対応しています。札が欠けたり違っていたら、元の秘伝画像と見比べて手で直せます。','#fix/2','個別の札と★を確認する'],
  ['更新後、前の画面のままになる','再読み込みしてみてください。古い画面が最大10分程度残ることがあります。最新版へのリンクはキャッシュを回避できます。サイトデータの削除は不要です。','#update','最新版を開く方法'],
  ['別の端末・ホーム画面版でデータが違う','登録は端末・ブラウザー内の保存です。Safariとホーム画面版で別になることもあります。元の環境でバックアップしてから復元しましょう。秘伝欄の画像と下書きは移りません。サイトデータは消さないでください。','#backup','引き継ぎの手順']
 ];
@@ -693,12 +732,12 @@ const faqFigure='<div class="faq">'+faqRows.map(([q,a,href,cta])=>'<details><sum
 
 const topics={
  start:{name:'登録から検索まで',color:'#ffd79e',icon:'M3 3h18v18H3ZM7 9l3 3 6-6M7 17h10',go:'list',action:'手持ちで探す',steps:[
- ['親と祖父母で1セット',real('v8/home-reg','スクショから登録するボタンと手入力の入口'),'ホームで「スクショから登録する」を押します。画像がなければ「画像なしで手入力する」へ。同じタブなら再読み込み後も「手入力の続きから」で再開できます。'],
- ['同じ親の画像をまとめて選ぶ',real('v7/guide-reg-current','画像を選ぶボタンと2通りの撮り方'),'名前の帯と★を入れ、前の札を1行残して次を撮ります。「スクショを選ぶ」でまとめて選びます。<br><a href="#shot">秘伝一覧の撮り方</a> ／ <a href="#detail">詳細 → 伝授の撮り方</a>'],
- ['親・祖父・祖母を順に確認',real('v7/guide-detail-result','本人と伝授元のタブと3列の札'),'「元の秘伝画像」と見比べ、違う札を押して直します。顔の候補を選ぶとメインとサブが入ります。<br><a href="#detail/19">札の訂正</a> ／ <a href="#shot/10">総合力の割り当て</a> ／ <a href="#types">顔の確認</a>'],
- ['保存して一覧に戻る',real('v7/guide-detail-save','登録件数と保留件数の確認'),'内容が合っているセットにチェックを付けて「まとめて登録」。判断できないものは保留し、あとでホームから再開します。'],
- ['親と祖父母を一緒に探す',real('v7/guide-family','親に「はむ」、祖父に「近距離」、祖母に「砂漠」を指定して1件に絞った例'),'「手持ち」→「一覧」→「親と祖父母を組み合わせて探す」。役割ごとに入力して「結果を見る」を押します。空欄はどれでも一致します。'],
- ['相性を計算する',real('v7/guide-match-shortlist','絞り込んだ手持ちの合算と使うボタン'),'「組み合わせ」で子を選び、「手持ちから選ぶ」へ。候補の「使う」を押し、空き枠があれば「残りを最適化」。<br><a href="#match">相性順に比べる手順</a> ／ <a href="#plan/8">ゲージの見方</a>']
+ ['秘伝一覧を上から撮る',samplePair,'続きの写真には<b>同じ名前と札を少し重ねて</b>、最後の★まで入れます。<a href="#detail">モンスター詳細から撮る場合</a>'],
+ ['撮った写真をまとめて選ぶ',guideView('start','撮った写真をまとめて選ぶ',0,255,[12,118,366,82]),'<b>「スクショを選んで登録」</b>を押して、今撮った写真をまとめて選びます。画像の読み取りはこの端末の中で行います。'],
+ ['「自動で登録しました」で完了',guideView('auto','「自動で登録しました」で完了',104,383,[27,195,336,106]),'名前も札も入っています。例では親15枚、祖父12枚、祖母12枚の計39枚。違う所は<b>「名前・秘伝を直す」</b>から変更できます。'],
+ ['確認が出たら、違う所だけ直す',guideView('check','元の総合力、読み取った数字と3体の名前',124,348,[27,210,336,51]),'写真と同じなら下の<b>「この内容で登録」</b>を押します。違っていたら、数字や名前を押して直します。<a href="#fix">名前・札を直す</a>　<a href="#extra">続きの写真を足す</a>'],
+ ['手持ちで名前や秘伝を探す',guideView('inventory','手持ちで名前や秘伝を探す',0,345,[12,136,284,46]),'「手持ち」→「一覧」で、名前・種類・秘伝の一部を入力。親と祖父母を別々に指定するなら、右の<b>「絞り込み」</b>を押します。'],
+ ['親と祖父母を一緒に探す',guideView('family','親は中距離、祖父は遠距離、祖母はすずで検索する例',231,362,[18,318,354,78]),'「親と祖父母を組み合わせて探す」を開き、分かる所だけ入力。<b>「結果を見る」</b>で3体を一緒に比べられます。<a href="#match">相性順で比べるには</a>']
  ]},
  mechanism:{name:'相性の仕組み',color:'#b2d9f3',icon:'M9 5a3 3 0 1 0 6 0 3 3 0 0 0-6 0M2 17a3 3 0 1 0 6 0 3 3 0 0 0-6 0M16 17a3 3 0 1 0 6 0 3 3 0 0 0-6 0M10 8L6 14M14 8L18 14M8 17H16',
  go:'example',action:'この組み合わせを開く',steps:[
@@ -711,52 +750,64 @@ const topics={
  ]},
  shot:{name:'スクショで登録',color:'#ffc36d',icon:'M3 7h4l2-3h6l2 3h4v13H3ZM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  go:'reg',action:'登録画面へ',steps:[
- ['どちらの画面から登録する？',shotRoutes,'どちらの方法でも、撮った画像を「スクショを選ぶ」でまとめて登録できます。ゲーム画面は切り取らず撮影してください。'],
- ['親を「1体目」に選ぶ',gameReal('guide-game-select','ゲームの伝授モンスター選択。1体目の黄色い枠と総合力の例12,345、秘伝一覧ボタンの位置'),'ゲームの「伝授モンスター選択」で、<br>① 総合力を入れるならこの画面を撮る。<br>②「秘伝一覧」を開いて撮る。'],
- ['秘伝一覧を上から撮る',gameReal('guide-game-legacy-first','実際の秘伝一覧の最初の画面。名前の帯と札・★の位置'),'① 親の顔と名前、② 大会・ノーブル・ボスモン・ロードの札と★を入れます。<b>画面全体</b>を撮り、切り取りは不要です。'],
- ['祖父の名前と札を重ねて撮る',gameReal('guide-game-legacy-next','実際の秘伝一覧の続き。前と重なる伝授元の名前と札を含み、次の伝授元の最後まで'),'① 少し下へ進み、祖父の名前と同じ札をもう一度写します。② 祖母の最後の★が入らなければ、もう1枚。'],
- ['途中で抜けていないか確認',compare,'親・祖父・祖母で1セットです。続きが分からないときは、確認画面でつなぐ先を選べます。'],
- ['顔の下の総合力を確認',gameReal('guide-game-select','伝授モンスター選択の上部で選んだ親と黒い総合力の札'),'上の家系図で親の顔の下にある黒い札を読みます。左右に親がいれば、1体目と2体目を確かめてください。下の候補一覧の数字は使いません。<a href="#shot/20">この画面だけで始める</a>'],
- ['ホームから登録を開く',real('v8/home-reg','ホームのスクショから登録するボタン'),'あつ～るのホーム最上段の「スクショから登録する」を押します。「手持ち」の上にある「登録・引き継ぎ」からも開けます。'],
- ['撮った画像をまとめて選ぶ',real('v7/guide-reg-current','登録画面の手順とスクショを選ぶボタン'),'「スクショを選ぶ」で、同じ親の画像をまとめて選びます。読み取りは端末の中で行います。'],
- ['読めた札と要確認を見比べる',real('v7/guide-card-grid','能力、地形、大会、ノーブルなどの札を3列に表示'),'読み取れた札は画像に出た順に並びます。共通Ⅲ・Ⅱは札の右上に表示。持ち主や名前が分からない札は「要確認」で直します。'],
- ['総合力を入れる親を選ぶ',real('v7/guide-assign','1体目の総合力と顔、1件目の親に入れるボタン'),'「総合力の割り当てを確認」で、顔が同じ親を選びます。間違えたら「選択画面の総合力を外して選び直す」。別の親なら「別セットとして入力する」か「使わない」を押します。'],
- ['総合力を直す',real('v7/guide-slot-power','総合力に12345が入った欄'),'顔の下の数字と見比べます。この例では「12345」のままです。1桁だけ不明なら「？を入力する」を開き、当てはまる数字を選べます。ほかの桁も見比べてください。'],
- ['顔からメインとサブを選ぶ',real('v7/guide-face-offer','顔に近い正式名とメイン・サブの候補'),'顔・名前と候補を見比べ、合うものだけを押します。一致しなければ「正式名から選ぶ」か、下のメイン・サブを使います。<a href="#types">図鑑と学習の使い方</a>'],
- ['要確認の札と重複候補を直す',real('v7/guide-legacy-pending','秘伝一覧の読み取り確認。ハムの元の札と、同じ持ち主の重複候補を知らせる警告'),'秘伝一覧からも札を読み取れますが、名前や★が不確かな札は要確認になります。元の札を拡大し、持ち主・種類・正しい名前・★を確かめて「確認して加える」。同じ持ち主に同じ札が既にあり、元の札と同じなら「使わない」で重複候補だけ外せます。重複かどうかは自動では決めません。'],
- ['名前を見比べる',real('v7/guide-detail-member-name','本人の名前の元画像と本人のモンスター名の入力欄'),'「本人のモンスター名」を元の名前の画像と見比べます。違っていたら入力欄を直してください。元画像は変更されません。'],
- ['ノーブルの固有名と星を確かめる',real('v7/guide-legacy-noble','秘伝一覧のノーブル★3は読取済みで、固有名だけを元画像と照合し手入力する欄'),'ノーブルは★を読み取れていても、固有名だけ確認が必要な場合があります。元画像で固有名を確かめ、正しい名前を入れて「確認して加える」。不鮮明なら「使わない」でも読み取った★は残ります。ほかの札も「★と秘伝を直す」で名前・★を確認できます。'],
- ['同じ名前なら中身を確認',capture('v7/choose-set','登録済みのラピスの下にある「別のセットで追加」'),'「更新先を選ぶ」と出たら、★と大会を見比べます。同じセットなら更新先を押し、別なら「別のセットで追加」。<a href="#detail/16">同名個体の確認も見る</a>'],
- ['更新で変わる所を見る',capture('v7/changes','ラピスの親の★が1から2に変わる例'),'「変わる所」を押すと詳しく見られます。例では、親のノーブルが★1から★2になります。'],
- ['チェックの付いたセットを登録',capture('v7/save','選んだセットの数が出る「まとめて登録」'),'ここでは更新せず、別のセットとして追加します。保存・保留の件数を確認して「まとめて登録」。直後の「元に戻す」で確認画面に戻れます。'],
- ['手持ちで加点を確認',capture('v7/hand-top','詳細の上で総合力と「相性に足す分」を確認する例'),'新規の例はノーブルが合計★3。共通秘伝＋17.5とノーブル＋18で「相性に足す分」は<b>＋35.5</b>。総合力は含みません。<br><a href="#hold">手持ちを選ぶ方法を見る</a>'],
- ['選択画面だけで始める場合',real('v7/guide-selection','総合力、本人の顔の候補と未確認の祖父母'),'「この顔と総合力から入力する」を押すと、顔と数字から手入力を始められます。札も読み取るなら、先に「スクショを足す」で秘伝一覧を選びます。数字は元画像と見比べてください。']
+ ['撮りやすい画面を選ぶ',shotRoutes,'ゲーム画面を切り取らずに撮ります。「秘伝一覧」の例はこのまま次へ。'],
+ ['① 親の名前から撮る',samplePhoto('a','秘伝一覧の上。親の名前と15枚の札、次の伝授元の名前'),'伝授モンスターを選んで「秘伝一覧」を開きます。親の名前と、最初の「伝授元」が見えるように撮ります。'],
+ ['② 少し重ねて最後の★まで撮る',samplePhoto('b','伝授元のこはくの札が重なり、すずの最後の★まで写った例'),'前の写真と同じ伝授元の名前や札を入れます。1枚に入らなければ、少しずつ下へ進めて何枚でも撮れます。'],
+ ['総合力も入れたいときだけ',samplePhoto('number','選んだ親の顔の下に総合力12,345がある伝授モンスター選択画面'),'「伝授モンスター選択」も撮ります。上の親の顔と数字が見えるように。<b>秘伝だけならこの写真は不要です。</b>'],
+ ['撮った写真をまとめて選ぶ',guideView('start','撮った写真をまとめて選ぶ',0,255,[12,118,366,82]),'<b>「スクショを選んで登録」</b>を押して、今撮った写真をまとめて選びます。画像の読み取りはこの端末の中で行います。'],
+ ['「自動で登録しました」で完了',guideView('auto','「自動で登録しました」で完了',104,383,[27,195,336,106]),'名前も札も入っています。例では親15枚、祖父12枚、祖母12枚の計39枚。違う所は<b>「名前・秘伝を直す」</b>から変更できます。'],
+ ['確認が出たら、違う所だけ直す',guideView('check','元の総合力、読み取った数字と3体の名前',124,348,[27,210,336,51]),'写真と同じなら下の<b>「この内容で登録」</b>を押します。違っていたら、数字や名前を押して直します。<a href="#fix">名前・札を直す</a>　<a href="#extra">続きの写真を足す</a>']
  ]},
 
  detail:{name:'詳細画面から登録',color:'#b4dbe9',icon:'M4 2h16v20H4ZM7 5h10M7 9h10M7 15h4M13 15h4M7 18h4M13 18h4',
  go:'reg',action:'登録画面へ',steps:[
  ['モンスター詳細の「伝授」を開く',gameReal('guide-game-detail-first','実際のモンスター詳細画面。本人名・総合力・伝授タブ・最初の札と★の位置'),'ゲームで登録したいモンスターの詳細を開き、<b>「伝授」</b>を押します。本人の名前、総合力、顔、秘伝と★を含む画面全体を撮ります。'],
- ['1体目・2体目の見出しも写す',gameReal('guide-game-detail-next','実際のモンスター詳細。1体目と2体目の名前・総合力・札の位置'),'「伝授元秘伝」の名前の帯と、左の顔の下にある総合力を写します。図では名前を伏せ、数字を見本用にしています。登録には加工前の画像を選んでください。<a href="#detail/17">2体目の末尾の例を見る</a>'],
- ['同じ見出しと札を重ねて撮る',gameReal('guide-game-detail-overlap','同じ2体目の見出しと札が両方に写る実際のモンスター詳細の続き'),'続きの画像には、同じ伝授元の名前・総合力・札も入れます。途中から別のモンスターへ切り替えないでください。名前が同じでも、中身が異なる個体は別々に登録しましょう。<a href="#detail/16">同名個体の確認方法</a>'],
- ['「スクショを選ぶ」で一括読み取り',real('v7/guide-reg-current','登録・引き継ぎのスクショを選ぶボタン'),'ホーム最上段の「スクショから登録する」から開きます。手順は ①画像を選ぶ ②内容を確認 ③保存する。同じ個体の画像をまとめて選択してください。読み取りは端末内です。'],
- ['読み取った数と3体を確認',real('v7/guide-check','読み取り結果の上にある要確認の数と3体の見出し'),'「要確認」を押すと、直す場所へ移れます。親・祖父・祖母の順に確認します。例は名前を伏せた秘伝一覧です。詳細 → 伝授でも同じボタンを使います。'],
- ['元の画像と切り替える',real('v7/guide-detail-original','元の秘伝画像を選択した画面と拡大して読むボタン'),'親・祖父・祖母を選んで「元の秘伝画像」へ。小さければ「拡大して読む」を押します。「読み取り結果」に戻ると同じ体の札を直せます。'],
+ ['1体目・2体目の見出しも写す',gameReal('guide-game-detail-next','実際のモンスター詳細。1体目と2体目の名前・総合力・札の位置'),'「伝授元秘伝」の名前の帯と、左の顔の下にある総合力を写します。図では名前を伏せ、数字を見本用にしています。登録には加工前の画像を選んでください。'],
+ ['重ねて撮り、最後の★まで入れる',gameReal('guide-game-detail-overlap','同じ伝授元の見出しと札が写る詳細画面の続き'),'1つ前の写真と同じ名前や札を入れます。2体目の最後の★まで、何枚かに分けても大丈夫です。<a href="#extra/2">最後の写真の例</a>'],
+ ['撮った写真をまとめて選ぶ',guideView('start','撮った写真をまとめて選ぶ',0,255,[12,118,366,82]),'<b>「スクショを選んで登録」</b>を押して、今撮った写真をまとめて選びます。「自動で登録しました」と出たら完了です。'],
+ ['確認が出たら、違う所だけ直す',guideView('check','元の総合力、読み取った数字と3体の名前',124,348,[27,210,336,51]),'写真と同じなら下の<b>「この内容で登録」</b>を押します。違っていたら、数字や名前を押して直します。<a href="#fix">名前・札を直す</a>　<a href="#extra">続きの写真を足す</a>']
+ ]},
+ fix:{name:'読み取りを直す',color:'#ffc7bc',icon:'M4 20h5L21 8l-5-5L4 15ZM13 6l5 5M4 20h16',go:'reg',action:'登録画面へ',steps:[
+ ['呼び名はタップして変更',guideView('name0','呼び名はタップして変更',194,323,[39,392,312,44]),'名前の横の鉛筆を押すと、元の名前が見えます。直して「この名前にする」。正式名と呼び名は別に残せます。'],
+ ['親・祖父・祖母を切り替える',guideView('gallery','親15枚、祖父12枚、祖母12枚。親の秘伝と★を表示',113,384,[25,145,340,64]),'「秘伝・元画像」か、名前の右の枚数を押すと、持ち主ごとの札が並びます。見たい顔を押してください。'],
+ ['「元の秘伝画像」と見比べる',guideView('source','「元の秘伝画像」と見比べる',228,414,[25,254,168,46]),'画像は「拡大して読む」で大きくできます。右の「読み取り結果」で札に戻ります。'],
+ ['違う札を押して直す',guideView('correct','違う札を押して直す',251,408,[24,370,342,204]),'持ち主・秘伝名・★を選んで「訂正を反映」。元の札を確認したいときは「元の秘伝画像を見る」を開きます。'],
  ['読み取れない札を確認する',real('v7/guide-detail-pending','森林適性の元画像と持ち主、名前候補、★の訂正欄'),'元画像を押すと拡大できます。持ち主、種類、名前、★を確かめて「確認して加える」。判断できないときは保留します。'],
- ['名前と総合力を見比べる',real('v7/guide-detail-power','総合力41000の手入力欄'),'本人名と総合力を確かめ、間違いがあれば直します。祖父母は伝授元の見出しに合わせます。<br><a href="#detail/20">祖父母の数字と名前を見る</a>'],
- ['メイン・サブを選ぶ',real('v7/guide-face-offer','顔を見て選ぶ図鑑の候補とメイン、サブ'),'親、祖父、祖母ごとに候補を選びます。違うときは「正式名から選ぶ」へ。<a href="#types">図鑑と学習の使い方</a>'],
- ['秘伝名と★を確認する',real('v7/guide-card-grid','札に表示された秘伝名、星、共通Ⅲと共通Ⅱ'),'「読み取り結果」で★の数と名前を確認。札を押すと持ち主・種類・秘伝名・★をまとめて直せます。<a href="#detail/19">札を訂正する</a>'],
- ['共通秘伝Ⅲ・Ⅱを見分ける',real('v7/guide-review-common','共通Ⅲが1種、共通Ⅱが0種の例'),'同じ大会を親と祖父母の3体が持つと共通Ⅲで＋12.5、ちょうど2体なら共通Ⅱで＋5。ここには保存予定の分が出ます。'],
- ['まとめて登録する',real('v7/guide-detail-save','確認結果の下にあるまとめて登録ボタン'),'保存・保留の件数を確認し「まとめて登録」。未確定の札があれば直すか、明示して除外します。名前・総合力や種類などの未確認項目が残る場合は確認欄を読んでから進みます。登録直後は「元に戻す」で取り消せます。'],
- ['登録内容を手持ちで探す',real('v7/guide-detail-search','中距離適性で手持ちを絞り込んだ例'),'「手持ち」→「一覧」で名前や「中距離適性」などを入力します。<br><a href="#hold/18">手持ちの詳細条件で絞る</a>'],
- ['相性に足す分を確認する',real('v7/guide-detail-hand','共通Ⅲ 1種・共通Ⅱ 1種・ノーブル★1で加点が24の例'),'詳細の上に片親側の加点が出ます。ここでは共通Ⅲの12.5、共通Ⅱの5、ノーブル★1の6.5で計24。両親を使うときは6体の★を合計して換算します。<br><a href="#hold/11">札を見比べる</a>'],
+ ['総合力を直す',guideView('names','総合力を直す',119,306,[25,206,340,44]),'元画像の数字を見て入力します。読み取れない桁は推測せず、あとで入力しても大丈夫です。総合力は相性の点数には入りません。'],
+ ['祖父母の数字を確かめる',guideView('names','祖父母の数字を確かめる',240,315,[24,351,342,185]),'「総合力の入力・訂正」で3体の数字を確認できます。祖父母の名前の左に総合力が写っていない場合は、空欄でかまいません。'],
+ ['顔と正式名を見比べる',guideView('face','顔と正式名を見比べる',112,305,[25,271,340,58]),'「メイン・サブ」で顔を確認します。候補が違うときは「正式名から選ぶ」。分からなければ、あとで選べます。'],
+ ['保存前に毎回見たいとき',guideView('pick','保存前に毎回見たいとき',105,330,[26,309,320,45]),'「手持ち」→「登録・引き継ぎ」で「登録する前に内容を見る」をオンにしてから、スクショを選びます。'],
+ ['登録前に確認する場合',guideView('save','登録前に確認する場合',407,278,[99,599,279,51]),'「3体の確認に戻る」から「この内容で登録」を押します。「自動で登録しました」と出ている場合は、もう一度登録する必要はありません。']
+ ]},
+ extra:{name:'写真の追加と重複',color:'#c6e4dc',icon:'M8 3h13v13h-4M3 8h13v13H3ZM6 14h7M9.5 10v8',go:'reg',action:'登録画面へ',steps:[
+ ['途中からの写真しかないとき',guideView('missing','途中からの写真しかないとき',103,332,[27,228,336,46]),'「スクショを足す」で足りない部分を選びます。例では下の写真が先だったので、親の名前から写った上の写真を足します。'],
+ ['2体目の最後の札まで撮る',gameReal('guide-game-detail-last','実際のモンスター詳細の2体目。名前と総合力、いちばん下のノーブルの★まで'),'最後の札と★まで撮れているか確かめます。同じ2体目の見出しと札を次の写真にも写し、本人から全体を登録できるように撮ります。説明の写真は名前・組み合わせなどを隠し、数字を例示値に置き換えていますが、読み取りに使う自分のスクショは加工しないでください。'],
+ ['選択画面だけで始める場合',real('v7/guide-selection','総合力、本人の顔の候補と未確認の祖父母'),'「この顔と総合力から入力する」を押すと、顔と数字から手入力を始められます。札も読み取るなら、先に「スクショを足す」で秘伝一覧を選びます。数字は元画像と見比べてください。'],
  ['未確定の札を保留する',real('v7/guide-detail-preserve','要確認1項目の警告と、未確定1件を保留し確定分だけ保存するボタン'),'今は判断できないときは「未確定○件を保留し、確定分だけ保存」を選んで登録します。保留した札は下書きに残ります。あとでホームから再開して、確認後に同じセットを更新できます。'],
  ['同じ名前の個体を見比べる',real('v7/guide-detail-identity','同名個体2件の本人・祖父母の名前と総合力を比較し、保存する方を選ぶ画面'),'名前・総合力が同じでも、伝授元や★・大会が違うことがあります。「札と名前を確かめる」で見比べ、同じ個体の更新か別個体か判断します。1件だけなら「○件目だけを保存・残りは保留」。保留したセットは下書きに残ります。最後に保存する個体を確認します。'],
- ['2体目の最後の札まで撮る',gameReal('guide-game-detail-last','実際のモンスター詳細の2体目。名前と総合力、いちばん下のノーブルの★まで'),'最後の札と★まで撮れているか確かめます。同じ2体目の見出しと札を次の写真にも写し、本人から全体を登録できるように撮ります。説明の写真は名前・組み合わせなどを隠し、数字を例示値に置き換えていますが、読み取りに使う自分のスクショは加工しないでください。'],
- ['管理用の別名は必要な場合だけ',real('v7/guide-detail-alias','確認画面に折り畳まれている管理用の別名の任意入力欄'),'本人のモンスター名で登録できるので、通常は空欄のままで大丈夫です。別名を付けたい場合だけ「管理用の別名（任意）」を開きます。1件は本人と伝授元2体の3体ひと組です。別名でグループが増えることはありません。用途別の分類は<a href="#groups">グループ管理</a>で行います。'],
- ['札を押して持ち主・名前・★を訂正',real('v7/guide-card-edit','札を訂正する画面と持ち主・種類・秘伝名・★の数'),'別の体の札なら「持ち主」を変更。種類と秘伝名を選び、★を押して「訂正を反映」。他の登録内容も直すなら「詳細編集」へ。元の画像は変わりません。'],
- ['祖父・祖母の名前と数字を確かめる',real('v7/guide-detail-ancestor-power','祖父の名前と総合力の元画像、祖父のモンスター名の入力欄'),'元の秘伝画像の祖父または祖母タブで、登録予定の札を確認し「この体の★と秘伝を直す」。名前や総合力の元画像も確認でき、タップで拡大できます。伝授元のモンスター名と総合力を正しく確認しましょう。'],
- ['一覧と詳細を一緒に選んだら',real('v7/guide-detail-original','確認中のセットで元画像を開いた例'),'3体の名前と札・★が十分に一致したときだけ1セットにまとめます。迷う場合は別のままです。元画像を見比べ、同じものを二重に保存しないようにします。'],
- ['続きの名前や★が違ったら',real('v7/guide-detail-join','違うところを確認。祖父の名前や札を2列で見比べて残す方を選ぶ例'),'同じ3体かを「まとめ先を見る」「追加画像を見る」で確かめ、項目ごとに残す方を選びます。別の個体なら「まとめない」を押します。持ち主不明の札は、画像を見てからまとめて確認できます。']
+ ['続きの名前や★が違ったら',real('v7/guide-detail-join','違うところを確認。祖父の名前や札を2列で見比べて残す方を選ぶ例'),'同じ3体かを「まとめ先を見る」「追加画像を見る」で確かめ、項目ごとに残す方を選びます。別の個体なら「まとめない」を押します。持ち主不明の札は、画像を見てからまとめて確認できます。'],
+ ['同じ名前なら中身を確認',capture('v7/choose-set','登録済みのラピスの下にある「別のセットで追加」'),'「更新先を選ぶ」と出たら、★と大会を見比べます。同じセットなら更新先を押し、別なら「別のセットで追加」。<a href="#extra/5">同名個体の確認も見る</a>'],
+ ['更新で変わる所を見る',capture('v7/changes','ラピスの親の★が1から2に変わる例'),'「変わる所」を押すと詳しく見られます。例では、親のノーブルが★1から★2になります。'],
+ ['チェックの付いたセットを登録',capture('v7/save','選んだセットの数が出る「まとめて登録」'),'ここでは更新せず、別のセットとして追加します。保存・保留の件数を確認して「まとめて登録」。直後の「元に戻す」で確認画面に戻れます。']
+ ]},
+ look:{name:'手持ちの詳細',color:'#b7daee',icon:'M3 3h18v18H3ZM7 8h10M7 12h10M7 16h6',go:'list',action:'手持ち一覧へ',steps:[
+ ['相性に足す分を確認する',real('v7/guide-detail-hand','共通Ⅲ 1種・共通Ⅱ 1種・ノーブル★1で加点が24の例'),'詳細の上に片親側の加点が出ます。ここでは共通Ⅲの12.5、共通Ⅱの5、ノーブル★1の6.5で計24。両親を使うときは6体の★を合計して換算します。<br><a href="#look/4">札を見比べる</a>'],
+ ['①か②を選ぶ',capture('v7/hand-put','詳細の下の①に入れると②に入れるボタン'),'詳細の下で「①に入れる」か「②に入れる」を押します。一覧から開いたときは詳細に残るので、下に出る「結果を見る」で移動します。'],
+ ['総合力や種類をあとで直す',capture('v7/edit-types','メインとサブを変更する場所'),'総合力は詳細の上で直接入力。親・祖父・祖母の種類は、それぞれ「種類を選ぶ」か「変更」を押して直し、保存します。'],
+ ['ゲームの画面で共通を探す',capture('v7/game-full','ゲームの画面の「共通」と、赤の3体・青の2体の枠の見本'),'画像があると、最初に<b>「ゲームの画面」</b>が開きます。登録した大会のうち、赤は3体、青は2体が共通です。'],
+ ['札の絵と★を見比べる',capture('v7/game-common','共通の札を切り出し、3体共通と2体共通を選べる画面'),'「共通」を押して、3体か2体に絞れます。<b>「札ごと」</b>でほかの札も並び、「全部」で元の画面に戻ります。'],
+ ['親と祖父母を一度に見る',capture('v7/trio-open','詳細で「ゲームの画面」の右にある「3体をまとめて見る」'),'ここからは別の登録例です。加点の下で見たい方に切り替え、右の「3体をまとめて見る」を押します。'],
+ ['「秘伝のまとめ」でも共通を探す',capture('v7/trio','共通を押した例。ウィナーズ杯は3体に赤枠、M-1グランプリは2体に青枠'),'「共通」を押すと、共通の大会だけが残ります。赤は3体、青は2体です。上のボタンで片方だけに絞れます。'],
+ ['同じ札を持つのは誰？',capture('v7/same-card','M-1グランプリを押すと親と祖父にだけ札が残る例'),'札を1枚押すと、同じ秘伝だけが残ります。ノーブル、ボスモン、ロードでも絞れます。<b>「全部」</b>で元の表示に戻ります。']
+ ]},
+ conditions:{name:'秘伝で絞り込む',color:'#ffdc93',icon:'M4 4h16M4 12h16M4 20h16M8 2v4M16 10v4M9 18v4',go:'list',action:'手持ち一覧へ',steps:[
+ ['共通Ⅲ・共通Ⅱ・ノーブルを探す',guideView('narrow','共通Ⅲ・共通Ⅱ・ノーブルを探す',150,240,[16,299,278,48]),'「絞り込み」で共通Ⅲなら3体全員、共通Ⅱならちょうど2体が同じ大会を持つ親を探せます。ノーブルも一緒に選べます。'],
+ ['共通の数やノーブルの★で絞る',guideView('narrow','共通の数やノーブルの★で絞る',402,338,[19,460,351,228]),'共通Ⅲ・Ⅱの数と、指定した対象のノーブル★合計を選びます。共通する大会を指定するならその下で区分を選んでから、大会を押します。'],
+ ['3体とも持つ札だけを探す',guideView('triple','3体とも持つ札だけを探す',167,255,[17,293,356,44]),'「絞り込み」で「3体とも持っている秘伝だけ」をオンにして大会や適性を選びます。別の条件を残して解除するときは、同じスイッチをオフにします。'],
+ ['大会の効果から探す',real('v7/guide-effect-filter','大会の効果に「命中」を選んだところ'),'「絞り込み」→「大会の効果から探す」で伸ばしたい能力を選びます。全ステータス上昇も含みます。「ひらめき」で探すこともできます。'],
+ ['持ち主と★を見る',real('v7/guide-effect-result','命中が上がり、ちょうど2体が持つ大会を検索した結果'),'「大会を共通Ⅱで」も押すと、指定した効果があり、ちょうど2体が持つ大会に絞れます。★が不明なら、★1・2・3の効果を順に表示します。'],
+ ['大会の効果と相性への加点',real('v7/guide-effect-detail','グレイテスト4を押したときの効果と共通Ⅱによる加点'),'「秘伝のまとめ」で大会を押すと、持ち主と効果の目安が分かります。相性の加点は同じ大会を持つ体数で決まります。大会の★は育成効果に使います。'],
+ ['ボスモン・ロードから探す',capture('v7/boss','対象を全体にしてムーを選んだ例'),'「ボスモン・ロード」で対象を選び、ボスモンの名前かロードの色を押します。<b>「全体」</b>なら親と祖父母の両方を探せます。']
  ]},
  faq:{name:'よくある質問',color:'#c2daab',icon:'M12 21v-2M9 8a3 3 0 1 1 5 2c-2 1-2 2-2 4M3 12a9 9 0 1 1 18 0a9 9 0 0 1-18 0',go:'reg',action:'登録画面へ',steps:[
  ['よくある質問',faqFigure,'気になる行を押すと答えが開きます。各項目から実画面の説明にも移動できます。']
@@ -769,52 +820,41 @@ const topics={
  ]},
  hold:{name:'手持ちを探す',color:'#ffd79e',icon:'M3 4h18v6H3ZM3 14h18v6H3ZM6 7h2M6 17h2',
  go:'list',action:'手持ち一覧へ',steps:[
- ['「手持ちから選ぶ」を押す',capture('v7/hand-shortcut','親①を選ぶ画面右上の手持ちから選ぶボタン'),'「組み合わせ」で子を選び、親①の枠をタップ。右の「手持ちから選ぶ」に<b>親①側</b>と出ていることを確かめます。'],
- ['使いたいセットを比べる',real('v7/guide-match-shortlist','適性で絞った候補の順位・合算と使うボタン'),'子を選んでおくと、手持ちを相性順に比べられます。対象を選び、名前・種類・秘伝で絞ります。<a href="#match">適性と相性順位で探す</a>'],
- ['親①と祖父母の内訳を見る',real('v7/guide-match-detail','親①とその祖父母、もう片方の候補と加点の内訳'),'「合算の内訳」で、入れる3体と空き枠の候補を確認します。「使う」で選んだ側に親と祖父母が一緒に入ります。逆引きで親だけ決めた場合は「子の順位」へ。'],
- ['結果で加点を見る',real('v7/guide-match-result','残りを最適化した合算と共通秘伝・ノーブルの内訳'),'他の枠を選ぶか「残りを最適化」を押し、「結果」を開きます。加算前と現在の点数、共通Ⅲ・Ⅱとノーブルの上昇分が見られます。'],
- ['手持ち一覧から選ぶ方法',real('v7/guide-inventory-list','手持ち一覧の対象と検索欄、共通Ⅲ・Ⅱ、ノーブルの条件'),'「手持ち」→「一覧」で顔か名前を押します。0件なら「スクショから登録する」か「画像なしで手入力する」から始めます。'],
- ['親と祖父母を組み合わせる',real('v7/guide-family','親がハム、祖父は近距離、祖母は砂漠で検索'),'「親と祖父母を組み合わせて探す」を開きます。役割ごとに名前や秘伝を入力し、「結果を見る」。適性ボタンは上の「対象」の範囲で探します。'],
- ['名前とグループを変える',real('v7/guide-edit-now','親の名前とグループを編集する画面'),'詳細で「名前・編集」を開き、上の親・祖父・祖母を押して名前を直します。「グループ」から分類も変えられます。最後に「保存する」を押します。'],
- ['祖父だけを探す',capture('v7/hand-gf','祖父の名前に「こはく」を指定して1件を見つけた例'),'対象を<b>「祖父」</b>にして名前を入力します。「祖父母」ならどちらかにその名前があるセットを探せます。'],
- ['①か②を選ぶ',capture('v7/hand-put','詳細の下の①に入れると②に入れるボタン'),'詳細の下で「①に入れる」か「②に入れる」を押します。一覧から開いたときは詳細に残るので、下に出る「結果を見る」で移動します。'],
- ['総合力や種類をあとで直す',capture('v7/edit-types','メインとサブを変更する場所'),'総合力は詳細の上で直接入力。親・祖父・祖母の種類は、それぞれ「種類を選ぶ」か「変更」を押して直し、保存します。'],
- ['ゲームの画面で共通を探す',capture('v7/game-full','ゲームの画面の「共通」と、赤の3体・青の2体の枠の見本'),'画像があると、最初に<b>「ゲームの画面」</b>が開きます。登録した大会のうち、赤は3体、青は2体が共通です。'],
- ['札の絵と★を見比べる',capture('v7/game-common','共通の札を切り出し、3体共通と2体共通を選べる画面'),'「共通」を押して、3体か2体に絞れます。<b>「札ごと」</b>でほかの札も並び、「全部」で元の画面に戻ります。'],
- ['親と祖父母を一度に見る',capture('v7/trio-open','詳細で「ゲームの画面」の右にある「3体をまとめて見る」'),'ここからは別の登録例です。加点の下で見たい方に切り替え、右の「3体をまとめて見る」を押します。'],
- ['「秘伝のまとめ」でも共通を探す',capture('v7/trio','共通を押した例。ウィナーズ杯は3体に赤枠、M-1グランプリは2体に青枠'),'「共通」を押すと、共通の大会だけが残ります。赤は3体、青は2体です。上のボタンで片方だけに絞れます。'],
- ['同じ札を持つのは誰？',capture('v7/same-card','M-1グランプリを押すと親と祖父にだけ札が残る例'),'札を1枚押すと、同じ秘伝だけが残ります。ノーブル、ボスモン、ロードでも絞れます。<b>「全部」</b>で元の表示に戻ります。'],
- ['ボスモン・ロードから探す',capture('v7/boss','対象を全体にしてムーを選んだ例'),'「ボスモン・ロード」で対象を選び、ボスモンの名前かロードの色を押します。<b>「全体」</b>なら親と祖父母の両方を探せます。'],
- ['共通Ⅲ・Ⅱがある親を探す',real('v7/guide-inventory-list','共通Ⅲ・Ⅱ・ノーブル・種類未設定の絞り込み'),'「共通Ⅲ」は3体全員、「共通Ⅱ」はちょうど2体が同じ大会を持つセットです。「ノーブル」も一緒に選べます。もう一度押すとその条件を外せます。'],
- ['共通大会の数とノーブル★を絞る',real('v7/guide-inventory-filter','絞り込み画面の種類・共通・ノーブル'),'「絞り込み」で共通Ⅲ・Ⅱの数と対象のノーブル★合計を指定します。共通の大会名で絞る場合は、その下で共通区分と大会を選びます。'],
- ['大会の効果から探す',real('v7/guide-effect-filter','大会の効果に「命中」を選んだところ'),'「絞り込み」→「大会の効果から探す」で伸ばしたい能力を選びます。全ステータス上昇も含みます。「ひらめき」で探すこともできます。'],
- ['持ち主と★を見る',real('v7/guide-effect-result','命中が上がり、ちょうど2体が持つ大会を検索した結果'),'「大会を共通Ⅱで」も押すと、指定した効果があり、ちょうど2体が持つ大会に絞れます。★が不明なら、★1・2・3の効果を順に表示します。'],
- ['大会の効果と相性への加点',real('v7/guide-effect-detail','グレイテスト4を押したときの効果と共通Ⅱによる加点'),'「秘伝のまとめ」で大会を押すと、持ち主と効果の目安が分かります。相性の加点は同じ大会を持つ体数で決まります。大会の★は育成効果に使います。'],
- ['3体とも持つ札だけを探す',real('v7/guide-alloff','大会・適性は3体共通のみの条件と解除ボタン'),'「絞り込み」の「3体とも持っている秘伝だけ」をオンにして大会や適性を選びます。絞りすぎたときは上の「3体共通のみ」を解除します。ほかの条件はそのままです。']
+ ['手持ちで名前や秘伝を探す',guideView('inventory','手持ちで名前や秘伝を探す',0,345,[12,136,284,46]),'「手持ち」→「一覧」で、名前・種類・秘伝の一部を入力。親と祖父母を別々に指定するなら、右の<b>「絞り込み」</b>を押します。<a href="#conditions">大会・共通・ノーブルを探す</a>'],
+ ['親・祖父・祖母の条件を分ける',guideView('narrow','親・祖父・祖母の条件を分ける',92,275,[18,247,354,44]),'「親と祖父母を組み合わせて探す」を開きます。祖父と祖母のどちらかを探す場合は上の「祖父母」を押します。'],
+ ['親と祖父母を一緒に探す',guideView('family','親は中距離、祖父は遠距離、祖母はすずで検索する例',231,362,[18,318,354,78]),'「親と祖父母を組み合わせて探す」を開き、分かる所だけ入力。<b>「結果を見る」</b>で3体を一緒に比べられます。<a href="#match">相性順で比べるには</a>'],
+ ['どの札が合ったかを見る',guideView('found','どの札が合ったかを見る',247,425,[16,326,358,334]),'名前の下に条件と合った秘伝や種類が出ます。上の「条件を外す」で一覧に戻ります。<a href="#look">札と加点を見る</a>'],
+ ['手持ちを相性順に並べる',guideView('inventory','手持ちを相性順に並べる',64,266,[12,189,86,46]),'「相性順位」を押して親①か親②を選びます。育てたい子は「組み合わせ」から選べます。<a href="#match">相性の比較を見る</a>'],
+ ['祖父だけを探す',guideView('scope','祖父だけを探す',90,251,[182,190,57,44]),'「絞り込み」で「祖父」を選んで下の件数ボタンを押し、検索欄に名前を入れます。'],
+ ['名前や種類を直す',guideView('edit','名前や種類を直す',100,370,[17,158,356,164]),'一覧から開いて「名前・編集」。上の3体から選び、名前や種類を変更して「保存する」を押します。'],
+ ['グループで整理する',guideView('groups','グループで整理する',62,309,[12,245,366,51]),'「グループ」を押すと、グループの一覧と管理が開きます。<a href="#groups">まとめて移動・解除するには</a>']
  ]},
  groups:{name:'グループで整理する',color:'#cbe0aa',icon:'M3 4h7l2 3h9v13H3ZM3 9h18M8 14h8',go:'list',action:'手持ち一覧へ',steps:[
- ['グループで手持ちを見つける',real('v7/guide-group-list','全グループから未分類を選んだ画面'),'「全グループ」から分類を選びます。小さい画面で「グループ管理」がない場合は「整理・並び替え」を押します。'],
+ ['グループは手持ちの分類',guideView('groups','グループは手持ちの分類',71,355,[12,246,366,48]),'親とその祖父母は、登録するといつもひと組です。グループは「育成用」などの分類。使いたいときだけ「手持ち」→「グループ」を押します。'],
  ['登録前にグループを作っておく',real('v7/guide-group-create','対戦用グループの作成例'),'「グループ管理」を押し、名前を入れて「作成」。手持ちが0件なら「先にグループを作る」を押します。'],
- ['登録時にグループを選ぶ',real('v7/guide-group-register','登録確認画面でグループ育成用を選択した欄'),'確認画面の「グループ（任意）」を開くと、既存グループから選べます。その場で新しい名前を入力して作ることもできます。本人名・管理用の別名・相性値とは別の分類です。'],
+ ['登録中にグループを付ける',guideView('group','登録中にグループを付ける',108,284,[35,262,320,44]),'「グループ・その他」で名前を入力するか、既存のグループを選びます。あとで付けても大丈夫です。'],
  ['登録後に複数のセットを移す',real('v7/guide-group-move','育成用の2セットを選び、移動先に対戦用を指定した画面'),'「複数移動」でセットを選び、移動先を指定して「○件を移動」。対象の名前と件数を確認して確定します。所属を外すなら「未分類へ戻す」を選びます。'],
  ['グループを改名する',real('v7/guide-group-rename','対戦用グループを探索用に改名する例'),'「グループ一覧」で「改名」を押し、新しい名前を入れて「所属を保持して改名」。所属するセットはそのままです。'],
  ['グループだけを削除する',real('v7/guide-group-delete','グループを削除する前の確認'),'「グループ一覧」で「削除」→「所属だけ解除して削除」。セットは残り、未分類に戻ります。']
  ]},
  types:{name:'図鑑と顔の学習',color:'#c5e4af',icon:'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 17l3 3 5-6',
  go:'list',action:'手持ち一覧へ',steps:[
- ['顔と正式名の候補を確認',real('v7/guide-face-offer','親の顔と図鑑の候補、正式名から選ぶボタン'),'同じ顔に見えても別の種類のことがあります。合っていれば候補を押し、違えば「正式名から選ぶ」。名前が分からなければ、種類を個別に選べます。'],
- ['正式名をひらがなで探す',real('v7/guide-book-detail','名前に「えーでる」、メインにプラント、オーラに赤を指定'),'名前の一部だけで検索できます。メインやオーラも選べます。「適性を見る」で地形と間合いを確認してから、モンスターを押します。'],
- ['メインとサブが一緒に入る',real('v7/guide-book-selected','呼び名を残したまま正式名と血統が入った例'),'入力済みの呼び名はそのままです。変えたいときは選ぶ前に「呼び名も正式名に変更」。レアモン・ノーブル・ロード種は、相性計算では「レア等」です。'],
+ ['顔と正式名を見比べる',guideView('face','顔と正式名を見比べる',112,305,[25,271,340,58]),'「メイン・サブ」で顔を確認します。候補が違うときは「正式名から選ぶ」。分からなければ、あとで選べます。'],
+ ['正式名をひらがなで探す',guideView('official','正式名をひらがなで探す',44,379,[22,101,346,44]),'名前の一部、メイン、オーラで検索できます。「適性を見る」で間合いと地形も確認できます。合っていたら顔を押します。'],
+ ['メインとサブが一緒に入る',guideView('roles','メインとサブが一緒に入る',102,319,[24,305,342,54]),'呼び名はそのまま残ります。変えたいときは選ぶ前に「呼び名も正式名に変更」。ノーブルなどは相性計算で「レア等」になります。'],
  ['次のスクショで候補を使う',real('v7/guide-detail-types','設定例として登録した顔と種類が候補に出た画面'),'顔と種類を登録すると、このブラウザーの手持ちが見本になります。似た顔には候補が出ます。必ず顔とメイン・サブを見比べてください。'],
  ['見本を直す・外す',real('v7/guide-face-library','学習の見本の検索と修正ボタン'),'「手持ち」→「顔の学習・一括」→「学習の見本」。誤りがあれば「修正」で手持ちの種類を直します。メインを「未設定」に戻すと見本から外れます。'],
  ['未設定の顔をまとめて選ぶ',real('v7/guide-face-bulk','対象のセットを見るボタンと正式名から選ぶボタン'),'「対象のセットを見る」で該当する顔を確認。「正式名から選ぶ」か種類を指定し、「○体に入れる」を押します。同じ色の別の顔が混じるときは、1体ずつ編集します。']
  ]},
  match:{name:'手持ちの相性順位',color:'#f6d58a',icon:'M4 20V10H9V20ZM10 20V4H15V20ZM16 20V13H21V20Z',go:'plan',action:'組み合わせへ',steps:[
- ['子を正式名で選ぶ',real('v7/guide-match-lookup','図鑑でエーデルロートを探しているところ'),'「組み合わせ」→「図鑑から正式名で選ぶ」で、育てる子の名前を入力。モンスターを押すとメインとサブが入ります。'],
- ['伸ばしたい適性を押す',real('v7/guide-match-child','適性を見るを開き、火山などを選べる状態'),'親の枠を決め、子の「適性を見る」を開きます。例えば「火山」を押すと前の検索条件が外れ、火山適性を持つ手持ちだけに絞れます。'],
- ['誰の秘伝かを見る',real('v7/guide-match-rank','火山適性に絞った手持ちと祖父が持つ札'),'「全体」なら親・祖父・祖母のどの体が持っていても見つかります。親が決まっているなら「親と祖父母を組み合わせて探す」も使えます。'],
- ['順位と内訳を比べる',real('v7/guide-match-detail','親①の3体と親②の候補、合算の内訳'),'「合算の内訳」を開くと、今の指定を残して空き枠を埋めた場合の点数が分かります。種類が不足して計算できないセットは順位なしです。'],
- ['セットを選んで計算する',real('v7/guide-match-result','例のセットを使い、空き枠を最適化して合算498.5になった画面'),'「使う」でその側の3体が入ります。もう一方も手持ちから選べます。試算どおりに空きを埋めるときは「残りを最適化」を押します。']
+ ['子を図鑑から選ぶ',guideView('plan','子を図鑑から選ぶ',0,315,[12,192,366,44]),'「組み合わせ」の「図鑑から正式名で選ぶ」を押します。'],
+ ['正式名の一部で探す',guideView('kid','正式名の一部で探す',28,348,[22,250,346,56]),'「えーでる」と入力するとエーデルロートが出ます。顔を押すと、子のメインとサブも決まります。'],
+ ['間合いや地形を見る',guideView('child','間合いや地形を見る',341,346,[16,398,358,232]),'「適性を見る」で子の適性を確認できます。伸ばしたいものが決まっているときは、その適性を押します。'],
+ ['親を手持ちから選ぶ',guideView('door','親を手持ちから選ぶ',34,292,[223,218,155,48]),'子を決めたら、親①か親②を押して「手持ちから選ぶ」へ。反対側が空いているときは、そこを最適化した順位で比べられます。'],
+ ['手持ちの相性順位を見る',guideView('ranked','手持ちの相性順位を見る',100,363,[12,155,366,202]),'「使う」で片側の3体をまとめて入れます。「合算の内訳」を押すと、反対側の候補と加点も分かります。'],
+ ['合算の内訳を比べる',guideView('amount','合算の内訳を比べる',263,369,[16,312,358,168]),'例ではメイン・サブが437.5点。共通Ⅲ・Ⅱで＋52.5、ノーブルで＋69.5。合計は559.5点です。'],
+ ['残りを最適化する',guideView('fill','残りを最適化する',621,197,[228,714,150,49]),'決めた枠を残したまま、空いた所を自動で埋めます。'],
+ ['ゲージの現在地を見る',guideView('result','ゲージの現在地を見る',263,384,[25,293,340,315]),'白い実線が現在、破線が加算前です。例では<b>437.5 ○ → 559.5 ◎</b>。下の3つの数字で共通Ⅲ、共通Ⅱ、ノーブルの加点を見比べます。']
  ]},
  plan:{name:'組み合わせを探す',color:'#acdafa',icon:'M9 3h6v6H9ZM12 9v4M5 16v-3h14v3M2 16h6v5H2ZM16 16h6v5h-6Z',
  go:'plan',action:'組み合わせへ',steps:[
@@ -823,13 +863,15 @@ const topics={
  ['秘伝と★を先に入れる',real('v7/guide-plan-bonus','秘伝と★を入れるボタンに共通52.5、ノーブル18、合算70.5が表示された例'),'候補の上の「秘伝と★を入れる」を押します。親①側・親②側の共通Ⅲ/Ⅱや、親・祖父・祖母のノーブル★を入力できます。例ではⅢ3個×12.5＋Ⅱ3個×5＝52.5、ノーブル★3で＋18、合算＋70.5。候補の判定にすぐ反映されます。'],
  ['サブを変えるには',capture('v7/sub-start','候補の上にある「候補のサブ」ボタン'),'全員レアのときは枠の下にサブが出ません。「候補のサブ」を押すと、候補全体や1体ずつの設定ができます。'],
  ['1体だけサブを決める',capture('v7/sub-tabs','「枠ごとに決める」の親①と、下の種類の一覧'),'上の7枠から親①を選び、下の顔を押します。ここで決めたサブは、候補全体の設定を変えても残ります。'],
- ['手持ちのセットも使えます',capture('v7/hand-shortcut','親①側で手持ちから選ぶ例'),'「手持ちから選ぶ」→「使う」で、選んだ親側に3体分が入ります。<a href="#hold">くわしい手順を見る</a>'],
- ['空いた枠を自動で埋める',capture('v7/auto','「残りを最適化」の場所'),'「残りを最適化」を押すと、選んだ枠を残して、合算がいちばん高くなる候補が入ります。'],
- ['ゲージの現在地を見る',real('v7/guide-plan-gauge','加算前と現在の位置、段階の境界、加点の内訳'),'ここからは加点が違う例です。白い実線が現在、破線が加算前です。下で共通Ⅲ・共通Ⅱ・ノーブルの個数と加点を比べます。両親のノーブルは6体分の★で換算します。'],
- ['結果から加点を調整する',real('v7/guide-plan-quick','親①側と親②側の共通Ⅲ/Ⅱ・ノーブル★を設定する欄'),'結果の「秘伝・ノーブルで相性を調整」で、親①側と親②側のⅢ・Ⅱ・ノーブル★を直接変更できます。「詳しく設定」で大会ごとの入力や手持ちから選ぶ方法を使えます。値を変えるたびにゲージが更新されます。'],
+ ['親を手持ちから選ぶ',guideView('door','親を手持ちから選ぶ',34,292,[223,218,155,48]),'子を決めたら、親①か親②を押して「手持ちから選ぶ」へ。反対側が空いているときは、そこを最適化した順位で比べられます。'],
+ ['残りを最適化する',guideView('fill','残りを最適化する',621,197,[228,714,150,49]),'決めた枠を残したまま、空いた所を自動で埋めます。'],
+ ['ゲージの現在地を見る',guideView('result','ゲージの現在地を見る',263,384,[25,293,340,315]),'白い実線が現在、破線が加算前です。例では<b>437.5 ○ → 559.5 ◎</b>。下の3つの数字で共通Ⅲ、共通Ⅱ、ノーブルの加点を見比べます。'],
+ ['共通やノーブルを調整する',guideView('bonus','共通やノーブルを調整する',228,353,[17,306,356,171]),'親①側・親②側で、共通Ⅲ・Ⅱの数やノーブル★を変更できます。6体のノーブルは★の合計で加点が決まります。'],
  ['名前の読みから候補を探す',real('v7/guide-plan-search','候補の検索と順位'),'ひらがなでも探せます。「ザン、ドラゴン」のように読点で区切ると複数の血統を元の順位で比べられます。'],
  ['2候補の家系と判定を比較する',real('v7/guide-plan-compare','2候補の家系や加点の比較'),'「2候補を比較」で1つ目を選び、「別の候補も見る」で2つ目を選びます。青は高い値、黄は血統が違う枠です。<a href="#plan/12">加点の比較へ</a>'],
- ['共通Ⅲ・Ⅱとノーブルを変えて比べる',real('v7/guide-compare-adjust','AとBの加算前・加算後と両親それぞれの共通数と★'),'比較画面の「共通秘伝・ノーブル★ 加点を調整」へ。親①側と②側の所持数をそれぞれ入れます。A・Bの両方に反映されます。']
+ ['共通Ⅲ・Ⅱとノーブルを変えて比べる',real('v7/guide-compare-adjust','AとBの加算前・加算後と両親それぞれの共通数と★'),'比較画面の「共通秘伝・ノーブル★ 加点を調整」へ。親①側と②側の所持数をそれぞれ入れます。A・Bの両方に反映されます。'],
+ ['共通だけ、ノーブルだけを0に',guideView('resetBonus','共通だけ、ノーブルだけを0に',277,318,[17,485,355,47]),'「共通を0」「ノーブルを0」で片方だけ消せます。「加点を全て0」で両方を消します。間違えたら「元に戻す」。'],
+ ['選んだ枠もリセットできる',guideView('resetPlan','選んだ枠もリセットできる',386,443,[15,456,360,219]),'画面右上の「リセット」から、外したい枠だけを選べます。「全リセット」で計算を初めからやり直しても、登録した手持ちは残ります。']
  ]},
  rev:{name:'親から逆引き',color:'#ffbfcb',icon:'M9 15h6v6H9ZM12 15v-4M5 8v3h14V8M2 3h6v5H2ZM16 3h6v5h-6Z',
  go:'rev',action:'逆引きへ',steps:[
@@ -839,11 +881,11 @@ const topics={
  ]},
  table:{name:'早引き表で家系を選ぶ',color:'#b6e7a3',icon:'M3 3h18v18H3ZM3 9h18M3 15h18M9 3v18M15 3v18',
  go:'ref',action:'早引き表へ',steps:[
- ['育てたい子を選ぶ',real('v8/dragon','ドラゴンの相性順。祖父・祖母・親①・親②が左から並ぶ4列'),'「早引き表」→「家系順」で左上の「子」を押します。左の2列は子との相性順です。各列を上下に動かして選びます。上の顔を押すと選んだ行に戻れます。'],
- ['祖父母を決める',real('v8/gari','祖父にガリを選ぶと祖母もガリになり、右の親①と親②の順位が更新される'),'最初は「祖父＝祖母」です。祖父をガリにすると祖母もガリになります。祖母の列で別の血統を押すと、そこだけ変更できます。'],
- ['親①を替えて合算を比べる',real('v8/mother','祖父はガリ、祖母はモノリス。親①はユグドラシル、親②はキジンが1位'),'親①は子と祖父母を含む片親の点、親②は今選んだ親①との合算順です。<b>親①の2位以下も選んで、合算を比べましょう。</b>左の列を変えると右は1位に戻ります。'],
- ['親②の祖父母を変える',real('v8/detail','「詳細」を開き、親②の祖父母をジョーカーに変更した画面'),'最初は親①側と同じです。例では左の祖父母を両方ガリに戻し、「詳細」→「親①と同じ」を外して、親②の祖父母を両方ジョーカーにします。'],
- ['点数を見て使う',real('v8/custom','親②側だけを変更して合算が482.5から492.5になった状態'),'「詳細」で「点の内訳」や「共通・ノーブル」を開けます。例は全員サブがレア、加点なしで合算492.5。「組み合わせへ」で結果を見て、前の家系へは「元に戻す」を押します。'],
+ ['「家系順」で子の顔を選ぶ',guideView('kinChildPick','34種類の顔からドラゴンを選ぶ',87,364,[83,188,72,72]),'左上の「子」を押して育てる血統を選びます。ここではドラゴンを選びます。'],
+ ['左の2列は子から見た相性順',guideView('kinDragon','子にドラゴン、祖父に6位のガリを選ぶ例',55,405,[9,396,89,46]),'「祖父＝祖母」がオンなら、祖父を選ぶと祖母も一緒に変わります。別の祖母にするときはチェックを外します。'],
+ ['右の2列で両親を比べる',guideView('kinGari','右の2列で両親を比べる',31,374,[196,118,186,259]),'親①は子と祖父母を含む片親の点数順。親②は<b>今選んだ親①との合算順</b>です。親①の2位以下も押してみましょう。'],
+ ['親②の祖父母を変える',guideView('kinAlt','親②の祖父母を変える',16,345,[10,119,370,109]),'最初は親①と同じ祖父母です。「詳細」で「親①と同じ」を外し、顔から選びます。ここでは両方をジョーカーにします。'],
+ ['合計点を見て次へ',guideView('kinDone','合計点を見て次へ',598,246,[249,727,131,44]),'列ごとに上下に動かせます。選んだ行が隠れたら、列の見出しを押すとその位置に戻ります。組み合わせに移ると祖父母と親を引き継ぎます。'],
  ['1対1で候補を比べる',real('v8/compare-rank','ドラゴンに対して親②の祖母を探す1対1の順位表'),'「1対1」で血統と相手の枠を選びます。左は指定した血統が子、右は相手が子です。「2候補を比較」を押します。'],
  ['AとBを順に押す',real('v8/compare-rank-a','親②の祖母の候補で1位のゴーレムを選んだ状態'),'1つ目の候補が下に出たら、2つ目を押します。「Aの合算を見る」で1つだけでも試算できます。'],
  ['両親の合算を見る',real('v8/compare-rank-ab','祖母の候補を替えたときの両親の点数と家系の比較'),'空き枠を最適化した結果です。「加点を調整」で共通・ノーブルを変えると、2候補に同じ条件が適用されます。<a href="#plan/12">点数を変える手順</a>'],
@@ -867,7 +909,7 @@ const topics={
  backup:{name:'データ引き継ぎ',color:'#c2e9df',icon:'M3 13v7h18v-7M12 3v12M7 10l5 5 5-5',
  go:'transfer',action:'データ引き継ぎへ',steps:[
  ['今の端末で引き継ぎを開く',transfer,'手持ちとグループを保存します。名前や顔の画像を含むので、控えを公開しないでください。秘伝欄の画像と下書きは移りません。'],
- ['ファイルを残す',capture('v7/backup','バックアップの「ファイルを保存」'),'「ファイルを保存」を押し、移す先で開ける場所に残します。iPhoneで共有画面が出たら「ファイルに保存」を選びます。'],
+ ['ファイルを残す',guideView('protect','ファイルを残す',193,342,[40,443,310,46]),'「ファイルを保存」を押し、移す先で開ける場所に残します。iPhoneで共有画面が出たら「ファイルに保存」を選びます。'],
  ['コードで残す方法もあります',capture('v7/code','コードで保存の「バックアップコードを作成」'),'「バックアップコードを作成」→「コピーする」で、メモなどに貼り付けます。ファイルとコードのどちらか片方で十分です。'],
  ['移す先で「復元」を開く',capture('v7/restore','復元の「ファイルから復元」'),'「ファイルから復元」で保存したファイルを選びます。コードなら貼り付けて「コードから復元」。以前の控えも使えます。'],
  confirmRestore
@@ -888,7 +930,7 @@ const topics={
 // 本体の公開ファイルから表・アイコン・例の定義だけを読む。端末の選択や手持ちは使わない。
 let diagramData;
 async function readDiagramData(){
- const response=await fetch('./index.html?v=v8-20261227c',{credentials:'omit'});
+ const response=await fetch('./index.html?v=v9-20261227d',{credentials:'omit'});
  if(!response.ok)throw Error();
  const lines=(await response.text()).split('\n');
  const read=key=>JSON.parse(lines.find(row=>row.startsWith(key)).slice(key.length).replace(/;\s*$/,''));
@@ -1032,7 +1074,8 @@ function makeTile(key,t){
  return `<a href="#${key}"><span class="icon" style="--accent:${t.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${t.icon}"/></svg></span>${t.name}</a>`
 }
 const guideGroups=[
- ['登録する・手持ちを管理する',['start','shot','detail','types','hold','groups']],
+ ['スクショで登録する',['start','shot','detail','fix','extra','types']],
+ ['手持ちを探す・整理する',['hold','conditions','look','groups']],
  ['相性を計算する・相手を探す',['plan','match','rev','table','mechanism','numbers','words']],
  ['端末・データの管理',['app','backup','move','update']]
 ];
@@ -1219,9 +1262,26 @@ window.addEventListener('pagehide',()=>{
  cancelFilmMove();
  film.pause()
 });
+// 旧版で共有された手順の番号も開けるようにする。
+const legacySteps={
+ 'detail/6':'fix/3', 'detail/7':'fix/5', 'detail/8':'fix/6', 'detail/9':'types', 'detail/10':'fix/2', 'detail/11':'conditions', 'detail/12':'fix/10', 'detail/13':'hold', 'detail/14':'look', 'detail/15':'extra/4', 'detail/16':'extra/5', 'detail/17':'extra/2', 'detail/18':'groups/3', 'detail/19':'fix/4', 'detail/20':'fix/7', 'detail/21':'extra', 'detail/22':'extra/6',
+ 'hold/9':'look/2', 'hold/10':'look/3', 'hold/11':'look/4', 'hold/12':'look/5', 'hold/13':'look/6', 'hold/14':'look/7', 'hold/15':'look/8', 'hold/16':'conditions/7', 'hold/17':'conditions', 'hold/18':'conditions/2', 'hold/19':'conditions/4', 'hold/20':'conditions/5', 'hold/21':'conditions/6', 'hold/22':'conditions/3',
+ 'shot/8':'fix/9', 'shot/9':'fix/2', 'shot/10':'fix/6', 'shot/11':'fix/6', 'shot/12':'types', 'shot/13':'fix/5', 'shot/14':'fix', 'shot/15':'fix/4', 'shot/16':'extra/7', 'shot/17':'extra/8', 'shot/18':'extra/9', 'shot/19':'look', 'shot/20':'extra/3'
+};
+// 旧版の動画リンクから来た場合は対応する操作を表示する。
+const previousFilmTimes={
+ 0:0, 4:31, 8:3, 12:7, 17:12, 20:12, 23:15, 29:20, 32:7, 37:15,
+ 41:36, 44:36, 48:51, 53:56, 56:59, 60:59, 63:63, 68:67, 71:70, 75:70,
+ 78:70, 81:77, 85:81, 89:85, 92:88, 97:92, 101:96, 105:40, 108:44, 112:99,
+ 115:102, 119:105, 123:108, 126:111, 130:115, 133:118, 139:124, 142:127, 146:131, 149:134,
+ 152:137, 155:140, 159:144, 163:148, 166:151, 170:155, 173:158, 178:163, 183:167, 188:179,
+ 191:185, 194:188, 199:192, 203:196, 207:200, 211:204, 215:208, 220:213, 224:217, 227:220,
+ 230:223, 234:227
+};
 function render(){
  if(enlarge.open)enlarge.close();
- const [key,num]=location.hash.slice(1).split('/');
+ const hash=location.hash.slice(1);
+ const [key,num]=(Object.hasOwn(legacySteps,hash)?legacySteps[hash]:hash).split('/');
  const t=Object.prototype.hasOwnProperty.call(topics,key)?topics[key]:null;
  const mechanism=key==='mechanism';
  find('#topic').classList.toggle('mechanism',mechanism);
@@ -1239,14 +1299,16 @@ function render(){
   if(!film.hasAttribute('src')||film.error){
    releaseFilm();
    filmError.hidden=true;
-   film.poster='guide/v8/steps-cover.webp?v=v8-20261227c';
+   film.poster='guide/v9/steps-cover.webp?v=v9-20261227d';
    film.src=filmFile.href;
    if(film.error)film.load()
   }
   // 章・字幕への直リンクは該当位置で止め、音を勝手に出さない。
-  if(num&&captions.some(btn=>btn.dataset.time===num)){
+  const oldFilm=new URLSearchParams(location.search).get('v')==='v8-20261227c';
+  const cue=oldFilm&&Object.hasOwn(previousFilmTimes,num)?String(previousFilmTimes[num]):num;
+  if(cue&&captions.some(btn=>btn.dataset.time===cue)){
    // 画面の切り替わりと吹き出しの表示を待ったフレームを見せる。
-   const at=Number(num)+0.625;
+   const at=Number(cue)+0.625;
    const pending=filmRequest;
    filmMove={start:at,play:false};
    film.pause();
@@ -1286,7 +1348,7 @@ function render(){
   find('#prev').textContent=step===1?'目次':'戻る';
   find('#prev').href=step===1?'#toc':'#'+key+(step===2?'':'/'+(step-1));
   find('#next').textContent=step===count?t.action:'次へ';
-  find('#next').href=step===count?'./?v=v8-20261227c#'+t.go:'#'+key+'/'+(step+1);
+  find('#next').href=step===count?'./?v=v9-20261227d#'+t.go:'#'+key+'/'+(step+1);
   find('#title').focus({preventScroll:true})
  }else{
   document.title='使い方ガイド｜あつ～る';

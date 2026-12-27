@@ -725,8 +725,7 @@ def move_book(page, url, icon):
     other = book_example('b', '控え', '', '0190')
     write_examples(page, [dict(origin, grp='育成用'), dict(other, grp='対戦用')])
     page.goto(url + '?groups=1#list')
-    if not page.locator('[data-hgr-multi]').is_visible():
-        page.locator('#sortToggle').tap()
+    page.locator('#groupToggle').tap()
     page.locator('[data-hgr-multi]:visible').first.tap()
     page.locator('[data-hgr-check][value=a]').tap()
     page.locator('#hgrMove').select_option('g:対戦用')
