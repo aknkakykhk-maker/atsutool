@@ -1,6 +1,7 @@
 """Check the inventory ranking in isolated mobile Chromium with fictional sets."""
 import argparse
 import math
+import re
 import shutil
 from pathlib import Path
 
@@ -336,6 +337,10 @@ def book_checks(browser, root, out, scale, width, height):
         assert '順位なし' in page.locator('#hl [data-inv-ref="5"]').inner_text()
         assert '雪山適性' not in page.locator('#hl').inner_text()
         assert page.locator('#hl .ivRow').count() == 4
+        assert eligible.first.locator('[data-hput]').evaluate("""el=>{
+            const r=el.getBoundingClientRect();
+            return r.top>=0 && r.bottom<=document.querySelector('#nav').getBoundingClientRect().top
+        }"""), ('first ranked set below the fold',width,book)
         capture('rank')
         if out:
             page.locator('#activeFilters').evaluate('e=>window.scrollBy(0,e.getBoundingClientRect().top-78)')
@@ -363,7 +368,61 @@ def book_checks(browser, root, out, scale, width, height):
         assert page.locator('#res .agNowBadge strong').inner_text() == expected
         assert rows == page.evaluate('JSON.parse(localStorage.lmf_hiden_v1)')
         capture('result')
+        tap('#hd [data-step="1"]')
+        tap('[data-book-open=child]')
+        page.locator('#bookQuery').fill('ピクシー')
+        tap('#monsterBook .bookOption[data-book-id="0101"]')
+        assert state()['c']=='ピクシー'
+        tap('#toast [data-toast]')
+        restored=state()
+        assert restored['bookChild']==book and restored['c']==main and restored['sub']['c']==sub
+        tap('#hd [data-step="2"]')
+        assert page.locator('.bookChild summary').is_visible()
+        assert name in page.locator('.bookChild summary').inner_text()
         print('PASS dictionary', width, name, k, scores, '=>', expected)
+
+    # A hand-picked pair can legitimately disagree while the 'same grandparents'
+    # switch stays on. A row applies its advertised replacement to both slots.
+    rows = sets()
+    for u in rows:
+        u.pop('sub', None)
+    prefs = dict(v3=1,c='ピクシー',subMode=RARE,sub={},diff=False,step=2,x1=1.25,xt=-.75)
+    page.evaluate('''([prefs,rows])=>{
+        localStorage.clear();
+        localStorage.lmf_hiden_v1=JSON.stringify(rows);
+        localStorage.lmf_aisho_v1=JSON.stringify(prefs);
+    }''',[prefs,rows])
+    page.goto(URL+'?linked=1#plan')
+    for k,idx in [('a','1'),('b','2')]:
+        if k=='b':
+            tap('#plan [data-act=p2]')
+        tap('#ph [data-hpick='+k+']')
+        tap(f'#hl [data-inv-ref="{idx}"] [data-hput]')
+    before=state()
+    assert not before['diff'] and before['g1']=='ピクシー' and before['g2']=='ゲル'
+    tap('#plan [data-act=g1]')
+    page.locator('#pick [data-aff-find]').fill('ピクシー')
+    sel='#lg [data-g=ピクシー]'
+    assert 'on' not in page.locator(sel).get_attribute('class').split()
+    planned=page.locator(sel+' .scoreLine').inner_text().splitlines()[0]
+    tap(sel)
+    assert state()['g1']==state()['g2']=='ピクシー'
+    tap('#hd [data-step="3"]')
+    assert planned.startswith(page.locator('#res .agNowBadge strong').inner_text())
+    tap('#nav [data-tab=rev]')
+    tap('#hd [data-step="2"]')
+    ex=state()
+    _,_,stars=source_data((root/'index.html').read_text())
+    gain=(int(ex['a3'])+int(ex['b3']))*12.5+(int(ex['a2'])+int(ex['b2']))*5+stars[int(ex['an'])+int(ex['bn'])-1]
+    ranked=page.locator('#rvkw [data-rvc]').evaluate_all('''rows=>rows.map(r=>[
+     r.querySelector('.s').textContent,r.querySelector('.scoreLine').textContent])''')
+    assert len(ranked)==34
+    for caption,score in ranked:
+        base=float(caption.removeprefix('加算前 '))
+        assert base+gain==float(re.search(r'[0-9.]+',score).group(0)),(caption,score,gain)
+    assert rows == page.evaluate('JSON.parse(localStorage.lmf_hiden_v1)')
+    assert not errors,errors
+    print('PASS linked replacement; reverse ranking before/after for 34 children with all-rare sub and corrections', width)
     page.close()
 
 

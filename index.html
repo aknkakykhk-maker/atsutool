@@ -2705,8 +2705,10 @@ function openTab(t,go){
  else{if(t==='hold'&&S.view==='hold'&&!go)S.hv='list';S.view=t}
  render();window.scrollTo(0,0)}
 function goHold(v){S.hv=v;if(v!=='list')S.pick='';openTab('hold',1)}
-function setKid(c){delete S.bookChild;const was=S.c,any=SK.some(k=>S.lk[k]);S.rev=false;S.ed='';S.exp={};S.opt=false;
- if(c!==was){const back=was&&any?snapS():null;S.c=c;S.lastC=c;if(was)S.lk={};keepLk();S.act='p1';if(back)undoS(back,`${c}に変えて、枠を空にしました${S.unit.a||S.unit.b?'。秘伝と★は残しています':''}`)}
+function setKid(c){
+ const was=S.c,back=c!==was&&was&&SK.some(k=>S.lk[k])?snapS():null;
+ delete S.bookChild;S.rev=false;S.ed='';S.exp={};S.opt=false;
+ if(c!==was){S.c=c;S.lastC=c;if(was)S.lk={};keepLk();S.act='p1';if(back)undoS(back,`${c}に変えて、枠を空にしました${S.unit.a||S.unit.b?'。秘伝と★は残しています':''}`)}
  S.step=SK.every(filled)&&!was?3:2;if(c!==was)S.act=SK.find(k=>!filled(k))||'p1'}
 // 取り消し用の写し（組み合わせ）
 const snapS=()=>JSON.stringify({S,n:NUMS.map(i=>$(i).value)});
@@ -2973,6 +2975,9 @@ function affWithChoice(fixed,k,n){
  for(const slot of affLinkedSlots(k))fixed[slot]=n;
  return fixed
 }
+// 手持ちで異なる祖父母を固定した直後は、名前が一つ同じでも連動先は変わる。
+// その候補を押すと表示どおり置き換わる場合だけ「選択中」の解除にしない。
+const affLinkedMatch=(k,n)=>affLinkedSlots(k).every(slot=>!S.lk[slot]||S[slot]===n);
 function affUnpick(k){
  for(const slot of affLinkedSlots(k))if(slot===k||S[slot]===S[k])delete S.lk[slot]
 }
@@ -3220,7 +3225,7 @@ const showColumn=k=>S.view==='plan'&&S.step===(S.rev?1:2)&&(S.cols||S.act===k);
 let reverseCache=null;
 function renderRV(P,SH,base,{c13,c12,n1,c23,c22,n2}){
  const KK=c13*12.5+c12*5+c23*12.5+c22*5+nv(n1+n2)+num('x1')+num('x2')+num('xt');
- const nsel=Object.keys(base).length,KIDS=M.filter(x=>x!==RARE);
+ const KIDS=M.filter(x=>x!==RARE),bonus=bonusParts();
  const part=partialScores();
  // 子の順位：選んだ枠はそのまま、残りは最適に埋めた合算
  const fixed=lockF(),key=JSON.stringify([fixed,base,P,G(),S.diff,S.gm2,S.ov,S.sub,S.subMode,KK,c13,c12,n1,c23,c22,n2,num('x1'),num('x2')]);
@@ -3237,13 +3242,13 @@ function renderRV(P,SH,base,{c13,c12,n1,c23,c22,n2}){
   }
   const {rows}=reverseCache;
   ranked=rows.filter(r=>r.valid&&(!S.mk2||RK[j2(r.t)]>=RK[S.mk2])&&(!S.mk1||Math.min(RK[j1(r.left)],RK[j1(r.right)])>=RK[S.mk1])&&r.minGP>=+S.gmin);
-  if(S.step!==1)$('rvkw').innerHTML=lim('rvk',ranked.map((r,i)=>`<button class="r st2" data-rvc="${esc(r.x)}"><span class="n">${rankIcon(r.x)}<span class="nm">${esc(r.x)}</span></span><span class="s">${nsel?`選択分 <b class="tn">${f(r.p)}</b>（未加点）`:''}</span>${affValue(r.t)}</button>`),ranked.map(()=>false))+(S.cols&&!ranked.length?'<div class="empty">条件を満たす子が見つかりません。</div>':'')+(ranked.length<rows.length?`<div class="hidn">条件で${rows.length-ranked.length}件を非表示</div>`:'');
+  if(S.step!==1)$('rvkw').innerHTML=lim('rvk',ranked.map((r,i)=>`<button class="r st2" data-rvc="${esc(r.x)}"><span class="n">${rankIcon(r.x)}<span class="nm">${esc(r.x)}</span></span><span class="s">加算前 <b class="tn">${rankScore(r.t-bonus.common-bonus.noble)}</b></span>${affValue(r.t)}</button>`),ranked.map(()=>false))+(S.cols&&!ranked.length?'<div class="empty">条件を満たす子が見つかりません。</div>':'')+(ranked.length<rows.length?`<div class="hidn">条件で${rows.length-ranked.length}件を非表示</div>`:'');
  }
  if(S.step===1){
   const {columns}=reverseCache;
   // 列：選んだ枠＋その候補で、いちばん相性がいい子との相性
   const cand=(k,x)=>affWithChoice({...base},k,x);
-  const col=(k,id,L0,attr)=>{if(!showColumn(k))return;const L=columns[k]??=L0.map(x=>{const m=cand(k,x);let bv=-1,bk='';KIDS.forEach(y=>{const v=part(y,m);if(v>bv){bv=v;bk=y}});return[x,bv,bk]}).sort((a,b)=>b[1]-a[1]);const on=L.map(x=>SH(k)&&S[k]===x[0]);
+  const col=(k,id,L0,attr)=>{if(!showColumn(k))return;const L=columns[k]??=L0.map(x=>{const m=cand(k,x);let bv=-1,bk='';KIDS.forEach(y=>{const v=part(y,m);if(v>bv){bv=v;bk=y}});return[x,bv,bk]}).sort((a,b)=>b[1]-a[1]);const on=L.map(x=>SH(k)&&S[k]===x[0]&&affLinkedMatch(k,x[0]));
    $(id).innerHTML=lim(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" ${attr(x[0])}><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">子 <b class="tn">${esc(x[2])}</b></span><span class="v">${f(x[1])}</span></button>`),on)};
   col('p1','l1',P,x=>`data-p="p1" data-n="${esc(x)}"`);col('p2','l2',P,x=>`data-p="p2" data-n="${esc(x)}"`);
   [['g1','lg'],['g2','lgb'],['g3','lg2'],['g4','lg2b']].forEach(([k,id])=>col(k,id,G(),x=>`data-g="${esc(x)}" data-gk="${k}"`));
@@ -3372,7 +3377,7 @@ function render(){
     const byTotal=preview&&affGrandBest;
     L.sort((a,b)=>S.srt==='kid'?cScore(k,b.name)-cScore(k,a.name)||b.value-a.value:
       (byTotal?b.total-a.total:b.value-a.value)||cScore(k,b.name)-cScore(k,a.name));
-    const on=L.map(x=>sv(k)===x.name);
+    const on=L.map(x=>sv(k)===x.name&&affLinkedMatch(k,x.name));
     const line=x=>activeSubs?`メイン＋サブ <b class="tn">${f(score(x))}</b>`:
       S.cols?`${f(cScore(k,x))}/${pp?f(w(pp,x)):'—'}`:
       pp?`子 <b class="tn">${f(cScore(k,x))}</b>・親 <b class="tn">${f(w(pp,x))}</b> の低い方`:
@@ -4133,6 +4138,16 @@ function shotTone(c,d,exposure){
  cx.putImageData(im,0,0);shotRaw.set(out,shotRaw.get(c)||c);return{c:out,d:p,W,H}
 }
 
+// 1枚の解析が終わったら、原寸のキャンバスは次の画像へ持ち越さない。
+function releaseFrame(img){
+ const f=shotFrames.get(img);if(!f)return;
+ shotFrames.delete(img);
+ const raw=shotRaw.get(f.c);
+ if(raw){raw.width=0;shotRaw.delete(f.c)}
+ f.c.width=0
+ // ImageData の原寸画素は、切り抜きと特徴量を作り終えた後にだけ解放する。
+ try{f.d.buffer.transfer?.(0)}catch(e){}
+}
 function getData(img){if(shotFrames.has(img))return shotFrames.get(img);let c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);let d=x.getImageData(0,0,c.width,c.height).data;const [l,r]=sidePadding(d,c.width,c.height);
  if(l||r){const n=document.createElement('canvas');n.width=c.width-l-r;n.height=c.height;const nx=n.getContext('2d',{willReadFrequently:true});nx.drawImage(c,-l,0);c=n;d=nx.getImageData(0,0,c.width,c.height).data}
  const f=shotTone(c,d);shotFrames.set(img,f);return f}
@@ -4649,13 +4664,15 @@ function recoverColumn(d,W,H,x0,width,from,to,found,accept){
  }
  finish()
 }
-function readShot(img){const {c,d,W,H}=getData(img);let k=W/REF;
+function readShot(img,needBand=false){const {c,d,W,H}=getData(img);let k=W/REF;
  const cx=Math.round(30*k);let top=0,bot=H-1,f=-1,l=-1;for(let y=0;y<H;y++){const p=(y*W+cx)*4;if(d[p]>235&&d[p+2]>180){if(f<0)f=y;l=y}}if(f>=0){top=f;bot=l}
  const w=W>>1,h=H>>1,M=new Uint8Array(w*h),B=new Uint8Array(w*h),xl=40*k/2,xr=w-32*k/2;
  for(let y=0;y<h;y++){const yy=y*2;if(yy<top||yy>bot)continue;for(let x=0;x<w;x++){const p=(yy*W+x*2)*4,r=d[p],g=d[p+1],b=d[p+2];
   if(x>xl&&x<xr&&Math.abs(r-254)+Math.abs(g-250)+Math.abs(b-220)>45)M[y*w+x]=1;
   if(Math.abs(r-88)+Math.abs(g-50)+Math.abs(b-22)<60||r>=34&&r<=70&&g<=60&&b<=52&&r>=g-5&&g>=b-4)B[y*w+x]=1}}
  const heads=label(B,w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})).filter(b=>b.x1-b.x0>0.5*W&&b.y1-b.y0>35*k&&b.y1-b.y0<70*k).sort((a,b)=>a.y0-b.y0);
+ // 登録時、帯のない旧一覧は札を使わず選択画面の判定へ進む。詳細の伝授と保存画像の解析は別経路。
+ if(needBand&&!heads.length)return {heads,cards:[]};
  // 茶帯の右端は親・祖父母でそろう。左右の余白・数十pxずれたスクショでも同じ3列を基準にする。
  const edge=heads.map(x=>x.x1).sort((a,b)=>a-b),right=edge[edge.length>>1]||1072*k;
  // 系図の縦線と帯の終端を定規にする。画面の一部を左右から切った場合にも同じ座標系で読む。
@@ -6012,7 +6029,7 @@ async function readLegacyExtras(shots,progress=()=>true){
   }
  }
 }
-window.__SHOT={readShot,assemble,ready:loadTemplates};return{readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+window.__SHOT={readShot,assemble,ready:loadTemplates};return{releaseFrame,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
@@ -7168,6 +7185,10 @@ function bookFilter(index){
  inventoryByScore=true;inventoryAscending=false;inventoryFromList=false;
  clearHandSearch();S.fxFilters=[name+'適性'];pickLeft=rail.scrollLeft;
  S.pick=hSide('b').includes(S.act)?'b':'a';S.view='hold';S.hv='list';SHT='';S.ed='';render();top0()
+ // 低い画面では条件だけで埋まる。選択中の適性と最初の候補を一緒に見せる。
+ if($('hl').getBoundingClientRect().top+128>$('nav').getBoundingClientRect().top){
+  $('activeFilters').scrollIntoView({block:'start',behavior:'instant'})
+ }
 }
 
 const facePixels=new Map(),faceEdits=new WeakMap();
@@ -7825,6 +7846,18 @@ function inventoryRanks(L,k=S.pick){
  }
  const list=inventoryAscending?ready.slice().reverse():ready;
  return {scores,list:list.concat(pending),eligible:ready.length,pending:pending.length}
+}
+function handChoiceNote(u,k){
+ const slots=hSide(k),[,a,b]=u.sp;
+ const notes=[];
+ if(!S.diff&&a&&b&&a!==b)notes.push('祖父母は手持ちの指定を優先します');
+ for(let i=0;i<3;i++){
+  if(u.sp[i])continue;
+  const role=ROLE3[i],slot=slots[i];
+  if(S.lk[slot])notes.push(role+'は未設定のため元の指定を使います');
+  else if(i&&!S.diff&&(a||b))notes.push('未設定の'+role+'は'+ROLE3[3-i]+'と同じ血統で仮計算します')
+ }
+ return notes.length?'。'+notes.join('。')+'。':''
 }
 function applyUnit(k,id){ // k: 'a' (①) or 'b' (②)
  const old=hby(S.unit[k]),P=hSide(k);
@@ -8968,6 +9001,41 @@ function jumpReview(i,target){
 }
 
 let dT=0,draftVersion=null,draftBroken=false;
+// 解析中に作った切り抜きと、このタブが開いた下書きだけを片づける。
+// 保存済みの「セットID:枠」は、壊れた下書きの gk に混ざっていても対象外。
+const temporaryShot=k=>typeof k==='string'&&/^rv-\d{12,14}-[a-z0-9]+$/.test(k);
+const shotKeysOf=items=>new Set(items.flatMap(it=>[...it.m.map(x=>x.gk),it.carry?.gk]).filter(temporaryShot));
+const reviewImages=new Set();
+let readingShots=0;
+function releaseReviewFaces(){
+ if(RV||HE||readingShots)return;
+ monsterBook.clear();
+ if(!facePixels.size&&!faceIndex?.lookup.size)return;
+ const keep=new Set(currentFaces().all.map(r=>r.ic));
+ for(const ic of facePixels.keys())if(!keep.has(ic))facePixels.delete(ic);
+ for(const ic of faceIndex.lookup.keys())if(!keep.has(ic))faceIndex.lookup.delete(ic)
+}
+async function releaseUnusedShots(){
+ if(demo||readingShots||RV?.busy||RV?.joinBusy)return;
+ releaseReviewFaces();
+ if(!reviewImages.size)return;
+ const open=shotKeysOf(RV?.items||[]),keys=[...reviewImages].filter(k=>!open.has(k));
+ if(!keys.length)return;
+ const discarded=[];
+ try{
+  await gTx('readwrite',store=>{
+   if(readingShots||RV?.busy||RV?.joinBusy||draftBroken)return;
+   // 別タブが下書きを更新していたら、最新の参照を優先。読み取れない場合は削除しない。
+   const raw=localStorage.getItem(RVK),saved=raw?JSON.parse(raw):{items:[]};
+   if(!Array.isArray(saved?.items))return;
+   const live=shotKeysOf(RV?.items||[]),kept=shotKeysOf(saved.items);
+   for(const key of keys)if(reviewImages.has(key)&&!kept.has(key)&&!live.has(key)){
+    store.delete(key);discarded.push(key)
+   }
+  });
+  for(const key of discarded){reviewImages.delete(key);GK.delete(key)}
+ }catch(e){} // 利用制限や破損があれば次回に回す。
+}
 function draft(){clearTimeout(dT);dT=setTimeout(writeDraft,250)}
 function flushDraft(){if(dT)writeDraft()}
 // モバイルで別アプリに切り替えた直後や、入力直後にガイドへ移動した場合も同期的に残す。
@@ -8997,21 +9065,18 @@ function writeDraft(){
     m:a.m.map(x=>({...x,hi:'',pwi:'',altIc:undefined,unk:unreadCards(x),cuts:[]}))}));
    json=JSON.stringify(o);if(!draftCurrent())return;localStorage.setItem(RVK,json)
   }
-  draftVersion=json;
+  draftVersion=json;releaseUnusedShots();
   if(o.compact&&!RV.compact){
    RV.compact=true;hError('空き容量が少ないため、下書きは一部の確認画像を省いて保存しました。元のスクショを残してください。')
   }
  }catch(e){hCapacity('下書きを保存')}
 }
-function gDrop(){
- try{if(!draftBroken&&localStorage.getItem(RVK)===draftVersion)gDel(RV?.items.flatMap(it=>[...it.m.map(x=>x.gk),it.carry?.gk].filter(Boolean))||[])}catch(e){}
-}
 function dropDraft(){
  clearTimeout(dT);dT=0;
  try{
   if(!draftCurrent())return;
-  localStorage.removeItem(RVK);draftVersion=null;monsterBook.clear()
- }catch(e){hError('端末の下書きを消せませんでした。同じ内容を登録しないようご注意ください。')}
+  localStorage.removeItem(RVK);draftVersion=null
+ }catch(e){hError('端末の下書きを消せませんでした。同じ内容を登録しないようご注意ください。')}finally{releaseUnusedShots()}
 }
 if(!demo)try{
  draftVersion=localStorage.getItem(RVK);
@@ -9038,6 +9103,7 @@ if(!demo)try{
  }
 }catch(e){draftBroken=true;hReadError(RVK,'下書き')}
 
+if(RV)for(const key of shotKeysOf(RV.items))reviewImages.add(key);
 const shotKey=()=>`rv-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 function sameHeading(a,b,minimum=.965){
  if(!a||!b)return false;if(typeof a!=='string'||typeof b!=='string'||a.length!==1024||b.length!==1024||!/^[A-Za-z0-9+/]+$/.test(a)||!/^[A-Za-z0-9+/]+$/.test(b))return false;const x=atob(a),y=atob(b);
@@ -9196,16 +9262,27 @@ async function chooseJoin(i,how){
   rv.joinBusy=true;renderRev();
   try{const next=await combineShot(a,part);if(RV!==rv)return;Object.assign(a,next);focus=a}
   catch(e){flash('つなげませんでした。もう一度選んでください');return}
-  finally{rv.joinBusy=false;if(RV===rv&&!focus)renderRev()}
+  finally{rv.joinBusy=false;if(RV===rv&&!focus){releaseUnusedShots();renderRev()}}
  }
  if(how==='new'){part.joinPending=false;part.useT=false;focus=part}
- else{items.splice(i,1);if(how==='skip')gDel([...part.m.map(x=>x.gk),part.carry?.gk].filter(Boolean))}
+ else items.splice(i,1);
  if(focus)focus.ed=-1
- if(!items.length&&!rv.slots.length&&!rv.bad.length){RV=null;dropDraft();render();return}
+ if(!items.length&&!rv.slots.length){if(!rv.bad.length)RV=null;dropDraft();render();return}
  match(items);const next=openReview(items,focus);draft();renderRev();
  if(next&&!joinBlocked(items))showReviewRow(items.indexOf(next))
 }
-async function runShots(files,tgt){if(RV&&RV.joinBusy)return;monsterBook.retry();flushDraft();const run=++RUN,keep=RV&&!RV.busy?RV:null;files=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true})||a.lastModified-b.lastModified);
+async function runShots(files,tgt){
+ if(RV?.busy||RV?.joinBusy||hWriting)return;
+ const previous=RV,run=RUN+1;
+ readingShots++;
+ try{await readShotBatch(files,tgt)}
+ catch(e){
+  if(run===RUN){
+   RV=previous;render();hError('読み取りを完了できませんでした。登録済みの内容はそのままです。画像を選び直してください。')
+  }
+ }finally{readingShots--;await releaseUnusedShots()}
+}
+async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const run=++RUN,keep=RV&&!RV.busy?RV:null;files=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true})||a.lastModified-b.lastModified);
  const step=(p,msg)=>{if(run!==RUN)return;RV.p=p;RV.msg=msg;if(S.view==='hold'&&S.hv==='reg')renderRev()};
  RV={busy:true,p:0,msg:'準備中',items:[],n:files.length,keep};if(S.view!=='hold'||S.hv!=='reg')goHold('reg');else render();
  SHOT.warm();
@@ -9214,21 +9291,22 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;monsterBook.retry()
   RV=keep;render();flash('読み取り用データを取得できません。通信を確認して、もう一度画像を選んでください。');return
  }
  const shots=[],slots=[],bad=[],details=[];
- for(let i=0;i<files.length;i++){step(i/files.length*.3,`画像を読んでいます（${i+1}/${files.length}枚）`);await new Promise(r=>setTimeout(r,0));if(run!==RUN)return;let url='';
-  try{url=URL.createObjectURL(files[i]);const img=new Image();img.src=url;await img.decode();
-   const detail=await SHOT.readDetail(img);if(run!==RUN){URL.revokeObjectURL(url);return}
+ for(let i=0;i<files.length;i++){step(i/files.length*.3,`画像を読んでいます（${i+1}/${files.length}枚）`);await new Promise(r=>setTimeout(r,0));if(run!==RUN)return;let url='';const img=new Image();
+  try{url=URL.createObjectURL(files[i]);img.src=url;await img.decode();
+   const detail=await SHOT.readDetail(img);if(run!==RUN){return}
    if(detail?.kind==='detail'){
     const entries=await SHOT.readDetailCards(detail,(j,count)=>{step((i+(count?j/count:0))/files.length*.30,'詳細→伝授の札を読み取り中（'+(j+1)+'/'+count+'）');return run===RUN});
-    if(run!==RUN){URL.revokeObjectURL(url);return}
-    const item=detailDraft(detail,entries,files[i].name);await keepDetailPages(detail,item);details.push(item);URL.revokeObjectURL(url);continue
+    if(run!==RUN){return}
+    const item=detailDraft(detail,entries,files[i].name);await keepDetailPages(detail,item);details.push(item);continue
    }
-   if(detail?.kind==='unsupportedDetail'){bad.push({why:'モンスター詳細は「伝授」タブを開いた画面を選んでください。',im:''});URL.revokeObjectURL(url);continue}
+   if(detail?.kind==='unsupportedDetail'){bad.push({why:'モンスター詳細は「伝授」タブを開いた画面を選んでください。',im:''});continue}
    // 選択画面下部の装飾が名前帯に似ることがある。札のない帯より数字と家系を優先する。
-   const r=SHOT.readShot(img),numbers=!r.heads.length||!r.cards.length?SHOT.readSlot(img):[];
+   const r=SHOT.readShot(img,true),numbers=!r.heads.length||!r.cards.length?SHOT.readSlot(img):[];
    let ok=r.heads.length>0&&!numbers.length;
-   if(ok){r.src=files[i].name;await SHOT.readLegacyExtras([r],()=>{step((i+.8)/files.length*.30,`一覧の星と追加札を確かめています（${i+1}/${files.length}枚）`);return run===RUN});delete r.frame;if(run!==RUN){URL.revokeObjectURL(url);return}shots.push(r)}else numbers.forEach(sl=>{slots.push(sl);ok=true});
+   if(ok){r.src=files[i].name;await SHOT.readLegacyExtras([r],()=>{step((i+.8)/files.length*.30,`一覧の星と追加札を確かめています（${i+1}/${files.length}枚）`);return run===RUN});delete r.frame;if(run!==RUN){return}shots.push(r)}else numbers.forEach(sl=>{slots.push(sl);ok=true});
    if(!ok)bad.push({why:'秘伝一覧・伝授モンスター選択・モンスター詳細の伝授タブのどれかを選んでください',im:SHOT.cutOut(img,0,0,img.naturalWidth||img.width,img.naturalHeight||img.height,90)})}catch(e){bad.push({why:'開けませんでした',im:''})}
-  if(url)URL.revokeObjectURL(url)}
+  finally{if(url)URL.revokeObjectURL(url);SHOT.releaseFrame(img);img.removeAttribute('src')}
+ }
  await SHOT.readTournaments(shots,(i,total)=>{
   if(run!==RUN)return false;
   step(.3+.45*i/total,`大会名を読んでいます（${i+1}/${total}枚）`);return true
@@ -9487,7 +9565,7 @@ async function saveRev(){
   const clean=huxConfirmedOnly(s),after=buildReviewedUnit(clean,before);
   if(clean!==s)held.push({...s,choice:after.id,tgt:after.id,dup:after.id,asNew:false,mode:'over',use:false,useT:true});
   changes.push({before,after});
-  s.m.forEach((x,i)=>{if(x.gk)images.push({from:x.gk,to:after.id+':'+i,keep:clean!==s})});
+  s.m.forEach((x,i)=>{if(temporaryShot(x.gk))images.push({from:x.gk,to:after.id+':'+i,keep:clean!==s})});
  }
  const a=changes.filter(x=>!x.before).length,b=changes.length-a;
  if(!spreadTypes(changes,RV.items.filter(s=>s.use)))return;
@@ -9527,10 +9605,12 @@ let GDB=null;const GK=new Set();let GIM=null;
 const gOpen=()=>GDB||(GDB=new Promise((ok,ng)=>{const r=indexedDB.open('lmf_shots',1);r.onupgradeneeded=()=>r.result.createObjectStore('im');r.onsuccess=()=>ok(r.result);r.onerror=r.onblocked=()=>ng(r.error)}));
 const gTx=async(mode,fn)=>{const db=await gOpen();return new Promise((ok,ng)=>{const t=db.transaction('im',mode),r=fn(t.objectStore('im'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ng(t.error)})};
 const gGet=k=>gTx('readonly',s=>s.get(k)).catch(()=>null);
-const gPut=(k,v)=>gTx('readwrite',s=>s.put(v,k)).then(()=>{GK.add(k);return true},()=>false);
+const gPut=(k,v)=>gTx('readwrite',s=>s.put(v,k)).then(()=>{GK.add(k);if(temporaryShot(k))reviewImages.add(k);return true},()=>false);
 const gDel=ks=>{ks=ks.filter(Boolean);if(!ks.length)return Promise.resolve();ks.forEach(k=>GK.delete(k));return gTx('readwrite',s=>{ks.forEach(k=>s.delete(k))}).catch(()=>{})};
 // 登録が保存できた後だけ、切り抜きをまとめて移す。途中で失敗した場合は古い絵を残す。
 async function saveImages(images){
+ // 移動する画像の所有権は保存処理へ渡す。登録を保留した下書きは引き続き追跡。
+ for(const {from,keep} of images)if(!keep)reviewImages.delete(from);
  const previous=[];
  try{
   await gTx('readwrite',store=>{
@@ -9573,8 +9653,20 @@ async function restoreImages(previous){
 }
 const gN=u=>[0,1,2].filter(i=>GK.has(u.id+':'+i)).length;
 // 開いた時に、消したセットの絵と、2日より前の途中の絵を片づける
-const gReady=demo?Promise.resolve():gTx('readonly',s=>s.getAllKeys()).then(ks=>{ks.forEach(k=>GK.add(k));const live=new Set(HL.map(u=>u.id)),rv=new Set(RV&&RV.items?RV.items.flatMap(it=>[...it.m.map(x=>x.gk),it.carry?.gk].filter(Boolean)):[]);
- if(HL.length)gDel(ks.filter(k=>/^rv-/.test(k)?!draftBroken&&!rv.has(k)&&Date.now()-+k.split('-')[1]>1728e5:!live.has(k.slice(0,k.lastIndexOf(':')))));if(SHT==='set'&&!HE)renderSet()},()=>{});
+const gReady=demo?Promise.resolve():gTx('readonly',s=>s.getAllKeys()).then(ks=>{
+ for(const k of ks){
+  GK.add(k);
+  if(temporaryShot(k)&&Date.now()-Number(k.split('-')[1])>1728e5)reviewImages.add(k)
+ }
+ // 手持ちがまだ0件のときも期限切れの中断画像は整理する。
+ releaseUnusedShots();
+ if(HL.length){
+  const live=new Set(HL.map(u=>u.id));
+  const stale=ks.filter(k=>typeof k==='string'&&/:[012]$/.test(k)&&!live.has(k.slice(0,-2)));
+  try{if(stale.length&&hEqual(hRead(),HL))gDel(stale)}catch(e){}
+ }
+ if(SHT==='set'&&!HE)renderSet()
+},()=>{});
 // 詳細に出す
 const gImages=async u=>{if(!GIM||GIM.id!==u.id||GIM.n!==gN(u)){const im=await Promise.all([0,1,2].map(i=>GK.has(u.id+':'+i)?gGet(u.id+':'+i):null));GIM={id:u.id,n:gN(u),im}}
  return GIM.im
@@ -10124,7 +10216,7 @@ document.addEventListener('click',async e=>{
  }
  if(el=q('[data-g]')){
   const n=el.dataset.g,k=el.dataset.gk;
-  if(filled(k)&&S[k]===n){affUnpick(k);render();return}
+  if(filled(k)&&S[k]===n&&affLinkedMatch(k,n)){affUnpick(k);render();return}
   const slots=affLinkedSlots(k),undo=slots.some(slot=>slot!==k&&S.lk[slot]&&S[slot]!==n)?snapS():null;
   affWithChoice(S,k,n);S.lk[k]=true;
   // 左右の祖父母をそろえる設定では、計算に使う親①側の指定も同時に更新する。
@@ -10212,7 +10304,7 @@ document.addEventListener('click',async e=>{
   applyUnit(k,removing?'':id);
   if(S.unit[k]&&S.unit[o]===id)applyUnit(o,'');
   if(went){countMode(k,'auto');if(inventoryFromList&&S.c){S.step=3;S.rev=false}endPick()}else render();
-  if(u)flash(S.unit[k]===id?`「${u.n}」を${k==='a'?'①':'②'}に入れました${!S.diff&&u.sp[1]&&u.sp[2]&&u.sp[1]!==u.sp[2]?'。祖父母は手持ちの指定を優先します。':''}`:`「${u.n}」を外しました`,!went&&S.unit[k]===id?()=>{openTab('plan');if(S.c){S.step=3;render()}}:null,'結果を見る');return}
+  if(u)flash(S.unit[k]===id?`「${u.n}」を${k==='a'?'①':'②'}に入れました${handChoiceNote(u,k)}`:`「${u.n}」を外しました`,!went&&S.unit[k]===id?()=>{openTab('plan');if(S.c){S.step=3;render()}}:null,'結果を見る');return}
  if(el=q('[data-bsc]')){S.bsc=el.dataset.bsc;save();renderBL();return}
  if(el=q('[data-bsel]')){const n=el.dataset.bsel,a=new Set(S.bsel||[]);a.has(n)?a.delete(n):a.add(n);S.bsel=[...a];save();renderBL();return}
  if(el=q('[data-bclr]')){S.bsel=[];$('bq').value='';$('bmin').value='0';save();renderBL();return}
@@ -10407,7 +10499,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-slotreset]')){slotUpdates.delete(RV.slots[+el.dataset.slotreset]);renderRev();return}
  if(el=q('[data-rvslot]')){putSlot(+el.dataset.rvslot,el.dataset.id);return}
  if(el=q('[data-rvslotx]')){RV.slots.splice(+el.dataset.rvslotx,1);if(!RV.items.length&&!RV.slots.length){RV=null;dropDraft();render()}else{draft();renderRev()}return}
- if(el=q('[data-rvcancel]')){if(RV.items.length&&!RV.ask){RV.ask=true;renderRev();setTimeout(()=>{if(RV&&RV.ask){RV.ask=false;renderRev()}},4000);return}gDrop();RV=null;dropDraft();render();top0();return}
+ if(el=q('[data-rvcancel]')){if(hWriting)return;if(RV.items.length&&!RV.ask){RV.ask=true;renderRev();setTimeout(()=>{if(RV&&RV.ask){RV.ask=false;renderRev()}},4000);return}RV=null;dropDraft();render();top0();return}
  if(el=q('[data-rvsave]')){saveRev();return}
 });
 // 使わないモンスターを変えた時：固定していない枠だけ計算し直す（固定した枠が対象なら render が外す）

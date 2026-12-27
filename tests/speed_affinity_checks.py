@@ -28,11 +28,20 @@ SNAPSHOTS = """() => {
   const boxes=!root?[]:root.id==='pkid'?[get('lc')]:
    Array.from(get('rail').querySelectorAll('.col')).filter(c=>!c.hidden&&
       (!get('rail').classList.contains('one')||c.classList.contains('act')));
+  // The secondary reverse column now reports the complete pre-bonus score,
+  // covered independently by inventory_rank.py. Compare all final scores,
+  // marks and candidate order, omitting only that changed description.
+  function content(el){
+   if(!el.matches('[data-rvc]')&&!el.querySelector('[data-rvc]'))return el.textContent;
+   const copy=el.cloneNode(true);
+   copy.querySelectorAll('[data-rvc] .s').forEach(x=>x.remove());
+   return copy.textContent
+  }
   snapshots[id]={
    state:JSON.parse(localStorage.getItem('lmf_aisho_v1')),
    heading:get('hd').textContent, summary:root?.querySelector('.affFindStatus')?.textContent,
-   columns:boxes.map(box=>[box.id,box.textContent,Array.from(box.querySelectorAll('button,.r.info'),
-      r=>[Array.from(r.classList).sort(),{...r.dataset},r.getAttribute('aria-pressed'),r.textContent,
+   columns:boxes.map(box=>[box.id,content(box),Array.from(box.querySelectorAll('button,.r.info'),
+      r=>[Array.from(r.classList).sort(),{...r.dataset},r.getAttribute('aria-pressed'),content(r),
          Array.from(r.querySelectorAll('[data-emblem]'),m=>[m.dataset.emblem,m.getAttribute('aria-label')])])]),
    result:get('pres').hidden?'':get('pres').textContent,
    detail:S.ed?get('edp').textContent:''
