@@ -1,6 +1,6 @@
 # あつ～る v9 引き継ぎ（2026-12-27）
 
-作業枝は `codex/atsutool-mobile-review-20261227`。指定の #3 `191952985231ff19fd31611a8c82a4c80a0a030b` を祖先に持ち、今回の比較元は #11 の main `66770e7`。本体・ガイドは `v9-20261227d`。ユーザーの希望でここで中断。今回の変更は未マージ・未公開。個人スクショ、登録データはリポジトリに入れない。
+作業枝は `codex/atsutool-mobile-review-20261227`。指定の #3 `191952985231ff19fd31611a8c82a4c80a0a030b` を祖先に持ち、今回の比較元は #11 の main `66770e7`。本体・ガイドは `v9-20261227d`。[PR #12](https://github.com/aknkakykhk-maker/atsutool/pull/12) のマージ後は、最新の main から新しい作業枝を作る。個人スクショ、登録データはリポジトリに入れない。
 
 ## 次に着手すること
 
@@ -8,7 +8,7 @@
    - index.html の affGainBars にある .agPart[data-part]（iii, ii, nb）をボタンにする案。#sh_ex 内 #exAffinityLive で外側の編集を保持し、戻る・取消で数値が変わらないようにする。#res、#affCompareBody など共用箇所も点検する。
    - 親①②の a3/b3、a2/b2 と an0..2、bn0..2 を参照。countMode、S.directCounts と大会自動集計 S.hd の切替に注意。既存の nv、syncBonusFields、updateAcBonus を確認し、計算式や確定データを変えない。二重選択の再発と保存も検査。
 2. **既知の誤認識**　python tests/title_ocr.py --special --routes の Chromium style13 で合成の「サンドコーレム」を「サンドゴーレム」と誤確定。合成診断263条件中7件で清音を濁音に誤認。printedVoiced が偽で detailLetters の「コ」が明確に強い場合は候補に留める案は未検証。
-3. ガイドの最終確認は tests/guide_tabs.py、tests/film_interrupt.py、tests/player.py --engine webkit --repeat を再実行。比較元を別ディレクトリに展開して tests/measure.py で起動・画面遷移・認識時間を再計測。README と docs/lineage.md の旧バージョンや動画案内を整理。iPhone 実機、未使用の別の実スクショによる汎化確認、全件の最終回帰検査が残る。
+3. ガイドのタブ操作（tests/guide_tabs.py）と動画の中断・復帰（tests/film_interrupt.py の8件）は通過。比較元を別ディレクトリに展開して tests/measure.py で起動・画面遷移・認識時間を再計測。iPhone 実機、未使用の別の実スクショによる汎化確認、全件の最終回帰検査が残る。
 
 ## 保存した変更と検査範囲
 

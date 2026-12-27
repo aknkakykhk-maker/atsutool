@@ -1,18 +1,18 @@
 # 早引き表で祖父母から両親を選ぶ
 
-[家系順を開く](https://aknkakykhk-maker.github.io/atsutool/?v=v8-20261227c#ref) ・ [画面を見ながら使う](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#table) ・ [相性の計算と検査](compatibility.md)
+[家系順を開く](https://aknkakykhk-maker.github.io/atsutool/?v=v9-20261227d#ref) ・ [画面を見ながら使う](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#table) ・ [相性の計算と検査](compatibility.md)
 
 左上の **子** を押し、育てたいメイン血統の顔か名前を選びます。34血統のうち、今の子にはチェックが付きます。変更しないときは **閉じる** で戻れます。
 
 親②の祖父母を変えるときは **詳細** で **親①と同じ** を外し、祖父と祖母の顔をそれぞれ選びます。手持ちや除外の条件を設定している場合は、対象の血統だけが並びます。
 
-順位は右端の親②まで縦画面に収まります。各列を独立して上下に動かせます。列の上部の顔を押すと、その列で選んだ行に戻れます。
+順位は右端の親②まで縦画面に収まります。各列を独立して上下に動かせます。列の見出しを押すと、その列で選んだ行に戻れます。
 
 通常は320×436でも4列、合算、「組み合わせへ」が一画面に収まります。「詳細」を開くと320×568で候補を見られる高さが約1行になります。「点の内訳」も開くと下にスクロールできます。候補を広く見るときは「閉じる」を押してください。
 
 | [変更前の公開版](https://github.com/aknkakykhk-maker/atsutool/commit/2735d003368c9b45e10988e1da13c63ac9c399f9) | 変更後に子をドラゴンにした画面 |
 | --- | --- |
-| ![従来の全表、390px](review/lineage-before-390.webp) | ![祖父から親②までの4列、390px](../guide/v8/dragon.webp) |
+| ![従来の全表、390px](review/lineage-before-390.webp) | ![祖父から親②までの4列、390px](../guide/v9/kinDragon.webp) |
 
 [320pxの前](review/lineage-before-320.webp) ・ [320pxの後](review/lineage-after-320.webp) ・ [430pxの前](review/lineage-before-430.webp) ・ [430pxの後](review/lineage-after-430.webp)
 
@@ -43,9 +43,9 @@
 
 | 祖父をガリに変更 | 「詳細」で親②側を変更 | 変更後の順位と合算 |
 | --- | --- | --- |
-| ![祖父母ともガリ](../guide/v8/gari.webp) | ![親②の祖父母をジョーカーに](../guide/v8/detail.webp) | ![親②が492.5に上昇](../guide/v8/custom.webp) |
+| ![祖父母ともガリ](../guide/v9/kinGari.webp) | ![親②の祖父母をジョーカーに](../guide/v9/kinAlt.webp) | ![親②が492.5に上昇](../guide/v9/kinDone.webp) |
 
-[操作動画の早引き表（3分08秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#watch/188)では、前の章で共通Ⅲを1個、共通Ⅱを2個、ノーブルを★3にしたまま子をドラゴンに替えます。2行目と3行目にそれぞれ40.5点が加わり、両親の合算は523 → 533です。
+[操作動画の早引き表（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/179) では、子をドラゴン、祖父母をガリにして、親①の1位と2位を比較します。親①を1位に戻し、親②側の祖父母をどちらもジョーカーに変えると、合算が482.5から492.5に上がります。
 
 2行目と同じ7枠で結果画面を開くまでを、空の手持ちから比較しました。変更前は組み合わせを開き、子・親①・祖父・親②・親②側の祖父の指定と枠の移動を経て結果へ進む10操作。顔で選ぶ画面では「相性の順位を見る」→「子」→ ドラゴンの顔 → 祖父のガリ →「組み合わせへ」の5タップです。3幅とも両方の画面で同じ7枠と482.5点を確認しました。スクロールを除いたタップ数を自動検査で数えました。親が1位以外のときは追加で選択します。最少タップ数や初見の利用者の所要時間を測ったものではありません。
 
@@ -60,7 +60,7 @@
 | 親②の1位はデュラハン。合算 **482 ○** | 親②の1位はキジン。合算 **502 ◎** |
 | ![親①でキジンを選んだときの4列と合算482点](review/lineage-pair-1.webp) | ![親①でデュラハンを選んだときの4列と合算502点](review/lineage-pair-2.webp) |
 
-[ガイドの手順3](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#table/3)と「詳細」→「点の内訳」に案内を追加しました。[報告の例](https://github.com/aknkakykhk-maker/atsutool/issues/9)で変更前後の値と順位が一致し、「組み合わせへ」でも502点になることを3幅で確認しました。
+[ガイドの手順3](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#table/3)と「詳細」→「点の内訳」に案内を追加しました。[報告の例](https://github.com/aknkakykhk-maker/atsutool/issues/9)で変更前後の値と順位が一致し、「組み合わせへ」でも502点になることを3幅で確認しました。
 
 ### ブラウザーのバーで表示できる高さが減ったとき
 
