@@ -11,7 +11,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 30
+    container: mcr.microsoft.com/playwright/python:v1.66.1-noble
+    defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v4
       - run: echo "REF=$(cat ref.txt)" >> $GITHUB_ENV
@@ -19,13 +21,11 @@ jobs:
         with: {ref: main, path: base}
       - uses: actions/checkout@v4
         with: {ref: '${{ env.REF }}', path: app}
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
       - run: |
-          pip install -q playwright pillow
-          python -m playwright install --with-deps chromium webkit > /tmp/pw.log 2>&1 || tail -20 /tmp/pw.log
-          sudo apt-get install -y -q fonts-noto-cjk ffmpeg > /tmp/apt.log 2>&1 || tail -5 /tmp/apt.log
-      - run: bash run.sh
+          python3 -m pip install -q --break-system-packages playwright==1.66.1 pillow numpy
+          (timeout 90 apt-get update -q; timeout 150 apt-get install -y -q fonts-noto-cjk ffmpeg) > /tmp/apt.log 2>&1 || tail -5 /tmp/apt.log
+          fc-list | grep -ci noto || true; which ffmpeg || true
+      - run: HOME=/root bash run.sh
       - if: always()
         uses: actions/upload-artifact@v4
         with: {name: out, path: out, retention-days: 3, if-no-files-found: ignore}
