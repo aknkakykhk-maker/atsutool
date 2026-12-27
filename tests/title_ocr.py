@@ -158,7 +158,41 @@ def variations(seed):
                rng.uniform(17.,19.3),rng.uniform(.3,1.35),rng.uniform(-1.25,1.25),rng.uniform(-.72,1.0)]
 
 
+def similar_endings(page):
+    # The same typeface may rasterize at a different weight in a new browser.
+    # Examine the same synthetic cards with each route, including the legacy
+    # retry at higher scales. No spelling outside the dictionary may be filled.
+    group2,group3=list(variations(49235)),list(variations(126624))
+    cases=[
+        ((.55,.8,700,18,.75), ['高貴なる幻族','高貴なる幻震']),
+        (group2[7], ['幻露','幻霧']),
+        (group3[4], ['幻雪','幻電']),
+        (group3[9], ['幻雪','幻雷','高貴なる幻震','高貴なる幻霰','幻霞']),
+        (group3[16], ['幻雷','高貴なる幻雹']),
+        (group3[18], ['幻雷','幻霜']),
+    ]
+    rows=[]
+    for params,labels in cases:
+        group={'モン種':[v for v in labels if len(v)==2],
+               'ノーブル':[v for v in labels if len(v)>2]}
+        rows+=page.evaluate(RENDER,[group,COLORS,params])
+    typed=page.evaluate('rows => testTitles(rows)',rows)
+    assert typed['known']==0 and typed['unknown']==len(rows) and not typed['errors'],typed
+    for route,legacy in [('detail',False),('legacy',True)]:
+        result=page.evaluate(ROUTES,[rows,legacy])
+        assert len(result)==len(rows)
+        bad=[item[:3] for item in result if item[1] or item[2]!=2]
+        assert not bad,(route,bad)
+        print(route,'held',len(result),'unlisted titles with the original two stars',flush=True)
+
+
 def run(page):
+    print('Reference font metrics',page.evaluate('''()=>{
+        const ctx=document.createElement('canvas').getContext('2d');
+        ctx.font='900 64px "Noto Sans CJK JP","Hiragino Sans",sans-serif';
+        const m=ctx.measureText('国');
+        return [m.actualBoundingBoxAscent,m.actualBoundingBoxDescent]
+    }'''),flush=True)
     total = {'known':0,'unknown':0,'accepted':0}
     failures = []
     routes = []
@@ -191,6 +225,7 @@ def run(page):
             print('Legacy' if legacy else 'Detail','sheet',index+1,'cards',len(rows),
                   'accepted',sum(bool(item[1]) for item in result),'incorrect',len(bad),flush=True)
             assert not bad,bad
+    similar_endings(page)
 
 
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:

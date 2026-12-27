@@ -154,12 +154,15 @@ window.detailTest = (() => {
 def instrument(source):
     # Use the application's actual arguments and nested function, including geometry,
     # exposure, and worker setup. Skip names, ancestors and cards only on tagged input.
-    start = source.index('async function readDetail(img)')
-    at = source.index('const root={statusKey:statusPrint()', start)
-    call = re.search(r'\.\.\.(await power\([^()]+\))', source[at:at + 700])
-    if not call:
-        raise ValueError('Cannot find the parent power expression in readDetail')
-    probe = "if(img.__powerOnly)return {kind:'detail',root:" + call.group(1) + "};\n "
+    start = source.index('async function readDetail(')
+    at = source.index('const root={statusKey:', start)
+    # Copy the complete spread expression, including the off-screen guard on
+    # cropped headers. Earlier versions called power directly without a guard.
+    calls = re.findall(r'\.\.\.(\([^()\n]*\?\s*await power\([^()\n]+\)\s*:\s*\{\}\)|await power\([^()\n]+\))',
+                       source[at:at + 700])
+    if len(calls) != 1:
+        raise ValueError('Expected one parent power expression in readDetail')
+    probe = "if(img.__powerOnly)return {kind:'detail',root:" + calls[0] + "};\n "
     source = source[:at] + probe + source[at:]
     at = source.rindex('\n}\n</script>')
     return source[:at] + '\n' + HARNESS + source[at:]
