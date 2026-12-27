@@ -15,5 +15,7 @@ with ThreadPoolExecutor(4) as ex:
     n=0
     for a,c,t,o in ex.map(run,L):
         n+=c==0;print(('OK ' if c==0 else 'NG ')+' '.join(a),f'{t:.0f}s',flush=True)
-        if c!=0: print('   '+'\n   '.join(o.strip().splitlines()[-9:]))
+        if c!=0:
+            q=o.strip().splitlines();k=[i for i,x in enumerate(q) if '/tests/' in x and 'File' in x]
+            print('   '+'\n   '.join([y for i in k for y in q[i:i+2]][-8:]+[x for x in q if 'Error' in x][-2:]+[x for x in q if 'waiting for locator' in x][-1:]))
 print(f'{w} {i+1}/{k}: 合格 {n}/{len(L)}')
