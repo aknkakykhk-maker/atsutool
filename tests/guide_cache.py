@@ -1,0 +1,242 @@
+"""Run against a separate checkout of commit 1919529 or b24a279, with an actual Chromium HTTP cache."""
+import argparse
+import hashlib
+import re
+import shutil
+from pathlib import Path
+from threading import Thread
+from http.server import ThreadingHTTPServer
+from playwright.sync_api import sync_playwright, expect
+from mobile import WIDTHS, ROOT, Static, sample
+
+V = '?v=v7-20261227b'
+
+
+class Switch(Static):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(self.current), **kwargs)
+
+    def do_GET(self):
+        self.requests.append(self.path)
+        if self.ranges and self.path=='/guide/v7/start.mp4'+V and 'Range' in self.headers:
+            match = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers['Range'])
+            if match:
+                media = self.current / 'guide/v7/start.mp4'
+                size = media.stat().st_size
+                start = int(match[1])
+                end = min(int(match[2]) if match[2] else size-1, size-1)
+                assert 0 <= start <= end
+                self.send_response(206)
+                self.send_header('Content-Type','video/mp4')
+                self.send_header('Accept-Ranges','bytes')
+                self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
+                self.send_header('Content-Length',str(end-start+1))
+                self.end_headers()
+                self.served_ranges.append((start,end))
+                with media.open('rb') as f:
+                    f.seek(start)
+                    try:
+                        self.wfile.write(f.read(end-start+1))
+                    except (ConnectionResetError, BrokenPipeError):
+                        pass
+                return
+        super().do_GET()
+
+
+def verify(browser, old, url, width):
+    p = browser.new_page(viewport=dict(width=width,height=WIDTHS[width]),locale='ja-JP',is_mobile=True,has_touch=True)
+    p.set_default_timeout(5000)
+    errors = []
+    p.on('pageerror',lambda e: errors.append(str(e)))
+    p.on('response',lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 else None)
+    cdp = p.context.new_cdp_session(p)
+    cdp.send('Network.enable')
+    cdp.send('Network.setBlockedURLs',{'urls':['https://*']})
+    Switch.current = old
+    Switch.ranges = width==390
+    Switch.served_ranges = []
+    Switch.requests = []
+    p.goto(url)
+    p.evaluate("data=>localStorage.setItem('lmf_hiden_v1',JSON.stringify(data))",sample())
+    raw=p.evaluate("localStorage.lmf_hiden_v1")
+    p.goto(url+'guide.html')
+    v6=(old/'guide/guide-home-reg.png').is_file()
+    if v6:
+        p.goto(url+'guide.html?v=v6-20261227a#shot/5')
+        p.goto(url+'index.html?v=v6-20261227a')
+        p.goto(url+'guide/guide-home-reg.png?v=v6-20261227a')
+    else:
+        p.goto(url+'guide.html#shot/5')
+        p.goto(url+'index.html')
+        p.goto(url+'guide/reg.webp')
+    Switch.current = ROOT
+    Switch.requests.clear()
+    p.goto(url+'guide.html')
+    assert '/guide.html' not in Switch.requests, ('old guide should still be cached',Switch.requests)
+    if v6:
+        assert p.locator('.fgAction a').first.get_attribute('href')=='#shot'
+    else:
+        expect(p.locator('#menu h2')).to_have_text('何をしたいですか？')
+        assert not p.locator('.fgAction').count()
+    p.goto(url+V)
+    p.locator('#home [data-go=reg]').tap()
+    p.locator('.shootChoices a').first.tap()
+    expect(p.locator('#topic')).to_be_visible()
+    assert V in p.url
+    p.locator('#tocLink').tap()
+    p.locator('.fgAction a').first.tap()
+    expect(p.locator('#topic')).to_have_attribute('data-page','start')
+    p.locator('figure img.capture').first.tap()
+    expect(p.locator('#enlarge')).to_be_visible()
+    start_url = p.url
+    p.go_back()
+    expect(p.locator('#enlarge')).to_be_hidden()
+    assert p.url==start_url
+    p.go_forward()
+    expect(p.locator('#enlarge')).to_be_visible()
+    p.locator('#enlarge button').tap()
+    expect(p.locator('#enlarge')).to_be_hidden()
+    p.wait_for_function("!history.state?.atsuZoom")
+    assert p.url==start_url
+    for i in range(6):
+        expect(p.locator('#title')).to_have_attribute('data-num',str(i+1))
+        p.locator('#next').tap()
+    expect(p.locator('#hvl')).to_be_visible()
+    assert p.url==url+V and p.evaluate("localStorage.lmf_hiden_v1")==raw
+    p.locator('#nav [data-tab=home]').tap()
+    p.locator('#hd a[data-guide]').tap()
+    p.wait_for_url(url+'guide.html'+V)
+    expect(p.locator('#menu .fgAction')).to_be_visible()
+    assert not any('start.mp4' in rq or 'start-cover' in rq for rq in Switch.requests)
+    p.locator('.fgWatch').tap()
+    expect(p.locator('#film')).to_be_visible()
+    assert p.url==url+'guide.html'+V+'#watch'
+    p.wait_for_function("document.querySelector('#film').readyState >= 1", timeout=20000)
+    assert p.locator('#film').evaluate(
+        "v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-223)<0.1")
+    assert '/guide/v7/start.mp4'+V in Switch.requests
+    assert '/guide/v7/start-cover.webp'+V in Switch.requests
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    for start in [0,48,103,144,214,0]:
+        target = p.locator(f'.filmParts [data-time="{start}"]')
+        target.tap()
+        p.wait_for_function("""start=>{
+             const video=document.querySelector('#film');
+             return !video.paused && !video.seeking && video.currentTime > start + .1 && video.currentTime < start + 5
+           }""",arg=start,timeout=10000)
+        expect(target).to_have_attribute('aria-current','time')
+    p.locator('.filmNotes summary').tap()
+    times=p.locator('.filmNotes button').evaluate_all('buttons=>buttons.map(b=>+b.dataset.time)')
+    assert len(times)==28 and times==sorted(set(times)) and times[0]==0 and times[-1]==214
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    for start in (times if width==390 else [39,95,206]):
+        btn=p.locator(f'.filmNotes button[data-time="{start}"]')
+        btn.tap()
+        p.wait_for_function("""start=>{
+            const v=document.querySelector('#film');
+            return !v.paused && !v.seeking && v.currentTime>start+.08 && v.currentTime<start+3
+        }""",arg=start,timeout=10000)
+        expect(btn).to_have_attribute('aria-current','time')
+    if Switch.ranges:
+        assert Switch.served_ranges and not any('full=1' in req for req in Switch.requests)
+    else:
+        assert any('start.mp4'+V+'&full=1' in req for req in Switch.requests)
+    p.go_back()
+    expect(p.locator('#menu')).to_be_visible()
+    assert p.locator('#film').evaluate("v=>v.paused")
+    assert p.evaluate("localStorage.lmf_hiden_v1")==raw
+    # The 780px example overflows on all three phones, even the widest one.
+    p.goto(url+'guide.html'+V+'#detail/22')
+    p.locator('figure img.capture').first.tap()
+    expect(p.locator('#enlarge')).to_be_visible()
+    p.locator('#enlarge img').evaluate('async e=>await e.decode()')
+    p.locator('#enlarge').evaluate("e=>{e.scrollTop=e.scrollHeight;e.scrollLeft=e.scrollWidth}")
+    p.wait_for_function("""()=>{
+        const e=document.querySelector('#enlarge'),btn=e.querySelector('button').getBoundingClientRect();
+        return e.scrollLeft>0&&btn.left>=0&&btn.right<=innerWidth&&btn.top>=0&&btn.bottom<=innerHeight
+    }""")
+    p.locator('#enlarge button').tap()
+    expect(p.locator('#enlarge')).to_be_hidden()
+    p.wait_for_function("!history.state?.atsuZoom")
+    assert p.url.endswith('#detail/22')
+    p.goto(url+'guide.html'+V+'#app/4')
+    for device, topic in [('android','backup'), ('ios','move')]:
+        p.locator(f'[data-os="{device}"]').tap()
+        expect(p.locator('#copy a:visible')).to_have_attribute('href','#'+topic)
+    steps = p.evaluate("Object.entries(topics).map(([k,v])=>[k,v.steps.length])")
+    assert p.evaluate("Object.values(topics).every(t=>t.steps.every(Array.isArray))")
+    total=0
+    for key,count in steps:
+        for i in range(1,count+1):
+            total+=1
+            p.goto(url+"guide.html"+V+f"#{key}/{i}")
+            try:
+                p.wait_for_function("a=>document.querySelector('#topic').dataset.page===a[0] && document.querySelector('#title').dataset.num==a[1]",arg=[key,i])
+            except Exception:
+                print(p.url,p.evaluate("[document.title,document.querySelector('#topic').dataset.page,document.querySelector('#title').dataset.num]"),errors,flush=True)
+                raise
+            p.wait_for_function("!document.querySelector('[aria-busy=true]')")
+            issues=p.evaluate("""async ()=> {
+             let issues=[];
+             await Promise.all([...document.querySelectorAll('figure img')].map(async img=>{
+              try{await img.decode()}catch{issues.push(img.src)}
+              if(img.classList.contains('capture')&&!img.src.includes(location.search))issues.push('mixed version')
+             }));
+             if(document.documentElement.scrollWidth>innerWidth+1)issues.push('overflow');
+             for(const a of document.querySelectorAll('#topic a[href]')){
+              const link=new URL(a.href);
+              if(link.pathname!==location.pathname){
+               if(link.searchParams.get('v')!==new URL(location.href).searchParams.get('v')) issues.push(a.href);
+               continue
+              }
+              const [to,k]=link.hash.slice(1).split('/');
+              if(to!=='toc'&&(!Object.hasOwn(topics,to)||k&&Number(k)>topics[to].steps.length))issues.push(a.href);
+             }
+             if(document.querySelector('#familyDiagram')?.textContent.includes('開けません'))issues.push('diagram');
+             return issues
+            }""")
+            assert not issues, (width,key,i,issues)
+        assert V in p.locator('#next').get_attribute('href')
+    # A guide example has its own values. Leaving it must reopen the
+    # previously saved result, even when the guide was reached via home.
+    p.goto(url+V+'#plan')
+    p.locator('#lc [data-c=ハム]').tap()
+    p.locator('#actb [data-opt]').tap()
+    score=p.locator('#res .agNowBadge strong').inner_text()
+    p.locator('#nav [data-tab=home]').tap()
+    p.locator('#hd [data-guide]').tap()
+    p.locator('.topics [href="#mechanism"]').tap()
+    p.locator('#guideJump summary').tap()
+    p.locator('#jumpRows a').last.tap()
+    p.locator('#next').tap()
+    expect(p.locator('#endExample')).to_be_visible()
+    expect(p.locator('#res .agNowBadge strong')).to_have_text('625')
+    p.locator('#endExample').tap()
+    expect(p.locator('#endExample')).to_be_hidden()
+    expect(p.locator('#res .agNowBadge strong')).to_be_visible()
+    expect(p.locator('#res .agNowBadge strong')).to_have_text(score)
+    assert p.evaluate("JSON.parse(localStorage.lmf_aisho_v1).c")=='ハム'
+    assert '/index.html'+V in Switch.requests
+    assert '/guide/v7/guide-home-reg.webp'+V in Switch.requests
+    assert not errors,errors
+    assert raw==p.evaluate("localStorage.lmf_hiden_v1")
+    print(width,len(steps),'topics',total,'steps, warm cache OK',flush=True)
+    p.close()
+
+
+if __name__ == '__main__':
+    arg=argparse.ArgumentParser()
+    arg.add_argument('before',type=Path)
+    args=arg.parse_args()
+    assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '05bfd1129cbcb0368283040c219ef3331e17cf2990ba6fd40b0eef3a32387a49',  # b24a279
+        '5d8021bb2a3bdcc568632068f240ade89e5df45fdac6fca4a904d2fe714731c3'  # 1919529
+    }
+    server=ThreadingHTTPServer(('127.0.0.1',0),Switch)
+    Thread(target=server.serve_forever,daemon=True).start()
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+        for w in WIDTHS:
+            verify(browser,args.before.resolve(),'http://127.0.0.1:%d/'%server.server_port,w)
+        browser.close()
+    server.shutdown()
