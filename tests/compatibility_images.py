@@ -65,6 +65,7 @@ def capture(browser, root, guide=None, docs=None, old=False):
     save(guide, 'kid', end=bottom(dragon)+8, outline=dragon)
     click(dragon)
     save(guide, 'guide-plan-candidate', end=bottom('#l1 .r:nth-child(2)')+1)
+    click('#ph [data-pickset]')
     save(guide, 'sub-start', start=bounds('#plan')['y']-3, end=bottom('#ph .pt.tools')+7,
          outline='#ph [data-subkey=mode]')
     search = l('#pick [data-aff-find]')

@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v10-20261228a'
+V = '?v=v10-20261228b'
 MOVIE = 'guide/v9/steps.mp4'
 
 
