@@ -45,7 +45,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def site(browser, root, mobile=False):
+def site(browser, root, mobile=False, warm=True):
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     context = browser.new_context(locale='ja-JP', has_touch=mobile, is_mobile=mobile, viewport={'width': 390, 'height': 950}, device_scale_factor=2)
@@ -74,7 +74,8 @@ def site(browser, root, mobile=False):
     page.route('**/*', serve)
     try:
         page.goto(url + 'index.html#reg')
-        start(page)
+        if warm:
+            start(page)
         yield page
         assert not errors, errors
     finally:

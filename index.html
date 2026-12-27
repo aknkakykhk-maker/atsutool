@@ -3550,7 +3550,7 @@ function render(){
 let PROTO=null,templateTask=null;
 function loadTemplates(){
  if(PROTO)return Promise.resolve(true);
- if(!templateTask)templateTask=fetch('ocr/templates-dce2d0c57b32.json',{credentials:'omit'})
+ if(!templateTask)templateTask=fetch('ocr/templates-dce2d0c57b32.json',{credentials:'omit',signal:globalThis.AbortSignal?.timeout?.(30000)})
   .then(res=>{if(!res.ok)throw Error();return res.json()})
   .then(data=>{
    if(!['P','P2','BM','LD','LD2'].every(key=>Array.isArray(data[key])&&data[key].length))throw Error();
@@ -4365,7 +4365,7 @@ function detailPending(s,si){
    '<label>正しい名前（手入力も可）<input data-dname maxlength="40" value="'+esc(value)+'"></label>'+
    '<label class="irStarInput"'+(p.nameOnly?' hidden':'')+'>★の数<input data-dstar inputmode="numeric" size="1" maxlength="1" value="'+esc(star||'')+'"></label>'+
    (p.nameOnly?'':'<div class="irStars" role="group" aria-label="札の★の数">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-irstar="'+n+'" aria-pressed="'+(+star===n)+'">★'+n+'</button>').join('')+'</div>')+
-   '<div class="irActions"><button type="button" class="mb" data-detailuse="'+id+'">確認して加える</button> <button type="button" class="gb" data-detailskip="'+id+'">使わない</button></div></div>' 
+   '<div class="irActions"><button type="button" class="mb" data-detailuse="'+id+'">確認して加える</button> <button type="button" class="gb" data-detailskip="'+id+'">使わない</button></div></div>'
  }).join('')
 }
 const powerBeforeEdit=new WeakMap();
@@ -5240,11 +5240,44 @@ function assemble(shots){const sets=[];
  return sets.filter(s=>s.m[0]||s.m[1]||s.m[2])}
 let worker=null,wfail=false;
 let wp=null;const ocrInit=()=>worker||wfail?Promise.resolve(worker):(wp||(wp=ocrInit0().finally(()=>{wp=null})));
-async function ocrInit0(){try{
-  if(!window.Tesseract)await new Promise((ok,ng)=>{const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=ng;document.head.appendChild(s)});
+// 通信や文字認識用のワーカーが途中で止まっても、下書きを消さず確認に戻れるようにする。
+// 画像一式の制限時間ではなく、準備と個々の切り抜きに対する待ち時間。
+async function ocrLimit(work,ms,timeout){
+ let timer;
+ try{
+  return await Promise.race([work,new Promise((_,reject)=>{
+   timer=setTimeout(()=>{timeout();reject(new Error('文字認識が応答しません'))},ms)
+  })])
+ }finally{clearTimeout(timer)}
+}
+async function ocrInit0(){
+ let api,closed=false;
+ const close=()=>{
+  closed=true;
+  if(api){try{Promise.resolve(api.terminate()).catch(()=>{})}catch{}}
+ };
+ const start=async()=>{
+  if(!window.Tesseract)await new Promise((ok,ng)=>{
+   const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=ng;document.head.appendChild(s)
+  });
+  if(closed)return;
   const base=new URL('ocr/',location.href).href;
-  worker=await Tesseract.createWorker('jpn',1,{workerPath:base+'ocrworker.js',corePath:base,langPath:base,gzip:true,workerBlobURL:false});
-  await worker.setParameters({tessedit_pageseg_mode:'7'});return worker}catch(e){wfail=true;worker=null;return null}}
+  api=await Tesseract.createWorker('jpn',1,{workerPath:base+'ocrworker.js',corePath:base,langPath:base,gzip:true,workerBlobURL:false});
+  // 前の準備が遅れて完了しても、やり直した後のワーカーを上書きしない。
+  if(closed){close();return}
+  await api.setParameters({tessedit_pageseg_mode:'7'})
+ };
+ try{await ocrLimit(start(),60000,close)}
+ catch(e){if(!closed)close();wfail=true;worker=null;return null}
+ const handle={async recognize(...args){
+  if(closed)throw new Error('文字認識を停止しました');
+  return ocrLimit(api.recognize(...args),20000,()=>{
+   close();
+   if(worker===handle){wfail=true;worker=null}
+  })
+ }};
+ return worker=handle
+}
 // 「…秘伝」のように見える場合でも、自由入力の「税伝」等を文字列だけで置換してはいけない。
 function printedSuffix(ink,name){
  const match=String(name).match(/([税各程])伝([0-9０-９]{0,3})$/);
@@ -11063,7 +11096,7 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
  if(pending)pending.then(()=>{if(RV?.items===it&&!$('hrev').contains(document.activeElement))renderRev()});
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}${RV.back&&RV.compact?'<p class="wbox">容量不足のため一部の確認画像を省いた下書きです。元のスクショも見ながら確認してください。</p>':''}
- <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>`:it.length?'続きの画像を確認してください。':RV.slots.some(s=>s.family)?'顔と総合力を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
+ <p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>`:it.length?'続きの画像を確認してください。':RV.slots.some(s=>s.family)?'顔と総合力を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'文字の読み取りが止まりました。元画像と見比べて直すか、通信を確認して画像を選び直してください。':''}</p>
  ${numSets&&RV.slots.length?`<button type="button" class="gb wide powerLink" data-scroll-slot>総合力の割り当てを確認　${RV.slots.length}件　↓</button>`:''}
  ${huxIdentityPanel(it)}
  ${reviewRows(it)}
