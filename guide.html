@@ -194,7 +194,15 @@ figure .guide-real figcaption{display:inline-block;margin:.45rem auto 0;padding:
 .filmNotes [aria-current]{background:#fff1c7}
 #filmStatus{margin-top:4px;font-size:13px;text-align:center}
 #watch{padding:4px 0 10px}
-#watch h2{font-size:18px;text-align:center;margin-bottom:8px}
+#watch h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.filmHelp p{font:inherit}
+.filmNotes details{border-top:1px dotted var(--rim)}
+.filmNotes details summary{background:#faeed2;color:#583615}
+.filmNotes details:has([aria-current]) summary{color:#185a50;background:#dbf1e1}
+#jumpNotes{justify-content:center;border-style:dashed;color:#135c54}
+body.watching .bar{padding-block:3px}
+body.watching .page{padding-top:3px}
+body.watching .bar h1{font-size:16px}
 #watch video{display:block;aspect-ratio:9 / 16;width:100%;max-height:69vh;max-height:69dvh;border-radius:12px;background:#102421;object-fit:contain}
 .filmParts{margin:10px 0;display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
 .filmParts button{min-height:44px;border:1px solid var(--rim);border-radius:9px;color:var(--ink);background:var(--paper);font-size:14px;display:flex;align-items:center;padding:5px 8px;gap:6px}
@@ -273,12 +281,12 @@ html:has(#topic:not([hidden])){scroll-padding-bottom:calc(var(--guide-tabs) + 76
 @media(max-width:350px){#guideTabs a{font-size:10.5px;letter-spacing:-.06em}}
 html:has(dialog[open]) #guideTabs{visibility:hidden}
 /* 動画の下の章ボタンも1行分、タブより上に確保する。 */
-#watch video{--watch-frame:179px;max-height:clamp(144px,calc(100dvh - var(--watch-frame) - env(safe-area-inset-top,0px) - var(--guide-tabs)),69dvh)}
-@media(max-height:625px){#watch video{--watch-frame:161px}}
+#watch video{max-height:clamp(144px,calc(100dvh - 126px - env(safe-area-inset-top,0px) - var(--guide-tabs)),880px)}
+@media(max-width:355px){.filmParts button{padding-inline:6px;gap:4px;font-size:13px}}
 </style>
 </head>
 <body>
-<header><div class="bar"><a href="./?v=v8-20261227a#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
+<header><div class="bar"><a href="./?v=v8-20261227b#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
 <main class="page">
 <section id="menu">
  <h2 class="homeGuideTitle">やりたいことから探す</h2>
@@ -286,57 +294,111 @@ html:has(dialog[open]) #guideTabs{visibility:hidden}
  <section class="firstGuide" aria-label="初めての登録">
   <div class="fgKicker">初めての方はここ</div><h3>1セットを登録して探す</h3>
   <div class="fgSteps"><span><b>1</b>画像を選ぶ</span><span><b>2</b>確認・保存</span><span><b>3</b>手持ちで検索</span></div>
-  <div class="fgAction"><a class="btn main" href="#start">実画面で手順を見る</a><a class="btn" href="./?v=v8-20261227a#reg">登録を始める</a></div>
-  <a class="fgWatch" href="#watch"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>登録・相性の動画を見る <span>3分43秒</span></a>
+  <div class="fgAction"><a class="btn main" href="#start">実画面で手順を見る</a><a class="btn" href="./?v=v8-20261227b#reg">登録を始める</a></div>
+  <a class="fgWatch" href="#watch"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>剣士モッチーの操作動画 <span>3分58秒</span></a>
   <p class="fgFoot">1セットは親1体と祖父母2体。グループはあとから付けられる分類です。</p>
  </section>
  <nav class="topics" aria-label="使い方を選ぶ"></nav>
  <section class="short-help" aria-label="よくある困りごと"><h3>困ったときはここから</h3><a href="#detail/5">読み取り結果・要確認の見方 <span>›</span></a><a href="#types">顔や正式名から種類を選ぶ <span>›</span></a><a href="#match">手持ちを相性順に見る <span>›</span></a><a href="#detail/16">同じ名前の個体がいる <span>›</span></a><a href="#hold/17">共通Ⅲ・Ⅱが多い親を探したい <span>›</span></a><a href="#types">メイン・サブが分からない <span>›</span></a><a href="#update">更新が反映されない・データを守る <span>›</span></a><a href="#move">Safariとホーム画面で登録が違う <span>›</span></a><a href="#faq">よくある質問をまとめて見る <span>›</span></a></section>
  </section>
 <section id="watch" hidden aria-labelledby="filmTitle">
- <h2 id="filmTitle" tabindex="-1">登録から相性の比較まで</h2>
- <video id="film" controls playsinline preload="metadata" aria-label="あつ～るの操作動画。説明は画面内に表示されます。"></video>
+ <h2 id="filmTitle" tabindex="-1">剣士モッチーと見る、秘伝の登録から早引き表まで</h2>
+ <video id="film" controls playsinline preload="metadata" aria-labelledby="filmTitle" aria-describedby="aboutFilm"></video>
  <p id="filmStatus" role="status" hidden>指定した位置から再生する準備をしています…</p>
- <p id="filmError" hidden>この環境では再生できません。下の「画像で手順を見る」からも確認できます。</p>
+ <p id="filmError" role="alert" hidden>再生できません。「画像で手順を見る」からも確認できます。</p>
  <div class="filmParts" role="group" aria-label="見たいところから再生">
-  <button data-time="0"><time datetime="PT0S">0:00</time>画像を選ぶ</button>
-  <button data-time="48"><time datetime="PT48S">0:48</time>確認・登録</button>
-  <button data-time="103"><time datetime="PT103S">1:43</time>手持ちの検索</button>
-  <button data-time="144"><time datetime="PT144S">2:24</time>相性の比較</button>
-  <button data-time="214"><time datetime="PT214S">3:34</time>控えの保存</button>
+  <button type="button" data-time="0"><time datetime="PT0S">0:00</time>写真を選ぶ</button>
+  <button type="button" data-time="32"><time datetime="PT32S">0:32</time>読み取り確認</button>
+  <button type="button" data-time="81"><time datetime="PT81S">1:21</time>顔と名前</button>
+  <button type="button" data-time="126"><time datetime="PT126S">2:06</time>手持ち検索</button>
+  <button type="button" data-time="149"><time datetime="PT149S">2:29</time>相性計算</button>
+  <button type="button" data-time="188"><time datetime="PT188S">3:08</time>早引き表</button>
+  <button type="button" data-time="224"><time datetime="PT224S">3:44</time>控えの保存</button>
+  <button type="button" id="jumpNotes">字幕から探す</button>
  </div>
- <details class="filmNotes"><summary>字幕を読む・手順を選んで再生</summary>
-  <button type="button" data-time="0"><time datetime="PT0S">0:00</time>親と祖父母で 1 セット<span>ホームで「スクショから登録する」。手入力でも始められます。</span></button>
-  <button type="button" data-time="8"><time datetime="PT8S">0:08</time>同じ親の画像をまとめて選ぶ<span>秘伝一覧か「詳細 → 伝授」を撮影。次の写真には前の札を 1 行残します。</span></button>
-  <button type="button" data-time="17"><time datetime="PT17S">0:17</time>まず「要確認」をチェック<span>親・祖父・祖母の順に見ます。この例では名前を伏せています。</span></button>
-  <button type="button" data-time="25"><time datetime="PT25S">0:25</time>元画像をすぐ横に<span>「元の秘伝画像」で札を見比べます。小さければ「拡大して読む」へ。</span></button>
-  <button type="button" data-time="32"><time datetime="PT32S">0:32</time>読み取り結果に戻る<span>画面の並びで、秘伝名と★を確認。直したい札を押します。</span></button>
-  <button type="button" data-time="39"><time datetime="PT39S">0:39</time>札をその場で訂正<span>持ち主・種類・秘伝名・★を選んで「訂正を反映」。合っていれば閉じます。</span></button>
-  <button type="button" data-time="48"><time datetime="PT48S">0:48</time>総合力を同じ親へ<span>「総合力の割り当てを確認」を押し、顔と数字が合う親を選びます。</span></button>
-  <button type="button" data-time="57"><time datetime="PT57S">0:57</time>顔から正式名を探す<span>顔が似ていても別の種類かもしれません。図鑑の候補が合うときだけ押します。</span></button>
-  <button type="button" data-time="65"><time datetime="PT65S">1:05</time>候補にないときは図鑑へ<span>「正式名から選ぶ」を開きます。名前の一部やひらがなで探せます。</span></button>
-  <button type="button" data-time="73"><time datetime="PT73S">1:13</time>メインとサブを確かめる<span>選んだ種類が 2 つの欄に入ります。登録した顔は次回の見本になります。</span></button>
-  <button type="button" data-time="81"><time datetime="PT81S">1:21</time>愛称も残せます<span>親と祖父母の名前を入れます。今回は「さくら」と名付けました。</span></button>
-  <button type="button" data-time="88"><time datetime="PT88S">1:28</time>グループは自由に<span>ここで作るか、あとでまとめて整理。名前や相性の値には影響しません。</span></button>
-  <button type="button" data-time="95"><time datetime="PT95S">1:35</time>確認できたら保存<span>登録する数を見て「まとめて登録」。間違えたら直後に「元に戻す」。</span></button>
-  <button type="button" data-time="103"><time datetime="PT103S">1:43</time>使いたい親から探す<span>ここからは手持ち 8 セットの例です。一覧で「親と祖父母を組み合わせて探す」。</span></button>
-  <button type="button" data-time="111"><time datetime="PT111S">1:51</time>役割ごとに条件を指定<span>親は中距離、祖父は遠距離。祖母に「すず」を入れて「結果を見る」。</span></button>
-  <button type="button" data-time="120"><time datetime="PT120S">2:00</time>見つかったのは 1 セット<span>親「さくら」と祖父母を見比べます。名前を押すと詳細が開きます。</span></button>
-  <button type="button" data-time="127"><time datetime="PT127S">2:07</time>登録した後も編集できます<span>詳細の「名前・編集」を押します。上のボタンで持ち主を切り替えます。</span></button>
-  <button type="button" data-time="135"><time datetime="PT135S">2:15</time>共通大会や★で絞る<span>一覧の「絞り込み」で条件を追加。共通Ⅲは 3 体、共通Ⅱはちょうど 2 体。</span></button>
-  <button type="button" data-time="144"><time datetime="PT144S">2:24</time>育てる子を選ぶ<span>「組み合わせ」から図鑑を開きます。下の血統を直接押しても始められます。</span></button>
-  <button type="button" data-time="151"><time datetime="PT151S">2:31</time>名前で子を選ぶ<span>例は「エーデルロート」。相性ではノーブルをレア等と扱います。</span></button>
-  <button type="button" data-time="158"><time datetime="PT158S">2:38</time>今あるセットで比べる<span>親①を選ぶ画面の「手持ちから選ぶ」で手持ちの相性順位を開きます。</span></button>
-  <button type="button" data-time="165"><time datetime="PT165S">2:45</time>両親の合算で比べる<span>もう片方の空き枠も補った順位です。今回は 1 位の「あかり」を見ます。</span></button>
-  <button type="button" data-time="173"><time datetime="PT173S">2:53</time>内訳を確かめて「使う」<span>共通Ⅲ・Ⅱで＋17.5、ノーブルで＋18。3 体まとめて親①側に入ります。</span></button>
-  <button type="button" data-time="182"><time datetime="PT182S">3:02</time>残りの枠を埋める<span>「残りを最適化」で、選んだ親と祖父母を残して空き枠を埋めます。</span></button>
-  <button type="button" data-time="189"><time datetime="PT189S">3:09</time>現在は 486 ○<span>加算前は 450.5。合計で 35.5 上がり、次の ◎ までは、あと 5 です。</span></button>
-  <button type="button" data-time="198"><time datetime="PT198S">3:18</time>共通Ⅱを 1 個追加<span>結果の下で、親②側の共通Ⅱを0 から 1 に変えて比べます。</span></button>
-  <button type="button" data-time="206"><time datetime="PT206S">3:26</time>491 で ◎ に到達<span>共通Ⅱで 5 点、ちょうど ◎ の境界です。ゲージの色と現在地も変わります。</span></button>
-  <button type="button" data-time="214"><time datetime="PT214S">3:34</time>最後にバックアップ<span>「手持ち」→「登録・引き継ぎ」で保存。名前や顔を含むので自分だけで保管します。</span></button>
+ <details class="filmNotes"><summary>字幕と手順から選ぶ</summary>
+   <details><summary>0:00　写真を選ぶ</summary>
+    <button type="button" data-time="0"><time datetime="PT0S">0:00</time>親と祖父母で1セット<span>スクショ3枚で1セット作ろう。</span></button>
+    <button type="button" data-time="4"><time datetime="PT4S">0:04</time>親の顔と総合力<span>選択画面で、親の顔と総合力を撮ろう。</span></button>
+    <button type="button" data-time="8"><time datetime="PT8S">0:08</time>秘伝一覧の最初<span>「秘伝一覧」を開き親の名前から撮ろう。</span></button>
+    <button type="button" data-time="12"><time datetime="PT12S">0:12</time>札を1段重ねて撮る<span>次のスクショにも同じ札を1段残そう。</span></button>
+    <button type="button" data-time="17"><time datetime="PT17S">0:17</time>スクショから登録する<span>ホームでここをタップしよう。</span></button>
+    <button type="button" data-time="20"><time datetime="PT20S">0:20</time>スクショを選ぶ<span>このボタンで写真を選ぼう。</span></button>
+    <button type="button" data-time="23"><time datetime="PT23S">0:23</time>写真をまとめて追加<span>この3枚を選んで追加しよう。</span></button>
+    <button type="button" data-time="29"><time datetime="PT29S">0:29</time>読み取り中の表示<span>3枚とも入ったよ！読み取りを待とう。</span></button>
+   </details>
+   <details><summary>0:32　読み取りを確かめる</summary>
+    <button type="button" data-time="32"><time datetime="PT32S">0:32</time>続きの写真を見分ける<span>「続きのセット」で1件目を選ぼう。</span></button>
+    <button type="button" data-time="37"><time datetime="PT37S">0:37</time>選んだセットに足す<span>同じ札を確かめて選んだセットに足そう。</span></button>
+    <button type="button" data-time="41"><time datetime="PT41S">0:41</time>総合力の割り当てを確認<span>総合力も親に結び付けよう。</span></button>
+    <button type="button" data-time="44"><time datetime="PT44S">0:44</time>親と数字を照合<span>総合力は12,345。1件目の親に入れよう。</span></button>
+    <button type="button" data-time="48"><time datetime="PT48S">0:48</time>親・祖父・祖母を切り替える<span>親と祖父母の札を切り替えて見よう。</span></button>
+    <button type="button" data-time="53"><time datetime="PT53S">0:53</time>元の秘伝画像<span>元の写真は左のタブだよ。</span></button>
+    <button type="button" data-time="56"><time datetime="PT56S">0:56</time>秘伝の名前と★を確認<span>青い札は「丈夫さ」。星は2個だね。</span></button>
+    <button type="button" data-time="60"><time datetime="PT60S">1:00</time>読み取り結果<span>右のタブで結果に戻ろう。</span></button>
+    <button type="button" data-time="63"><time datetime="PT63S">1:03</time>写真と読み取り結果を比較<span>「丈夫さ」が★2。ぴったりだね！</span></button>
+    <button type="button" data-time="68"><time datetime="PT68S">1:08</time>直す札を選ぶ<span>札をタップすると直せるよ。</span></button>
+    <button type="button" data-time="71"><time datetime="PT71S">1:11</time>持ち主・秘伝名・★<span>持ち主や秘伝名、星を直せるよ。</span></button>
+    <button type="button" data-time="75"><time datetime="PT75S">1:15</time>訂正を反映<span>直したときは「訂正を反映」だよ。</span></button>
+    <button type="button" data-time="78"><time datetime="PT78S">1:18</time>そのまま閉じる<span>今回は合ってるから閉じよう。</span></button>
+   </details>
+   <details><summary>1:21　顔と名前を登録</summary>
+    <button type="button" data-time="81"><time datetime="PT81S">1:21</time>顔の候補を選ぶ<span>顔が合っていたら候補を選ぼう。</span></button>
+    <button type="button" data-time="85"><time datetime="PT85S">1:25</time>メイン・サブと顔の学習<span>メインとサブもここで選べるよ。</span></button>
+    <button type="button" data-time="89"><time datetime="PT89S">1:29</time>正式名から選ぶ<span>祖父はここから正式名で探そう。</span></button>
+    <button type="button" data-time="92"><time datetime="PT92S">1:32</time>ひらがなで検索<span>祖父は例としてライガーにするよ。</span></button>
+    <button type="button" data-time="97"><time datetime="PT97S">1:37</time>祖母も正式名で選ぶ<span>祖母も同じ手順でモッチーを選ぼう。</span></button>
+    <button type="button" data-time="101"><time datetime="PT101S">1:41</time>3体の血統を確認<span>親と祖父母の3体がそろった！</span></button>
+    <button type="button" data-time="105"><time datetime="PT105S">1:45</time>親の呼び名<span>呼び名を入れよう。親は「さくら」。</span></button>
+    <button type="button" data-time="108"><time datetime="PT108S">1:48</time>祖父母の呼び名<span>祖父は「こはく」、祖母は「すず」に。</span></button>
+    <button type="button" data-time="112"><time datetime="PT112S">1:52</time>グループは任意<span>グループ分けはあとでも大丈夫。</span></button>
+    <button type="button" data-time="115"><time datetime="PT115S">1:55</time>登録時にグループを作る<span>ここでは「育成用」にまとめておくね。</span></button>
+    <button type="button" data-time="119"><time datetime="PT119S">1:59</time>まとめて登録<span>親1体と祖父母2体。確認したら登録！</span></button>
+    <button type="button" data-time="123"><time datetime="PT123S">2:03</time>手持ちに入ったことを確認<span>これで「さくら」が手持ちに入ったよ！</span></button>
+   </details>
+   <details><summary>2:06　手持ちを探す</summary>
+    <button type="button" data-time="126"><time datetime="PT126S">2:06</time>親と祖父母を組み合わせて探す<span>例を7組足したよ。さくらを探せるかな？</span></button>
+    <button type="button" data-time="130"><time datetime="PT130S">2:10</time>3つの検索欄<span>親と祖父母に分けて条件を入れるよ。</span></button>
+    <button type="button" data-time="133"><time datetime="PT133S">2:13</time>間合いと名前で絞る<span>親は中距離。祖父は遠距離。祖母はすず。</span></button>
+    <button type="button" data-time="139"><time datetime="PT139S">2:19</time>結果を見る<span>入力が済んだらここを押そう。</span></button>
+    <button type="button" data-time="142"><time datetime="PT142S">2:22</time>見つかった1セット<span>出てきたのはさくらの1組！</span></button>
+    <button type="button" data-time="146"><time datetime="PT146S">2:26</time>条件を外す<span>条件を外して次は相性を見よう。</span></button>
+   </details>
+   <details><summary>2:29　相性を比べる</summary>
+    <button type="button" data-time="149"><time datetime="PT149S">2:29</time>組み合わせ<span>下のタブから組み合わせへ。</span></button>
+    <button type="button" data-time="152"><time datetime="PT152S">2:32</time>図鑑から正式名で選ぶ<span>育てる子を図鑑から選ぼう。</span></button>
+    <button type="button" data-time="155"><time datetime="PT155S">2:35</time>育てる子の選択<span>今回は図鑑からエーデルロートを選ぼう。</span></button>
+    <button type="button" data-time="159"><time datetime="PT159S">2:39</time>手持ちから選ぶ<span>手持ちの親を相性順に並べるよ。</span></button>
+    <button type="button" data-time="163"><time datetime="PT163S">2:43</time>合算の内訳<span>1位はあかり。内訳を開こう。</span></button>
+    <button type="button" data-time="166"><time datetime="PT166S">2:46</time>親①に使う<span>空き枠を含めて486。「使う」を押そう。</span></button>
+    <button type="button" data-time="170"><time datetime="PT170S">2:50</time>残りを最適化<span>空いた枠は自動で埋められるよ。</span></button>
+    <button type="button" data-time="173"><time datetime="PT173S">2:53</time>加算後の現在地<span>今は○。あと5点で◎に届くよ。</span></button>
+    <button type="button" data-time="178"><time datetime="PT178S">2:58</time>共通Ⅱの効果を試す<span>親②に共通Ⅱを1個足したら？</span></button>
+    <button type="button" data-time="183"><time datetime="PT183S">3:03</time>◎の境界<span>486 ○ → 491 ◎　5点アップ！</span></button>
+   </details>
+   <details><summary>3:08　早引き表</summary>
+    <button type="button" data-time="188"><time datetime="PT188S">3:08</time>下タブから早引き表へ<span>今度は早引き表で親を探そう。</span></button>
+    <button type="button" data-time="191"><time datetime="PT191S">3:11</time>子をドラゴンに変更<span>加点はそのまま。子をドラゴンに。</span></button>
+    <button type="button" data-time="194"><time datetime="PT194S">3:14</time>祖父と祖母の連動<span>「祖父＝祖母」で両方をガリにしよう。</span></button>
+    <button type="button" data-time="199"><time datetime="PT199S">3:19</time>親①を2位に変更<span>親①は相性順だよ。2位を選んでみよう。</span></button>
+    <button type="button" data-time="203"><time datetime="PT203S">3:23</time>親②の合算を確認<span>逆親の点も変わった！親①を1位に戻そう。</span></button>
+    <button type="button" data-time="207"><time datetime="PT207S">3:27</time>詳細を開く<span>合算は523だね。「詳細」を開こう。</span></button>
+    <button type="button" data-time="211"><time datetime="PT211S">3:31</time>親②の祖父母を別にする<span>親②だけ変えるなら「親①と同じ」を外そう。</span></button>
+    <button type="button" data-time="215"><time datetime="PT215S">3:35</time>親②側をジョーカーに変更<span>祖父も祖母もジョーカーを選ぼう。</span></button>
+    <button type="button" data-time="220"><time datetime="PT220S">3:40</time>加算後の合算<span>合算は523から533。10点伸びたね！</span></button>
+   </details>
+   <details><summary>3:44　控えを保存</summary>
+    <button type="button" data-time="224"><time datetime="PT224S">3:44</time>手持ちへ移動<span>最後に手持ちを保存しておこう。</span></button>
+    <button type="button" data-time="227"><time datetime="PT227S">3:47</time>登録・引き継ぎ<span>「登録・引き継ぎ」を開いて、下に進もう。</span></button>
+    <button type="button" data-time="230"><time datetime="PT230S">3:50</time>バックアップ<span>「ファイルを保存」で控えを作ろう。</span></button>
+    <button type="button" data-time="234"><time datetime="PT234S">3:54</time>保存先の確認<span>ファイルの保存先を確かめてね！</span></button>
+   </details>
  </details>
- <p class="filmHelp">字幕・音楽付き　声なし（約9.9 MB）<br><a id="filmFile" href="guide/v7/start.mp4?v=v8-20261227a">動画ファイルを開く（MP4）</a></p>
- <div class="fgAction"><a class="btn" href="#start">画像で手順を見る</a><a class="btn main" href="./?v=v8-20261227a#reg">登録を始める</a></div>
+ <div class="filmHelp">
+  <p id="aboutFilm">3分58秒・音楽と効果音あり・声なし<br>写真選択の表示は機種によって異なります。</p>
+  <a id="filmFile" href="guide/v8/steps.mp4?v=v8-20261227b">動画ファイルを開く（MP4・約14.3 MB）</a>
+ </div>
+ <div class="fgAction"><a class="btn" href="#start">画像で手順を見る</a><a class="btn main" href="./?v=v8-20261227b#reg">登録を始める</a></div>
 </section>
 <section id="topic" hidden>
 <div class="path"><span id="name"></span><div class="progress" aria-hidden="true"></div><span id="step"></span></div><details id="guideJump" class="guideJump"><summary>手順一覧 <span id="jumpLabel">必要な箇所へ</span></summary><div id="jumpRows"></div></details>
@@ -347,16 +409,16 @@ html:has(dialog[open]) #guideTabs{visibility:hidden}
 <noscript>ガイドを表示するには、ブラウザのJavaScriptをオンにしてください。</noscript>
 </main>
 <nav class="vtab" id="guideTabs" aria-label="あつ～るの用途">
- <a href="./?v=v8-20261227a#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></a>
- <a href="./?v=v8-20261227a#plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M6 15v-3h12v3"/></svg><span>組み合わせ</span></a>
- <a href="./?v=v8-20261227a#rev" data-tab="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3h12V9M12 12v3"/></svg><span>逆引き</span></a>
- <a href="./?v=v8-20261227a#list" data-tab="hold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="5" rx="1.5"/><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span>手持ち</span></a>
- <a href="./?v=v8-20261227a#ref" data-tab="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.8h16M9.5 4v16M14.8 4v16"/></svg><span>早引き表</span></a>
+ <a href="./?v=v8-20261227b#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></a>
+ <a href="./?v=v8-20261227b#plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M6 15v-3h12v3"/></svg><span>組み合わせ</span></a>
+ <a href="./?v=v8-20261227b#rev" data-tab="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3h12V9M12 12v3"/></svg><span>逆引き</span></a>
+ <a href="./?v=v8-20261227b#list" data-tab="hold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="5" rx="1.5"/><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span>手持ち</span></a>
+ <a href="./?v=v8-20261227b#ref" data-tab="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.8h16M9.5 4v16M14.8 4v16"/></svg><span>早引き表</span></a>
 </nav>
 <script>
 'use strict';
 const find=s=>document.querySelector(s);
-const capture=(src,alt)=>`<img class="capture" role="button" tabindex="0" aria-label="拡大　${alt}" src="guide/${src}.${/^v[78]\//.test(src)?'webp':'png'}?v=v8-20261227a" alt="${alt}">`;
+const capture=(src,alt)=>`<img class="capture" role="button" tabindex="0" aria-label="拡大　${alt}" src="guide/${src}.${/^v[78]\//.test(src)?'webp':'png'}?v=v8-20261227b" alt="${alt}">`;
 const example=(html,caption='ゲーム画面の例（模式図）')=>`${html}<figcaption>${caption}</figcaption>`;
 const arrowSteps=(...steps)=>`<div class="panel">${steps.map((t,i)=>`<b${i===steps.length-1?' class="mark"':''}>${t}</b>`).join('<em>↓</em>')}</div>`;
 
@@ -614,7 +676,7 @@ const rootCards=dtCards('かしこさ<i>★★</i>','森林適性<i>★★★</i
 const grandCards=dtCards('大会<i>★★★</i>','ノーブル<i>★5</i>','モン種<i>★★</i>');
 const detailSheet=part=>'<div class="detail-diagram"><div class="detail-mini"><h3>モンスター詳細</h3><div class="dt-head"><span class="face">顔</span><div><strong>見本さくら</strong><em>41,000　総合力</em></div></div><div class="dt-tabs"><b>技</b><b>能力</b><b class="current">伝授</b><b>育成情報</b></div>'+(part===0?'<div class="dt-tag">秘伝（本人）</div>'+rootCards+tag1:tag1+grandCards+tag2)+'</div><div class="dt-help">赤い枠のタブや見出しと、札の最後の★まで写す</div><figcaption>ゲーム画面の例（説明用の模式図）</figcaption></div>';
 const detailOverlap='<div class="detail-diagram"><div class="dt-side"><div class="detail-mini"><h3>1枚目</h3><b>本人＋秘伝</b>'+rootCards+'<div class="dt-tag dt-overlap">1体目　見本かえで<b>39,000</b></div>'+grandCards+'</div><div class="detail-mini"><h3>2枚目</h3><div class="dt-tag dt-overlap">1体目　見本かえで<b>39,000</b></div>'+grandCards+tag2+dtCards('地形<i>★★</i>','大会<i>★★</i>','育成論<i>★★</i>')+'</div></div><div class="dt-help">青い見出し・総合力と札が両方に写るようにスクロール。札が切れるときは、もう1枚。</div><figcaption>続きのスクショを撮る例（模式図）</figcaption></div>';
-const guideProtect='<div class="guide-shortcuts"><a href="./?v=v8-20261227a&amp;refresh='+Date.now()+'">最新版のあつ～るを開く ›</a><a href="#backup">登録データの引き継ぎ方法 ›</a><div class="guide-callout">サイトデータや履歴を消さないでください。</div></div>';
+const guideProtect='<div class="guide-shortcuts"><a href="./?v=v8-20261227b&amp;refresh='+Date.now()+'">最新版のあつ～るを開く ›</a><a href="#backup">登録データの引き継ぎ方法 ›</a><div class="guide-callout">サイトデータや履歴を消さないでください。</div></div>';
 
 
 const faqRows=[
@@ -777,9 +839,9 @@ const topics={
  ]},
  table:{name:'早引き表で家系を選ぶ',color:'#b6e7a3',icon:'M3 3h18v18H3ZM3 9h18M3 15h18M9 3v18M15 3v18',
  go:'ref',action:'早引き表へ',steps:[
- ['育てたい子を選ぶ',real('v8/dragon','ドラゴンの相性順。祖父・祖母・親①・親②が左から並ぶ4列'),'「早引き表」→「家系順」で左上の「子」を押します。左の2列は子との相性順。各列を上下に動かし、使いたい血統を押します。'],
+ ['育てたい子を選ぶ',real('v8/dragon','ドラゴンの相性順。祖父・祖母・親①・親②が左から並ぶ4列'),'「早引き表」→「家系順」で左上の「子」を押します。左の2列は子との相性順です。各列を上下に動かして選びます。上の顔を押すと選んだ行に戻れます。'],
  ['祖父母を決める',real('v8/gari','祖父にガリを選ぶと祖母もガリになり、右の親①と親②の順位が更新される'),'最初は「祖父＝祖母」です。祖父をガリにすると祖母もガリになります。祖母の列で別の血統を押すと、そこだけ変更できます。'],
- ['右の列で両親を選ぶ',real('v8/mother','祖父はガリ、祖母はモノリス。親①はユグドラシル、親②はキジンが1位'),'親①は子と祖父母を含む片親の点、親②は親同士も含む合算順です。左の選択を変えると右の親は1位に戻ります。列の上の顔を押すと選択中の行に戻れます。'],
+ ['親①を替えて合算を比べる',real('v8/mother','祖父はガリ、祖母はモノリス。親①はユグドラシル、親②はキジンが1位'),'親①は子と祖父母を含む片親の点、親②は今選んだ親①との合算順です。<b>親①の2位以下も選んで、合算を比べましょう。</b>左の列を変えると右は1位に戻ります。'],
  ['親②の祖父母を変える',real('v8/detail','「詳細」を開き、親②の祖父母をジョーカーに変更した画面'),'最初は親①側と同じです。例では左の祖父母を両方ガリに戻し、「詳細」→「親①と同じ」を外して、親②の祖父母を両方ジョーカーにします。'],
  ['点数を見て使う',real('v8/custom','親②側だけを変更して合算が482.5から492.5になった状態'),'「詳細」で「点の内訳」や「共通・ノーブル」を開けます。例は全員サブがレア、加点なしで合算492.5。「組み合わせへ」で結果を見て、前の家系へは「元に戻す」を押します。'],
  ['1対1で候補を比べる',real('v8/compare-rank','ドラゴンに対して親②の祖母を探す1対1の順位表'),'「1対1」で血統と相手の枠を選びます。左は指定した血統が子、右は相手が子です。「2候補を比較」を押します。'],
@@ -826,7 +888,7 @@ const topics={
 // 本体の公開ファイルから表・アイコン・例の定義だけを読む。端末の選択や手持ちは使わない。
 let diagramData;
 async function readDiagramData(){
- const response=await fetch('./index.html?v=v8-20261227a',{credentials:'omit'});
+ const response=await fetch('./index.html?v=v8-20261227b',{credentials:'omit'});
  if(!response.ok)throw Error();
  const lines=(await response.text()).split('\n');
  const read=key=>JSON.parse(lines.find(row=>row.startsWith(key)).slice(key.length).replace(/;\s*$/,''));
@@ -1009,60 +1071,154 @@ find('figure').addEventListener('click',e=>{
  if(button)selectOS(button.dataset.os)
 });
 const film=find('#film'),watch=find('#watch'),filmFile=find('#filmFile');
-const chapters=[...watch.querySelectorAll('.filmParts button')];
+const chapters=[...watch.querySelectorAll('.filmParts [data-time]')];
 const captions=[...watch.querySelectorAll('.filmNotes button')];
-let localFilm='',loadFilm=null,filmRequest=0;
+const notes=find('.filmNotes');
+const filmStatus=find('#filmStatus'),filmError=find('#filmError');
+let localFilm='',loadFilm=null,filmRequest=0,filmMove=null;
+function releaseFilm(){
+ if(!localFilm)return;
+ film.removeAttribute('src');
+ film.load();
+ if(localFilm.startsWith('blob:'))URL.revokeObjectURL(localFilm);
+ localFilm=''
+}
+// 分割取得が通信エラーになった環境では、blob: を再度分割取得させず
+// 動画全体を渡す。通常の配信と範囲外の移動ではこの変換は行わない。
+function asDataURL(data,signal){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  const cancel=()=>reader.abort();
+  signal.addEventListener('abort',cancel,{once:true});
+  reader.onloadend=()=>signal.removeEventListener('abort',cancel);
+  reader.onabort=()=>reject(signal.reason);
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error);
+  reader.readAsDataURL(data)
+ })
+}
+function cancelFilmMove(){
+ filmRequest++;
+ filmMove=null;
+ loadFilm?.abort();
+ loadFilm=null;
+ filmStatus.hidden=true
+}
+function currentCue(list){
+ const at=filmMove?.start??film.currentTime;
+ return list.filter(btn=>Number(btn.dataset.time)<=at).pop()
+}
+find('#jumpNotes').addEventListener('click',()=>{
+ notes.open=true;
+ const current=currentCue(captions)||captions[0];
+ current.closest('details').open=true;
+ current.focus({preventScroll:true});
+ current.scrollIntoView({block:'center'})
+});
 function filmPart(){
  for(const list of [chapters,captions]){
-  const current=list.filter(btn=>Number(btn.dataset.time)<=film.currentTime).pop();
+  const current=currentCue(list);
   if(!current||current.hasAttribute('aria-current'))continue;
   list.forEach(btn=>btn.removeAttribute('aria-current'));
   current.setAttribute('aria-current','time')
  }
 }
 film.addEventListener('timeupdate',filmPart);
-film.addEventListener('error',()=>{find('#filmError').hidden=false});
-film.addEventListener('loadedmetadata',()=>{find('#filmError').hidden=true});
+// 取得待ちに標準プレーヤーで再生したときは、遅れて別の位置へ飛ばさない。
+film.addEventListener('play',()=>{
+ if(loadFilm&&!film.paused){cancelFilmMove();filmPart()}
+});
+film.addEventListener('seeked',()=>{
+ if(filmMove&&!loadFilm&&Math.abs(film.currentTime-filmMove.start)<1){
+  filmMove=null;
+  filmPart()
+ }
+});
+film.addEventListener('error',()=>{
+ if(watch.hidden||loadFilm)return;
+ // WebKit では seekable が全尺を返した後に、Range への 200 応答で失敗する場合がある。
+ const start=filmMove?.start??(film.seeking?film.currentTime:0);
+ const badRange=film.error?.code===2||/range request/i.test(film.error?.message||'');
+ if(!localFilm&&(start>0||badRange)){
+  playFrom(start,filmMove?.play??!film.paused,{wholeFile:true})
+ }else filmError.hidden=false
+});
+film.addEventListener('loadedmetadata',()=>{filmError.hidden=true});
 // 分割配信に対応しないサーバーで途中へ移動するときだけ、端末内で全体を読み直す。
-async function playFrom(start){
- const id=++filmRequest;
- film.scrollIntoView({block:'nearest'});
- if(film.error)film.load();
+async function playFrom(start,play=true,{wholeFile=false}={}){
+ cancelFilmMove();
+ const id=filmRequest;
+ let needsTap=false;
+ if(play)film.scrollIntoView({block:'start'});
+ filmError.hidden=true;
+ filmMove={start,play};
+ filmPart();
+ if(!wholeFile&&!film.hasAttribute('src')&&!start)film.src=filmFile.href;
+ if(film.error&&!wholeFile)film.load();
  try{
-  if(start&&!localFilm&&(!film.seekable.length||film.seekable.end(film.seekable.length-1)<start)){
+  const ranges=film.seekable;
+  const cannotSeek=start>0&&(!ranges.length||ranges.end(ranges.length-1)<start);
+  if(!localFilm&&(wholeFile||cannotSeek)){
    film.pause();
-   find('#filmStatus').hidden=false;
+   if(film.error){film.removeAttribute('src');film.load()}
+   filmStatus.textContent='指定した位置から再生する準備をしています…';
+   filmStatus.hidden=false;
    const request=loadFilm=new AbortController();
    // 部分的にキャッシュされた再生中のストリームと取得処理を分ける。
    const whole=new URL(filmFile.href);
    whole.searchParams.set('full','1');
    const res=await fetch(whole,{signal:request.signal,credentials:'omit'});
-   if(!res.ok)throw Error();
-   const data=await res.blob();
+   if(!res.ok||res.status===206)throw Error();
+   const file=await res.blob();
    if(id!==filmRequest||watch.hidden)return;
-   localFilm=URL.createObjectURL(data);
-   film.src=localFilm
+   const data=file.type==='video/mp4'?file:file.slice(0,file.size,'video/mp4');
+   const encoded=wholeFile?await asDataURL(data,request.signal):'';
+   if(id!==filmRequest||watch.hidden)return;
+   loadFilm=null;
+   localFilm=encoded||URL.createObjectURL(data);
+   film.src=localFilm;
+   film.load()
   }
-  film.currentTime=start;
-  await film.play()
+  // 動画の長さが分かるのを待ってから移動する。準備中に選び直したら、最後の指定だけを使う。
+  if(localFilm&&!film.readyState){
+   film.addEventListener('loadedmetadata',()=>{
+    if(id===filmRequest&&!watch.hidden)playFrom(start,play)
+   },{once:true});
+   return
+  }
+  if(film.currentTime===start&&!film.seeking)filmMove=null;
+  else film.currentTime=start;
+  if(play)await film.play();
+  else film.pause()
  }catch(err){
-  if(id===filmRequest&&!['NotAllowedError','AbortError'].includes(err.name))find('#filmError').hidden=false
+  if(id===filmRequest&&err.name!=='AbortError'){
+   if(err.name==='NotAllowedError'){
+    needsTap=true;
+    filmStatus.hidden=false;
+    filmStatus.textContent='動画の再生ボタンを押してください。'
+   }else{
+    filmMove=null;
+    filmPart();
+    filmError.hidden=false
+   }
+  }
  }finally{
-  if(id===filmRequest){find('#filmStatus').hidden=true;loadFilm=null}
+  if(id===filmRequest){filmStatus.hidden=!needsTap;loadFilm=null}
  }
 }
 function stopFilm(){
- filmRequest++;film.pause();loadFilm?.abort();loadFilm=null;
- find('#filmStatus').hidden=true;
- if(localFilm){
-  film.removeAttribute('src');film.load();URL.revokeObjectURL(localFilm);localFilm=''
- }
+ cancelFilmMove();
+ film.pause();
+ releaseFilm()
 }
 for(const btn of [...chapters,...captions])btn.addEventListener('click',()=>{
- loadFilm?.abort();loadFilm=null;
  playFrom(Number(btn.dataset.time))
 });
-window.addEventListener('pagehide',()=>film.pause());
+film.addEventListener('playing',()=>{filmStatus.hidden=true});
+window.addEventListener('pagehide',()=>{
+ cancelFilmMove();
+ film.pause()
+});
 function render(){
  if(enlarge.open)enlarge.close();
  const [key,num]=location.hash.slice(1).split('/');
@@ -1074,12 +1230,31 @@ function render(){
  find('#tocLink').hidden=!t&&!watching;
  find('#menu').hidden=!!t||watching;
  find('#watch').hidden=!watching;
+ document.body.classList.toggle('watching',watching);
+ find('.bar h1').textContent=watching?'操作動画':'使い方ガイド';
  if(!watching)stopFilm();
  if(watching){
-  document.title='登録から相性の比較まで｜あつ～るの使い方';
-  if(!film.src){
-   film.poster='guide/v7/start-cover.webp?v=v8-20261227a';
-   film.src=find('#filmFile').href
+  cancelFilmMove();
+  document.title='剣士モッチーの操作動画｜あつ～るの使い方';
+  if(!film.hasAttribute('src')||film.error){
+   releaseFilm();
+   filmError.hidden=true;
+   film.poster='guide/v8/steps-cover.webp?v=v8-20261227b';
+   film.src=filmFile.href;
+   if(film.error)film.load()
+  }
+  // 章・字幕への直リンクは該当位置で止め、音を勝手に出さない。
+  if(num&&captions.some(btn=>btn.dataset.time===num)){
+   // 画面の切り替わりと吹き出しの表示を待ったフレームを見せる。
+   const at=Number(num)+0.625;
+   const pending=filmRequest;
+   filmMove={start:at,play:false};
+   film.pause();
+   const ready=()=>{
+    if(pending===filmRequest&&!watch.hidden&&location.hash==='#watch/'+num)playFrom(at,false)
+   };
+   if(film.readyState>=1)ready();
+   else film.addEventListener('loadedmetadata',ready,{once:true})
   }
   filmPart();
   find('#filmTitle').focus({preventScroll:true});
@@ -1111,7 +1286,7 @@ function render(){
   find('#prev').textContent=step===1?'目次':'戻る';
   find('#prev').href=step===1?'#toc':'#'+key+(step===2?'':'/'+(step-1));
   find('#next').textContent=step===count?t.action:'次へ';
-  find('#next').href=step===count?'./?v=v8-20261227a#'+t.go:'#'+key+'/'+(step+1);
+  find('#next').href=step===count?'./?v=v8-20261227b#'+t.go:'#'+key+'/'+(step+1);
   find('#title').focus({preventScroll:true})
  }else{
   document.title='使い方ガイド｜あつ～る';

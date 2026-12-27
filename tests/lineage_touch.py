@@ -83,6 +83,7 @@ def exercise(browser, root, width, height, baseline=False, out=None):
         tap('[data-kin-alt='+k+']','ジョーカー')
     fit('detail')
     tap('[data-kin-explain]')
+    expect(loc('#kinBreakdown')).to_contain_text('親①の2位以下')
     frame('breakdown')
     tap('[data-kin-explain]')
     tap('#kinMore [data-sheet=ex]')
@@ -115,6 +116,56 @@ def exercise(browser, root, width, height, baseline=False, out=None):
     tap('[data-kin-slot=p2][data-kin-name=ユグドラシル]')
     fit('end')
     print(width,'PASS independent selections, alternate pair, bonuses, reload and reset')
+    page.close()
+
+    pair_example(browser, root, width, height, out)
+
+
+def pair_example(browser, root, width, height, out):
+    """Second place for one parent can beat first place with both parents (#9)."""
+    page, errors = local_page(browser, root, width, height, scale=2)
+    page.goto(URL+'#ref')
+    loc = page.locator
+    loc('[data-kin-child]').select_option('ユグドラシル')
+    loc('[data-kin-slot=g1][data-kin-name=ガリ]').tap()
+    expect(loc('[data-kin-link]')).to_have_attribute('aria-pressed', 'true')
+    expect(loc('[data-kin-sync]')).to_have_attribute('aria-pressed', 'true')
+    parents = loc('[data-kin-slot=p1]')
+    one, two = parents.nth(0), parents.nth(1)
+    expect(one).to_have_attribute('data-kin-name', 'キジン')
+    expect(two).to_have_attribute('data-kin-name', 'デュラハン')
+    points = []
+    for i, (selected, partner, total, mark) in enumerate([
+        (one, 'デュラハン', '482', '○'),
+        (two, 'キジン', '502', '◎')
+    ], 1):
+        if i == 2:
+            two.tap()
+        expect(selected).to_have_attribute('aria-pressed', 'true')
+        other = loc('[data-kin-slot=p2]').first
+        expect(other).to_have_attribute('data-kin-name', partner)
+        expect(other).to_have_attribute('aria-pressed', 'true')
+        expect(other).to_have_attribute('data-kin-value', total)
+        assert other.get_attribute('aria-label').endswith('点 ' + mark)
+        expect(loc('#kinSum strong')).to_have_text(total)
+        points.append(float(selected.get_attribute('data-kin-value')))
+        assert page.evaluate("""()=>{
+            const nav = document.querySelector('#nav').getBoundingClientRect();
+            return document.documentElement.scrollWidth <= innerWidth
+                && document.documentElement.scrollHeight <= innerHeight+1
+                && document.querySelector('[data-kin-apply]').getBoundingClientRect().bottom < nav.top
+        }""")
+        if out:
+            page.screenshot(path=out/f'{width}-pair-{i}.png', animations='disabled')
+    assert points == [213, 207], points
+    loc('[data-kin-apply]').tap()
+    expect(loc('#res .agNowBadge strong')).to_have_text('502')
+    state = page.evaluate('JSON.parse(localStorage.lmf_aisho_v1)')
+    assert [state[k] for k in ('c','p1','p2','g1','g2','g3','g4')] == [
+        'ユグドラシル','デュラハン','キジン', *(['ガリ']*4)
+    ]
+    assert not errors, errors
+    print(width, 'PASS #9 parent 1 scores', points, 'pair totals 482 ○ -> 502 ◎, applied')
     page.close()
 
 if __name__=='__main__':

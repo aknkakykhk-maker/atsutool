@@ -1,4 +1,4 @@
-"""Run against a separate checkout of b24a279, 1919529, b7e3116 a153a2a or 2735d00, with an actual Chromium HTTP cache."""
+"""Run against a separate checkout of b24a279, 1919529, b7e3116, a153a2a, 2735d00 or 9a72cd2, with an actual Chromium HTTP cache."""
 import argparse
 import hashlib
 import re
@@ -9,7 +9,8 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v8-20261227a'
+V = '?v=v8-20261227b'
+MOVIE = 'guide/v8/steps.mp4'
 
 
 class Switch(Static):
@@ -18,10 +19,10 @@ class Switch(Static):
 
     def do_GET(self):
         self.requests.append(self.path)
-        if self.ranges and self.path=='/guide/v7/start.mp4'+V and 'Range' in self.headers:
+        if self.ranges and self.path=='/'+MOVIE+V and 'Range' in self.headers:
             match = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers['Range'])
             if match:
-                media = self.current / 'guide/v7/start.mp4'
+                media = self.current / MOVIE
                 size = media.stat().st_size
                 start = int(match[1])
                 end = min(int(match[2]) if match[2] else size-1, size-1)
@@ -65,8 +66,13 @@ def verify(browser, old, url, width):
     if first_v7:
         prev = re.search(r'guide/v7/start\.mp4(\?v=[\w-]+)',(old/'guide.html').read_text())[1]
         assert prev != V
-        for path in ('','guide.html','index.html','guide/v7/guide-home-reg.webp'):
+        home = 'guide/v8/home-reg.webp' if (old/'guide/v8/home-reg.webp').exists() else 'guide/v7/guide-home-reg.webp'
+        for path in ('','guide.html','index.html',home):
             p.goto(url+path+prev)
+        p.goto(url+'guide.html'+prev+'#watch')
+        p.wait_for_function("document.querySelector('#film').readyState >= 1",timeout=20000)
+        assert p.locator('#film').evaluate("v=>Math.abs(v.duration-223)<.1")
+        assert '/guide/v7/start-cover.webp'+prev in Switch.requests
     elif v6:
         p.goto(url+'guide.html?v=v6-20261227a#shot/5')
         p.goto(url+'index.html?v=v6-20261227a')
@@ -115,17 +121,20 @@ def verify(browser, old, url, width):
     p.locator('#hd a[data-guide]').tap()
     p.wait_for_url(url+'guide.html'+V)
     expect(p.locator('#menu .fgAction')).to_be_visible()
-    assert not any('start.mp4' in rq or 'start-cover' in rq for rq in Switch.requests)
+    assert not any('.mp4' in rq or '-cover.webp' in rq for rq in Switch.requests)
     p.locator('.fgWatch').tap()
     expect(p.locator('#film')).to_be_visible()
     assert p.url==url+'guide.html'+V+'#watch'
     p.wait_for_function("document.querySelector('#film').readyState >= 1", timeout=20000)
     assert p.locator('#film').evaluate(
-        "v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-223)<0.1")
-    assert '/guide/v7/start.mp4'+V in Switch.requests
-    assert '/guide/v7/start-cover.webp'+V in Switch.requests
+        "v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-238)<0.1")
+    assert '/'+MOVIE+V in Switch.requests
+    assert '/guide/v8/steps-cover.webp'+V in Switch.requests
+    assert not any('guide/v7/start' in req for req in Switch.requests)
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-    for start in [0,48,103,144,214,0]:
+    chapters=p.locator('.filmParts [data-time]').evaluate_all('bs=>bs.map(b=>+b.dataset.time)')
+    assert chapters==[0,32,81,126,149,188,224]
+    for start in chapters+[0]:
         target = p.locator(f'.filmParts [data-time="{start}"]')
         target.tap()
         p.wait_for_function("""start=>{
@@ -133,12 +142,17 @@ def verify(browser, old, url, width):
              return !video.paused && !video.seeking && video.currentTime > start + .1 && video.currentTime < start + 5
            }""",arg=start,timeout=10000)
         expect(target).to_have_attribute('aria-current','time')
-    p.locator('.filmNotes summary').tap()
+    p.locator('#jumpNotes').tap()
+    expect(p.locator('.filmNotes details[open]')).to_have_count(1)
+    expect(p.locator('.filmNotes button:focus')).to_be_visible()
     times=p.locator('.filmNotes button').evaluate_all('buttons=>buttons.map(b=>+b.dataset.time)')
-    assert len(times)==28 and times==sorted(set(times)) and times[0]==0 and times[-1]==214
+    assert len(times)==62 and times==sorted(set(times)) and times[0]==0 and times[-1]==234
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-    for start in (times if width==390 else [39,95,206]):
+    for start in (times if width==390 else [23,75,108,133,178,203,234]):
         btn=p.locator(f'.filmNotes button[data-time="{start}"]')
+        section=btn.locator('..')
+        if not section.evaluate('e=>e.open'):
+            section.locator('summary').tap()
         btn.tap()
         p.wait_for_function("""start=>{
             const v=document.querySelector('#film');
@@ -148,11 +162,25 @@ def verify(browser, old, url, width):
     if Switch.ranges:
         assert Switch.served_ranges and not any('full=1' in req for req in Switch.requests)
     else:
-        assert any('start.mp4'+V+'&full=1' in req for req in Switch.requests)
+        assert any(MOVIE+V+'&full=1' in req for req in Switch.requests)
     p.go_back()
     expect(p.locator('#menu')).to_be_visible()
     assert p.locator('#film').evaluate("v=>v.paused")
     assert p.evaluate("localStorage.lmf_hiden_v1")==raw
+    p.goto(url+'guide.html'+V+'#watch/188')
+    p.wait_for_function("""()=>{
+        const v=document.querySelector('#film');
+        return !v.seeking && v.paused && Math.abs(v.currentTime-188.625)<0.08 && v.readyState>=2
+    }""",timeout=15000)
+    expect(p.locator('.filmParts [aria-current]')).to_have_text('3:08早引き表')
+    p.locator('.filmParts [data-time="188"]').tap()
+    p.wait_for_function('''()=>{
+        const v=document.querySelector('#film');
+        return !v.seeking && !v.paused && v.currentTime>188.1 && v.currentTime<192
+    }''')
+    p.locator('#tocLink').tap()
+    expect(p.locator('#menu')).to_be_visible()
+    assert p.locator('#film').evaluate("v=>v.paused")
     # The 780px example overflows on all three phones, even the widest one.
     p.goto(url+'guide.html'+V+'#detail/22')
     p.locator('figure img.capture').first.tap()
@@ -184,6 +212,9 @@ def verify(browser, old, url, width):
                 print(p.url,p.evaluate("[document.title,document.querySelector('#topic').dataset.page,document.querySelector('#title').dataset.num]"),errors,flush=True)
                 raise
             p.wait_for_function("!document.querySelector('[aria-busy=true]')")
+            if key=='table' and i==3:
+                expect(p.locator('#copy')).to_contain_text('今選んだ親①との合算順')
+                expect(p.locator('#copy')).to_contain_text('親①の2位以下')
             issues=p.evaluate("""async ()=> {
              let issues=[];
              await Promise.all([...document.querySelectorAll('figure img')].map(async img=>{
@@ -238,6 +269,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '174c5e37cf421c2dc98371a08c5049939d74ff26a3929823832ca3bcefa2b41b',  # 9a72cd2
         'e7719b36419cf21578dc5382541d6707a1ac348f777bf6eb149d7f4823dc1b1d',  # 2735d00
         '1b26067504fb19970bb7689d2ff2da304a5c003168e51160a97454bb52bfb816',  # a153a2a
         'f10bb71705e5965a30b5b19d629247a5c819ba1bc29e9797e353a927397e44d5',  # b7e3116
