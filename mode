@@ -1,1 +1,1 @@
-tests:base tests:app shot
+shot measure film t:app:0:7 t:app:1:7 t:app:2:7 t:app:3:7 t:app:4:7 t:app:5:7 t:app:6:7 t:base:0:5 t:base:1:5 t:base:2:5 t:base:3:5 t:base:4:5

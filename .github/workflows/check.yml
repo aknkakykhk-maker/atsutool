@@ -9,9 +9,18 @@ concurrency:
   group: check
   cancel-in-progress: true
 jobs:
-  check:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    outputs: {m: '${{ steps.m.outputs.m }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: echo "m=$(python3 -c 'import json;print(json.dumps(open("mode").read().split()))')" >> $GITHUB_OUTPUT
+  check:
+    needs: plan
+    strategy: {fail-fast: false, matrix: {m: '${{ fromJSON(needs.plan.outputs.m) }}'}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     container: mcr.microsoft.com/playwright/python:v1.66.1-noble
     defaults: {run: {shell: bash}}
     steps:
@@ -25,7 +34,7 @@ jobs:
           python3 -m pip install -q --break-system-packages playwright==1.66.1 pillow numpy
           (timeout 90 apt-get update -q; timeout 150 apt-get install -y -q fonts-noto-cjk ffmpeg) > /tmp/apt.log 2>&1 || tail -5 /tmp/apt.log
           fc-list | grep -ci noto || true; which ffmpeg || true
-      - run: HOME=/root bash run.sh
+      - run: HOME=/root bash run.sh '${{ matrix.m }}'
       - if: always()
         run: |
           # 出力は記録に書き出して読む（作った見本の画面だけ。個人の物は入れない）
