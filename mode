@@ -1,1 +1,1 @@
-gshots walk one:shot_duplicates.py one:shot_duplicates.py, one:ask.py,--width,320,--engine,webkit one:ask.py,--engine,webkit,--width,320 one:inventory_rank.py words:webkit.390.app
+gshots walk words:webkit.390.app words:webkit.320.app one:inventory_rank.py one:screens.py

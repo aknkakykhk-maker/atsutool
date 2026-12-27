@@ -26,15 +26,15 @@ with sync_playwright() as pw:
         p.wait_for_timeout(300);el('#affCompareBody').screenshot(path='out/g_plan-compare.png');shot(p,'g_cmp3')
         t('#affCompareBody [data-part=iii], #affCompareBody [data-ac-adjust]');p.wait_for_timeout(500);shot(p,'g_compare-adjust')
     # 赤い枠はガイドの印。画面には無い
-    def mark(sel,name,bottom=None):
-        q=el(sel);q.evaluate("e=>{e.style.outline='4px solid #d0271d';e.style.outlineOffset='-1px'}");p.wait_for_timeout(150)
+    def mark(sel,name,bottom=None,line=True):
+        q=el(sel);line and q.evaluate("e=>{e.style.outline='4px solid #d0271d';e.style.outlineOffset='-1px'}");p.wait_for_timeout(150)
         h=844
         if bottom:
             b=p.locator(bottom[0]).nth(bottom[1]).bounding_box();h=min(844,round(b['y']+b['height'])+1)
         p.screenshot(path=f'out/g_{name}.png',clip=dict(x=0,y=0,width=390,height=h));q.evaluate("e=>{e.style.outline='';e.style.outlineOffset=''}")
     BB=dict(a3=3,a2=3,an0=3)
     def cand():
-        ld(p,'plan');t('#lc [data-c=ドラゴン]');p.evaluate('scrollTo(0,0)');mark('#pick .r >> nth=0','plan-candidate',('#pick .r',2))
+        ld(p,'plan');t('#lc [data-c=ドラゴン]');p.evaluate('scrollTo(0,0)');mark('#pick .r >> nth=0','plan-candidate',('#pick .r',2),False)
         i=el('#pick [data-aff-find], #ph [data-aff-find]');i.fill('ゆぐどらしる');i.blur();p.wait_for_timeout(250);p.evaluate('scrollTo(0,0)');mark('#pick [data-aff-find], #ph [data-aff-find]','plan-search',('#pick .r',0))
     def bon():
         ld(p,'plan',**BB);t('#lc [data-c=ドラゴン]');p.evaluate('scrollTo(0,0)');mark('#ph .bonusDoor','plan-bonus',('#pick .r',2))
