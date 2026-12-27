@@ -275,6 +275,7 @@ def picker(browser, root, width, height):
     assert not state()['lk']
     click('[data-opt]')
     assert read('#res .agNowBadge strong') == '492.5'
+    click('#res .aqAll summary')
     for key, value in {'a3':5, 'a2':4, 'b3':4, 'b2':2, 'an0':3, 'an1':2, 'bn0':1}.items():
         l(f'#res [data-affnum="{key}"]').select_option(str(value))
     assert read('#res .agNowBadge strong') == '670'

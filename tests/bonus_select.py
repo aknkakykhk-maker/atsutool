@@ -77,6 +77,9 @@ def exercise(browser, root, width, compare, baseline, stars):
     else:
         tap('[data-opt]')
     page.evaluate(INSTALL, host)
+    if page.locator(f'#{host} .aqAll').count():
+        # The ten selects are folded under the gauge buttons since v10.
+        tap(f'#{host} .aqAll summary')
     fields = page.locator(f'#{host} select[data-affnum]')
     assert fields.count() == 10, label
     fields.first.focus()
