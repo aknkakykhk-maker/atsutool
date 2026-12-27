@@ -13,6 +13,7 @@ m=$1; case $m in
  voice) python3 -u voice.py app > out/voice.txt 2>&1; grep -vc "^V" out/voice.txt; grep -v "^V" out/voice.txt | tail -15;;
  pairs:*) f="out/$(echo $m | tr :/ __).txt"; python3 -u pairs.py $(echo ${m#pairs:} | tr "," " ") > $f 2>&1; grep -vc "^P" $f; grep -v "^P" $f | tail -15;;
  disturb:*) f="out/$(echo $m | tr :/ __).txt"; IFS=, read w e <<< "${m#disturb:}"; (cd app && python3 -u tests/disturb.py --site ../$w --engine $e --report) 2>&1 | tee $f;;
+ prints) python3 -u prints.py > out/prints.txt 2>&1; grep -vc "^Q" out/prints.txt; grep -v "^Q" out/prints.txt | tail -15;;
  load) python3 -u load.py 2>&1 | tee out/load.txt;;
  film) python3 -u film.py 2>&1 | tee out/film.txt;;
 esac
