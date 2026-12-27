@@ -3628,6 +3628,7 @@ function detailDraft(view,rows,file){
   }
  }
  if(view.frame?.W>0&&view.frame.W<670)s.detailAlerts.push('画像の幅が小さく、細かな名前や★を読み落とすことがあります。元の大きさの画像がおすすめです。');
+ if(view.hiddenName)s.detailAlerts.push('親の名前が画面外です。名前を入力するか、上まで写った画像を追加してください。');
  if(!rows.length)s.detailAlerts.push('この画像から札を読み取れませんでした。札が0枚という意味ではありません。');
  if(view.incomplete&&rows.length&&!view.unowned)s.detailAlerts.push('見切れた札があります。少し重ねてスクロールした別の画像を追加してください。');
  if(rows.some(a=>a.role==null))s.detailAlerts.push('名前帯や「秘伝」の見出しが写らず、持ち主の分からない札があります。画像と見比べて持ち主を選んでください。');
@@ -5584,9 +5585,77 @@ function scanSaved(img){
 }
 
 // モンスター詳細 → 伝授（縦画面限定）。一覧の読み方とは別。相対位置で読み、区切りがない札を別の人物に結び付けない。
+// 4つのタブの下線から画面倍率と左右の切れ幅を測る。短い線や1本の罫線は
+// 採用しない。幅・間隔が揃い、上に選択色と未選択色がどちらもある行だけを使う。
+function detailTabs({d,W,H}){
+ if(W<330||H<W*.6||H>W*4.4)return;
+ const dark=i=>d[i]<186&&d[i+1]<162&&d[i+2]<122&&d[i]>d[i+1]+4;
+ const groups=[];
+ for(let y=Math.ceil(W*.065);y<H-W*.12;y++){
+  let n=0;
+  const base=y*W;
+  for(let j=0;j<32;j++)if(dark(4*(base+Math.floor((j+.5)*W/32))))n++;
+  if(n<15||n>29)continue;
+  const centers=[];
+  let start=-1;
+  for(let x=0;x<=W;x++){
+   if(x<W&&dark(4*(base+x))){if(start<0)start=x;continue}
+   if(start>=0&&x-start>=W*.135&&x-start<=W*.213)centers.push((start+x)/2);
+   start=-1
+  }
+  if(centers.length!==4)continue;
+  const pitch=(centers[3]-centers[0])/3;
+  if(pitch<.232*W||pitch>.268*W||centers.some((x,j)=>Math.abs(centers[0]+j*pitch-x)>W*.0048))continue;
+  let g=groups.at(-1);
+  if(!g||y-g.last>2){g={first:y,rows:[]};groups.push(g)}
+  g.last=y;g.rows.push(centers)
+ }
+ const found=[];
+ for(const {rows,first,last} of groups){
+  if(rows.length<Math.max(2,Math.round(W*.003))||last-first>W*.017)continue;
+  const middle=(first+last+1)/2,mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const x=rows[0].map((_,j)=>mean(rows.map(row=>row[j])));
+  const full=Math.round((x[3]-x[0])*710/(3*169.6));
+  const offset=Math.round(full*356.25/710-mean(x)),right=full-W-offset;
+  if(offset< -3||right< -3||Math.max(offset,right)>full*.047)continue;
+  const k=full/710;
+  const tones=x.map(center=>{
+   let yellow=0,paper=0,total=0;
+   for(let y=Math.round(middle-36*k);y<middle-12*k;y+=Math.max(1,Math.floor(k))){
+    for(let j=-10;j<=10;j++){
+     const i=4*(y*W+Math.round(center+j*5.8*k)),r=d[i],g=d[i+1],b=d[i+2];
+     total++;
+     if(r>197&&g>108&&g<230&&b<126&&r-g>23&&g-b>61)yellow++;
+     if(r>208&&g>177&&b>133&&r-g<52)paper++
+    }
+   }
+   return yellow>total*.34&&paper<total*.39?1:paper>total*.39&&yellow<total*.12?0:-1
+  });
+  if(tones.includes(-1)||tones.filter(v=>v===1).length!==1)continue;
+  const width=full-W>=3?full:W;
+  found.push({width,left:Math.max(0,Math.min(width-W,offset)),active:tones.indexOf(1),anchor:Math.round(middle-445*width/710)})
+ }
+ return found.length===1?found[0]:null
+}
+function detailGeometry(img,input,tabs){
+ if(!tabs||tabs.width===input.W)return input;
+ const {width:W,left}=tabs,H=input.H;
+ // 失われた画素は空白のまま。見える印刷を拡大縮小せず、切り抜きにも同じ平行移動だけを使う。
+ const shift=src=>{
+  const out=document.createElement('canvas');out.width=W;out.height=H;
+  const ctx=out.getContext('2d',{willReadFrequently:true});ctx.drawImage(src,left,0);return out
+ };
+ const c=shift(input.c);
+ if(shotRaw.has(input.c))shotRaw.set(c,shift(shotRaw.get(input.c)));
+ const adjusted={W,H,c,d:c.getContext('2d').getImageData(0,0,W,H).data};
+ releaseFrame(img);shotFrames.set(img,adjusted);
+ return adjusted
+}
 async function readDetail(img){
- const frame=getData(img),{c,d,W,H}=frame,k=W/710;
- if(W<330||H<750*k||H>2600*k)return null;
+ const input=getData(img),tabs=detailTabs(input);
+ if(tabs&&tabs.active!==2)return {kind:'unsupportedDetail'};
+ const frame=detailGeometry(img,input,tabs),{c,d,W,H}=frame,k=W/710;
+ if(W<330||H<(tabs?510:750)*k||H>2600*k)return tabs?{kind:'partialDetail'}:null;
  const rgb=(x,y)=>{const i=(Math.round(y)*W+Math.round(x))*4;return [d[i],d[i+1],d[i+2]]};
  const frac=(a,b,y,test,n=32)=>{let s=0;for(let i=0;i<n;i++){const [r,g,bv]=rgb((a+(b-a)*(i+.5)/n)*k,y);if(test(r,g,bv))s++}return s/n};
  const spans=(a,b,test,gap=0)=>{const out=[];let l=-1,r=-1;for(let y=Math.max(0,Math.round(a));y<Math.min(H,Math.round(b));y++)if(test(y)){if(l<0||y-r-1>gap){if(l>=0)out.push([l,r+1]);l=y}r=y}if(l>=0)out.push([l,r+1]);return out};
@@ -5613,7 +5682,13 @@ async function readDetail(img){
   if(nm&&(orangeN>=5&&creamN>=4||creamN>=12))otherDetail=true;
   if(nm)for(const x of [36,206,548]){let n=0;for(let y=yup;y<ydown;y+=Math.max(1,Math.round(1.5*k)))if(frac(x,x+116,y,orange)>.39&&frac(377,505,y,cream)>.65)n++;if(n>=8)otherDetail=true}
  }
- if(anchor==null)return otherDetail?{kind:'unsupportedDetail'}:null;
+ // 見出しが画面外の場合、ボタンの下にある秘伝欄の位置から逆算する。
+ if(anchor==null&&tabs){
+  const title=bars.find(([,base])=>Math.abs(base-tabs.anchor)<6*k);
+  if(title)anchor=title[1];
+  else if(tabs.anchor<10*k)anchor=tabs.anchor
+ }
+ if(anchor==null)return tabs?{kind:'partialDetail'}:otherDetail?{kind:'unsupportedDetail'}:null;
  const crop=(x0,y0,x1,y1)=>{const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round((x1-x0)*k));cv.height=Math.max(1,Math.round(y1-y0));cv.getContext('2d').drawImage(c,Math.round(x0*k),Math.round(y0),cv.width,cv.height,0,0,cv.width,cv.height);if(shotRaw.has(c)){const original=document.createElement('canvas');original.width=cv.width;original.height=cv.height;original.getContext('2d').drawImage(shotRaw.get(c),Math.round(x0*k),Math.round(y0),cv.width,cv.height,0,0,cv.width,cv.height);shotRaw.set(cv,original)}return cv};
  const prep=(x0,y0,x1,y1,scale,th)=>{
   const src=crop(x0,y0,x1,y1),cv=document.createElement('canvas'),w=src.width*scale,h=src.height*scale;
@@ -6017,8 +6092,10 @@ async function readDetail(img){
   let str='';for(let i=0;i<px.length;i+=4)str+=String.fromCharCode(px[i]);
   return btoa(str)
  }
- const root={statusKey:statusPrint(),...await codeName(42,anchor+29*k,246,anchor+61*k),...await power(111,anchor+333*k,233,anchor+371*k,true),
-  ic:cutOut(c,Math.round(80*k),Math.round(anchor+111*k),Math.round(182*k),Math.round(182*k),128,true),role:0};
+ const root={statusKey:anchor+155*k>=0?statusPrint():'',
+  ...(anchor+27*k>=0?await codeName(42,anchor+29*k,246,anchor+61*k):{}),
+  ...(anchor+333*k>=0?await power(111,anchor+333*k,233,anchor+371*k,true):{}),
+  ic:anchor+111*k>=0?cutOut(c,Math.round(80*k),Math.round(anchor+111*k),Math.round(182*k),Math.round(182*k),128,true):'',role:0};
  const from=Math.round(anchor+456*k),to=Math.min(H,Math.round(anchor+1006*k));
  // 1体目・2体目の茶色帯。名前の先頭から役割を読み、番号を推測で付けない。
  const hs=spans(from,to,y=>frac(373,640,y,nameBand)>.85,Math.round(2*k)).filter(([a,b])=>b-a>=25*k&&b-a<=35*k);
@@ -6094,7 +6171,7 @@ async function readDetail(img){
  const unowned=cards.some(b=>b.role==null);
  const incomplete=!cards.length||unowned||started&&!cards.some(b=>b.role===0);
  const lead=!started&&boundaries[0]?.role?cards.filter(b=>b.role==null&&b.y1<=boundaries[0].y):[];
- return{kind:'detail',root,heads,cards,frame,started,incomplete,unowned,lead};
+ return{kind:'detail',root,heads,cards,frame,started,incomplete,unowned,lead,hiddenName:anchor+27*k<0};
 }
 
 // Detail / inheritance cards. Layout and ownership are supplied only by the
@@ -10656,6 +10733,7 @@ async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const r
     if(run!==RUN){return}
     const item=detailDraft(detail,entries,files[i].name);await keepDetailPages(detail,item);details.push(item);continue
    }
+   if(detail?.kind==='partialDetail'){bad.push({why:'伝授の画面が途中で切れています。上部の名前と秘伝の札を一緒に写してください。',im:''});continue}
    if(detail?.kind==='unsupportedDetail'){bad.push({why:'モンスター詳細は「伝授」タブを開いた画面を選んでください。',im:''});continue}
    // 選択画面下部の装飾が名前帯に似ることがある。札のない帯より数字と家系を優先する。
    const r=SHOT.readShot(img,true),numbers=!r.heads.length||!r.cards.length?SHOT.readSlot(img):[];
