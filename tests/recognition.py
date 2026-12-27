@@ -309,13 +309,19 @@ def selection(page,screens):
 
 def assign_selection(page):
     """A nameplate and a separate selection screen stay separate until explicitly paired."""
-    page.set_viewport_size(dict(width=320,height=730))
+    page.set_viewport_size(dict(width=320,height=568))
     page.locator('#hshot').set_input_files([ROOT/'guide'/f'guide-game-{n}.png'
                                            for n in ('select','legacy-first')])
     page.wait_for_function('recHarness.review()?.busy===false',timeout=60000)
     page.locator('[data-scroll-slot]').tap()
     button=page.locator('[data-rvslot="0"][data-id="rv:0"]')
     page.wait_for_function('document.querySelector(".slot").getBoundingClientRect().top < innerHeight/2')
+    assert button.evaluate('''e=>{
+        const b=e.getBoundingClientRect();
+        return b.top>=document.querySelector('#top').getBoundingClientRect().bottom &&
+               b.bottom<=document.querySelector('#hrev .rvf').getBoundingClientRect().top &&
+               e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+        }'''),button.bounding_box()
     assert button.bounding_box()['y'] < page.locator('[data-select-family="0"]').bounding_box()['y']
     assert not page.evaluate('recHarness.review().items[0].pw')
     button.tap()
@@ -332,6 +338,12 @@ def assign_selection(page):
         return [s.pw,s.m.some((m,i)=>!!(s.sp?.[i]||s.book?.[i])),s.m.slice(1).some(m=>m.altIc)]}
         ''')==['12345',False,False]
     page.locator('#rvm0_0').fill('つばさ')
+    page.locator('[data-reassign="0"]').tap()
+    assert page.evaluate('''()=>{const s=recHarness.review().items[0];
+        return [s.pw,s.m.some(m=>m.altIc),s.m[0].n,recHarness.review().slots[0].pw]}
+        ''')==['',False,'つばさ','12345']
+    assert page.locator('.slot .selectionFaces>div img').count()==1
+    button.tap()
     offer.tap()
     assert page.locator('#rvm0_0').input_value()=='つばさ'
     assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')=='ピクシー'

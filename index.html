@@ -1333,6 +1333,7 @@ main h2,.sheet h3{color:#4a2609}
 /* 共通秘伝は現行の実際の大会判定そのまま。個別の★とは区別して表記する。 */
 #home .hcs2 .hct b{font-size:14px;white-space:normal;line-height:1.45}
 #home .hcs2 .p4x{width:auto;gap:3px}#home .hcs2 .p4x i{width:11px;height:11px}
+#hrev .reassignPower{display:block;width:100%;min-height:44px;white-space:normal;color:#703916;font-size:13px}
 #hrev .powerLink{font-size:14px;color:#703916;margin:0 0 10px;min-height:44px}
 #hrev .hpShared{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:5px;padding:7px 8px;border-block:1px solid #e0c89d;background:#f4e8cf}
 #hrev .hpShared>span{display:grid;align-items:center;justify-items:center;background:#fbeae2;border:1px solid #dc9e8d;border-radius:8px;padding:4px 2px;color:#8c3329;font-size:13px}
@@ -2110,6 +2111,7 @@ html:has(#monsterBook[open]){overflow:hidden}
 .selectionHelp{margin:6px 12px;color:#614620}.selectionFaces{margin-top:8px;padding:9px 10px;background:#fff8e7;border:1px solid #ddb873;border-radius:11px}
 .selectionFaces>div{display:flex;align-items:center;gap:7px;min-height:45px;padding:4px 0;border-bottom:1px solid #e2d1aa}
 .selectionFaces span{font-size:12px;color:#674121;font-weight:bold;min-width:26px}
+.selectionFaces button+strong{display:block;margin-top:12px}
 .selectionFaces i,.selectionFaces .hic{width:36px;height:36px;flex:none}
 .selectionFaces i{display:grid;place-items:center;border-radius:50%;background:#ffedbb}
 .selectionFaces b,.selectionFaces strong{font-size:13px;line-height:1.35;overflow-wrap:anywhere}
@@ -9902,7 +9904,7 @@ function writeDraft(){
    if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e;
    // 確認用画像を外しても、「未読」の件数・候補・入力した内容は落とさない。
    o.compact=true;o.bad=o.bad.map(a=>({...a,im:''}));o.slots=o.slots.map(a=>({...a,pwi:'',family:undefined}));
-   o.items=o.items.map(a=>({...a,pwi:'',pendingDetail:(a.pendingDetail||[]).map(p=>({...p,cut:''})),
+   o.items=o.items.map(a=>({...a,pwi:'',slotLink:a.slotLink?{...a.slotLink,previous:''}:undefined,pendingDetail:(a.pendingDetail||[]).map(p=>({...p,cut:''})),
     m:a.m.map(x=>({...x,hi:'',pwi:'',altIc:undefined,unk:unreadCards(x),cuts:[]}))}));
    json=JSON.stringify(o);if(!draftCurrent())return;localStorage.setItem(RVK,json)
   }
@@ -9928,6 +9930,9 @@ if(!demo)try{
    o.bad?.some(b=>!b||!hImageValue(b.im??'')))throw Error();
   o.items.forEach((it,j)=>{
    if(!it||!Array.isArray(it.m)||it.m.some(m=>m?.altIc&&!hImageValue(m.altIc))||it.m.length>3||!it.m.length||!Array.isArray(it.pendingDetail??[]))throw Error();
+   const link=it.slotLink;
+   if(link&&(!hImageValue(link.previous??'')||!hImageValue(it.pwi??'')||!Array.isArray(link.c??[])||
+      link.side!=null&&![1,2].includes(link.side)))throw Error();
    it.m=[0,1,2].map(i=>{
     const x={n:'',raw:'',nb:0,t:[],ic:'',unk:0,bm:[],ld:[],...it.m[i]};
     if(typeof x.n!=='string'||!hImageValue(x.ic)||!['t','bm','ld','dc','fx','fxUnknown','cuts'].every(k=>Array.isArray(x[k]??[]))||
@@ -10317,8 +10322,9 @@ function selectionFaces(sl,i){
    '<b>'+ (labels||'未確認')+'</b></div>'
  });
  const buttons=powerDestinations(i);
- return '<div class="selectionFaces"><strong>図鑑の候補</strong>'+rows.join('')+
-  (buttons?'<p>同じ親のセットを選ぶと、総合力を入れられます。</p>'+buttons:'')+
+ return '<div class="selectionFaces">'+
+  (buttons?'<strong>同じ親のセットを選ぶ</strong>'+buttons:'')+
+  '<strong>図鑑の候補</strong>'+rows.join('')+
   '<button type="button" class="gb wide'+(buttons?' separate':'')+'" data-select-family="'+i+'">'+(RV.items.length?'別セットとして入力する':'この顔と総合力から入力する')+'</button>'+
   (!RV.items.length?'<p>秘伝札も読み取るなら、先に「スクショを足す」で秘伝一覧を選びます。</p>':'')+'</div>'
 }
@@ -10333,12 +10339,25 @@ function useFamily(i){
 }
 // 他画面から顔を1枚ずつ補う。手動で選択した種別は変えず、登録時は元の顔だけを保存する。
 function attachSelection(item,sl,manual=false){
- if(!sl.family)return;
- item.m=item.m.map((m,i)=>sl.family[i]&&m.ic?{...m,altIc:sl.family[i],assignedFace:manual&&i===0}:m)
+ if(!sl.family?.some(Boolean))return;
+ // 顔は altIc として1度だけ保持する。誤って選んでも、再撮影せず元の数字へ戻せる。
+ item.slotLink={side:sl.side,c:sl.c,previous:item.pwi,guess:item.pwGuess,touched:item.pwT};
+ item.m=item.m.map((m,i)=>sl.family[i]?{...m,altIc:sl.family[i],assignedFace:manual&&i===0}:m)
 }
 
 // 選択画面から始めたセットの数字はその顔と組。反対の側の総合力は候補にしない。
-const acceptsPower=s=>!s.pw&&!s.joinPending&&s.sourceKind!=='selection';
+const acceptsPower=s=>!s.pw&&!s.slotLink&&!s.joinPending&&s.sourceKind!=='selection';
+function reassignPower(si){
+ const item=RV?.items[si],link=item?.slotLink;
+ if(!link||item.agreedPower||RV.busy||RV.joinBusy||hWriting)return;
+ const family=item.m.map(m=>m.altIc||'');
+ const slot={side:link.side,family,ic:family[0],pw:powerDigits(item.pw),pwi:item.pwi,c:link.c||[]};
+ item.m=item.m.map(({altIc,assignedFace,...m})=>m);
+ item.pw='';item.pwi=link.previous;item.pwT=link.touched;item.pwGuess=link.guess;
+ delete item.slotLink;
+ RV.slots.unshift(slot);match(RV.items);draft();renderRev();
+ reviewPosition($('hrev').querySelector('.slot'),true)
+}
 function powerDestinations(i){
  return RV.items.map((s,k)=>{
   if(!acceptsPower(s))return '';
@@ -10481,7 +10500,7 @@ function revItem(s,si){const old=hby(s.dup),R=todo(s),C=ucnt(buildReviewedUnit(s
   <span><b>共通Ⅱ</b><strong>${C.II.length}種</strong><small>2体で共通</small></span>
   <span><b>ノーブル</b><strong>★${C.nb}</strong><small>3体の合計</small></span>
   <small class="hpCommonNote">保存する予定の札<b>片親の相性 ＋${f(unitBonus(C))}</b></small>
- </div>${s.op?s.sourceKind==='selection'?'<p class="note selectionHelp">選択画面から読み取った顔です。候補を選ぶと名前と種類が入ります。秘伝札は下の「★と秘伝を直す」から追加できます。</p>':reviewDetailStatus(s,si):''}${s.op?reviewTypeFields(s,si,old):`<button class="uxTypeBanner" data-check="${si}" data-focus="types">メイン・サブを確認　${types.sp.filter(Boolean).length}/3 ›</button>`}<div data-review-alert="${si}">${reviewAlert(s,si)}</div>${huxWarningPanel(s,si)}
+ </div>${s.op&&s.slotLink&&!s.agreedPower?`<button type="button" class="lk reassignPower" data-reassign="${si}">選択画面の総合力を外して選び直す</button>`:''}${s.op?s.sourceKind==='selection'?'<p class="note selectionHelp">選択画面から読み取った顔です。候補を選ぶと名前と種類が入ります。秘伝札は下の「★と秘伝を直す」から追加できます。</p>':reviewDetailStatus(s,si):''}${s.op?reviewTypeFields(s,si,old):`<button class="uxTypeBanner" data-check="${si}" data-focus="types">メイン・サブを確認　${types.sp.filter(Boolean).length}/3 ›</button>`}<div data-review-alert="${si}">${reviewAlert(s,si)}</div>${huxWarningPanel(s,si)}
  ${s.op?s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join(''):changeLine(s,si,old)}
  ${s.op?`<div class="acb">
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
@@ -11457,6 +11476,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-rvo]')){const [a,b]=at(el.dataset.rvo),s=RV.items[a];s.ed=s.ed===b?-1:b;draft();renderRev();return}
  if(el=q('[data-slotapply]')){putSlot(+el.dataset.slotapply,el.dataset.id,true);return}
  if(el=q('[data-slotreset]')){slotUpdates.delete(RV.slots[+el.dataset.slotreset]);renderRev();return}
+ if(el=q('[data-reassign]')){reassignPower(+el.dataset.reassign);return}
  if(q('[data-scroll-slot]')){reviewPosition($('hrev').querySelector('.slot'),true);return}
  if(el=q('[data-rvslot]')){putSlot(+el.dataset.rvslot,el.dataset.id);return}
  if(el=q('[data-rvslotx]')){RV.slots.splice(+el.dataset.rvslotx,1);if(!RV.items.length&&!RV.slots.length){RV=null;dropDraft();render()}else{draft();renderRev()}return}
