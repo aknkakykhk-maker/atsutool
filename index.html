@@ -1653,7 +1653,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
 
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
-<div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-close>閉じる</button></div>
+<div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad" id="top"><div class="wrap">
 <div id="hd"></div>
 <div id="plan" hidden></div>
@@ -1952,7 +1952,7 @@ document.addEventListener('input',e=>{if(e.target.matches('.tourQ'))filterTours(
 // ===== 状態（端末に残る。キー lmf_aisho_v1 の中身は前の版と同じ＋追加だけ） =====
 const S={unit:{a:'',b:''},pick:'',lk:{},view:'home',rm:'',fo:false,mk1:'',mk2:'',gmin:'0',ex:[],exs:'all',hd:{a:{},b:{}},hs:'',ov:{},ed:'',skCm:false,skNb:false,det:true,c:'',g1:'',g2:'',p1:'',g3:'',g4:'',p2:'',diff:false,own:[],ownOn:false,ownScope:'all',gm2:'auto',tg:'both',exp:{},act:'p1',cols:false,srt:'sum',hv:'list',hsrt:'',
  v3:0,rev:false,lastC:'',step:1,rt:'all',rmo:false,od:{},hf:[],hfs:'any',hfp:false,bk:''};
-let FRESH=true,SHT='',SETID='',PAIR=null;
+let FRESH=true,SHT='',SETID='',PAIR=null,prefsUnreadable=false;
 // ガイドから開いた例はこのページの間だけ。除外、個別の補正、編集中の手持ちを引き継がない。
 const demo=location.hash==='#example'&&window.AtsuExample;
 if(demo){
@@ -1962,7 +1962,13 @@ if(demo){
  document.body.classList.add('example');
  $('exampleBar').hidden=false;
  $('endExample').addEventListener('click',()=>leaveExample())
-}else try{const raw=localStorage.getItem('lmf_aisho_v1');FRESH=!raw;const o=JSON.parse(raw||'{}');Object.assign(S,o);S.exp={};if(!S.ov||typeof S.ov!=='object')S.ov={};if(!Array.isArray(S.ex))S.ex=[];if(!S.lk||typeof S.lk!=='object')S.lk={};S.fo=!!S.fo;if(!S.hd||typeof S.hd!=='object')S.hd={a:{},b:{}};S.hd.a=S.hd.a||{};S.hd.b=S.hd.b||{};if(!Array.isArray(S.bsel))S.bsel=[];S.bsel=S.bsel.filter(x=>typeof x==='string')}catch(e){}
+}else try{const raw=localStorage.getItem('lmf_aisho_v1');FRESH=!raw;const o=JSON.parse(raw??'{}');
+ const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(!record(o)||['a','b'].some(k=>o.hd?.[k]!=null&&(!record(o.hd[k])||TA.some(t=>o.hd[k][t]!=null&&!Array.isArray(o.hd[k][t])))))throw Error();
+ Object.assign(S,o);S.exp={};if(!S.ov||typeof S.ov!=='object')S.ov={};if(!Array.isArray(S.ex))S.ex=[];if(!S.lk||typeof S.lk!=='object')S.lk={};S.fo=!!S.fo;if(!S.hd||typeof S.hd!=='object')S.hd={a:{},b:{}};S.hd.a=S.hd.a||{};S.hd.b=S.hd.b||{};if(!Array.isArray(S.bsel))S.bsel=[];S.bsel=S.bsel.filter(x=>typeof x==='string')}catch(e){
+ prefsUnreadable=true;
+ setTimeout(()=>hReadError('lmf_aisho_v1','組み合わせと表示設定'),0)
+}
 if(!Array.isArray(S.fxFilters))S.fxFilters=[];if(!Array.isArray(S.own))S.own=[];if(!Array.isArray(S.hf))S.hf=[];S.hf=S.hf.filter(t=>TA.includes(t));if(!S.od||typeof S.od!=='object')S.od={};
 if(!['both','g1','g2'].includes(S.tg))S.tg='both';if(!['auto','same'].includes(S.gm2))S.gm2='auto';S.opt=false;S.diff=!!S.diff2;if(!S.gsame1){S.diff=false;S.gsame1=1}
 
@@ -2042,7 +2048,7 @@ if(![1,2,3].includes(S.step))S.step=2;if(!S.rev&&!S.c)S.step=1;
 if(!['c','p1','p2','g1','g2','g3','g4'].includes(S.act))S.act='p1';if(S.srt!=='kid')S.srt='sum';S.cols=!!S.cols;if(!['','pw','n','sp','sub','ex','c3','nb','bm','ld'].includes(S.hsrt))S.hsrt='';S.hsr=!!S.hsr;if(!['g','l'].includes(S.hgv))S.hgv='g';if(!['d','g'].includes(S.hsv))S.hsv='';
 $('gm2').value=S.gm2;$('ownOn').checked=S.ownOn;$('ownScope').value=S.ownScope;
 $('own').innerHTML=M.map(n=>`<label><input type="checkbox" value="${esc(n)}"${S.own.includes(n)?' checked':''}>${ico(n)}${esc(n)}</label>`).join('');
-const save=()=>{if(demo||hSyncing)return;try{const o={...S};NUMS.forEach(i=>o[i]=$(i).value);localStorage.setItem('lmf_aisho_v1',JSON.stringify(o))}
+const save=()=>{if(demo||hSyncing||prefsUnreadable)return;try{const o={...S};NUMS.forEach(i=>o[i]=$(i).value);localStorage.setItem('lmf_aisho_v1',JSON.stringify(o))}
  catch(e){if($('saveError').hidden)hCapacity('組み合わせや表示の設定を保存')}};
 const ownL=()=>M.filter(n=>S.own.includes(n));
 const onF2=k=>S.ownOn&&S.own.length>0&&(S.ownScope==='all'||S.ownScope===k);
@@ -4201,19 +4207,79 @@ window.__SHOT={readShot,assemble,ready:loadTemplates};return{readShot,readSlot,r
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
 const HK='lmf_hiden_v1';
 const hEqual=(a,b)=>a===b||JSON.stringify(a)===JSON.stringify(b);
+// 古い行は画面上だけで補う。別の行を変更するときも、元の行には手を加えない。
+const hOriginal=new WeakMap();
+const hStoredUnits=list=>JSON.stringify(list.map(u=>hOriginal.get(u)||u));
+const hImageValue=v=>typeof v==='string'&&(!v||/^data:image\/(?:jpeg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v));
+function hUnits(rows,importing=false){
+ const bad=()=>{throw Error('セットの項目が欠けているか、形式が違います。元のデータを確認してください。')};
+ const star=n=>Number.isInteger(n)&&n>=0&&n<=6;
+ const name=(n,len=40)=>typeof n==='string'&&n.length<=len;
+ const power=v=>(typeof v==='string'||Number.isSafeInteger(v))&&/^[0-9０-９]{0,7}$/.test(String(v));
+ const ids=new Set(),three=a=>[0,1,2].map(i=>a?.[i]??'');
+ if(!Array.isArray(rows))bad();
+ return rows.map(r=>{
+  if(!r||!(typeof r.id==='string'&&r.id.trim()||Number.isSafeInteger(r.id))||!Array.isArray(r.m)||r.m.length!==3)bad();
+  const id=String(r.id);
+  if(ids.has(id))throw Error('同じセット番号が複数あります。元のデータを確認してください。');
+  ids.add(id);
+  if(r.n!=null&&!name(r.n)||r.pw!=null&&!power(r.pw)||r.grp!=null&&typeof r.grp!=='string')bad();
+  if(importing&&r.grp!=null&&r.grp!==hGroupText(r.grp))bad();
+  for(const k of ['ic','sp','sub']){
+   const a=r[k];if(a==null)continue;
+   if(!Array.isArray(a)||a.length>3||a.some(v=>v!=null&&typeof v!=='string'))bad();
+   if(k==='ic'){if(a.some(v=>v!=null&&!hImageValue(v)))bad()}
+   else if(importing&&a.some(v=>v&&v!==RARE&&!M.includes(v)))
+    throw Error((k==='sp'?'メイン':'サブ')+'の種類を確認できないため復元を止めました。引き継ぎ元のデータを確認してください。')
+  }
+  const m=r.m.map((x,i)=>{
+   if(!x||typeof x!=='object'||Array.isArray(x)||x.n!=null&&!name(x.n)||x.nb!=null&&!star(x.nb))bad();
+   if(!Array.isArray(x.t)||x.t.some(t=>typeof t!=='string'))bad();
+   if(importing){
+    const unknown=x.t.filter(t=>!TA.includes(t));
+    if(unknown.length)throw Error('未対応の大会秘伝があるため復元を止めました。'+unknown.join('、')+'。最新版でお試しください。');
+    if(new Set(x.t).size!==x.t.length)bad()
+   }
+   if(x.mpw!=null&&(!power(x.mpw)||!i&&x.mpw!==''))bad();
+   for(const k of ['bm','ld','fx','dc']){
+    const a=x[k];if(a==null)continue;
+    if(!Array.isArray(a)||a.length>(k==='dc'?120:k==='fx'?40:12))bad();
+    for(const e of a){
+     if(!e||!name(e.n,k==='dc'?40:30)||!star(e.s))bad();
+     if(importing&&k==='fx'&&!fxAll.includes(e.n))bad();
+     if(k==='dc'&&(!name(e.k)||importing&&(!detailKinds.includes(e.k)||!e.n||text40(e.n)!==e.n)))bad()
+    }
+   }
+   // detailFields は大会名やノーブルが合わない札、同じ種類・名前の重複札を省く。
+   if(importing&&x.dc?.length&&detailFields(x,i).dc?.length!==x.dc.length)bad();
+   return {...x,n:x.n??'',nb:x.nb??0,bm:x.bm??[],ld:x.ld??[]}
+  });
+  const u={...r,id,n:r.n||m[0].n||'名前なし',pw:r.pw==null?'':String(r.pw),sp:three(r.sp),ic:three(r.ic),m};
+  if(importing)return hnorm(u);
+  hOriginal.set(u,r);return u
+ })
+}
 function hRead(){
- const data=JSON.parse(localStorage.getItem(HK)??'[]');
- if(!Array.isArray(data)||data.some(u=>!u||!u.id||!Array.isArray(u.m))||new Set(data.map(u=>u.id)).size!==data.length)
-  throw Error('手持ちの保存内容を確認できません。上書きを中止しました。');
- return data;
+ return hUnits(JSON.parse(localStorage.getItem(HK)??'[]'))
 }
 let HL=[],editBase=null,hWriting=false,hPending=false;
-if(!demo)try{HL=hRead()}catch(e){setTimeout(()=>hError('手持ちを読み込めません。上書きせず、端末の保存設定を確認してください。'),0)}
+if(!demo)try{HL=hRead()}catch(e){setTimeout(()=>hReadError(HK,'手持ち'),0)}
+function hReadError(key,label){
+ hError(label+'を読み込めません。上書きを止めました。');
+ try{
+  const raw=localStorage.getItem(key);if(raw==null)return;
+  const box=$('saveError');
+  box.querySelector('span').textContent+='元の保存内容を表示して、すべてコピーし、メモなどに残してください。';
+  box.querySelector('[data-safe-raw]').hidden=false;
+  box.querySelector('textarea').value=raw
+ }catch(e){}
+}
 function hError(msg,backup=false){
  const box=$('saveError');
  box.hidden=false;box.querySelector('span').textContent=msg;
  box.querySelector('[data-safe-copy]').hidden=!backup||!HL.length;
- box.querySelector('textarea').hidden=true;
+ box.querySelector('[data-safe-raw]').hidden=true;
+ box.querySelector('textarea').hidden=true;box.querySelector('textarea').value='';
  if($('toast'))$('toast').classList.remove('on');
 }
 function hCapacity(label='保存'){
@@ -4250,10 +4316,11 @@ function hRefresh(list){
 }
 // 変更しないセットの新規登録・編集・削除は、他のタブの結果をそのまま採用する。
 function hMerge(latest,changes,append,order){
- const byId=new Map(latest.map(u=>[u.id,u])),added=[];
+ const byId=new Map(latest.map(u=>[u.id,u])),added=[],seen=new Set();
  for(const {before,after} of changes){
   const id=(before||after).id;
-  if(!hEqual(byId.get(id),before))return null;
+  if(!id||seen.has(id)||after&&after.id!==id||!hEqual(byId.get(id),before))return null;
+  seen.add(id);
   if(!after)byId.delete(id);
   else if(before)byId.set(id,after);
   else added.push(after);
@@ -4274,7 +4341,7 @@ function hSync(){
   hPending=true;return;
  }
  hPending=false;
- let latest;try{latest=hRead()}catch(e){hError('手持ちを読み込めません。上書きを中止しました。');return}
+ let latest;try{latest=hRead()}catch(e){hReadError(HK,'手持ち');return}
  if(hEqual(latest,HL))return;
  if(RV&&!RV.busy)guardReview(latest);
  hRefresh(latest);
@@ -4282,7 +4349,11 @@ function hSync(){
  hSyncing=true;try{render()}finally{hSyncing=false}
 }
 let hSyncing=false;
-window.addEventListener('storage',e=>{if(e.key===HK)hSync();else if(e.key===HGRK&&!HE&&!RV&&S.view==='hold'&&S.hv==='list')renderHold()});
+window.addEventListener('storage',e=>{
+ if(e.key===HK||e.key===null)hSync();
+ if(e.key===HGRK&&!HE&&!RV&&S.view==='hold'&&S.hv==='list')renderHold();
+ if(e.key===HGRK||e.key===TRANSFER_KEY||e.key===null)transferStatus();
+});
 window.addEventListener('pageshow',()=>hSync());
 document.addEventListener('focusout',()=>{if(hPending)setTimeout(hSync,180)});
 function guardReview(latest){
@@ -4293,7 +4364,7 @@ function guardReview(latest){
   }
  }
 }
-async function hCommit(changes,{append=false,order,review=false,images=[]}={}){
+async function hCommit(changes,{append=false,order,review=false,fromDraft=review,images=[]}={}){
  if(hWriting||!changes.length)return null;
  hWriting=true;
  $('saveError').hidden=true;
@@ -4302,16 +4373,26 @@ async function hCommit(changes,{append=false,order,review=false,images=[]}={}){
  try{
   await hLock(()=>{
    const latest=hRead();
+   if(fromDraft&&!draftCurrent())return;
+   // 手入力でも確認後に別タブで同名の候補が増えたら、もう一度見比べる。
+   if(HE?.isNew){
+    const manual=changes.find(c=>!c.before&&c.after?.id===HE.id)?.after;
+    if(manual&&latest.some(u=>huxPotential(manual,u)&&!hEqual(hby(u.id),u))){
+     hPending=true;hError('別の画面で同名のセットが登録されました。内容を確認してから保存してください。');return
+    }
+   }
    // 別タブに同名の新規登録があれば候補を再判定してから登録する。
    if(review&&RV.items.some(s=>s.use&&(s.external||
       !hEqual(reviewCandidates(s,latest).map(c=>c.id),s.candidates))))return;
    const list=hMerge(latest,changes,append,order);
    if(!list)return;
-   hGroupWriteLocked(list,hGroupUnion(hGroupRead(),latest,list));
+   let catalog;
+   try{catalog=hGroupRead()}catch(e){hReadError(HGRK,'グループ');return}
+   hGroupWriteLocked(list,hGroupUnion(catalog,latest,list));
    result={changes,order:latest.map(u=>u.id),snapshot,list};
   });
  }catch(e){
-  if(e.name==='SyntaxError'||e.name==='Error')hError('手持ちの保存内容を確認できません。上書きを中止しました。');
+  if(e?.name==='SyntaxError'||e?.name==='Error')hReadError(HK,'手持ち');
   else hCapacity();
  }finally{
   hWriting=false;
@@ -4781,7 +4862,7 @@ function hGroupWriteLocked(list,groups,expected=localStorage.getItem(HGRK)){
  const setRaw=(key,raw)=>raw===null?localStorage.removeItem(key):localStorage.setItem(key,raw);
  const oldHK=localStorage.getItem(HK);let wroteGroup=false;
  try{if(nextg!==expected){setRaw(HGRK,nextg);wroteGroup=true}
-  if(list!==null)localStorage.setItem(HK,JSON.stringify(list));
+  if(list!==null)localStorage.setItem(HK,hStoredUnits(list));
  }catch(e){if(wroteGroup)setRaw(HGRK,expected);if(localStorage.getItem(HK)!==oldHK)setRaw(HK,oldHK);throw e}
 }
 function hGroupSnapshot(){return {records:localStorage.getItem(HK),catalog:localStorage.getItem(HGRK),ids:[...HGR.selected]}}
@@ -5478,6 +5559,9 @@ function transferMsg(msg){
  $('hmsg').textContent=msg;
  if(msg&&S.view==='hold'&&S.hv==='reg')$('hmsg').scrollIntoView({block:'nearest'})
 }
+function liveBackup(){
+ const list=hRead();return JSON.stringify(hGroupBackup(list,hGroupUnion(hGroupRead(),list)))
+}
 function transferStatus(){
  $('hbk').textContent=`手持ち ${HL.length}セット`+(S.bk?`　前回のバックアップ操作 ${S.bk}`:'');
  try{$('beforeBox').hidden=!localStorage.getItem(TRANSFER_KEY)}catch(e){$('beforeBox').hidden=true}
@@ -5504,7 +5588,7 @@ function backupDone(msg){S.bk=today();save();transferStatus();transferMsg(msg)}
 async function makeBackup(file){
  hSync();
  let list;try{list=hRead()}catch(e){transferMsg('手持ちを読み込めませんでした。');return}
- let groups;try{groups=hGroupUnion(hGroupRead(),list)}catch(e){transferMsg('グループの保存内容を確認してください。');return}
+ let groups;try{groups=hGroupUnion(hGroupRead(),list)}catch(e){hReadError(HGRK,'グループ');transferMsg('グループの保存内容を確認してください。');return}
  if(!list.length&&!groups.length){transferMsg('バックアップできる手持ち・グループがまだありません。');return}
  const code=JSON.stringify(hGroupBackup(list,groups));
  if(!file){
@@ -5527,48 +5611,35 @@ async function makeBackup(file){
 }
 async function copyBackup(){
  const t=$('hcode');
- if(!t.value||t.value!==hexport()){transferMsg('手持ちが変わりました。コードを作り直してください。');return}
+ let code;try{code=liveBackup()}catch(e){transferMsg('保存内容を確認できません。コピーを止めました。');return}
+ if(!t.value||t.value!==code){$('hcopyBox').hidden=true;t.value='';transferMsg('手持ちが変わりました。コードを作り直してください。');return}
  try{await navigator.clipboard.writeText(t.value);backupDone('コードをコピーしました。メモなどに貼り付けて残してください。')}
  catch(e){t.focus();t.select();transferMsg('自動コピーができませんでした。上のコードを長押しして、すべてコピーしてください。')}
 }
-// 不明な大会名や欠けたセットを、正規化で落としてしまう前に中止する。
+// 入力を検査してから正規化する。旧配列と v1 の両方を受け付ける。
 function transferUnits(text){
  const obj=JSON.parse(text.trim()),rows=Array.isArray(obj)?obj:obj?.units;
- const bad=()=>{throw Error('あつ～るのバックアップを確認してください。一部が欠けているか、形式が違います。')};
  const incoming=Array.isArray(obj)?undefined:obj?.groups;
- if(incoming!=null&&(!Array.isArray(incoming)||incoming.some(n=>!n||n!==hGroupText(n))||new Set(incoming).size!==incoming.length))bad();
- if(!Array.isArray(rows)||(!rows.length&&!incoming?.length)||obj.app&&obj.app!=='lmf-aisho'||obj.v!=null&&obj.v!==1)bad();
- const ids=new Set();
- const parsed=rows.map(r=>{
-  if(!r||!Array.isArray(r.m)||r.m.length!==3||r.ic&&!Array.isArray(r.ic)||r.sp&&!Array.isArray(r.sp))bad();
-  for(const x of r.m){
-   if(!x||typeof x!=='object'||Array.isArray(x)||!Array.isArray(x.t))bad();
-   const unknown=x.t.filter(t=>!TA.includes(t));
-   if(unknown.length)throw Error('未対応の大会秘伝があるため復元を止めました。'+unknown.join('、')+'。最新版でお試しください。');
-   if(x.fx!=null&&(!Array.isArray(x.fx)||x.fx.length>40||x.fx.some(e=>!e||!fxAll.includes(e.n)||!Number.isInteger(e.s)||e.s<0||e.s>6)))bad();
-   for(const k of ['bm','ld'])if(x[k]!=null&&(!Array.isArray(x[k])||x[k].length>12||x[k].some(e=>!e||typeof e.n!=='string')))bad()
-  }
-  if((r.ic||[]).some(v=>v&&!/^data:image\/(?:jpeg|png|webp|gif);base64,[a-zA-Z0-9+/=]+$/.test(v)))bad();
-  if(r.sub!=null&&(!Array.isArray(r.sub)||r.sub.length>3||r.sub.some(n=>n&&n!==RARE&&!M.includes(n))))
-   throw Error('サブの種類を確認できないため復元を止めました。引き継ぎ元のデータを確認してください。');
-  if(r.grp!=null&&(typeof r.grp!=='string'||r.grp!==hGroupText(r.grp)))bad();
-  const u=hnorm(r);
-  if(ids.has(u.id))throw Error('同じセット番号が複数あります。復元せず、元のファイルやコードを確認してください。');
-  ids.add(u.id);return u
- });Object.defineProperty(parsed,'groups',{value:incoming,enumerable:false});return parsed
+ if(!Array.isArray(rows)||(!rows.length&&!incoming?.length)||obj.app!=null&&obj.app!=='lmf-aisho'||obj.v!=null&&obj.v!==1)
+  throw Error('あつ～るのバックアップを確認してください。一部が欠けているか、形式が違います。');
+ if(incoming!=null)hGroupRead(JSON.stringify(incoming));
+ const parsed=hUnits(rows,true);
+ Object.defineProperty(parsed,'groups',{value:incoming,enumerable:false});return parsed
 }
 function previewCode(text){
+ transferToken++;
  try{previewTransfer(transferUnits(text))}
  catch(e){transferMsg(e.name==='Error'?e.message:'コードやファイルが読み取れません。途中で切れていないか確認してください。')}
 }
 function previewTransfer(units,before=null){
  transferToken++;hSync();
- const current=hRead(),byId=new Map(current.map(u=>[u.id,u]));
+ const records=localStorage.getItem(HK),current=hUnits(JSON.parse(records??'[]')),byId=new Map(current.map(u=>[u.id,u])),incomingIds=new Set(units.map(u=>u.id));
+ const previous=localStorage.getItem(TRANSFER_KEY),removed=current.filter(u=>!incomingIds.has(u.id));
  const add=units.filter(u=>!byId.has(u.id)),changed=units.filter(u=>byId.has(u.id)&&!hEqual(u,byId.get(u.id)));
  const catalogRaw=localStorage.getItem(HGRK),currentGroups=hGroupUnion(hGroupRead(catalogRaw),current),incomingGroups=before?.groups??units.groups,readGroups=hGroupUnion(incomingGroups||[],units),groupAdd=readGroups.filter(n=>!currentGroups.includes(n));
- transferPreview={current,units,add,before,catalogRaw,currentGroups,incomingGroups,readGroups,groupAdd};
+ transferPreview={current,units,add,before,catalogRaw,currentGroups,incomingGroups,readGroups,groupAdd,changed,removed,previous,records};
  $('restoreCount').textContent=`今の登録は${current.length}セット、${before?'復元前の記録':'読み込んだデータ'}は${units.length}セットです。グループは今${currentGroups.length}件、控え${readGroups.length}件。`;
- $('addInfo').textContent=`${add.length}セットを追加して合計${current.length+add.length}セットになります。`+
+ $('addInfo').textContent=`${add.length}セットを追加して合計${current.length+add.length}セットになります。グループは${groupAdd.length}件増えます。`+
   (add.length===units.length?'':`同じ番号の${units.length-add.length}セットは今の登録を残します。`)+
   (changed.length?`そのうち${changed.length}セットは内容が異なります。`:'');
  $('restoreOptions').hidden=!!before;
@@ -5580,11 +5651,13 @@ function updateRestoreMode(){
  const v=transferPreview;if(!v)return;
  const replace=v.before||document.querySelector('[name="restoreMode"]:checked').value==='replace';
  $('replaceInfo').hidden=!replace;
- $('replaceInfo').textContent=`今の${v.current.length}セットをすべて外し、${v.units.length}セットに置き換えます。`+
-  (v.before?'その時のスクショの絵も戻します。':'読み込んだデータにないセットは一覧から消えます。');
+ const removedGroups=v.incomingGroups==null?0:v.currentGroups.filter(n=>!v.readGroups.includes(n)).length;
+ $('replaceInfo').textContent=`現在の${v.current.length}セットを${v.units.length}セットに置き換えます。追加 ${v.add.length}件、変更 ${v.changed.length}件、一覧から消えるセット ${v.removed.length}件。`+
+  (removedGroups?`グループも${removedGroups}件なくなります。`:'')+
+  (v.before?'その時のスクショの絵も戻します。':'スクショの絵や下書きは読み込みません。');
  const btn=document.querySelector('[data-happly]');
  btn.disabled=!replace&&!v.add.length&&!v.groupAdd.length;
- btn.textContent=v.before?'復元前の状態に戻す':!replace&&!v.add.length&&!v.groupAdd.length?'追加できるセット・グループがありません':'復元する'
+ btn.textContent=v.before?'復元前の状態に戻す':replace?v.units.length+'セットに置き換える':btn.disabled?'追加できるセット・グループがありません':'今の登録に足す'
 }
 // 端末内だけの直前の控え。IDとスクショを別のデータベースに退避し終わるまで手持ちを変更しない。
 function transferStore(mode,fn){
@@ -5606,8 +5679,12 @@ async function previewPrevious(){
  try{
   const id=localStorage.getItem(TRANSFER_KEY),old=id&&await transferStore('readonly',s=>s.get(id));
   if(ticket!==transferToken)return;
-  if(!old||!Array.isArray(old.units))throw Error();
-  previewTransfer(old.units,{...old,id})
+  if(!old||!Array.isArray(old.units)||!Array.isArray(old.images)||old.images.some(a=>!Array.isArray(a)||typeof a[0]!=='string'||a.length!==2))throw Error();
+  if(old.groups!=null)hGroupRead(JSON.stringify(old.groups));
+  const units=hUnits(old.units);
+  const keys=new Set(units.flatMap(u=>[0,1,2].map(i=>u.id+':'+i)));
+  if(old.images.some(([key])=>!keys.has(key)))throw Error();
+  previewTransfer(units,{...old,id})
  }catch(e){transferMsg('復元前のデータを読み込めませんでした。今の登録はそのままです。')}
 }
 async function captureScreens(list){
@@ -5619,6 +5696,30 @@ async function captureScreens(list){
   }
  });
  return images
+}
+// 「復元前に戻す」は、画像の書き込み失敗時も直前の控えを残す。
+// Web Locks 未対応時も、通常の手持ち保存と同じ im の書き込み順で直列化する。
+async function restoreLocked(images,commit){
+ if(!images?.length)return hLock(commit);
+ const run=async()=>{
+  const db=await gOpen();
+  return new Promise((ok,ng)=>{
+   const tx=db.transaction('im','readwrite'),store=tx.objectStore('im');
+   let rollback,failure;
+   const abort=e=>{failure=e;tx.abort()};
+   tx.oncomplete=()=>ok();
+   tx.onabort=()=>{
+    try{if(rollback)rollback()}catch(e){failure=e}
+    ng(failure||tx.error)
+   };
+   try{
+    for(const [key,img] of images)store.put(img,key);
+    // 先行するすべての画像リクエストが成功してから端末の手持ちを切り替える。
+    store.count().onsuccess=()=>{try{rollback=commit()}catch(e){abort(e)}}
+   }catch(e){abort(e)}
+  })
+ };
+ return navigator.locks?navigator.locks.request(HK,run):run()
 }
 async function commitRestore(){
  const v=transferPreview;
@@ -5634,42 +5735,39 @@ async function commitRestore(){
  document.querySelectorAll('[name="restoreMode"]').forEach(b=>b.disabled=true);
  transferMsg('復元前の手持ちと画像を残しています…');
  try{
-  previous=localStorage.getItem(TRANSFER_KEY);
+  previous=v.previous;
   const images=await captureScreens(v.current);
-  await transferStore('readwrite',s=>s.put({units:v.current,images,groups:v.currentGroups},key));
-  await hLock(()=>{
-   if(!hEqual(hRead(),v.current)||localStorage.getItem(HGRK)!==v.catalogRaw||previous!==localStorage.getItem(TRANSFER_KEY)||v.before&&v.before.id!==previous){changed=true;return}
+  await transferStore('readwrite',s=>s.put({units:v.current.map(u=>hOriginal.get(u)||u),images,groups:v.currentGroups},key));
+  await restoreLocked(v.before?.images,()=>{
+   if(localStorage.getItem(HK)!==v.records||localStorage.getItem(HGRK)!==v.catalogRaw||
+      previous!==localStorage.getItem(TRANSFER_KEY)||v.before&&v.before.id!==previous){
+    changed=true;throw Error()
+   }
+   const setRaw=(k,val)=>val==null?localStorage.removeItem(k):localStorage.setItem(k,val);
    localStorage.setItem(TRANSFER_KEY,key);
    try{hGroupWriteLocked(target,targetGroups,v.catalogRaw)}
-   catch(e){
-    if(previous)localStorage.setItem(TRANSFER_KEY,previous);else localStorage.removeItem(TRANSFER_KEY);
-    throw e
+   catch(e){setRaw(TRANSFER_KEY,previous);throw e}
+   return ()=>{
+    // IndexedDB は最終確定時にも容量不足になりうる。先に容量が空くキーから戻す。
+    const old=[[HK,v.records],[HGRK,v.catalogRaw],[TRANSFER_KEY,previous]];
+    const delta=([k,val])=>(val||'').length-(localStorage.getItem(k)||'').length;
+    old.sort((a,b)=>delta(a)-delta(b)).forEach(([k,val])=>setRaw(k,val))
    }
   });
-  if(changed)throw Error()
  }catch(e){
-  del(key);hWriting=false;
+  del(key);hWriting=false;if(hPending)setTimeout(hSync,0);
   if(changed){transferMode('import');hSync()}
   transferMsg(changed?'ほかの画面で手持ちが変わりました。もう一度読み込んでください。':'復元できませんでした。今の登録はそのままです。空き容量や保存設定を確認してからやり直してください。');
   updateRestoreMode();return
  }finally{document.querySelectorAll('[name="restoreMode"]').forEach(b=>b.disabled=false)}
  if(RV&&!RV.busy)guardReview(target);
  hRefresh(target);
- let warning='';
- if(v.before){
-  try{
-   await gTx('readwrite',store=>{for(const [k,im] of v.before.images)store.put(im,k)});
-   v.before.images.forEach(([k])=>GK.add(k));GIM=null
-  }catch(e){
-   warning='画像を戻せませんでした。空き容量を確認して再度「復元前に戻す」をお試しください。';
-   if(localStorage.getItem(TRANSFER_KEY)===key){localStorage.setItem(TRANSFER_KEY,previous);del(key)}
-  }
- }
- if(previous&&!warning)del(previous);
+ if(v.before){v.before.images.forEach(([k])=>GK.add(k));GIM=null}
+ if(previous)del(previous);
  hWriting=false;if(hPending)setTimeout(hSync,0);
  $('htext').value='';$('hcode').value='';$('hcopyBox').hidden=true;
  transferMode('import');render();
- transferMsg(`${target.length}セットに復元しました。${warning||'「手持ち」の「一覧」で確認できます。'}`)
+ transferMsg(`${target.length}セットに復元しました。「手持ち」の「一覧」で確認できます。`)
 }
 const hexport=()=>JSON.stringify(hGroupBackup(HL,hGroupUnion(hGroupCatalog(),HL)));
 const today=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
@@ -5952,39 +6050,74 @@ function jumpReview(i,target){
  dest.scrollIntoView({block:dest===box?'start':'center'})
 }
 
-let dT=0,draftVersion=null;
+let dT=0,draftVersion=null,draftBroken=false;
 function draft(){clearTimeout(dT);dT=setTimeout(writeDraft,250)}
+function flushDraft(){if(dT)writeDraft()}
+// モバイルで別アプリに切り替えた直後や、入力直後にガイドへ移動した場合も同期的に残す。
+window.addEventListener('pagehide',flushDraft);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDraft()});
+function draftCurrent(){
+ if(draftBroken){hReadError(RVK,'下書き');return false}
+ if(localStorage.getItem(RVK)===draftVersion)return true;
+ hError('別の画面で下書きが変わりました。この画面の入力は保存していません。入力をメモして、最新の下書きを開き直してください。');
+ return false
+}
 function writeDraft(){
- clearTimeout(dT);if(!RV||RV.busy||RV.joinBusy)return;
- const o={t:Date.now(),items:RV.items.map(({vec,...a})=>a),slots:RV.slots,bad:RV.bad};
+ clearTimeout(dT);dT=0;if(!RV||RV.busy||RV.joinBusy)return;
  try{
-  if(localStorage.getItem(RVK)!==draftVersion){
-   hError('別の画面で下書きが変わりました。この画面の入力はまだ端末に保存されていません。閉じる前に内容を確認してください。');return
-  }
+  if(!draftCurrent())return;
+  // 更新先は再開時にも照合する。画像自体は大きいので既存の画像照合用の短い表現で残す。
+  const o={t:Date.now(),items:RV.items.map(({vec,...a})=>a),slots:RV.slots,bad:RV.bad,
+   targets:RV.items.map(s=>s.mode==='over'&&s.dup?huxTiny(hby(s.dup)):null)};
   let json=JSON.stringify(o);
   try{localStorage.setItem(RVK,json)}catch(e){
-   o.bad=[];o.items=o.items.map(a=>({...a,pwi:'',pendingDetail:(a.pendingDetail||[]).map(p=>({...p,cut:''})),m:a.m.map(x=>({...x,hi:'',pwi:'',cuts:[]}))}));
-   json=JSON.stringify(o);localStorage.setItem(RVK,json)
+   if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e;
+   // 確認用画像を外しても、「未読」の件数・候補・入力した内容は落とさない。
+   o.compact=true;o.bad=o.bad.map(a=>({...a,im:''}));o.slots=o.slots.map(a=>({...a,pwi:''}));
+   o.items=o.items.map(a=>({...a,pwi:'',pendingDetail:(a.pendingDetail||[]).map(p=>({...p,cut:''})),
+    m:a.m.map(x=>({...x,hi:'',pwi:'',unk:unreadCards(x),cuts:[]}))}));
+   json=JSON.stringify(o);if(!draftCurrent())return;localStorage.setItem(RVK,json)
   }
   draftVersion=json;
+  if(o.compact&&!RV.compact){
+   RV.compact=true;hError('空き容量が少ないため、下書きは一部の確認画像を省いて保存しました。元のスクショを残してください。')
+  }
  }catch(e){hCapacity('下書きを保存')}
 }
 function gDrop(){
- try{if(localStorage.getItem(RVK)===draftVersion)gDel(RV?.items.flatMap(it=>it.m.map(x=>x.gk))||[])}catch(e){}
+ try{if(!draftBroken&&localStorage.getItem(RVK)===draftVersion)gDel(RV?.items.flatMap(it=>it.m.map(x=>x.gk))||[])}catch(e){}
 }
 function dropDraft(){
- clearTimeout(dT);
- try{if(localStorage.getItem(RVK)===draftVersion)localStorage.removeItem(RVK);draftVersion=null}
- catch(e){hError('端末の下書きを消せませんでした。同じ内容を登録しないようご注意ください。')}
+ clearTimeout(dT);dT=0;
+ try{
+  if(!draftCurrent())return;
+  localStorage.removeItem(RVK);draftVersion=null
+ }catch(e){hError('端末の下書きを消せませんでした。同じ内容を登録しないようご注意ください。')}
 }
 if(!demo)try{
  draftVersion=localStorage.getItem(RVK);
- const o=JSON.parse(draftVersion||'null');
- if(o&&Array.isArray(o.items)&&(o.items.length||(o.slots||[]).length)){
-  o.items.forEach(it=>it.m=[0,1,2].map(i=>Object.assign({n:'',raw:'',nb:0,t:[],ic:'',unk:0,bm:[],ld:[]},it.m[i])));
-  RV={busy:false,items:o.items,slots:o.slots||[],bad:o.bad||[],back:true};
+ const o=JSON.parse(draftVersion??'null');
+ if(o!=null){
+  if(!Array.isArray(o.items)||!Array.isArray(o.slots??[])||!Array.isArray(o.bad??[])||
+   o.slots?.some(s=>!s||!Array.isArray(s.c??[])||!hImageValue(s.ic??'')||!hImageValue(s.pwi??''))||
+   o.bad?.some(b=>!b||!hImageValue(b.im??'')))throw Error();
+  o.items.forEach((it,j)=>{
+   if(!it||!Array.isArray(it.m)||it.m.length>3||!it.m.length||!Array.isArray(it.pendingDetail??[]))throw Error();
+   it.m=[0,1,2].map(i=>{
+    const x={n:'',raw:'',nb:0,t:[],ic:'',unk:0,bm:[],ld:[],...it.m[i]};
+    if(typeof x.n!=='string'||!hImageValue(x.ic)||!['t','bm','ld','dc','fx','fxUnknown','cuts'].every(k=>Array.isArray(x[k]??[]))||
+     !Array.isArray(x.t)||!Array.isArray(x.bm)||!Array.isArray(x.ld)||x.t.some(t=>typeof t!=='string')||
+     ['bm','ld','dc','fx','fxUnknown'].some(k=>x[k]?.some(e=>!e||typeof e!=='object'))||
+     !Number.isSafeInteger(x.unk)||x.unk<0||x.unk>1000)throw Error();
+    return x
+   });
+   if(it.mode==='over'&&it.dup&&o.targets&&!hEqual(o.targets[j],huxTiny(hby(it.dup)))){
+    it.external=true;it.op=true
+   }
+  });
+  if(o.items.length||o.slots?.length)RV={busy:false,items:o.items,slots:o.slots||[],bad:o.bad||[],back:true,compact:!!o.compact}
  }
-}catch(e){hError('下書きを開けませんでした。手持ちの内容は変更していません。')}
+}catch(e){draftBroken=true;hReadError(RVK,'下書き')}
 
 const shotKey=()=>`rv-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 function sameHeading(a,b){
@@ -6107,7 +6240,7 @@ async function chooseJoin(i,how){
  match(items);const next=openReview(items,focus);draft();renderRev();
  if(next&&!joinBlocked(items))showReviewRow(items.indexOf(next))
 }
-async function runShots(files,tgt){if(RV&&RV.joinBusy)return;const run=++RUN,keep=RV&&!RV.busy?RV:null;files=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true})||a.lastModified-b.lastModified);
+async function runShots(files,tgt){if(RV&&RV.joinBusy)return;flushDraft();const run=++RUN,keep=RV&&!RV.busy?RV:null;files=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true})||a.lastModified-b.lastModified);
  const step=(p,msg)=>{if(run!==RUN)return;RV.p=p;RV.msg=msg;if(S.view==='hold'&&S.hv==='reg')renderRev()};
  RV={busy:true,p:0,msg:'準備中',items:[],n:files.length,keep};if(S.view!=='hold'||S.hv!=='reg')goHold('reg');else render();
  SHOT.warm();
@@ -6226,7 +6359,7 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
  const pending=prepareReview(it);
  if(pending)pending.then(()=>{if(RV?.items===it&&!$('hrev').contains(document.activeElement))renderRev()});
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
- el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}
+ el.innerHTML=`<h2>読み取り結果の確認</h2>${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}${RV.back&&RV.compact?'<p class="wbox">容量不足のため一部の確認画像を省いた下書きです。元のスクショも見ながら確認してください。</p>':''}
  <p class="aliasExplain">1件＝本人と祖父母2体の秘伝です。</p><p class="lead">${numSets?`${numSets}セット読み取りました。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>`:it.length?'続きの画像を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'名前の自動読み取りが動かなかったので、名前は手で入れてください。':''}</p>
  ${huxIdentityPanel(it)}
  ${reviewRows(it)}
@@ -6340,7 +6473,7 @@ async function saveRev(){
   const clean=huxConfirmedOnly(s),after=buildReviewedUnit(clean,before);
   if(clean!==s)held.push({...s,choice:after.id,tgt:after.id,dup:after.id,asNew:false,mode:'over',use:false,useT:true});
   changes.push({before,after});
-  s.m.forEach((x,i)=>{if(x.gk)images.push({from:x.gk,to:after.id+':'+i})});
+  s.m.forEach((x,i)=>{if(x.gk)images.push({from:x.gk,to:after.id+':'+i,keep:clean!==s})});
  }
  const a=changes.filter(x=>!x.before).length,b=changes.length-a;
  spreadTypes(changes,RV.items.filter(s=>s.use));
@@ -6364,7 +6497,7 @@ const putSlot=async(i,id)=>{
   return
  }
  const u=hby(id);if(!u)return;
- const bk=await hCommit([{before:u,after:{...u,pw:sl.pw}}]);if(!bk)return;
+ const bk=await hCommit([{before:u,after:{...u,pw:sl.pw}}],{fromDraft:true});if(!bk)return;
  RV.slots.splice(i,1);
  if(!RV.items.length&&!RV.slots.length){RV=null;dropDraft()}else writeDraft();
  render();undoH(bk,`「${u.n}」の総合力を${sl.pw}にしました`)};
@@ -6381,19 +6514,19 @@ async function saveImages(images){
  const previous=[];
  try{
   await gTx('readwrite',store=>{
-   for(const {from,to} of images){
+   for(const {from,to,keep} of images){
     const read=store.get(from);
     read.onsuccess=()=>{
      if(!read.result)return;
      const old=store.get(to);
      old.onsuccess=()=>{
       previous.push({to,old:old.result,current:read.result});
-      store.put(read.result,to);store.delete(from);
+      store.put(read.result,to);if(!keep)store.delete(from);
      }
     }
    }
   });
-  images.forEach(({from})=>GK.delete(from));
+  images.forEach(({from,keep})=>{if(!keep)GK.delete(from)});
   previous.forEach(({to})=>GK.add(to));GIM=null;
   if(SETID&&!HE)renderSet();
   if(previous.length===images.length)return previous;
@@ -6421,7 +6554,7 @@ async function restoreImages(previous){
 const gN=u=>[0,1,2].filter(i=>GK.has(u.id+':'+i)).length;
 // 開いた時に、消したセットの絵と、2日より前の途中の絵を片づける
 const gReady=demo?Promise.resolve():gTx('readonly',s=>s.getAllKeys()).then(ks=>{ks.forEach(k=>GK.add(k));const live=new Set(HL.map(u=>u.id)),rv=new Set(RV&&RV.items?RV.items.flatMap(it=>it.m.map(x=>x.gk)):[]);
- if(HL.length)gDel(ks.filter(k=>/^rv-/.test(k)?!rv.has(k)&&Date.now()-+k.split('-')[1]>1728e5:!live.has(k.slice(0,k.lastIndexOf(':')))));if(SHT==='set'&&!HE)renderSet()},()=>{});
+ if(HL.length)gDel(ks.filter(k=>/^rv-/.test(k)?!draftBroken&&!rv.has(k)&&Date.now()-+k.split('-')[1]>1728e5:!live.has(k.slice(0,k.lastIndexOf(':')))));if(SHT==='set'&&!HE)renderSet()},()=>{});
 // 詳細に出す
 const gImages=async u=>{if(!GIM||GIM.id!==u.id||GIM.n!==gN(u)){const im=await Promise.all([0,1,2].map(i=>GK.has(u.id+':'+i)?gGet(u.id+':'+i):null));GIM={id:u.id,n:gN(u),im}}
  return GIM.im
@@ -6793,8 +6926,13 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-tourall]')){filterTours(el.closest('.tourList'),true);return}
  if(q('[data-sheet],[data-hadd],[data-hedit],[data-hs],[data-rvo],[data-hfc]'))tourQuery.clear();
  if(q('[data-safe-close]')){$('saveError').hidden=true;return}
+ if(q('[data-safe-raw]')){
+  const t=$('saveError').querySelector('textarea');t.hidden=false;t.setAttribute('aria-label','元の保存内容');t.focus();t.select();return
+ }
  if(q('[data-safe-copy]')){
-  const txt=hexport(),box=$('saveError');
+  const box=$('saveError');let txt;
+  try{txt=liveBackup()}catch(e){txt=hexport()}
+  box.querySelector('textarea').setAttribute('aria-label','登録済みの控え');
   try{await navigator.clipboard.writeText(txt);box.querySelector('span').textContent='登録済みの控えをコピーしました。メモなどに貼り付けてください。編集中の内容はまだ保存されていません。'}
   catch(e){const t=box.querySelector('textarea');t.hidden=false;t.value=txt;t.focus();t.select();box.querySelector('span').textContent='下の文字をすべてコピーしてメモに貼り付けてください。編集中の内容は含みません。'}
   return
@@ -7162,7 +7300,7 @@ $('hfile').addEventListener('change',async e=>{
  catch(e){transferMsg('ファイルを読めませんでした。ファイルを選び直してください。')}
 });
 document.querySelectorAll('[name="restoreMode"]').forEach(el=>el.addEventListener('change',updateRestoreMode));
-window.addEventListener('storage',e=>{if(e.key===TRANSFER_KEY)transferStatus()});
+
 $('gm2').addEventListener('change',()=>{S.gm2=$('gm2').value;S.p2=S.lk.p2?S.p2:'';render()});
 $('ownOn').addEventListener('change',()=>{S.ownOn=$('ownOn').checked;clrU();render()});
 $('infoOn').addEventListener('change',()=>{S.infoOn=$('infoOn').checked;render()});
