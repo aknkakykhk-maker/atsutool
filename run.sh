@@ -15,6 +15,7 @@ m=$1; case $m in
  disturb:*) f="out/$(echo $m | tr :/ __).txt"; IFS=, read w e <<< "${m#disturb:}"; (cd app && python3 -u tests/disturb.py --site ../$w --engine $e --report) 2>&1 | tee $f;;
  prints) python3 -u prints.py > out/prints.txt 2>&1; grep -vc "^Q" out/prints.txt; grep -v "^Q" out/prints.txt | tail -15;;
  ask:*) f="out/$(echo $m | tr :/ __).txt"; IFS=, read w e <<< "${m#ask:}"; (cd app && python3 -u tests/ask.py --width $w --engine $e --screens ../out) 2>&1 | tail -25 | tee $f;;
+ one:*) f="out/$(echo $m | tr :/, ___).txt"; (cd app && timeout 600 python3 -u tests/$(echo ${m#one:} | tr "," " ")) 2>&1 | tail -60 | tee $f;;
  load) python3 -u load.py 2>&1 | tee out/load.txt;;
  film) python3 -u film.py 2>&1 | tee out/film.txt;;
 esac
