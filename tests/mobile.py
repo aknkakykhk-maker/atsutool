@@ -102,8 +102,16 @@ def mobile(browser, width, url, output):
         l('#he_pw').fill('12345')
         tap('[data-hnb="0"][data-d="1"]')
         for i, name in [(1,'ライガー'), (2,'ドラゴン')]:
+            l('#sh_set .shb').evaluate('el=>el.scrollTop=el.scrollHeight')
             tap(f'[data-heo="{i}"]')
+            expect(l(f'[data-heo="{i}"]')).to_have_attribute('aria-pressed','true')
+            assert l(f'#he_m{i}').evaluate("""e=>{
+             const {top,bottom}=e.getBoundingClientRect();
+             return top>=document.querySelector('.editRoles').getBoundingClientRect().bottom &&
+                    bottom<=e.closest('.shb').getBoundingClientRect().bottom
+            }"""), (width, i, 'name outside sheet')
             l(f'#he_m{i}').fill(name)
+            check('manual-'+str(i),True)
         # A reload immediately after entering the last name must keep all three members.
         page.reload()
         tap('#nav [data-tab=home]')

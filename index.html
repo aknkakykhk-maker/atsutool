@@ -2121,6 +2121,22 @@ html:has(#monsterBook[open]){overflow:hidden}
 #hrev .slot .hmt .cut{max-width:min(44%,140px)}
 #hpick>span{text-wrap:balance}
 #hl .ivRow .found .uxMiniStats{padding-inline:10px}
+/* 長い大会一覧の途中でも、3体の入力欄を直接切り替える */
+#hed .editRoles{position:sticky;top:-14px;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 0 5px;background:var(--bg2,#fff6df)}
+#hed [data-heo]{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 4px;justify-content:center;min-height:56px;padding:5px 7px;border:1px solid #c59654;border-radius:10px;color:#67411e;background:#fffaf0;box-shadow:0 2px #dfc493}
+#hed [data-heo] strong{justify-self:start;font-size:14px}
+#hed [data-heo] .hic{width:24px;height:24px;justify-self:end;font-size:14px}
+#hed [data-heo] b{grid-column:1/-1;display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-weight:500}
+#hed [data-heo][aria-pressed=true]{color:white;background:linear-gradient(#805333,#592d0e);border-color:#4c2405;box-shadow:inset 0 1px #c99d6b,0 2px #e5ab3d}
+#hed .editMember{margin-top:3px}
+#hed .editMember .acb{border:0;padding-top:6px}
+#sh_set .shb:has(.editRoles){scroll-padding-top:69px}
+@media(max-height:480px){
+ #hed .editRoles{position:static}
+ #sh_set .shb:has(.editRoles){scroll-padding-top:0}
+}
+html.uxKeyboard #hed .editRoles{position:static}
+html.uxKeyboard #sh_set .shb:has(.editRoles){scroll-padding-top:0}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -9119,15 +9135,24 @@ function typeFields(u,i,si){
   ${typeButton(attrs('sub'),'サブ（任意）',unitSub(u,i),true,key,ROLE3[i])}
  </div>`
 }
+function showEditRole(i){
+ HE.op=i;renderEdit();
+ const body=document.querySelector('#sh_set .shb');
+ body.scrollTop+=$('editRoleStart').getBoundingClientRect().top-body.getBoundingClientRect().top;
+ $('hed').querySelector('[data-heo="'+i+'"]').focus({preventScroll:true})
+}
 function renderEdit(){const u=HE,op=u.op==null?0:u.op;
  $('hed').innerHTML=`<p class="aliasExplain">${u.isNew?'同じタブで再開できます。「やめる」で下書きを消します。':'親と祖父母をタップして、名前や秘伝を編集します。'}</p>
  <details class="optionalAlias"><summary>セットの別名（任意）${u.n&&u.n!==u.m[0].n?'<small>'+esc(u.n)+'</small>':''}</summary><p>通常は本人のモンスター名で登録します。別の呼び名を付けたいときだけ入力してください。</p><label class="hf">管理用の別名<input id="he_n" data-hn="1" value="${esc(u.n===u.m[0].n?'':u.n)}" maxlength="40" placeholder="任意（本人名でOK）"></label></details>
  <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="24" placeholder="ゲームに出ている数字"></label>
  ${hGroupEditor(u,'edit')}
- ${[0,1,2].map(i=>{const x=u.m[i],o=op===i;return`<section class="acc${o?' op':''}"><button class="ach" data-heo="${i}" aria-expanded="${o}"><span class="hrl">${ROLE3[i]}</span>${mico(u,i)}<b>${esc(x.n||'名前なし')}</b><small>★${x.nb}・秘伝${x.t.length}</small><i>${o?'▲':'▼'}</i></button>${o?`<div class="acb"><label class="hf">${i===0?'本人のモンスター名':ROLE3[i]+'のモンスター名'}<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label>${faceEditor(u,i)}
+ <div id="editRoleStart"></div><div class="editRoles" role="group" aria-label="編集するモンスター">
+  ${u.m.map((x,i)=>`<button type="button" data-heo="${i}" aria-pressed="${op===i}" aria-controls="editMember">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b></button>`).join('')}
+ </div>
+ <div id="editMember">${u.m.map((x,i)=>op===i?`<section class="acc op editMember"><div class="acb"><label class="hf">${i===0?'本人のモンスター名':ROLE3[i]+'のモンスター名'}<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label>${faceEditor(u,i)}
   <div class="hf">ノーブル★<span class="st"><button data-hnb="${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${x.nb}</b><button data-hnb="${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>
   <div class="hf">大会秘伝（持っているものをタップ）${tourList('ht'+i,n=>x.t.includes(n),t=>`<button class="${x.t.includes(t)?'on':''}" aria-pressed="${x.t.includes(t)}" data-ht="${i}" data-tn="${esc(t)}">${esc(t)}</button>`)}</div>
-  <div class="hf">ボスモン・ロード${blEditor('he',i,x)}</div>${fxEditor('he',i,x)}${detailExtras('he',i,x)}</div>`:''}</section>`}).join('')}
+  <div class="hf">ボスモン・ロード${blEditor('he',i,x)}</div>${fxEditor('he',i,x)}${detailExtras('he',i,x)}</div></section>`:'').join('')}</div>
  ${u.isNew?'':HUX.del===editBase?.id?`<div class="uxDelete"><b>「${esc(editBase.n)}」を削除しますか？</b><p>選んだ1セットだけを削除します。</p><button class="gb" data-ux-delcancel>削除をやめる</button><button class="gb del" data-hdel="1">確認して、このセットを削除</button></div>`:'<button class="gb del" data-hdel="1">このセットを削除する</button>'}`;
  $('setf').innerHTML='<button class="gb" data-hcancel="1">やめる</button><button class="mb" data-hsave="1">保存する</button>'}
 // 手持ちの絞り込み
@@ -11149,14 +11174,20 @@ document.addEventListener('click',async e=>{
   }else if(el.dataset.species==null)document.querySelector('#sh_set .shb').scrollTop=0;
   else document.querySelector('#hed .unitTypes').scrollIntoView({block:'center'});
   return}
- if(el=q('[data-heo]')){const i=+el.dataset.heo;HE.op=HE.op===i?-1:i;render();return}
+ if(el=q('[data-heo]')){showEditRole(+el.dataset.heo);return}
  if(el=q('[data-hcancel]')){const nw=HE.isNew;if(nw)manualDrop();HE=null;if(nw){SHT='';SETID=''}render();return}
  if(el=q('[data-hsave]')){
   if(!HE)return;
   if(HE.isNew&&!manualHasInput(HE)){
    HE.op=0;renderEdit();$('he_m0').focus();flash('名前や秘伝を入力してください');return
   }
-  if(HE.m.some(x=>x.fx?.some(e=>!fxAll.includes(e.n)))){flash('追加した適性・技・能力の名前を選ぶか、不要な行を消してください');return}
+  const incomplete=HE.m.findIndex(x=>x.fx?.some(e=>!fxAll.includes(e.n)));
+  if(incomplete>=0){
+   showEditRole(incomplete);
+   const idx=HE.m[incomplete].fx.findIndex(e=>!fxAll.includes(e.n));
+   $('hed').querySelector('[data-fxn="he|'+incomplete+'|fx|'+idx+'"]')?.scrollIntoView({block:'center'});
+   flash(ROLE3[incomplete]+'の適性・技・能力を選ぶか、不要な行を消してください');return
+  }
   const nw=HE.isNew,u=hnorm({...HE,n:HE.n.trim()?HE.n:HE.m[0].n||'名前なし'});
   const clash=nw&&HL.some(v=>huxPotential(u,v)),sig=huxFamilySig(u);if(clash&&HUX.manual!==sig){HUX.manual=sig;flash('同名で総合力が同じ可能性のある登録があります。別個体と確認できた時だけもう一度保存を押してください。');document.querySelector('[data-hsave]').textContent='確認して別個体で保存';return}HUX.manual='';
   const changes=spreadTypes([{before:editBase,after:u}],[HE]);if(!changes)return;
