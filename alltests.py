@@ -5,6 +5,10 @@ only=os.environ.get('ONLY') or (pathlib.Path('only.txt').read_text().split() if 
 L=[l.split('#')[0].split() for l in open('tests.txt') if l.split('#')[0].strip()]
 if only: L=[a for a in L if any(o in a[0] for o in only)]
 L=L[i::k]
+if any('webkit' in a for a in L):
+    from lib import *  # warm
+    with sync_playwright() as pw:
+        q=open_page(pw,'webkit',390,APP if w=='app' else BASE);q.goto(q.app+'#plan');q.locator('#lc [data-c=ドラゴン]').tap(timeout=30000);q.context.browser.close()
 def run(a):
     t=time.time()
     try:
