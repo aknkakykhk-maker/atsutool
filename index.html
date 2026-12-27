@@ -2981,6 +2981,19 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
 #ivOpen select,#bmin{appearance:none;-webkit-appearance:none;padding:5px 26px 5px 11px;border:1.5px solid #bea575;border-radius:11px;color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23684219' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 9px center/12px 8px,#fffdf5}
 #bscope{margin-top:8px}
 @media(max-width:350px){#hsd .uxRuleCols strong{font-size:13px;letter-spacing:-.04em}#hpick{font-size:12.5px}}
+/* 専用ビューは画面幅のまま縦送り。窓外の絞り込み・元画像は独立。 */
+#trio[open]{padding:var(--sat) max(4px,env(safe-area-inset-right,0px)) var(--sab) max(4px,env(safe-area-inset-left,0px))}
+#trio .trioBar{min-height:46px;padding:2px 2px 4px}
+#trio #trioView{display:block;overflow:auto;scrollbar-gutter:auto;-webkit-overflow-scrolling:touch}
+#trio #trioFrame{position:relative;overflow:visible;margin:0 auto;width:100%}
+#trio #trioPage{position:relative;width:100%;gap:0;transform:none}
+#trio .trioPart{border:0;border-radius:0;background:#fefadc}
+#trio.large #trioFrame{width:150%}
+.albumImage{width:100%;position:relative;overflow:hidden;background:#fefadc}
+.albumImage img{position:absolute;left:0;margin:0;width:100%;display:block}
+.albumMark{position:absolute;pointer-events:none;border-radius:5px;box-shadow:inset 0 0 0 2px var(--b),inset 0 0 0 3px #fff8}
+.albumMark.III{box-shadow:inset 0 0 0 2.5px var(--red),inset 0 0 0 3.5px #fff9}
+.albumMissing{margin:0;padding:5px 8px;color:var(--sub);font-size:12px}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -3181,7 +3194,7 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
 </dialog>
 <dialog id="trio" aria-labelledby="trioTitle">
  <div class="trioBar"><b id="trioTitle">3体の秘伝</b><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
- <div id="trioTools"></div>
+
  <div id="trioView"><div id="trioFrame"><div id="trioPage"></div></div></div>
 </dialog>
 <dialog id="bonusDialog" aria-labelledby="beTitle">
@@ -6038,7 +6051,7 @@ function releaseFrame(img){
 }
 function getData(img){if(shotFrames.has(img))return shotFrames.get(img);let c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);let d=x.getImageData(0,0,c.width,c.height).data;const [l,r]=sidePadding(d,c.width,c.height);
  if(l||r){const n=document.createElement('canvas');n.width=c.width-l-r;n.height=c.height;const nx=n.getContext('2d',{willReadFrequently:true});nx.drawImage(c,-l,0);c=n;d=nx.getImageData(0,0,c.width,c.height).data}
- const f=shotLight.has(img)?relit(c,d,shotLight.get(img)):shotTone(c,d);shotFrames.set(img,f);return f}
+ const f=shotLight.has(img)?relit(c,d,shotLight.get(img)):shotTone(c,d);f.savedLeft=l;shotFrames.set(img,f);return f}
 function label(mask,w,h){const lab=new Int32Array(w*h),out=[];let id=0;const st=[];
  for(let i=0;i<w*h;i++){if(!mask[i]||lab[i])continue;id++;let x0=1e9,y0=1e9,x1=-1,y1=-1,n=0;st.push(i);lab[i]=id;
   while(st.length){const p=st.pop(),x=p%w,y=(p/w)|0;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
@@ -7470,6 +7483,52 @@ function scanSaved(img){
   return {x,y,w,h,kind,name,score}
  });
  return {width:W,height:H,cards}
+}
+
+// 伝授「詳細」の保存画像は、一覧と違い元の横幅710がそのまま残る。
+// 登録と同じ列・札の色・印刷文字・見本判定を使い、保存当時のデータにも適用する。
+function scanAlbum(img){
+ const old=scanSaved(img),frame=getData(img),{W,H,savedLeft=0}=frame,k=W/710,boxes=[];
+ const raw=shotRaw.get(frame.c)||frame.c,d=raw.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;
+ function add(b){
+  if(!boxes.some(c=>Math.abs(b.x0-c.x0)<12*k&&Math.abs(b.y0-c.y0)<12*k))boxes.push(b)
+ }
+ for(const left of [35,242,448]){
+  const x=Math.round(left*k),w=Math.round(198*k);
+  let start=-1,last=-1;
+  const close=()=>{
+   if(start>=0&&last+1-start>=67*k&&last+1-start<=80*k)add({x0:x,y0:start,x1:x+w,y1:last+1});
+   start=-1
+  };
+  for(let y=0;y<H;y++){
+   let edge=0;
+   for(const dx of [3,5,7,9,188,190,192,194]){const p=4*(y*W+x+Math.round(dx*k));edge+=Math.abs(d[p]-254)+Math.abs(d[p+1]-251)+Math.abs(d[p+2]-218)>45}
+   if(edge>=6){if(start<0)start=y;last=y}else if(start>=0&&y-last>3*k)close()
+  }
+  close();
+  recoverColumn(d,W,H,x,w,0,H,boxes,add)
+ }
+ const cards=old.cards.slice();
+ for(const b of boxes){
+  if(b.x1>W||b.y1>H)continue;
+  // 詳細の列の縁に本当に紙→札の変化があるときだけ追加。別の撮り方の札に二重枠を付けない。
+  const yy=Math.round((b.y0+b.y1)/2);
+  let rim=0;
+  for(const xx of [b.x0-3*k,b.x1+3*k]){const p=4*(yy*W+Math.round(xx));if(Math.abs(d[p]-254)+Math.abs(d[p+1]-251)+Math.abs(d[p+2]-218)<55)rim++}
+  if(rim!==2)continue;
+  const kind=detailCardColour(d,W,b),x=b.x0,y=b.y0,w=b.x1-x,h=b.y1-y;
+  const conflict=cards.find(c=>Math.abs(c.x-x)<22*k&&Math.abs(c.y-y)<18*k);
+  if(conflict?.name)continue;
+  let name='',score=0;
+  if(kind==='gray'){
+   const visual=printedVisual(d,W,b),proof=printedTitle(d,W,b,'gray',visual);
+   const n=proof?.n||(strongSample(visual)&&!visual.label.startsWith('六英雄')?visual.label:'');
+   if(TA.includes(n)){name=n;score=1}
+  }
+  if(conflict){if(name){conflict.kind='t';conflict.name=name;conflict.score=score}}
+  else cards.push({x,y,w,h,kind:kind==='gray'?'t':'other',name,score});
+ }
+ return cards.map(c=>({...c,x:c.x+savedLeft}))
 }
 
 // モンスター詳細 → 伝授（縦画面限定）。一覧の読み方とは別。相対位置で読み、区切りがない札を別の人物に結び付けない。
@@ -9556,7 +9615,7 @@ async function readLegacyExtras(shots,progress=()=>true){
   }
  }
 }
-window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,relight,listVeiled,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,relight,listVeiled,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,scanAlbum,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
@@ -12025,11 +12084,11 @@ function focusMenu(u,C,game){
  return `<div class="spot"><div class="sg" role="group" aria-label="見たい秘伝">${group}</div><div class="spotNote" aria-live="polite">${hint}</div></div>`
 }
 // 詳細と3体表示は同じ札と共通判定を使う。名前で見るときも種類を区別する。
-function visibleCards(x,C){
+function visibleCards(x,C,focus=cardFocus){
  const parts=[];
  function add(kind,label,name,stars,shared=''){
   const id=kind==='nob'?kind:kind+':'+(name||'？');
-  if(cardFocus&&cardFocus!=='cards'&&cardFocus!==id&&cardFocus!==kind&&!(shared&&(cardFocus==='common'||cardFocus===shared)))return;
+  if(focus&&focus!=='cards'&&focus!==id&&focus!==kind&&!(shared&&(focus==='common'||focus===shared)))return;
   parts.push({kind,label,name,stars,shared,id})
  }
  if(x.nb)add('nob','ノーブル',(x.dc||[]).find(e=>e.k==='ノーブル')?.n||'ノーブル',x.nb);
@@ -12039,8 +12098,8 @@ function visibleCards(x,C){
  for(const e of x.dc||[])if(asExtra(e))add('extra',e.k,e.n,e.s);
  return parts
 }
-function showCards(x,C,trioMode=false){
- return visibleCards(x,C).map(({kind,label,name,stars,shared,id})=>{
+function showCards(x,C,trioMode=false,focus=cardFocus){
+ return visibleCards(x,C,focus).map(({kind,label,name,stars,shared,id})=>{
   const text=kind==='ld'&&!trioMode?ldShort(name):name;
   const title=esc(text||'？').replace(/(?<=.{2})(?=制覇$|完全制覇$|ダービー|モンスターズ杯|グランプリ|チャンピオンズ)(?<!完全)/,'<wbr>');
   const tag=shared==='III'?'共通Ⅲ':shared==='II'?'共通Ⅱ':label;
@@ -14061,7 +14120,7 @@ async function gamePages(u){
    try{await img.decode()}catch{return null}
    // 古い画像などで枠が分からない場合も元の絵は表示できる。
    let cards=[];
-   try{if(await loadTemplates())cards=SHOT.scanSaved(img).cards}catch{}
+   try{if(await loadTemplates())cards=SHOT.scanAlbum(img)}catch{}finally{SHOT.releaseFrame(img)}
    return {img,cards}
   };
   shotParts.set(data,Promise.all(data.map(async(a,i)=>{
@@ -14220,67 +14279,181 @@ async function gFill(u,C){
 }
 
 // 元の詳細のスクロール位置とモードは変えず、表示中だけ大きさを合わせる。
-const trio=$('trio'),trioView=$('trioView'),trioPage=$('trioPage');
-let trioRequest=0,refreshTrio=null;
-function fitTrio(){
- if(!trio.open||!trioPage.children.length)return;
- const w=trioView.clientWidth,h=trioView.clientHeight-1;
- if(!w||h<=0)return;
- const large=trio.classList.contains('large'),frame=$('trioFrame');
- const width=large&&trioPage.querySelector('.trioShots')?Math.ceil(w*1.5):w;
- trioPage.style.setProperty('--shotW',w+'px');
- // 幅を広げて札を折り返し直し、3体が入る最大の倍率を探す。
- const height=z=>{
-  trioPage.style.width=Math.floor(width/z)+'px';
-  return Math.ceil(trioPage.offsetHeight*z)
- };
- let z=1;
- if(!large&&height(1)>h){
-  let lo=0,hi=1;
-  for(let i=0;i<10;i++){const mid=(lo+hi)/2;if(height(mid)<=h)lo=mid;else hi=mid}
-  z=lo||1/1024
- }
- frame.style.width=width+'px';frame.style.height=height(z)+'px';
- trioPage.style.transform=`scale(${z})`
+// 表示専用。原寸の絵・IndexedDB・手持ちには書き込まない。
+const albumThumbs=new WeakMap(),albumLayouts=new WeakMap();
+function albumPixels(img,w){
+ const cv=document.createElement('canvas');cv.width=w;cv.height=Math.max(1,Math.round(img.naturalHeight*w/img.naturalWidth));
+ const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(img,0,0,w,cv.height);
+ const rgba=g.getImageData(0,0,w,cv.height).data;cv.width=0;
+ return {w,h:rgba.length/(4*w),rgba}
 }
+function albumThumb(img){
+ if(albumThumbs.has(img))return albumThumbs.get(img);
+ const p=albumPixels(img,128);
+ albumThumbs.set(img,p);return p
+}
+// y は「1枚目の上端から見た2枚目の上端」。候補探しの後、原寸に近い画素で
+// 3列をすべて検査。濃淡・文字・星の違いを全体平均で薄めないよう、小区画でも比較。
+function albumMatch(a,b){
+ if(a.src===b.src)return 0;
+ const A=albumThumb(a),B=albumThumb(b),W=A.w;
+ if(Math.max(A.h,B.h)>1500)return null;
+ const score=(p,i,q,j)=>Math.max(Math.abs(p[i]-q[j]),Math.abs(p[i+1]-q[j+1]),Math.abs(p[i+2]-q[j+2]));
+ const seeds=[];
+ for(let dy=8-B.h;dy<=A.h-8;dy++){
+  const lo=Math.max(0,dy),hi=Math.min(A.h,dy+B.h),h=hi-lo;
+  if(h<Math.min(11,Math.min(A.h,B.h)*.86))continue;
+  let n=0,d=0;
+  for(let k=0;k<8;k++){const y=lo+Math.floor((k+.5)*h/8);
+   for(let x=5;x<W-4;x+=4){d+=Math.min(60,score(A.rgba,4*(y*W+x),B.rgba,4*((y-dy)*W+x)));n++}
+  }
+  if(d/n<10)seeds.push([dy,d/n])
+ }
+ if(!seeds.length||seeds.length>48)return null;
+ const w=Math.min(760,a.naturalWidth,b.naturalWidth),p=albumPixels(a,w),q=albumPixels(b,w);
+ const paperRow=(p,y)=>{
+  let bad=0;for(let x=1;x<p.w;x+=3){const i=4*(y*p.w+x);if(Math.abs(p.rgba[i]-254)+Math.abs(p.rgba[i+1]-250)+Math.abs(p.rgba[i+2]-220)>42)bad++}
+  return bad<=2
+ };
+ const margins=p=>{const max=Math.ceil(w*.014);let t=0,b=0;
+  for(;t<max&&t<p.h&&paperRow(p,t);t++);
+  for(;b<max&&b<p.h-t&&paperRow(p,p.h-1-b);b++);return [t,b]};
+ const [pt,pb]=margins(p),[qt,qb]=margins(q);
+ const verify=yOff=>{
+  const l=Math.max(pt,yOff+qt),h=Math.min(p.h-pb,q.h-qb+yOff)-l;
+  if(h<w*.057)return Infinity;
+  let sum=0,n=0,ink=0,detail=0;
+  for(let ry=0;ry<h;ry+=12)for(let cx=0;cx<w;cx+=12){
+   let pd=0,bad=0,ct=0;
+   for(let y=l+ry;y<Math.min(l+ry+12,l+h);y+=2)for(let x=cx;x<Math.min(w,cx+12);x+=2){
+    const i=(y*w+x)*4,j=((y-yOff)*w+x)*4,dd=score(p.rgba,i,q.rgba,j);
+    pd+=dd;bad+=dd>42;ct++;
+    const v=p.rgba[i],v2=p.rgba[i+1],v3=p.rgba[i+2];
+    if(Math.min(v,v2,v3)<125)ink++;
+    if(x+3<w&&Math.abs(v-p.rgba[i+12])+Math.abs(v2-p.rgba[i+13])+Math.abs(v3-p.rgba[i+14])>86)detail++
+   }
+   if(pd>ct*16||bad>Math.max(1,ct*.17))return Infinity;
+   n+=ct;sum+=pd
+  }
+  return ink>n*.009&&detail>Math.max(8,n*.006)&&sum/n<5?sum/n:Infinity
+ };
+ const tried=new Set(),votes=[];
+ for(const [dy] of seeds){
+  const v=Math.round(dy*w/W),r=Math.ceil(w/W)+1;
+  for(let z=v-r;z<=v+r;z++)if(!tried.has(z)){tried.add(z);const s=verify(z);if(Number.isFinite(s))votes.push([z,s])}
+ }
+ if(!votes.length)return null;
+ votes.sort((a,b)=>a[1]-b[1]);const best=votes[0][0];
+ if(votes.some(([z])=>Math.abs(z-best)>w*.013))return null;
+ return best/w
+}
+// 共通の座標系（幅=1）に確実に重なる画像だけを登録。どちらかにしかない範囲はそのまま残す。
+function layoutAlbum(pages){
+ if(albumLayouts.has(pages))return albumLayouts.get(pages);
+ const groups=[],relations=new Map(),height=p=>p.img.naturalHeight/p.img.naturalWidth;
+ function offset(a,b){
+  const k=a*pages.length+b;
+  if(!relations.has(k)){
+   const A=pages[a],B=pages[b];let dy=albumMatch(A.img,B.img);
+   if(dy!==null){
+    const aw=A.img.naturalWidth,bw=B.img.naturalWidth;
+    const conflict=A.cards.some(c=>{const id=shotCardId(c);return id&&B.cards.some(d=>shotCardId(d)&&id!==shotCardId(d)&&Math.abs(c.x/aw-d.x/bw)<.018&&Math.abs(c.y/aw-d.y/bw-dy)<.017)});
+    if(conflict)dy=null
+   }
+   relations.set(k,dy);relations.set(b*pages.length+a,dy===null?null:-dy)
+  }
+  return relations.get(k)
+ }
+ pages.forEach((page,i)=>{
+  let placed=false;
+  for(const group of groups){
+   const votes=group.map(a=>{const d=offset(a.i,i);return d===null?null:a.y+d}).filter(v=>v!==null);
+   if(!votes.length||Math.max(...votes)-Math.min(...votes)>.007)continue;
+   const y=votes[0],end=y+height(page);
+   if(group.some(a=>Math.min(end,a.y+height(pages[a.i]))-Math.max(y,a.y)>.02&&offset(a.i,i)===null))continue;
+   group.push({i,y});placed=true;break
+  }
+  if(!placed)groups.push([{i,y:0}])
+ });
+ const result=groups.map(group=>{
+  const min=Math.min(...group.map(a=>a.y));
+  const layers=group.map(({i,y})=>({page:pages[i],y:y-min,h:height(pages[i])}));
+  const h=Math.max(...layers.map(a=>a.y+a.h));
+  return {layers,h}
+ });
+ albumLayouts.set(pages,result);return result
+}
+function albumView(pages,records,unit){
+ const stream=document.createElement('div');stream.className='albumStream';
+ for(const group of layoutAlbum(pages)){
+  const layer=document.createElement('div');layer.className='albumImage';layer.setAttribute('role','img');layer.setAttribute('aria-label',unit+'の秘伝');
+  layer.style.aspectRatio='1 / '+group.h;
+  const marks=[];
+  for(const {page,y,h} of [...group.layers].sort((a,b)=>(a.y+a.h)-(b.y+b.h))){
+   const pic=page.img.cloneNode();pic.alt='';pic.style.top=(100*y/group.h)+'%';pic.style.height=(100*h/group.h)+'%';layer.append(pic);
+   const w=page.img.naturalWidth;
+   for(const card of page.cards){
+    const record=records.get(shotCardId(card));if(!record?.shared)continue;
+    const x=card.x/w,top=y+card.y/w;
+    if(marks.some(v=>Math.abs(v.y-top)<.027&&Math.abs(v.x-x)<.04&&v.id===record.id))continue;
+    marks.push({id:record.id,x,y:top,w:card.w/w,h:card.h/w,level:record.shared,name:record.name})
+   }
+  }
+  for(const m of marks){
+   const border=document.createElement('span');border.className='albumMark '+m.level;border.setAttribute('aria-label',m.name+'：'+(m.level==='III'?'3体':'2体')+'共通');
+   Object.assign(border.style,{left:m.x*100+'%',top:m.y/group.h*100+'%',width:m.w*100+'%',height:m.h/group.h*100+'%'});layer.append(border)
+  }
+  stream.append(layer)
+ }
+ return stream
+}
+
+const trio=$('trio'),trioView=$('trioView'),trioPage=$('trioPage');
+let trioRequest=0;
 function zoomTrio(large){
  trio.classList.toggle('large',large);
- $('trioZoom').textContent=large?'全体':'拡大';
- $('trioZoom').setAttribute('aria-pressed',String(large));
- trioView.scrollLeft=trioView.scrollTop=0;fitTrio()
+ $('trioZoom').textContent=large?'標準':'拡大';
+ $('trioZoom').setAttribute('aria-pressed',String(large))
 }
 function closeTrio(){
  if(!trio.open)return;
- ++trioRequest;trio.close();trioPage.replaceChildren();$('trioTools').replaceChildren();refreshTrio=null
+ ++trioRequest;trio.close();trioPage.replaceChildren()
 }
-async function openTrio(game){
+async function openTrio(){
  const u=hby(SETID);if(!u||HE||SHT!=='set'||trio.open)return;
  const ticket=++trioRequest,C=ucnt(u);
- trio.showModal();zoomTrio(false);
- let originals=[];
- refreshTrio=()=>{
-  $('trioTools').innerHTML=focusMenu(u,C,game&&gN(u));
-  trioPage.innerHTML=u.m.map((x,i)=>`<section class="trioPart">
-   <div class="trioLabel">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b>${(i?x.mpw:u.pw)?`<small>総合力 ${esc(i?x.mpw:u.pw)}</small>`:''}</div>
-   ${originals.length?'<div class="trioContent"></div>':`<div class="trioGrid">${showCards(x,C,true)}</div>`}
-   </section>`).join('');
-  originals.forEach((a,i)=>paintGame(trioPage.children[i].querySelector('.trioContent'),a,u.m[i],C,true));
-  fitTrio()
- };
- refreshTrio();
- if(!game||!gN(u))return;
- const images=await gamePages(u);
- if(trio.open&&trioRequest===ticket&&SETID===u.id){originals=images;refreshTrio()}
+ trioPage.textContent='画像を準備中…';trio.showModal();zoomTrio(false);
+ trioView.scrollTop=trioView.scrollLeft=0;
+ // 保存画像の有無は詳細画面で最後に選んだタブに依存しない。
+ await gReady;
+ const originals=gN(u)?await gamePages(u):[];
+ if(!trio.open||trioRequest!==ticket||SETID!==u.id)return;
+ const parts=u.m.map((x,i)=>{
+  const section=document.createElement('section');section.className='trioPart';section.setAttribute('aria-label',ROLE3[i]+' '+(x.n||''));
+  const pages=originals[i]||[],fields=visibleCards(x,C,''),records=new Map(fields.map(v=>[v.id,v]));
+  if(pages.length)section.append(albumView(pages,records,ROLE3[i]));
+  else{
+   const note=document.createElement('p');note.className='albumMissing';note.textContent=ROLE3[i]+'：画像がないため登録内容を表示';section.append(note);
+   const tiles=document.createElement('div');tiles.className='trioGrid';
+   tiles.innerHTML=showCards(x,C,true,'');tiles.querySelectorAll('button').forEach(b=>{const d=document.createElement('div');d.className=b.className;d.innerHTML=b.innerHTML;b.replaceWith(d)});
+   section.append(tiles)
+  }
+  return section
+ });
+ // 測れた札の実寸比で横幅をそろえる。画像を切らず、左右のわずかな余白で吸収する。
+ const ratios=(originals||[]).flatMap(ps=>ps.flatMap(p=>p.cards.map(c=>c.w/p.img.naturalWidth))).filter(v=>v>.23&&v<.34);
+ if(ratios.length){
+  const target=Math.min(...ratios);
+  for(const section of parts)for(const [j,layer] of [...section.querySelectorAll('.albumImage')].entries()){
+   const pg=layoutAlbum(originals[parts.indexOf(section)])[j],vals=pg.layers.flatMap(a=>a.page.cards.map(c=>c.w/a.page.img.naturalWidth)).filter(v=>v>.23&&v<.34).sort((a,b)=>a-b);
+   if(vals.length){layer.style.width=Math.min(100,100*target/vals[vals.length>>1])+'%';layer.style.marginInline='auto'}
+  }
+ }
+ trioPage.replaceChildren(...parts)
 }
 $('trioZoom').onclick=()=>zoomTrio(!trio.classList.contains('large'));
 $('trioClose').onclick=closeTrio;
-trioView.onclick=e=>{
- if(!e.target.closest('[data-hlight]'))trio.classList.contains('large')?zoomTrio(false):closeTrio()
-};
 trio.oncancel=e=>{e.preventDefault();closeTrio()};
-if(window.ResizeObserver)new ResizeObserver(fitTrio).observe(trioView);
-else window.addEventListener('resize',fitTrio);
-document.fonts?.ready.then(fitTrio);
 
 // ===== どの画面を出すか＋計算の内訳・早引き相性表 =====
 function views(o){const V=S.view;
@@ -15031,7 +15204,6 @@ document.addEventListener('click',async e=>{
   cardFocus=target==='all'||cardFocus===target?'':target;
   const body=document.querySelector('#sh_set .shb'),top=body.scrollTop;
   renderSet();
-  if(trio.open){refreshTrio();trioView.scrollLeft=trioView.scrollTop=0}
   // 下の札から選んでも、親から順に見比べられる位置で止める。
   const tools=$('hsd').querySelector('.dtool');
   body.scrollTop=Math.min(top,body.scrollTop+tools.getBoundingClientRect().bottom-body.getBoundingClientRect().top);
