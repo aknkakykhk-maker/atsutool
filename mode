@@ -1,1 +1,1 @@
-one:auto_types.py,--width,390,--engine,webkit,--out,../out one:auto_types.py,--width,320,--out,../out/w320 one:monster_book.py one:audit_learning.py,--width,390 one:learning.py,--only,ui one:recognition.py one:intake.py one:power_link.py
+t:app:0:14 t:app:1:14 t:app:2:14 t:app:3:14 t:app:4:14 t:app:5:14 t:app:6:14 t:app:7:14 t:app:8:14 t:app:9:14 t:app:10:14 t:app:11:14 t:app:12:14 t:app:13:14 one:trio_album.py one:guide_cache.py one:storage_playwright.py
