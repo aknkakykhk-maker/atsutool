@@ -8902,6 +8902,19 @@ function matchingUnits(q=hText($('hq').value)){
   (S.fxFilters||[]).every(n=>S.hfs==='3'?u.m.every(x=>x.fx?.some(e=>e.n===n)):roleIndices().some(i=>u.m[i].fx?.some(e=>e.n===n)))&&
   S.hf.every(t=>hhas(u,t))&&(!S.hfp||!hasNumber(u.pw))&&huxFit(u))
 }
+// 順位を開いたときだけ、下のナビに隠れる分をずらす。検索中は入力位置を維持する。
+function showHandRanking(){
+ top0();
+ if(!inventoryActive()||$('ivReport').hidden)return;
+ const report=$('ivReport').getBoundingClientRect();
+ const row=$('hl').querySelector('.ivRow,.empty')?.getBoundingClientRect();
+ if(!row)return;
+ const bottom=$('nav').getBoundingClientRect().top-8;
+ if(row.top+Math.min(row.height,118)>bottom){
+  const top=$('top').getBoundingClientRect().bottom+10;
+  window.scrollBy({top:Math.max(0,Math.min(report.top-top,row.top+Math.min(row.height,210)-bottom)),behavior:'instant'})
+ }
+}
 function showHandResults(){
  $('familyFind').open=false;
  // 件数と候補の先頭を一緒に表示する。シートを閉じてから、上の入力欄の高さを再計算。
@@ -9035,7 +9048,7 @@ function inventoryControls(ranks,focus){
  const other=S.gm2==='same'?'親②の祖父母は親①と同じ':inventorySide(o)+'側は'+(fixed===3?'3体固定':fixed?fixed+'体固定、空きは最適化':'空き枠を最適化');
  report.innerHTML='<div class="ivCount"><strong role="status">'+(focus?'絞り込み内':'手持ち')+'の相性順位　'+ranks.eligible+'件</strong>'+
   (inventorySorted()?'<button class="lk" data-inv-order aria-label="合算の並びの向きを変える">'+(inventoryAscending?'低い順 ↑':'高い順 ↓')+'</button>':'<button class="lk" data-inv-sort>相性順に戻す</button>')+'</div>'+
-  '<small>'+esc(other)+(ranks.pending?'　・　順位なし '+ranks.pending+'件':'')+'</small>'+
+  '<small>'+inventorySide(k)+'の候補　'+esc(other)+(ranks.pending?'　・　順位なし '+ranks.pending+'件':'')+'</small>'+
   (S.gm2==='same'&&(k==='b'||S.lk.g3||S.lk.g4)?'<button class="gb" data-inv-unlink>親②の祖父母を自由に選ぶ設定に変更</button>':'')
 }
 function inventoryRow(u,row,focus,q,normal){
@@ -11048,7 +11061,7 @@ const top0=()=>window.scrollTo(0,0);
 let pickLeft=0;
 $('ivOpen').addEventListener('change',e=>{
  const field=e.target;if(field.id!=='ivKid'||!M.includes(field.value)||S.c||!S.pick)return;
- setKid(field.value);inventoryByScore=true;inventoryAscending=false;render();top0()
+ setKid(field.value);inventoryByScore=true;inventoryAscending=false;render();showHandRanking()
 });
 function endPick(){
  S.pick='';S.view='plan';SHT='';SETID='';render();top0();
@@ -11244,7 +11257,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-inv-side]')){
   if(demo||!['a','b'].includes(el.dataset.invSide))return;
   inventoryFromList=true;inventoryByScore=true;inventoryAscending=false;
-  S.pick=el.dataset.invSide;pickLeft=0;SHT='';S.ed='';render();top0();return
+  S.pick=el.dataset.invSide;pickLeft=0;SHT='';S.ed='';render();showHandRanking();return
  }
  if(q('[data-inv-unlink]')){
   $('gm2').value='auto';$('gm2').dispatchEvent(new Event('change'));return
@@ -11259,7 +11272,7 @@ document.addEventListener('click',async e=>{
   if(demo)return;
   inventoryFromList=false;inventoryByScore=true;inventoryAscending=false;
   pickLeft=rail.scrollLeft;
-  S.pick=el.dataset.hpick;S.view='hold';S.hv=HL.length?'list':'reg';SHT='';S.ed='';render();top0();return
+  S.pick=el.dataset.hpick;S.view='hold';S.hv=HL.length?'list':'reg';SHT='';S.ed='';render();showHandRanking();return
  }
  if(el=q('[data-hpickx]')){if(inventoryFromList){S.pick='';render();top0()}else endPick();return}
  if(el=q('[data-hput]')){

@@ -38,6 +38,16 @@ def sets():
     ]
 
 
+def visible_rank(page):
+    assert page.evaluate('''()=>{
+      const top=document.querySelector('#top').getBoundingClientRect().bottom;
+      const bottom=document.querySelector('#nav').getBoundingClientRect().top;
+      const r=document.querySelector('#ivReport').getBoundingClientRect();
+      const first=document.querySelector('#hl .ivHead').getBoundingClientRect();
+      return r.top>=top-1&&first.bottom<bottom&&first.top>=r.bottom-1
+    }'''), page.viewport_size
+
+
 def check_points(data, state, k, row, before_total, before_own):
     """Independently evaluate the visible post-use family against the original table."""
     names, table, stars = data
@@ -157,6 +167,7 @@ def checks(browser, root, out, scale=1):
     assert loc('#ivKid').is_visible() and not ids()
     capture('choose')
     loc('#ivKid').select_option('ピクシー')
+    visible_rank(page)
     verify_order()
     assert set(ids()) == set('12347')
     assert loc(key(1)).get_attribute('data-inv-rank') == loc(key(4)).get_attribute('data-inv-rank')
@@ -402,6 +413,7 @@ def book_checks(browser, root, out, scale, width, height):
         if k=='b':
             tap('#plan [data-act=p2]')
         tap('#ph [data-hpick='+k+']')
+        visible_rank(page)
         tap(f'#hl [data-inv-ref="{idx}"] [data-hput]')
     before=state()
     assert not before['diff'] and before['g1']=='ピクシー' and before['g2']=='ゲル'
