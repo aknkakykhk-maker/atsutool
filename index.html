@@ -3573,7 +3573,7 @@ function detailDraft(view,rows,file){
  const m=Array.from({length:3},blankDetailMember);
  for(const [i,p] of [[0,view.root],...view.heads.map(p=>[p.role,p])]){
   if(!p||!m[i])continue;const n=text40(p.n),mpw=powerDigits(p.pw);
-  Object.assign(m[i],{missing:false,n,raw:n,mpw,ic:p.ic||'',hi:p.hi||'',pwi:p.pwi||'',powerOptions:p.powerOptions||[],headKey:p.headKey||'',faceKey:p.faceKey||'',readNames:Array.isArray(p.readNames)?p.readNames.slice(0,12).map(text40):[],
+  Object.assign(m[i],{missing:false,n,raw:n,mpw,ic:p.ic||'',hi:p.hi||'',pwi:p.pwi||'',powerOptions:p.powerOptions||[],powerPart:p.powerPart||'',headKey:p.headKey||'',faceKey:p.faceKey||'',readNames:Array.isArray(p.readNames)?p.readNames.slice(0,12).map(text40):[],
    ...(p.uncertain&&n?{snap:uncertainName}:{})});
  }
  const s={sourceKind:'detail',use:true,m,n:m[0].n,src:file,ed:-1,pw:m[0].mpw||'',pwi:m[0].pwi||'',pwGuess:!m[0].mpw,partial:false,pendingDetail:[]};
@@ -5406,7 +5406,11 @@ async function readDetail(img){
  // 総合力の白い字の縦画と、小さく下がった千区切り。画像サイズに依存しない桁数の手掛かり。
  function groupedDigits(src){
   const {width:w,height:h}=src,dd=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
-  const lengths=[];
+  const lengths=[],damage=new Map();
+  const median=seq=>{
+   const a=seq.slice().sort((x,y)=>x-y),m=a.length>>1;
+   return (a[m]+a[(a.length-1)>>1])/2
+  };
   for(const th of [155,175,195,210]){
    const groups=[];
    for(let x=0;x<w;x++){
@@ -5423,17 +5427,34 @@ async function readDetail(img){
    if(groups.length<5||groups.length>7)continue;
    const comma=groups.at(-4);
    if(comma.top<.48*h||comma.right-comma.left+1>.09*w||comma.bottom<.59*h)continue;
+   // 端で切れた「4」が「1」に見える場合がある。細いだけの1は除かず、
+   // 千区切りをまたがない桁間隔と縦横の大きさを同じ行の別の桁と比べる。
+   const digits=groups.filter(z=>z!==comma);
+   const widths=digits.map(z=>z.right-z.left+1),heights=digits.map(z=>z.bottom-z.top+1);
+   const centers=digits.map(z=>(z.left+z.right)/2);
+   const gaps=centers.map((x,i)=>i===0||i===digits.length-3?0:x-centers[i-1]);
+   const mw=median(widths),mh=median(heights),pitch=median(gaps.filter(Boolean));
+   for(let i=0;i<digits.length;i++){
+    const edgeGap=i===0?gaps[1]:i===digits.length-1?gaps[i]:0;
+    const clipped=edgeGap>0&&widths[i]<mw*.8&&pitch-edgeGap>Math.max(1.6,pitch*.12);
+    if(clipped||heights[i]<mh*.8||widths[i]<mw*.46){
+     const key=digits.length*10+i;
+     damage.set(key,1+(damage.get(key)||0))
+    }
+   }
    if(groups.some(z=>z!==comma&&(z.top>.4*h||z.bottom-z.top+1<.34*h||z.right-z.left+1>.25*w)))continue;
    lengths.push(groups.length-1)
   }
-  return lengths.length>=2&&lengths.every(n=>n===lengths[0])?lengths[0]:0
+  const places=lengths.length>=2&&lengths.every(n=>n===lengths[0])?lengths[0]:0;
+  const cuts=[...damage].filter(([,n])=>n>=2).map(([key])=>key);
+  return {places,damaged:!!cuts.length,gap:cuts.length===1&&Math.floor(cuts[0]/10)===places?cuts[0]%10:-1}
  }
  async function power(x0,y0,x1,y1,large=false){
   // 数字ホワイトリストでは低い信頼度が返る小さい札もあるため、異なる前処理/分割で
   // 字形の数と一致した読みを3回以上得た場合だけ候補とする。候補も確認画面に元画像を残す。
   const modes=large?[[3,0,7],[3,190,13],[3,130,10],[4,130,7],[5,165,10]]:[[3,100,7],[4,130,7],[4,170,7],[3,130,10],[5,165,10],[3,0,7]];
   const original=crop(x0,y0,x1,y1),runs=charRuns(original),count=runs.length,inkWidth=runs.length?runs.at(-1)[1]-runs[0][0]+1:0,votes=new Map();
-  const places=large?groupedDigits(original):0;
+  const {places,damaged,gap}=large?groupedDigits(original):{places:0};
   function record({text,confidence}){
    const number=text.replace(/,/g,'');
    if(!/^\d{3,7}$/.test(number))return false;
@@ -5447,7 +5468,7 @@ async function readDetail(img){
   for(const [sc,t,m] of modes)if(record(await recognize(x0,y0,x1,y1,sc,t,m,'0123456789,')))break;
   // 横長の数字を細くして再読。輪郭から数えた桁・千区切りが異なるものは採用しない。
   const strong=()=>[...votes.values()].some(v=>v.n>=3&&v.confidence>=75||votes.size===1&&v.marked>=4&&v.clear>=2);
-  if(places&&worker&&!strong()){
+  if(places&&!damaged&&worker&&!strong()){
    for(const [scale,th] of [[4,115],[4,80],[4,0],[5,80]]){
     const src=prep(x0,y0,x1,y1,scale,0),dst=document.createElement('canvas');
     dst.width=Math.floor(src.width*.82);dst.height=src.height;
@@ -5466,7 +5487,7 @@ async function readDetail(img){
    }
   }
   // 数字制限時の信頼度が低い場合、制限なしでも同じ桁数と区切りが読めたかを確認。
-  if(large&&votes.size&&![...votes.values()].some(v=>v.n>=3&&v.confidence>=75)){
+  if(large&&!damaged&&votes.size&&![...votes.values()].some(v=>v.n>=3&&v.confidence>=75)){
    for(const [scale,t] of [[3,0],[4,135]]){
     const alt=await recognize(x0,y0,x1,y1,scale,t,7);
     const printed=alt.text.normalize('NFKC');
@@ -5477,7 +5498,7 @@ async function readDetail(img){
   }
   // 縮小で千区切りと数字が接近したら点だけを取り除いて再検査する。
   // 桁の幅・高さ、元の区切りありの読み、縦横比を変えた2通りの結果が一致した場合に限る。
-  if(places&&worker&&!strong()){
+  if(places&&!damaged&&worker&&!strong()){
    const leaders=[...votes].filter(([,v])=>v.n>=2);
    if(leaders.length===1&&leaders[0][1].marked>=3){
     const [digits,vote]=leaders[0];
@@ -5511,9 +5532,13 @@ async function readDetail(img){
   // 確信度0の読みが同じ前処理で繰り返されても、数値として結合や登録に使わない。
   // 千区切りが安定し、輪郭数と桁数が合い、別の読みがない場合も独立した2つの濃度で確認。
   const grouped=large&&top.length===1&&top[0][1].marked>=4&&top[0][1].clear>=2;
-  const confident=ok&&(top[0][1].confidence>=75||grouped);
+  const confident=!damaged&&ok&&(top[0][1].confidence>=75||grouped);
+  // 欠けた桁を含む値は下書きの自動結合にも使わない。ほかの桁が一致した場合だけ手入力を補助。
+  const masked=n=>n.slice(0,gap)+'？'+n.slice(gap+1);
+  const powerPart=gap>=0&&top.length&&top[0][1].n>=2&&top[0][1].confidence>=60&&
+   top.every(([n])=>masked(n)===masked(top[0][0]))?masked(top[0][0]):'';
   return {pw:confident?top[0][0]:'',pwi:cutOut(original,0,0,original.width,original.height,240),
-   uncertainPower:!confident,powerOptions:top.filter(([,v])=>v.n>=2&&v.confidence>=20||v.confidence>=55).slice(0,3).map(([n])=>n)}
+   uncertainPower:!confident,powerPart,powerOptions:damaged?[]:top.filter(([,v])=>v.n>=2&&v.confidence>=20||v.confidence>=55).slice(0,3).map(([n])=>n)}
  }
  // 祖先の顔の下にある小さい数字。画像の値・桁数・名前の組を記憶しない。
  // 線を見分ける 4 × 5 の汎用数字。中央の横線・斜線・丸い端も別の書体として試す。
