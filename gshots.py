@@ -25,5 +25,28 @@ with sync_playwright() as pw:
             if n=='ユグドラシル' and p.locator('[data-ac-next]').is_visible():t('[data-ac-next]')
         p.wait_for_timeout(300);el('#affCompareBody').screenshot(path='out/g_plan-compare.png');shot(p,'g_cmp3')
         t('#affCompareBody [data-part=iii], #affCompareBody [data-ac-adjust]');p.wait_for_timeout(500);shot(p,'g_compare-adjust')
-    for f in (hand,effect,rev,comp):part(f.__name__,f)
+    # 赤い枠はガイドの印。画面には無い
+    def mark(sel,name,bottom=None):
+        q=el(sel);q.evaluate("e=>{e.style.outline='4px solid #d0271d';e.style.outlineOffset='-1px'}");p.wait_for_timeout(150)
+        h=844
+        if bottom:
+            b=p.locator(bottom[0]).nth(bottom[1]).bounding_box();h=min(844,round(b['y']+b['height'])+1)
+        p.screenshot(path=f'out/g_{name}.png',clip=dict(x=0,y=0,width=390,height=h));q.evaluate("e=>{e.style.outline='';e.style.outlineOffset=''}")
+    BB=dict(a3=3,a2=3,an0=3)
+    def cand():
+        ld(p,'plan');t('#lc [data-c=ドラゴン]');p.evaluate('scrollTo(0,0)');mark('#pick .r >> nth=0','plan-candidate',('#pick .r',2))
+        i=el('#pick [data-aff-find], #ph [data-aff-find]');i.fill('ゆぐどらしる');i.blur();p.wait_for_timeout(250);p.evaluate('scrollTo(0,0)');mark('#pick [data-aff-find], #ph [data-aff-find]','plan-search',('#pick .r',0))
+    def bon():
+        ld(p,'plan',**BB);t('#lc [data-c=ドラゴン]');p.evaluate('scrollTo(0,0)');mark('#ph .bonusDoor','plan-bonus',('#pick .r',2))
+    def rpick():ld(p,'rev',**BB);p.evaluate('scrollTo(0,0)');mark('#ph .bonusDoor','reverse-pick',('#pick .r',2))
+    def rbon():ld(p,'rev',a3=1,an0=1);t('#ph .bonusDoor');p.wait_for_timeout(400);shot(p,'g_compare-reverse')
+    def rankab():
+        ld(p,'ref');t('[data-ref-tab="pair"], #ref [data-rt=pair], button:has-text("1対1")');shot(p,'g_pair0')
+        t('button:has-text("2候補を比較")');shot(p,'g_pair1')
+        for n in range(2):
+            q=p.locator('#ref .r:visible, #ref button.rk:visible, #ref [data-rank-pick]:visible');print('候補',q.count(),flush=True)
+            if q.count()>n:q.nth(n).tap();p.wait_for_timeout(300);shot(p,'g_pair%d'%(n+2))
+    def eres():
+        ld(p,'list',[unit('ハム','12000',[('ハム',3,['グレイテスト4']),('ライガー',0,['グレイテスト4']),('モッチー',0,[])],['ハム','ライガー','モッチー'])]);el('#hq').fill('グレイテスト4');el('#hq').blur();p.wait_for_timeout(300);shot(p,'g_effect-result')
+    for f in (hand,effect,rev,comp,cand,bon,rpick,rbon,rankab,eres):part(f.__name__,f)
     print('ok',p.errors)
