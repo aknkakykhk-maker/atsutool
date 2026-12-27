@@ -212,6 +212,9 @@ def verify(browser, old, url, width):
                 print(p.url,p.evaluate("[document.title,document.querySelector('#topic').dataset.page,document.querySelector('#title').dataset.num]"),errors,flush=True)
                 raise
             p.wait_for_function("!document.querySelector('[aria-busy=true]')")
+            if key=='table' and i==3:
+                expect(p.locator('#copy')).to_contain_text('今選んだ親①との合算順')
+                expect(p.locator('#copy')).to_contain_text('親①の2位以下')
             issues=p.evaluate("""async ()=> {
              let issues=[];
              await Promise.all([...document.querySelectorAll('figure img')].map(async img=>{

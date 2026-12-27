@@ -11969,7 +11969,7 @@ function kinDraw(source){
   <i>＋</i><span>親同士<b>${rankScore(pair)}</b></span><i>＝</i><span>小計<b>${rankScore(base)}</b></span>
  </div><p>共通 ＋${rankScore(common)}　ノーブル ＋${rankScore(noble)}${correction?'　補正 '+correctionScore(correction):''}
 　<strong>合算 ${rankScore(total)}</strong></p>
- <p>素点は共通・★と補正を加える前の点です。親①は子と祖父母を含む片親の点、親②は親同士の相性を含む合算順。${usingSub()?'各枠のサブを反映。':''}加点は組み合わせと共通です。</p>`;
+ <p>素点は共通・★と補正を加える前の点です。親①は片親の点、親②は今選んだ親①との合算順です。<b>親①の2位以下で合算が伸びることもあります。</b>${usingSub()?'各枠のサブを反映。':''}加点は組み合わせと共通です。</p>`;
  $('kinHint').innerHTML=(!kin.sync?`<b>親②側　祖父 ${h.g3}・祖母 ${h.g4}</b>`:
   '<span>左から選ぶと右は1位に更新</span>')+(filt?
   '<button data-kin-free>'+(kin.free?'絞り込みに戻す':'絞り込み中・全て見る')+'</button>':
