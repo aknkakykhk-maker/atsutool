@@ -63,6 +63,11 @@ def exercise(browser,root,width,out,before=False):
             return
         expect(page.locator('#trio .trioPart')).to_have_count(3)
         expect(page.locator('#trio .albumImage')).to_have_count(3)
+        # Photos from older versions lack the heads. Only in that case add true registered names.
+        labels=page.locator('#trio .albumIdentity').all_text_contents()
+        assert len(labels)==3 and all(n in labels[i] for i,n in enumerate(['親','祖父','祖母']))
+        assert all(n in labels[i] for i,n in enumerate(['春風','こだま','雪灯り'])), labels
+
         # Parent: one repeated row. Grandfather: almost the full page was repeated.
         states=page.locator('#trio .albumImage').evaluate_all("""els=>els.map(e=>{
           const r=e.getBoundingClientRect();return [r.height/r.width,...[...e.querySelectorAll('.albumMark')].map(m=>m.className)]})""")
@@ -91,6 +96,7 @@ def conservative(browser,root):
     # Same card position, different card; ambiguous repeated rows; one missing old photo.
     original="const im=[[jpg(a.slice(0,3),.96),jpg(a.slice(2),.96)],"
     cases={
+      'blacktop':(original,1),
       'unshared':("const rows=a.slice(2).map(r=>r.map(c=>[...c]));rows[0][1]=['丈夫さ','能力'];const im=[[jpg(a.slice(0,3),.96),jpg(rows,.96)],",2),
       'ambiguous':("const im=[[jpg(Array(6).fill(a[1]),.96),jpg(Array(5).fill(a[1]),.98)],",2),
       'missing':("const im=[[],",0)}
@@ -99,13 +105,17 @@ def conservative(browser,root):
         try:
             page.goto(URL+'#home')
             assert original in SETUP
-            saved=page.evaluate(SETUP.replace(original,replacement))
+            fixture=SETUP.replace(original,replacement)
+            if key=='blacktop':
+                fixture=fixture.replace("const jpg=(rows,q)=>page(rows).toDataURL('image/jpeg',q);","const jpg=(rows,q)=>{const src=page(rows),cv=canvas(src.width,src.height+35),g=cv.getContext('2d');g.fillStyle='#111';g.fillRect(0,0,cv.width,cv.height);g.drawImage(src,0,35);return cv.toDataURL('image/jpeg',q)};")
+            saved=page.evaluate(fixture)
             page.goto(URL+'?album='+key+'#list')
             page.locator('#hl [data-hopen="sample-three"]').click()
             page.locator('#hsd button.trioOpen').click()
             expect(page.locator('#trio .trioPart')).to_have_count(3)
             top=page.locator('#trio .trioPart').first
-            expect(top.locator('.albumImage')).to_have_count(want)
+            if key!='blacktop':expect(top.locator('.albumImage')).to_have_count(want)
+            else:expect(top.locator('.albumIdentity span')).to_have_text('春風')
             if key=='missing':
                 expect(top).to_contain_text('画像がないため登録内容を表示')
                 expect(top.locator('.kc.III')).to_have_count(1)
@@ -119,6 +129,57 @@ def conservative(browser,root):
         finally:
             page.close()
 
+def source_headers(browser,root,out=None):
+    from recognition import site
+    import recognition
+    recognition.HARNESS += "\nwindow.albumCropTest={keepDetailPages,gGet:k=>gGet(k),SHOT,detailDraft};\n"
+    with site(browser,root,warm=False) as page:
+        state=page.evaluate("""async()=>{
+         const {SHOT,keepDetailPages,gGet,detailDraft}=albumCropTest;
+         const c=document.createElement('canvas');c.width=710;c.height=790;
+         const g=c.getContext('2d');g.fillStyle='#fefbda';g.fillRect(0,0,710,790);
+         // Parent's name rectangle and three origin photo strips are distinct source pixels.
+         const label=(x,y,w,text)=>{g.fillStyle='#493015';g.fillRect(x,y,w,28);g.fillStyle='#fff';g.font='bold 19px sans-serif';g.fillText(text,x+5,y+20)};
+         label(5,12,240,'春風');label(94,380,550,'1体目 こだま');label(94,570,550,'2体目 雪灯り');
+         // Each row belongs to a different monster; the name source sits far above the parent cards.
+         const cards=[];
+         for(const [i,y] of [[0,256],[1,421],[2,611]])for(const x of [35,242,448]){
+          g.fillStyle=['#b5e6f1','#c8eda3','#f3b1b6'][i];g.fillRect(x,y,198,75);
+          g.font='bold 15px sans-serif';g.fillStyle='#775035';g.fillText('秘伝',x+60,y+39);
+          cards.push({x0:x,x1:x+198,y0:y,y1:y+75,role:i})
+         }
+         const head={0:{top:233,bottom:254,name:{top:8,bottom:44}},1:{top:370,bottom:418},2:{top:560,bottom:608}};
+         const view={frame:{c,W:710,H:790},cards,albumHeads:head,lead:[]};
+         const set={m:[{},{},{}]};await keepDetailPages(view,set);
+         const saved=await Promise.all(set.m.map(x=>gGet(x.gk)));
+         const originals=saved.map(a=>a[0]);
+         const ims=[];
+         for(const src of originals){const im=new Image();im.src=src;await im.decode();ims.push(im)}
+         function sample(im,x,y){const k=document.createElement('canvas');k.width=im.width;k.height=im.height;
+          const ctx=k.getContext('2d');ctx.drawImage(im,0,0);return [...ctx.getImageData(x,y,1,1).data.slice(0,3)]}
+         const samples=[sample(ims[0],220,16),sample(ims[1],550,20),sample(ims[2],550,20)];
+         const dark=v=>v[0]<130&&v[1]<110&&v[2]<90;
+         if(!samples.every(dark))throw Error('Missing original name-band pixels: '+JSON.stringify(samples));
+         // The second and third images must start with their own rows, never the preceding parent/ancestor.
+         if(ims.some(im=>im.width!==710||im.height>180))throw Error('Unrelated source area retained');
+         const set2={m:[{},{},{}]};await keepDetailPages({...view,cards:cards.filter(v=>v.role!==1)},set2);
+         const partial=await gGet(set2.m[1].gk);if(partial.length!==1)throw Error('Complete header-only source is not preserved');
+         const s={id:'source-heads',n:'春風',pw:'45210',sp:['モッチー','ライガー','ハム'],m:[
+           {n:'春風',nb:0,t:[]},{n:'こだま',nb:0,t:[]},{n:'雪灯り',nb:0,t:[]}]};
+         const db=await new Promise((ok,no)=>{const r=indexedDB.open('lmf_shots',1);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+         await new Promise((ok,no)=>{const t=db.transaction('im','readwrite');saved.forEach((v,i)=>t.objectStore('im').put(v,s.id+':'+i));t.oncomplete=ok;t.onerror=no});
+         db.close();localStorage.setItem('lmf_hiden_v1',JSON.stringify([s]));
+         return {samples,sizes:ims.map(im=>[im.width,im.height])}
+        }""")
+        url=page.url.split('#')[0];page.goto(url+'#list');page.reload()
+        page.locator('[data-hopen="source-heads"]').first.click()
+        page.locator('#hsd button.trioOpen').click()
+        expect(page.locator('#trio .trioPart')).to_have_count(3)
+        assert page.locator('#trio .albumIdentity span').count()==0, 'Real source names must not be repeated'
+        assert page.locator('#trio .albumImage img').count()==3
+        if out:page.screenshot(path=out/'source-name-strips.png',animations='disabled')
+        print('source original header pixels and header-only capture OK',state,flush=True)
+
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
@@ -131,5 +192,7 @@ if __name__=='__main__':
         for width in [320,390,430]:
             exercise(b,args.site.resolve(),width,args.out,args.before)
             print(width,'OK',flush=True)
-        if not args.before:conservative(b,args.site.resolve())
+        if not args.before:
+            conservative(b,args.site.resolve())
+            source_headers(b,args.site.resolve(),args.out)
         b.close()
