@@ -7053,6 +7053,9 @@ function undoH(bk,msg,review){
  const ids=new Set(bk.changes.map(x=>(x.after||x.before).id));
  const selected={...S.unit};
  flash(msg,async()=>{
+  if(bk.manual&&(HE||manualRead())){
+   hError('手入力の下書きが変わりました。上書きせず、登録をそのまま残しました。');return
+  }
   const inverse=bk.changes.map(({before,after})=>({before:after,after:before}));
   if(reopen){
    if(!sameReview(reopen))return;
@@ -7075,6 +7078,14 @@ function undoH(bk,msg,review){
    NUMS.forEach((id,i)=>{if(id.startsWith(k))$(id).value=n[i]});
   }
   if(bk.images)bk.images.then(restoreImages);
+  if(bk.manual){
+   // 新規の手入力を取り消したときも、入力していた3体をこのタブに戻す。
+   HE=bk.manual;editBase=undefined;HUX.manual=HUX.del='';
+   S.view='hold';S.hv='list';S.pick='';SHT='set';SETID='';
+   manualKeep();render();
+   document.querySelector('#sh_set .shb').scrollTop=0;
+   return
+  }
   if(reopen){S.view='hold';S.hv='reg';S.pick='';SHT='';SETID=''}
   render();if(reopen)top0();
   flash(reopen?'元に戻しました。登録前の内容を確認できます。':'元に戻しました');
@@ -11423,6 +11434,7 @@ document.addEventListener('click',async e=>{
   if(FA){$('toast')?.classList.remove('on');FA=null;clearTimeout(flash.t)}
   cardFocus=detailView='';SETID=id;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
  if(el=q('[data-hadd],[data-direct-manual]')){
+  if(FA){$('toast')?.classList.remove('on');FA=null;clearTimeout(flash.t)}
   if(el.hasAttribute('data-direct-manual')&&S.view!=='hold')goHold('list');
   HUX.del=HUX.manual='';editBase=undefined;
   HE=manualRead();
@@ -11461,6 +11473,7 @@ document.addEventListener('click',async e=>{
   const clash=nw&&HL.some(v=>huxPotential(u,v)),sig=huxFamilySig(u);if(clash&&HUX.manual!==sig){HUX.manual=sig;flash('同名で総合力が同じ可能性のある登録があります。別個体と確認できた時だけもう一度保存を押してください。');document.querySelector('[data-hsave]').textContent='確認して別個体で保存';return}HUX.manual='';
   const changes=spreadTypes([{before:editBase,after:u}],[HE]);if(!changes)return;
   const bk=await hCommit(changes);if(!bk)return;
+  if(nw)bk.manual=HE;
   HE=null;if(nw){manualDrop();NEWID.add(u.id);SHT='';SETID='';S.hv='list';clearHandSearch();$('familyFind').open=false;window.scrollTo(0,0)}
   render();undoH(bk,`「${u.n}」を保存しました`);if(nw)showSavedUnit(u.id);return}
  if(el=q('[data-hdel]')){

@@ -121,6 +121,17 @@ def mobile(browser, width, url, output):
         tap('[data-hsave]')
         l('#hl [data-hopen]').first.wait_for()
         assert [x['n'] for x in inventory(page)[0]['m']] == ['ハム','ライガー','ドラゴン']
+        tap('#toast.on button')
+        expect(l('#he_m2')).to_have_value('ドラゴン')
+        assert not inventory(page)
+        page.reload()
+        tap('#nav [data-tab=home]')
+        tap('#home .resume[data-direct-manual]')
+        expect(l('#he_m2')).to_have_value('ドラゴン')
+        tap('[data-hsave]')
+        l('#hl [data-hopen]').first.wait_for()
+        assert [x['n'] for x in inventory(page)[0]['m']] == ['ハム','ライガー','ドラゴン']
+        assert inventory(page)[0]['m'][0]['nb']==1
         tap('#hl [data-hopen]')
         check('detail')
         tap('[data-edit-group]')
