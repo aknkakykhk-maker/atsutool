@@ -165,22 +165,41 @@ async function recognitionFixture(){
       [mk(1,'大会','ウィナーズ杯',1),mk(1,'大会','四大大会完全制覇',2),mk(1,'大会','ガブリエル記念',1)] :
       [mk(1,'地形','雪山適性',1),mk(1,'能力','回避',3),mk(1,'大会','ガブリエル記念',2)];
     const boxes = rows => rows.map(({role},i)=>({role,x0:35+207*(i%3),y0:580+85*Math.floor(i/3)}));
+    const more=tail.map(e=>({...e,role:null}));
+    const weak=(row,j=1)=>Object.assign(row[j],{options:[row[j].n],n:''});
+    const soft=test.startsWith('soft-');
+    if(soft){
+      if(test.includes('left')||test==='soft-both')weak(tail);
+      if(!test.includes('left'))weak(more);
+      if(test==='soft-two')weak(more,0);
+      if(test==='soft-wrong')more[1].options=['命中'];
+      if(test==='soft-multiple')more[1].options.push('命中');
+      if(test==='soft-stars')more[1].s=2;
+      if(test==='soft-disagree')more[0].n='森林適性';
+    }
     const a=r.detailDraft({root,heads:[{role:1,n:'みどり',pw:'31579'}],
       cards:boxes(tail),frame:{W:710}},tail,'second.png');
-    const more=tail.map(e=>({...e,role:null}));
     if(test==='different-stars')more[1].s=1;
     if(test==='missing-title')more[0].n='';
     const aunt=test==='changed-role'?1:2;
     more.push(mk(null,'ノラモン','モッチー',2),mk(null,'ノーブル','高貴なる幻霊',4),
       mk(aunt,'地形','火山適性',2));
     const nextRoot={...root};
-    if(test==='changed-stat')nextRoot.statusKey=stamp(119);
+    if(test==='changed-stat'||test==='soft-stat')nextRoot.statusKey=stamp(119);
     if(test==='changed-power')nextRoot.pw='47309';
     const cards=boxes(more);
     const b=r.detailDraft({root:nextRoot,heads:[{role:aunt,n:'みかん',pw:'27186'}],
       cards,lead:cards.slice(0,test==='insufficient'?2:5),frame:{W:710}},more,'first.png');
-    if(test==='edited')b.pendingDetail[1].edit={role:0,n:'変更中'};
-    const result=await r.foldDetails(test==='reverse'?[b,a]:[a,b]);
+    if(soft){
+      const edge=rows=>rows.slice(0,3).map(({k,n,s},j)=>({k,n,s,ink:stamp([11,77,147][j])}));
+      a.m[1].detailEdge=edge(tail);b.carry.edge=edge(more);
+      if(test==='soft-similar')b.carry.edge[1].ink=stamp(11);
+      if(test==='soft-blur')b.carry.edge[1].ink='';
+      if(test==='soft-rival')a.m[0].detailEdge=edge(tail);
+      if(test==='soft-left-edited')a.pendingDetail[0].edit={role:0,n:'変更中'};
+    }
+    if(test==='edited'||test==='soft-edited')b.pendingDetail[1].edit={role:0,n:'変更中'};
+    const result=await r.foldDetails(test.endsWith('reverse')?[b,a]:[a,b]);
     const members=result[0].m.map(m=>r.rgCards(m,{II:[],III:[]}));
     return [result.length,result.reduce((n,s)=>n+s.pendingDetail.length,0),
       members.map(m=>m.length),members[1].some(c=>c.k==='ノーブル'&&c.s===4)];

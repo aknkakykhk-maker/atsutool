@@ -324,6 +324,11 @@ def book_checks(browser, root, out, scale, width, height):
         tap('.bookChild summary')
         button = '.bookChild [data-book-filter="4"]'
         assert '火山' in page.locator(button).inner_text()
+        # All nine options can be tapped without scrolling past either sticky bar.
+        page.wait_for_function("""()=>[...document.querySelectorAll('.bookChild [data-book-filter]')]
+            .filter(b=>{const r=b.getBoundingClientRect();
+                return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}).length===9""",
+            timeout=3000)
         capture('child')
         tap(button)
         initial = state()

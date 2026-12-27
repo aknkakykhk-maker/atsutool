@@ -151,14 +151,18 @@ def synthetic(page):
     assert page.evaluate('''()=>recHarness.ucnt({m:[{nb:0,t:['ウィナーズ杯','ウィナーズ杯']},
         {nb:0,t:[]},{nb:0,t:[]}]})''')=={'II':[],'III':[],'nb':0}
     # Synthetic observations from consecutive views. Names alone must never attach cards.
-    for kind in ['complete','reverse','different-stars','missing-title','identical-games',
-                 'changed-stat','changed-role','changed-power','edited','insufficient']:
+    join=['complete','reverse','soft-left','soft-right','soft-left-reverse','soft-right-reverse']
+    hold=['different-stars','missing-title','identical-games','changed-stat','changed-role',
+          'changed-power','edited','insufficient','soft-stat','soft-stars','soft-similar',
+          'soft-blur','soft-both','soft-two','soft-wrong','soft-disagree','soft-multiple',
+          'soft-rival','soft-edited','soft-left-edited']
+    for kind in join+hold:
         outcome = page.evaluate('kind=>recTest.continuation(kind)', kind)
-        if kind in ['complete', 'reverse']:
+        if kind in join:
             assert outcome == [1,0,[0,5,1],True], (kind,outcome)
         else:
-            assert outcome[0] == 2 and outcome[1] == 5, (kind,outcome)
-    print('Continuation, reverse order, and 8 no-merge cases passed', flush=True)
+            assert outcome[:2] == [2,6 if kind in ['soft-both','soft-left-edited'] else 5], (kind,outcome)
+    print(f'Continuation: {len(join)} joins and {len(hold)} no-merge cases passed', flush=True)
     unknown = page.evaluate('()=>recTest.unknownTitles()')
     assert len(unknown) == 9 and all(not n and star==2 for _,n,star in unknown), unknown
     print('9 unknown titles with valid stars held for confirmation', flush=True)

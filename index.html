@@ -3551,10 +3551,11 @@ function detailDraft(view,rows,file){
    const boxes=view.cards.filter(b=>b.role===i);
    if(boxes.length<3||!fullRow(boxes,boxes.length-3))continue;
    const tail=rows.filter(e=>e.role===i).slice(-3);
+   if(i<2)m[i].detailEdge=SHOT.detailEdge(view.frame,boxes.slice(-3),tail);
    if(tail.every(rowKey))m[i].detailTail=tail.map(rowKey)
   }
   if(lead.length>=3&&fullRow(lead,0)&&lead.every((b,i)=>b===view.cards[i])){
-   s.carry={role:view.heads[0].role-1,total:lead.length};
+   s.carry={role:view.heads[0].role-1,total:lead.length,edge:SHOT.detailEdge(view.frame,lead.slice(0,3),rows.slice(0,3))};
    if(rows.slice(0,3).every(rowKey))s.carry.first=rows.slice(0,3).map(rowKey)
   }
  }
@@ -3575,7 +3576,7 @@ function detailDraft(view,rows,file){
 
 async function keepDetailPages(view,set){
  const {c,W,H}=view.frame;
- for(const role of (set.carry?.first?[0,1,2,null]:[0,1,2])){
+ for(const role of (set.carry?.first||set.carry?.edge?[0,1,2,null]:[0,1,2])){
   const cards=role===null?view.lead:view.cards.filter(v=>v.role===role);if(!cards.length)continue;
   const margin=Math.max(1,Math.round(W*.007)),first=Math.max(0,Math.min(...cards.map(v=>v.y0))-margin),last=Math.min(H,Math.max(...cards.map(v=>v.y1))+margin);
   if(last<=first)continue;
@@ -3639,27 +3640,69 @@ function detailScreen(a,b){
  return !a.pwT&&!b.pwT&&a.pw&&a.pw===b.pw&&x.raw&&x.raw===y.raw&&
   !x.nT&&!y.nT&&sameHeading(x.headKey,y.headKey)
 }
+// 片方で1札だけが候補止まりのときに限り、もう一方の確かな読みを照合する。
+// 両側に同じ候補があるだけでは結合しない。文字の形・順番・種類・★を3列すべて確認。
+function partialDetailRow(a,b,x,c,cards){
+ const left=x.detailEdge,right=c.edge;
+ if(left?.length!==3||right?.length!==3||!!x.detailTail===!!c.first||
+   !sameHeading(a.statusKey,b.statusKey,.986)||!sameHeading(a.m[0].headKey,b.m[0].headKey,.986))return;
+ const names=[],keys=[],read=rgCards(x,{II:[],III:[]});
+ let recovered=null;
+ for(let j=0;j<3;j++){
+  const l=left[j],r=right[j],entry=cards[j];
+  if(!l||!r||l.k!==r.k||l.k!==entry.k||l.s!==r.s||l.s!==entry.s||r.n!==entry.readTitle)return;
+  const n=l.n||r.n,key=rgKey(l.k,n);
+  if(!n||l.n&&r.n&&l.n!==r.n||!sameHeading(l.ink,r.ink,l.n&&r.n ? .50 : .61))return;
+  if(left.some((t,i)=>i!==j&&sameHeading(t?.ink,r.ink,.48))||
+     right.some((t,i)=>i!==j&&sameHeading(t?.ink,l.ink,.48)))return;
+  if(!l.n||!r.n){
+   if(recovered)return;
+   const index=x.rvCardOrder?.at(j-3);
+   const pending=l.n?entry:(a.pendingDetail||[]).find(e=>e.position&&e.position===index&&e.role===c.role);
+   if(!pending||pending.edit||pending.k!==l.k||pending.s!==l.s||
+      pending.options?.length!==1||pending.options[0]!==n)return;
+   recovered={pending,j,n}
+  }
+  if(l.n&&!read.some(t=>t.k===l.k&&t.n===n&&t.s===l.s))return;
+  keys.push(key);names.push(JSON.stringify([l.k,n,l.s]))
+ }
+ if(!recovered||new Set(keys).size!==3||new Set(left.map(r=>r.k)).size<2)return;
+ const other=a.m.filter(m=>m!==x);
+ if(other.some(m=>names.every((n,j)=>m.detailTail?.[j]===n)||
+    m.detailEdge?.length===3&&right.every((r,j)=>sameHeading(m.detailEdge[j]?.ink,r.ink,.50))))return;
+ const {pending,j,n}=recovered;
+ if(!left[j].n&&read.some(t=>t.k===left[j].k&&t.n===n))return;
+ return {pending,j,n}
+}
 function detailContinuation(a,b){
- const c=b.carry;if(!c?.first||!detailScreen(a,b)||![0,1].includes(c.role))return null;
+ const c=b.carry;if(!c||!detailScreen(a,b)||![0,1].includes(c.role))return null;
  const x=a.m[c.role],next=b.m[c.role+1],cards=(b.pendingDetail||[]).filter(e=>e.beforeBand);
- if(x.missing||x.edited||!x.n||x.nT||next.missing||!next.n||next.nT||!x.detailTail||
-    cards.length!==c.total||cards.some(e=>e.edit||e.role!=null)||c.first.length!==3)return null;
+ if(x.missing||x.edited||!x.n||x.nT||next.missing||!next.n||next.nT||
+    cards.length<3||cards.length!==c.total||cards.some(e=>e.edit||e.role!=null))return null;
+ const known=rgCards(x,{II:[],III:[]});
+ if(cards.some(e=>e.readTitle&&e.s&&known.some(y=>y.k===e.k&&(y.n===e.readTitle&&y.s!==e.s||y.k==='ノーブル'&&y.n!==e.readTitle))))return null;
+ if(!c.first||!x.detailTail){
+  const match=partialDetailRow(a,b,x,c,cards);
+  return match?{c,cards,match}:null
+ }
  const same=m=>c.first.every((key,j)=>key===m.detailTail?.[j]);
  // 他の役にも同じ並びがある、一部だけ合う、大会のありふれた一行だけなら保留。
- if(!same(x)||a.m.filter(same).length!==1||!cards.slice(0,3).some(e=>e.k!=='大会')||
+ if(c.first.length!==3||!same(x)||a.m.filter(same).length!==1||!cards.slice(0,3).some(e=>e.k!=='大会')||
     new Set(c.first).size!==3||!cards.slice(0,3).every((e,i)=>c.first[i]===JSON.stringify([e.k,e.readTitle,e.s])))return null;
- const known=rgCards(x,{II:[],III:[]});
  if(!cards.slice(0,3).every(e=>known.some(y=>y.k===e.k&&y.n===e.readTitle&&y.s===e.s)))return null;
- if(cards.some(e=>e.readTitle&&e.s&&known.some(y=>y.k===e.k&&(y.n===e.readTitle&&y.s!==e.s||y.k==='ノーブル'&&y.n!==e.readTitle))))return null;
  return {c,cards}
 }
-async function attachDetailContinuation(s,{c,cards}){
+async function attachDetailContinuation(s,{c,cards,match}){
  // 先に表示していた下書きの配列を結合途中で変更しない。
  const x={...s.m[c.role]},remove=new Set();s.m[c.role]=x;
  for(const field of ['t','fx','dc','rvCardOrder'])x[field]=[...(x[field]||[])];
- for(const e of cards){
-  if(e.readTitle&&putDetail(x,{k:e.k,n:e.readTitle,s:e.s})){
-   const key=rgKey(e.k,e.readTitle);
+ for(const [j,e] of cards.entries()){
+  const n=e.readTitle||(match?.j===j?match.n:'');
+  if(n&&putDetail(x,{k:e.k,n,s:e.s})){
+   const key=rgKey(e.k,n);
+   if(match?.j===j){
+    remove.add(match.pending);orderRename(x,match.pending.position,key)
+   }
    if(!(x.rvCardOrder??=[]).includes(key))x.rvCardOrder.push(key);
    remove.add(e)
   }
@@ -3673,7 +3716,7 @@ async function attachDetailContinuation(s,{c,cards}){
    if(u&&v&&await gPut(key,[...new Set(u.concat(v))]))x.gk=key
   }
  }
- x.detailTail=null;
+ x.detailTail=null;delete x.detailEdge;
  delete s.carry
 }
 function detailPair(a,b){
@@ -3686,7 +3729,12 @@ function detailPair(a,b){
   if(sameReread(x,y))return rootInk;
   if(!x.n||x.n!==y.n)continue;
   // 画面下端で黒い数字札だけが切れていても、本人の各能力値と伝授元の名前・顔が揃う場合。
-  if(detailScreen(a,b)&&sameHeading(x.headKey,y.headKey)&&sameHeading(x.faceKey,y.faceKey))return true;
+  if(detailScreen(a,b)){
+   // 本人の名前帯・6能力の指紋が完全一致する場合、縮小でつぶれた伝授元にも顔と文字の両方を求める。
+   const exact=a.statusKey===b.statusKey&&a.m[0].headKey===b.m[0].headKey&&!x.nT&&!y.nT&&x.raw===y.raw;
+   const minimum=exact ? .95 : .965;
+   if(sameHeading(x.headKey,y.headKey,minimum)&&sameHeading(x.faceKey,y.faceKey,minimum))return true
+  }
   if(x.mpw&&y.mpw&&x.mpw===y.mpw&&(!x.snap&&!y.snap||sameHeading(x.headKey,y.headKey)))return true;
   // 祖先帯の末端で総合力だけが切れた時。本人欄も祖先欄も文字形まで一致した場合のみ。
   if(rootInk&&!x.snap&&!y.snap&&(x.mpw||y.mpw)&&sameHeading(x.headKey,y.headKey))return true
@@ -3709,7 +3757,8 @@ async function foldDetails(items){
    if(!merged.carry&&b.carry)merged.carry=b.carry;
    for(const r of [0,1,2]){const x=a.m[r],y=b.m[r],z=merged.m[r];
     if(!x.missing&&!y.missing&&!x.edited&&!y.edited){
-     if(!z.detailTail&&y.detailTail)z.detailTail=y.detailTail;
+     if(!z.detailTail&&y.detailTail){z.detailTail=y.detailTail;z.detailEdge=y.detailEdge}
+     else if(!z.detailTail&&!z.detailEdge&&y.detailEdge)z.detailEdge=y.detailEdge;
      z.powerOptions=[...new Set([...(x.powerOptions||[]),...(y.powerOptions||[])])];
      if(!x.mpw&&!x.mpwT&&y.pwi&&y.powerOptions?.length)z.pwi=y.pwi
     }
@@ -5592,6 +5641,12 @@ function detailCardCanvas(d,W,b,kind,variant=0){
 // Isolate the title ink. The printed corner tag is a different colour and
 // must not be fed to the title recognizer. White text on a Noble uses its
 // neutral white fill, not the decorated cyan field.
+// 画像をまたぐ行だけに文字の特徴を付ける。画像そのものは重複して下書きに置かない。
+function detailEdge(frame,boxes,cards){
+ if(!frame?.d||cards.length!==3||cards.some(e=>!e.s||e.outside)||cards.filter(e=>!e.n).length>1)return;
+ const row=cards.map(({k,n,s},i)=>({k,n:n||'',s,ink:textPrint(detailInk(frame.d,frame.W,boxes[i],k))}));
+ if(row.every(e=>e.ink))return row
+}
 function detailInk(d,W,b,kind,variant=0){
  const w=b.x1-b.x0,h=b.y1-b.y0,c=document.createElement('canvas');
  c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);
@@ -6072,7 +6127,7 @@ async function readLegacyExtras(shots,progress=()=>true){
   }
  }
 }
-window.__SHOT={readShot,assemble,ready:loadTemplates};return{releaseFrame,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
@@ -7221,6 +7276,14 @@ function bookChildLine(){
   '<p>図鑑の初期適性です。補いたい項目を押すと、対応する秘伝を持つセットを手持ちから探せます。</p>'+
   bookStats(x,true)+'</details>'
 }
+// 小さい画面で開いた適性が下の固定ボタンに隠れないよう、必要な分だけ送る。
+$('ph').addEventListener('toggle',e=>{
+ const box=e.target;
+ if(!box.matches?.('.bookChild[open]')||!box.isConnected)return;
+ const rect=box.getBoundingClientRect(),end=$($('actb').hidden?'nav':'actb').getBoundingClientRect().top;
+ const dy=Math.min(rect.bottom-end+6,rect.top-$('top').getBoundingClientRect().bottom-4);
+ if(dy>0)window.scrollBy({top:dy,behavior:'instant'})
+},true);
 function bookFilter(index){
  const x=childFromBook(),name=monsterBook.apt[index];
  if(!x||!name||S.view!=='plan'||S.rev)return;
