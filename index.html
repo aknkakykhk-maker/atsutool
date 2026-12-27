@@ -2023,7 +2023,7 @@ html:has(#readCard[open]){overflow:hidden}
 .bookLine>span+.bookDoor{width:auto}
 .bookOption{min-height:51px;padding:7px 9px;justify-content:flex-start;line-height:1.35}
 .bookOption b{font-size:15px}
-.bookOption em{font-style:normal;font-size:12px;color:#794512;white-space:nowrap}
+.bookOption em{font-style:normal;font-size:12px;color:#794512;max-width:6em;text-align:right}
 .bookMember .bookOption{background:#fff1cb;border-color:#d2a054}
 .auraLabel{flex:none;display:grid;place-items:center;font-size:12px;line-height:1;width:26px;height:26px;border-radius:50%;background:#f9f7ef;color:#4e4439;border:1px solid #c2b59f;font-weight:800}
 .auraLabel[data-aura=黄]{background:#ffdf68;color:#65430d;border-color:#deba46}
@@ -2031,6 +2031,11 @@ html:has(#readCard[open]){overflow:hidden}
 .auraLabel[data-aura=青]{background:#246797;color:white;border-color:#24597d}
 .auraLabel[data-aura=赤]{background:#ad3932;color:white;border-color:#973121}
 .auraLabel[data-aura=緑]{background:#267654;color:white;border-color:#236744}
+.bookFace{position:relative;flex:none;display:inline-block;width:42px;height:42px;background-color:#f3ead4;background-size:600% 600%;background-repeat:no-repeat;border-radius:50%;box-shadow:inset 0 0 0 1px #83562166;font-style:normal;margin-right:2px}
+.bookFace .auraLabel{position:absolute;right:-3px;bottom:-1px;width:18px;height:18px;font-size:11px;box-shadow:0 0 0 1px #fffaf1}
+.bookChild .bookFace{width:36px;height:36px}
+.hic.bookIcon{background-size:600% 600%;background-repeat:no-repeat;overflow:hidden}
+@media(max-width:359px){.bookMember .bookOption{gap:6px;padding-inline:6px}.bookMember .bookOption em{max-width:4em}.bookLine>.bookDoor{flex-grow:1}}
 #kidNote .bookDoor{margin:5px 0 2px;background:#ffedba;border-color:#d3a34c;font-size:14px}
 .bookChild{margin:6px 0;min-height:42px;padding:0 9px}
 .bookChild summary{padding:4px 0;min-height:42px;cursor:pointer}
@@ -6575,6 +6580,7 @@ const faceEngine=(()=>{
 // 攻略サイトの一覧と各詳細ページで照合した図鑑。更新手順は tools/build_monster_book.py。
 // BEGIN MONSTER BOOK
 const bookFile='ocr/faces-27623bb81526.bin';
+const bookTiles=["portraits/8704555fa700.webp","portraits/9f1e99748f57.webp","portraits/2f59495b086a.webp","portraits/4d9a80825eda.webp","portraits/908949e3c3f1.webp","portraits/7a10dafbd0f0.webp","portraits/7cdc743329a2.webp","portraits/35b6523795d4.webp","portraits/8c6eeadc21f4.webp","portraits/6f1943bf3b16.webp","portraits/39592ffd2899.webp"];
 const bookRows=[
  ["2180","エーデルロート","プラント","ノーブル","幻霊","赤","クリスマス限定","CCCBFBCBE","genrei/plant"],
  ["3252","キャロル","イルミネ","レアモン","無機","緑","冬限定","ECCCDBEBD","muki/illumine"],
@@ -7146,7 +7152,15 @@ let bookTarget=null;
 const bookPosition=(si,i)=>(si??'e')+'|'+i;
 const bookPair=x=>esc(x.sp)+' ／ '+esc(x.sub);
 const bloodNote=x=>x.calc===RARE?'（相性はレア等）':'';
-const bookSymbol=x=>'<span class="auraLabel" data-aura="'+esc(x.aura)+'">'+esc(x.aura)+'</span>';
+// 図鑑の見本は端末内の手持ちとは別。開いた候補を含む小さなシートだけを表示する。
+function bookStyle(x){
+ const tile=bookTiles[Math.floor(x.at/36)],cell=x.at%36;
+ return 'background-image:url('+tile+');background-position:'+(cell%6)*20+'% '+Math.floor(cell/6)*20+'%'
+}
+function bookSymbol(x){
+ return '<i class="bookFace" style="'+bookStyle(x)+'"><span class="auraLabel" data-aura="'+esc(x.aura)+
+  '" aria-label="'+esc(x.aura)+'オーラ">'+esc(x.aura)+'</span></i>'
+}
 function bookMember(u,i,si,edited){
  const pos=bookPosition(si,i),chosen=monsterBook.current(u,i),member=u.review?.m[i]||u.m?.[i];
  const suggest=!chosen&&!edited&&untyped(u,i);
@@ -7160,7 +7174,7 @@ function bookMember(u,i,si,edited){
  return '<div class="bookMember" data-book-member="'+pos+'">'+
   (intro?'<strong>'+intro+'</strong>'+offered:'')+
   (failed?'<small>図鑑の顔を照合できません。名前で探せます。</small>':'')+
-  '<div class="bookLine">'+(chosen?'<span><b>'+esc(chosen.n)+'</b><small>'+bookPair(chosen)+bloodNote(chosen)+'</small></span>':'')+
+  '<div class="bookLine">'+(chosen?bookSymbol(chosen)+'<span><b>'+esc(chosen.n)+'</b><small>'+bookPair(chosen)+bloodNote(chosen)+'</small></span>':'')+
   '<button type="button" class="bookDoor" data-book-open="'+pos+'" aria-label="'+ROLE3[i]+'の正式名からメイン・サブを選ぶ">'+(chosen?'図鑑を変更':'正式名から選ぶ')+' ›</button></div>'+
   (chosen&&chosen.n!==member?.n?'<small>呼び名はそのまま残ります。</small>':'')+'</div>'
 }
@@ -7892,7 +7906,12 @@ async function hGroupManageChange(op,src,dst){
 
 const hnorm=u=>({id:String(u.id||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),n:String(u.n||'名前なし').slice(0,40),pw:powerDigits(u.pw),...(hGroup(u)?{grp:hGroup(u)}:{}),...(Array.isArray(u.sub)?{sub:unitSubs(u)}:{}),...monsterBook.stored(u),sp:[0,1,2].map(i=>{const v=(u.sp||[])[i];return M.includes(v)||v===RARE?v:''}),ic:[0,1,2].map(i=>{const v=(u.ic||[])[i];return typeof v==='string'&&v.startsWith('data:image/')?v:''}),m:[0,1,2].map(i=>{const x=(u.m||[])[i]||{};const bl=(a,max=12)=>(Array.isArray(a)?a:[]).map(e=>({n:String(e&&e.n||'').slice(0,30),s:Math.max(0,Math.min(6,+(e&&e.s)||0))})).slice(0,max);return{...detailFields(x,i),n:String(x.n||'').slice(0,40),nb:Math.max(0,Math.min(6,+x.nb||0)),t:(Array.isArray(x.t)?x.t:[]).filter(t=>TA.includes(t)),bm:bl(x.bm),ld:bl(x.ld),...(x.fx?.length?{fx:bl(x.fx,40).filter(e=>fxAll.includes(e.n))}:{})}})});
 const ucnt=u=>{const c={};u.m.forEach(x=>new Set(x.t).forEach(t=>c[t]=(c[t]||0)+1));return{III:TA.filter(t=>c[t]===3),II:TA.filter(t=>c[t]===2),nb:u.m.reduce((a,x)=>a+x.nb,0)}};
-const mico=(u,i)=>u.ic[i]?`<img class="hic" src="${u.ic[i]}" alt="">`:(u.sp[i]?ico(u.sp[i],'hic'):'<span class="hic none">?</span>');
+function mico(u,i){
+ if(u.ic[i])return `<img class="hic" src="${u.ic[i]}" alt="">`;
+ const x=monsterBook.current(u,i);
+ if(x)return '<span class="hic bookIcon" role="img" aria-label="'+esc(x.n)+'" style="'+bookStyle(x)+'"></span>';
+ return u.sp[i]?ico(u.sp[i],'hic'):'<span class="hic none">?</span>'
+}
 const BLN={bm:'ボスモン',ld:'ロード',fx:'適性・技・能力'};
 const BMK=['キジン','ムー','イブリース','イルミネ','ヒノトリ','ハクタク・妖'],LDK=[['皓白','#f4f4f4'],['紅華','#d8222e'],['陽光','#f5a300'],['蒼空','#2f8fe0'],['深翠','#1f9a55'],['漆黒','#222']];
 const ldShort=n=>(n||'').replace(/の先導者$/,'');

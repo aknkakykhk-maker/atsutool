@@ -16,11 +16,28 @@ import recognition as rec
 
 ROOT = rec.ROOT
 rec.HARNESS = rec.HARNESS.replace(
-    'SHOT, runShots,', 'SHOT, monsterBook, transferUnits, liveBackup, draftConflict, combineShot, runShots,')
+    'SHOT, runShots,', 'SHOT, monsterBook, bookSymbol, bookTiles, transferUnits, liveBackup, draftConflict, combineShot, runShots,')
 SIZES = {390:844, 320:568, 430:932}
 
 
 def check_data(page):
+    assert not page.evaluate("performance.getEntriesByType('resource').some(r=>r.name.includes('/portraits/'))")
+    tiles = page.evaluate("""async()=>{
+       const {bookTiles,bookSymbol,monsterBook}=recHarness;
+       for(const url of bookTiles){
+         const im=new Image();im.src=url;await im.decode();
+         if(im.naturalWidth!==384||im.naturalHeight!==384)throw Error(url)
+       }
+       const el=document.createElement('div');
+       return monsterBook.list.map((x,i)=>{
+         el.innerHTML=bookSymbol(x);
+         const {backgroundImage,backgroundPosition}=el.firstChild.style;
+         if(!backgroundImage.includes(bookTiles[Math.floor(i/36)])||
+            backgroundPosition!==(i%6*20)+'% '+(Math.floor(i/6)%6*20)+'%')throw Error(x.n);
+         return backgroundImage+' '+backgroundPosition
+       })
+    }""")
+    assert len(set(tiles)) == len(tiles) == 373
     v = page.evaluate("""async()=>{
        const r=recHarness,b=r.monsterBook;
        const fields=b.list.map(x=>x.id);
@@ -99,6 +116,8 @@ def ui(page,width,out):
     expect(l('[data-hsub="2"]')).to_have_attribute("value",'ライガー')
     tap('[data-hsave]')
     l('#hl [data-hopen]').first.wait_for()
+    expect(l('#hl [data-hopen] .bookIcon').first).to_have_attribute('aria-label','エーデルロート')
+    assert not page.evaluate('recHarness.library()[0].ic.some(Boolean)')
     found=page.evaluate("""()=>{
        const r=recHarness,copy=r.transferUnits(r.liveBackup())[0],u=r.library()[0];
        return [u.book,copy.book,u.n,u.m.map(m=>m.n),copy.sub,copy.sp]
