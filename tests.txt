@@ -1,0 +1,48 @@
+gauge_adjust.py --width 320
+gauge_adjust.py --width 390
+gauge_adjust.py --width 430
+gauge_adjust.py --engine webkit --width 320
+gauge_adjust.py --engine webkit --width 390
+gauge_adjust.py --engine webkit --width 430
+bonus_select.py
+bonus_select.py --engine webkit
+rank_bonus.py
+calculation_reset.py
+calculation_reset.py --engine webkit --width 390
+compatibility.py
+lineage_flows.py --width 320
+lineage_flows.py --width 390
+lineage_flows.py --width 430 --engine webkit
+lineage_rank.py --width 390
+lineage_touch.py
+lineage_density.py
+lineage_faces.py
+touch_controls.py
+touch_controls.py --engine webkit
+mobile.py --width 390
+mobile.py --width 320 --engine webkit
+storage_playwright.py
+audit_flow.py --width 390
+audit_selection.py --width 390
+audit_learning.py --width 390
+effects.py
+inventory_rank.py
+inventory_display.py --width 390
+ancestor_numbers.py
+zan_labels.py
+review_undo.py
+join_review.py
+power_link.py
+loading.py
+list_names.py
+shot_duplicates.py
+slot_frames.py
+legacy_bounds.py
+monster_book.py
+learning.py --only ui
+guide_tabs.py --width 390
+intake.py
+intake_races.py
+title_ocr.py --special
+recognition.py --only public
+registration_cleanup.py
