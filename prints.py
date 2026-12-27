@@ -26,15 +26,8 @@ with tempfile.TemporaryDirectory() as t, ns['sync_playwright']() as pw:
     G={k:[n for g in v for n in g] for k,v in PAIRS.items()}
     with ns['site'](b,root) as page:
         page.set_default_timeout(600000);rng=random.Random(5)
-        for i,p in enumerate(list(ns['variations'](77))+list(ns['variations'](78))):
+        for i,p in enumerate(list(ns['variations'](77))[:16]):
             scale,jpeg,w,size,stroke,dx,dy=p;scale=max(scale,.7)
-            A=page.evaluate('r=>prints(r)',page.evaluate(ns['RENDER'],[G,ns['COLORS'],[scale,jpeg,w,size,stroke,dx,dy]]))
-            for kind,vary in {'same-phone':[scale,max(.6,jpeg-.12),w,size,stroke,dx,dy],'shift':[scale,jpeg-.05,w,size,stroke,dx+rng.uniform(-.6,.6),dy+rng.uniform(-.6,.6)],'other-size':[scale*rng.choice([.8,.88,1.15,1.3]),jpeg,w,size,stroke,dx,dy]}.items():
-                B=page.evaluate('r=>prints(r)',page.evaluate(ns['RENDER'],[G,ns['COLORS'],vary]))
-                L=[];M=[]
-                for c,n,x in A:
-                    fam=[g for g in PAIRS[c] if n in g][0]
-                    for c2,n2,y in B:
-                        if c2==c and n2 in fam: L.append([x,y]);M.append([c,n,n2])
-                for meta,v in zip(M,page.evaluate('l=>nears(l)',L)): print('Q '+json.dumps([i,kind,*meta,*v],ensure_ascii=False),flush=True)
+            for kind,vary in {'base':[scale,jpeg,w,size,stroke,dx,dy],'same-phone':[scale,max(.6,jpeg-.12),w,size,stroke,dx,dy],'shift':[scale,jpeg-.05,w,size,stroke,dx+rng.uniform(-.4,.4),dy+rng.uniform(-.4,.4)],'other-size':[scale*rng.choice([.85,.93,1.1,1.25]),jpeg,w,size,stroke,dx,dy]}.items():
+                for c,n,x in page.evaluate('r=>prints(r)',page.evaluate(ns['RENDER'],[G,ns['COLORS'],vary])): print('Q '+json.dumps([i,kind,c,n,x],ensure_ascii=False),flush=True)
     b.close()
