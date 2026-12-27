@@ -1441,6 +1441,18 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
 #sh_affCompare .acRows .acBaseRow td:first-child{padding-left:1.25em;color:#745b3d;font-size:12px}
 
 /* 登録の確認画面だけで種類と札を訂正する。別窓を開かない。 */
+#hrev .irReadOptions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:4px 0}
+#hrev .irReadOptions b,#hrev .faceCandidates b{width:100%;font-size:12px;color:#704716}
+#hrev .irReadOptions button,#hrev .faceCandidates button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#hrev .irReadOptions button{font-size:13px;padding-inline:9px}
+#hrev .irPending .irStarInput:not([hidden]){display:flex;gap:8px;align-items:center;justify-content:flex-start;margin:0}
+#hrev .irPending .irStarInput[hidden]{display:none}
+#hrev .irPending .irStarInput input{width:54px;text-align:center}
+#hrev .irPending .irOwnerKind select{padding-inline:5px}
+#hrev .irPending .irOwnerKind label,#hrev .irPending label{margin-block:3px}
+#hrev .irPending .irStars button{padding:4px 0}
+#hrev .irPending .irActions button{font-size:13px;padding-inline:5px}
+#hrev .irPending{min-width:0;grid-template-columns:minmax(0,1fr)}
 .irTypes{margin:8px 0;padding:9px;border:1px solid #c4a375;border-radius:10px;background:#fff5df}
 .irTypes h3{margin:0;color:#59371c;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:5px}.irTypes h3 small{font-size:11px;color:#765136}.irTypes h3 .done{color:#27633d}
 .irTypes .irHelp{font-size:11.5px;color:#725336;line-height:1.45;margin:4px 0 8px}
@@ -3113,7 +3125,7 @@ function detailDraft(view,rows,file){
  const m=Array.from({length:3},blankDetailMember);
  for(const [i,p] of [[0,view.root],...view.heads.map(p=>[p.role,p])]){
   if(!p||!m[i])continue;const n=text40(p.n),mpw=powerDigits(p.pw);
-  Object.assign(m[i],{missing:false,n,raw:n,mpw,ic:p.ic||'',hi:p.hi||'',pwi:p.pwi||'',headKey:p.headKey||'',readNames:Array.isArray(p.readNames)?p.readNames.slice(0,12).map(text40):[],
+  Object.assign(m[i],{missing:false,n,raw:n,mpw,ic:p.ic||'',hi:p.hi||'',pwi:p.pwi||'',powerOptions:p.powerOptions||[],headKey:p.headKey||'',readNames:Array.isArray(p.readNames)?p.readNames.slice(0,12).map(text40):[],
    ...(p.uncertain&&n?{snap:uncertainName}:{})});
  }
  const s={sourceKind:'detail',use:true,m,n:m[0].n,src:file,ed:-1,pw:m[0].mpw||'',pwi:m[0].pwi||'',pwGuess:!m[0].mpw,partial:false,pendingDetail:[]};
@@ -3124,7 +3136,7 @@ function detailDraft(view,rows,file){
  if(rows.some(a=>a.role==null))s.detailAlerts.push('名前帯や「秘伝」の見出しが写らず、持ち主の分からない札があります。画像と見比べて持ち主を選んでください。');
  for(const a of rows){const r=Number.isInteger(a.role)&&a.role>=0&&a.role<3?a.role:null;
   if(r!==null&&!m[r].missing&&putDetail(m[r],a)){const key=rgKey(a.k,a.n);(m[r].rvCardOrder??=[]).push(key);continue;}
-  s.pendingDetail.push({role:r,k:detailKinds.includes(a.k)?a.k:'その他',guess:text40(a.n||a.guess),s:detailStar(a.s),cut:a.cut||''});
+  s.pendingDetail.push({role:r,k:detailKinds.includes(a.k)?a.k:'その他',guess:text40(a.n||a.guess),s:detailStar(a.s),options:a.options||[],cut:a.cut||''});
   if(r!==null)m[r].hadUnread=true
  }
  return s
@@ -3142,10 +3154,11 @@ async function keepDetailPages(view,set){
  }
 }
 function mixDetail(o,x){
+ const mpw=x.mpwT?x.mpw:x.mpw||o?.mpw;
  const removedKeys=x.removed?.dc||[],map=new Map();
  for(const a of o?.dc||[])if(!removedKeys.includes(extraKey(a)))map.set(extraKey(a),a);
  for(const a of x.dc||[])map.set(extraKey(a),a);
- return {...((x.mpw||o?.mpw)?{mpw:x.mpw||o.mpw}:{}),...(map.size?{dc:[...map.values()]}:{})}
+ return {...(mpw?{mpw}:{}),...(map.size?{dc:[...map.values()]}:{})}
 }
 function detailCount(x){return (x.fx||[]).length+(x.dc||[]).length}
 function sameReread(x,y){
@@ -3157,6 +3170,10 @@ function sameReread(x,y){
  const keys=(x.fx||[]).filter(e=>(y.fx||[]).some(v=>v.n===e.n&&v.s===e.s));return keys.length>=3
 }
 function detailConflict(a,b){
+ for(const i of [0,1,2]){
+  const x=a.m[i],y=b.m[i];if(x.missing||y.missing)continue;
+  if(x.nb&&y.nb&&x.nb!==y.nb||['dc','fx'].some(k=>(x[k]||[]).some(e=>e.n&&e.s&&(y[k]||[]).some(q=>q.k===e.k&&q.n===e.n&&q.s&&q.s!==e.s))))return true
+ }
  for(const i of [1,2]){const x=a.m[i],y=b.m[i];if(x.missing||y.missing)continue;
   if(x.mpw&&y.mpw&&x.mpw!==y.mpw||x.n&&y.n&&x.n!==y.n&&!sameReread(x,y))return true}
  return false
@@ -3206,14 +3223,15 @@ async function foldDetails(items){
 function manualDetailPossible(a,b){
  if(!a||!b||a===b||a.sourceKind!=='detail'||b.sourceKind!=='detail'||a.pw&&b.pw&&a.pw!==b.pw)return false;
  if([1,2].some(r=>a.m[r].mpw&&b.m[r].mpw&&a.m[r].mpw!==b.m[r].mpw))return false;
- return !!(a.m[0].n&&a.m[0].n===b.m[0].n||sameHeading(a.m[0].headKey,b.m[0].headKey))
+ return !!(a.m[0].n&&a.m[0].n===b.m[0].n||sameHeading(a.m[0].headKey,b.m[0].headKey)||
+  a.pw&&a.pw===b.pw&&(!a.m[0].n||!b.m[0].n))
 }
 function detailJoinOption(s,si){
  if(s.sourceKind!=='detail')return '';
  const peers=(RV?.items||[]).map((it,j)=>[it,j]).filter(([it])=>manualDetailPossible(s,it));
  if(!peers.length)return '';
- const label=(it,j)=>(j+1)+'件目：'+(it.m[0].n||'名前不明')+'／'+(it.pw||'総合不明')+'／'+it.m.slice(1).map(r=>r.n||'？').join('・');
- return '<details class="wbox"><summary>同じ個体の続きなら手でまとめる</summary><p>本人と伝授元の名前・総合力を両方の画像で確認してください。この欄の札を、選んだセットに足します。別個体なら操作は不要です。</p><label>まとめる先 <select data-djoinpick="'+si+'"><option value="">セットを選ぶ</option>'+peers.map(([it,j])=>'<option value="'+j+'">'+esc(label(it,j))+'</option>').join('')+'</select></label> <button class="tb" data-djoin="'+si+'">同じ個体だと確認して足す</button></details>'
+ const label=(it,j)=>(j+1)+'件目：'+(it.m[0].n||it.src||'名前不明')+'／'+(it.pw||'総合不明')+'／'+it.m.slice(1).map(r=>r.n||'？').join('・');
+ return '<details class="wbox"><summary>同じ個体の続きなら手でまとめる</summary><p>総合力だけでは同じ個体と判断できません。本人と伝授元の名前・顔・札を両方の画像で確認してください。この欄の札を、選んだセットに足します。別個体なら操作は不要です。</p><label>まとめる先 <select data-djoinpick="'+si+'"><option value="">セットを選ぶ</option>'+peers.map(([it,j])=>'<option value="'+j+'">'+esc(label(it,j))+'</option>').join('')+'</select></label> <button class="tb" data-djoin="'+si+'">同じ個体だと確認して足す</button></details>'
 }
 async function manualDetailJoin(si){
  const rv=RV,s=rv?.items[si],sel=document.querySelector('[data-djoinpick="'+si+'"]'),a=sel&&sel.value!==''&&rv.items[+sel.value];
@@ -3232,7 +3250,7 @@ function galleryState(s){let v=reviewGalleryState.get(s);if(!v){const role=s.m.f
 function rgRole(s,i){return s.sourceKind==='detail'?detailRole[i]:ROLE3[i]}
 function rgCount(s,x){return s.sourceKind==='detail'?detailCount(x):(x.t||[]).length+(x.fx||[]).length+(x.bm||[]).length+(x.ld||[]).length+(x.nb?1:0)+(x.dc||[]).filter(asExtra).length}
 function reviewDetailStatus(s,si){
- const sure=s.m.reduce((v,r)=>v+rgCount(s,r),0),allPending=s.pendingDetail||[],pending=allPending.filter(x=>!x.nameOnly),titlePending=allPending.filter(x=>x.nameOnly).length,nameChecks=s.m.filter(r=>!r.missing&&r.n&&!r.nT&&(r.sug||r.snap===uncertainName)).length,v=galleryState(s);
+ const sure=s.m.reduce((v,r)=>v+rgCount(s,r),0),allPending=s.pendingDetail||[],pending=allPending.filter(x=>!x.nameOnly),titlePending=allPending.filter(x=>x.nameOnly).length,nameChecks=s.m.filter(r=>!r.missing&&!r.nT&&(!r.n||r.sug||r.snap===uncertainName)).length,v=galleryState(s);
  return '<section class="dqStatus" aria-label="秘伝の読み取り状況"><span class="dqKicker">'+(s.sourceKind==='detail'?'モンスター詳細 › 伝授':'秘伝一覧のスクショ')+'</span>'+
   '<div class="dqCounts"><span class="dqRead"><b>'+sure+'枚</b> 読み取り済み</span><button type="button" class="dqCheck" data-check="'+si+'" data-focus="detail"><b>要確認</b> '+(pending.length?'札 '+pending.length+'件'+(pending.some(p=>legacyPendingDuplicate(s,p))?'（重複候補 '+pending.filter(p=>legacyPendingDuplicate(s,p)).length+'）':''):'札なし')+(titlePending?'・固有名 '+titlePending+'件':'')+(nameChecks?'・名前 '+nameChecks+'件':'')+'</button></div>'+
   '<section class="rvGallery" data-rg="'+si+'"><h3>元の秘伝画像を見る</h3><p class="rgNote">3体のタブで切替。ゲームの秘伝欄の画像と、読み取った内容を同じ場所で見比べられます。</p>'+
@@ -3338,10 +3356,20 @@ function irCrop(src,label){
  if(!src)return '';
  return '<figure class="irSource"><figcaption>'+esc(label)+'</figcaption><button type="button" class="irZoom" data-irzoom aria-expanded="false"><img src="'+esc(src)+'" alt="'+esc(label)+'"><span>タップで拡大／縮小</span></button></figure>'
 }
+const correctionKinds=[...detailKinds,'ボスモン','ロード'];
+function putPending(x,k,n,s){
+ if(!Number.isInteger(s)||s<1||s>6||!text40(n))return false;
+ if(k!=='ボスモン'&&k!=='ロード')return putDetail(x,{k,n,s});
+ const rows=x[k==='ボスモン'?'bm':'ld']??=[];
+ const key=text40(n).slice(0,30),old=rows.find(e=>e.n===key);
+ if(old)return old.s===s;
+ if(rows.length>=12)return false;
+ rows.push({n:key,s});return true
+}
 function irKnownNames(k,guess){
  // 正式な詳細OCR辞書にある既知名だけを候補へ表示。未確定なら手入力。
  const extra={ノラモン:[...M,'スナイプ','マグマハート','スピナー','サンドゴーレム','ムネンド'],モン種:['魔族'],EXトレ:['育成論'],その他:['EX'],ノーブル:['高貴なる魔族','高貴なる幻霊'],ソロモン:['ソロモンの鍵（如月）']};
- const nums=k==='大会'?TA:fxNames[k]||extra[k]||[];
+ const nums=k==='ボスモン'?BMK:k==='ロード'?LDK.map(([n])=>n+'の先導者'):k==='大会'?TA:fxNames[k]||extra[k]||[];
  const saved=HL.flatMap(u=>u.m.flatMap(x=>(x.dc||[]).filter(a=>a.k===k).map(a=>a.n)));
  return [...new Set([...nums,...saved].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'))
 }
@@ -3358,28 +3386,59 @@ function legacyPendingDuplicate(s,p){
  if(!p.legacy||p.role==null||!p.guess||!p.s)return null;
  return (s.m[p.role]?.dc||[]).find(x=>x.k===p.k&&x.s===p.s&&legacyKanaPlain(x.n)===legacyKanaPlain(p.guess))||null
 }
+// 訂正中の値は元の読みとは別の下書き。タブや別の種類を選び直しても消さない。
+function rememberPending(card){
+ if(!card||RV?.busy)return;
+ const [si,j]=card.dataset.detailcheck.split('|').map(Number),p=RV?.items[si]?.pendingDetail?.[j];if(!p)return;
+ const field=key=>card.querySelector('[data-'+key+']').value,role=field('drole');
+ p.edit={role:role===''?null:Number(role),k:field('dkind'),n:text40(field('dname')),s:field('dstar').slice(0,1)};
+ draft();huxLive()
+}
+function readChoices(list,attr,label){
+ const names=[...new Set((list||[]).map(text40).filter(Boolean))].slice(0,3);
+ return names.length?'<div class="irReadOptions"><b>'+esc(label)+'</b>'+names.map(n=>'<button type="button" class="tb" '+attr+' data-irtext="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':''
+}
 function detailPending(s,si){
  const a=s.pendingDetail||[],alerts=s.detailAlerts||[];if(!a.length&&!s.detailAmbiguous&&!alerts.length)return '';
  return alerts.map(t=>'<p class="wbox">'+esc(t)+'</p>').join('')+(s.detailAmbiguous?'<p class="wbox">名前と総合力だけでは同じ個体と決められませんでした。伝授元を見比べて、別セットかどうかを確認してください。</p>':'')+
  a.map((p,j)=>{const id=si+'|'+j,alias=legacyPendingAlias(s,p),dup=legacyPendingDuplicate(s,p);
+  const k=p.edit?.k||p.k,role=p.edit?p.edit.role:p.role,star=p.edit?p.edit.s:p.s;
+  const names=[alias&&!dup?alias:'',...(p.options||[]),p.guess].filter(v=>v&&irKnownNames(k).includes(v));
+  const value=p.edit?.n??(alias?'':p.guess||'');
   return '<div class="wbox dqUnclear irPending" data-detailcheck="'+id+'"><b>要確認 '+(j+1)+' / '+a.length+'　元の札を見ながら訂正</b>'+
    (p.cut?irCrop(p.cut,p.nameOnly?'このノーブルの元画像・固有名のみ未読':'この札の元画像・未登録'):'<p>札の切り抜きがありません。元画面を確認してください。</p>')+
    (p.nameOnly?'<p class="note">ノーブル★'+p.s+' は読み取り済みです。固有名だけを元画像で確認してください。不鮮明なら使わないを選んでも★は変わりません。</p>':'')+
    (dup?'<p class="wbox">同じ持ち主に「'+esc(dup.n)+' ★'+dup.s+'」を読み取り済みです。元の札と同じなら「使わない」を押してください。重複かどうかは自動で決めません。</p>':'')+
-   '<div class="irOwnerKind"><label>持ち主 <select data-drole><option value="">選ぶ</option>'+ROLE3.map((v,i)=>'<option value="'+i+'"'+(p.role===i?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
-   '<label>種類 <select data-dkind>'+detailKinds.map(k=>'<option'+(k===p.k?' selected':'')+'>'+k+'</option>').join('')+'</select></label></div>'+
-   (p.guess?'<button class="gb irGuess" data-irguess="'+esc(p.guess)+'">読取候補：'+esc(p.guess)+'（未確認）</button>':'')+
-   (alias&&!dup?'<button type="button" class="gb irGuess" data-irguess="'+esc(alias)+'">辞書の候補：'+esc(alias)+'（元画像で確認）</button>':'')+
-   '<label>名称候補<select data-irnames aria-label="札の名前の候補">'+irNameOptions(p.k,p.guess)+'</select></label>'+
-   '<label>正しい名前（手入力も可）<input data-dname maxlength="40" value="'+esc(alias?'':p.guess||'')+'"></label>'+
-   '<label>★（画像を見て選ぶ）<input data-dstar inputmode="numeric" size="1" value="'+(p.s||'')+'"></label>'+
-   '<div class="irStars" role="group" aria-label="札の★の数">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-irstar="'+n+'" aria-pressed="'+(p.s===n)+'">★'+n+'</button>').join('')+'</div>'+
+   '<div class="irOwnerKind"><label>持ち主 <select data-drole'+(p.nameOnly?' disabled':'')+'><option value="">選ぶ</option>'+ROLE3.map((v,i)=>'<option value="'+i+'"'+(role===i?' selected':'')+'>'+esc(rgRole(s,i))+'</option>').join('')+'</select></label>'+
+   '<label>種類 <select data-dkind'+(p.nameOnly?' disabled':'')+'>'+correctionKinds.map(t=>'<option'+(t===k?' selected':'')+'>'+t+'</option>').join('')+'</select></label></div>'+
+   readChoices(names,'data-irguess','元画像と見比べて候補を選ぶ')+
+   '<label>名称候補<select data-irnames aria-label="札の名前の候補">'+irNameOptions(k,p.guess)+'</select></label>'+
+   '<label>正しい名前（手入力も可）<input data-dname maxlength="40" value="'+esc(value)+'"></label>'+
+   '<label class="irStarInput"'+(p.nameOnly?' hidden':'')+'>★の数<input data-dstar inputmode="numeric" size="1" maxlength="1" value="'+esc(star||'')+'"></label>'+
+   (p.nameOnly?'':'<div class="irStars" role="group" aria-label="札の★の数">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-irstar="'+n+'" aria-pressed="'+(+star===n)+'">★'+n+'</button>').join('')+'</div>')+
    '<div class="irActions"><button type="button" class="mb" data-detailuse="'+id+'">確認して加える</button> <button type="button" class="gb" data-detailskip="'+id+'">使わない</button></div></div>' 
  }).join('')
 }
+const powerBeforeEdit=new WeakMap();
+function setAncestorValue(t,finish){
+ const key=t.dataset.mpw,m=blTarget(key);if(!m)return;
+ if(!powerBeforeEdit.has(t))powerBeforeEdit.set(t,{value:t.defaultValue,mpw:m.mpw,typed:m.mpwT});
+ const before=powerBeforeEdit.get(t),text=t.value.normalize('NFKC').trim();
+ const valid=/^(?:\d{1,7}|\d{1,3},\d{3}|\d,\d{3},\d{3})$/.test(text);
+ if(!finish&&/^\d{1,3},\d{0,2}$/.test(text))return;
+ if(text&&!valid){
+  t.value=before.value;m.mpw=before.mpw;m.mpwT=before.typed;
+  flash('総合力は7桁以内の数字で入力してください。元の値に戻しました')
+ }else if(text!==before.value||!finish){
+  m.mpw=text.replace(/,/g,'');m.mpwT=true;
+  if(finish)t.value=m.mpw
+ }
+ if(finish){t.defaultValue=t.value;powerBeforeEdit.delete(t)}
+ if(key.startsWith('rv')){draft();huxLive()}
+}
 function detailExtras(ctx,i,x){
  const ds=x.dc||[];
- return (i>0?'<label class="hf">この伝授元の総合力<input inputmode="numeric" maxlength="7" data-mpw="'+ctx+'|'+i+'" value="'+esc(x.mpw||'')+'" placeholder="任意"></label>':'')+
+ return (i>0&&ctx==='he'?'<label class="hf">この伝授元の総合力<input inputmode="numeric" maxlength="24" data-mpw="'+ctx+'|'+i+'" value="'+esc(x.mpw||'')+'" placeholder="任意"></label>':'')+
   (ds.length?'<div class="hf">個別の札と★'+ds.map((v,j)=>{
    const id=ctx+'|'+i+'|dc|'+j,attr=v.k==='大会'?' readonly':'';
    return '<div class="blr"><span>'+esc(v.k)+'</span><input aria-label="札の名前" data-dcn="'+id+'" value="'+esc(v.n)+'" maxlength="40"'+attr+'><span>★ <input aria-label="札の★" data-dcs="'+id+'" value="'+v.s+'" size="1" inputmode="numeric" maxlength="1"></span></div>'
@@ -3389,15 +3448,21 @@ function detailExtras(ctx,i,x){
 const SHOT=(function(){
 const REF=1170;
 function sidePadding(d,W,H){
- function sample(x,y){const i=(y*W+x)*4;return [d[i],d[i+1],d[i+2]]}
- function edgeBar(side){const col=x=>side?W-1-x:x,ref=sample(col(0),Math.floor(H*.53));
-  if(Math.max(...ref)>75)return 0;
-  let n=0;for(;n<Math.floor(W*.10);n++){let same=0;
-   for(let i=1;i<=24;i++){const v=sample(col(n),Math.floor(H*i/25));if(Math.max(...v.map((k,j)=>Math.abs(k-ref[j])))<=7)same++}
-   if(same<23)break
-  }return n
- }
- const l=edgeBar(0),r=edgeBar(1);return l>=3&&r>=3&&Math.abs(l-r)<Math.max(5,.012*W)&&Math.max(l,r)<Math.floor(W*.10)?[l,r]:[0,0]
+ // 余白は左右独立。長い縦一色の帯の内側に画面との境界がある場合だけ取り除く。
+ // ゲームの淡黄色の余白や、見出しに続くスクロールバーは含めない。
+ if(W<330||H<W*.43)return [0,0];
+ const edge=right=>{
+  const at=(x,y)=>4*(y*W+(right?W-1-x:x));
+  const rows=Array.from({length:36},(_,j)=>Math.floor(H*(j+.5)/36));
+  const ref=at(0,rows[18]),r=d[ref],g=d[ref+1],b=d[ref+2];
+  if(Math.max(r,g,b)-Math.min(r,g,b)>20||Math.max(r,g,b)>86&&Math.min(r,g,b)<218)return 0;
+  const mismatch=x=>rows.reduce((n,y)=>{const i=at(x,y);return n+(Math.abs(d[i]-r)+Math.abs(d[i+1]-g)+Math.abs(d[i+2]-b)>26)},0);
+  let n=0;while(n<W*.24&&mismatch(n)<=2)n++;
+  if(n<3||n>=W*.24||Math.max(mismatch(n+2),mismatch(n+5))<18)return 0;
+  for(let x=n;x<n+4;x++)if(mismatch(x)>=18)return x;
+  return 0
+ };
+ const l=edge(false),r=edge(true);return W-l-r>=320?[l,r]:[0,0]
 }
 // 照明・端末によるスクショの濃淡は、ゲームに共通する淡い紙面と茶色の帯を見て補正。
 // 元画像は補正しない。検出・OCR用だけに別Canvasを作る。補正で判別できない画面は従来どおり未確定。
@@ -3429,7 +3494,22 @@ function screenshotExposure(d,W,H){
   if(fr>1.065&&fr<1.28&&fg>1.06&&Math.abs(fr-fg)<.09&&whites[255]>count*.002)f=(fr+fg)/2;
   else if(fr<.92&&fr>.64&&Math.abs(fr-fg)<.08&&whites[255]===0)f=(fr+fg)/2;
  }
- return f>.63&&f<1.27&&Math.abs(1-f)>.045?f:1
+ // 白飛びした紙面や暗い JPEG では、文字の両脇にある窓見出しの色でも照合する。
+ const upper=whites.findLastIndex(n=>n>=Math.max(2,Math.round(count*.00010)))/255;
+ if(f<1&&upper>=.99)f=1;
+ if(f===1&&upper>.56&&upper<.91&&!whites[255]&&H<1.05*W)f=upper;
+ for(let y=0;y<Math.min(H,W*.65);y+=st){
+  const values=[];
+  for(const x of [.12,.19,.25,.74,.80,.86]){
+   const j=4*(y*W+Math.round(W*x)),fr=d[j]/105,fg=d[j+1]/91,fb=d[j+2]/68;
+   if(Math.abs(fr-fg)<.07&&Math.abs(fr-fb)<.09)values.push((fr+fg)/2)
+  }
+  if(values.length!==6||Math.max(...values)-Math.min(...values)>.06)continue;
+  const estimate=values.reduce((a,b)=>a+b)/6;
+  if(estimate>1.07&&upper>.97||estimate<.92&&estimate>.54&&Math.abs(upper-estimate)<.06)f=estimate;
+  break
+ }
+ return f>.54&&f<1.32&&Math.abs(1-f)>.045?f:1
 }
 function shotTone(c,d){
  const W=c.width,H=c.height,f=screenshotExposure(d,W,H);if(f===1)return{c,d,W,H};
@@ -3533,13 +3613,13 @@ async function readTournaments(shots,progress){
  const worker=cards.some(c=>!strongSample(c.cls)&&c.ink)?await ocrInit():null;
  for(let i=0;i<cards.length;i++){
   if(!progress(i,cards.length))return;
-  const c=cards[i];c.tournament='';
+  const c=cards[i];c.tournament='';let guess='';
   if(strongSample(c.cls))c.tournament=tournamentName(c.ocr,c.cls);
   else if(worker&&c.ink)try{
    const {data}=await worker.recognize(tournamentCanvas(c.ink),{tessedit_pageseg_mode:'6',tessedit_char_whitelist:''},{text:true,blocks:true});
-   c.tournament=tournamentName(data,c.cls)
+   c.tournament=tournamentName(data,c.cls);guess=data.text
   }catch(e){} // 読めなければ切り抜きを「確かめる」に残す。
-  delete c.ink;if(c.tournament)c.cut=''
+  delete c.ink;if(!c.tournament)c.options=suggestedNames(TA,[guess,c.cls?.score>=.72?c.cls.label:'']);if(c.tournament&&c.extraStar)c.cut=''
  }
 }
 // 1行の色札。縁、左上の斜めの種別、下の星は名前のOCRに渡さない。
@@ -3612,6 +3692,21 @@ function traitStars(d,W,H,b){
  }
  return pink?3+pink:gold
 }
+// 文字の一部だけを辞書に寄せた結果は候補止まり。名称・色・星と持ち主は別々に決める。
+function stableGlyph(d,W,b){
+ const evidence=detailAdaptiveLead(d,W,b).filter(a=>a[0][1]>=.43&&a[0][1]-a[1][1]>.04);
+ return evidence.length>=3&&evidence.every(a=>a[0][0]===evidence[0][0][0])?evidence[0][0][0]:''
+}
+function suggestedNames(words,raws,lead='',color=''){
+ const normalized=raws.filter(Boolean).map(fxText);
+ const ranked=words.map(n=>{
+  let score=Math.max(0,...normalized.map(t=>lev(fxText(n),t)));
+  if(lead)score+=n.startsWith(lead)?.35:-.18;
+  if(color)score+=n.endsWith('（'+color+'）')?.32:-.20;
+  return {n,score}
+ });
+ return ranked.filter(x=>x.score>=.46).sort((a,b)=>b.score-a.score).slice(0,3).map(v=>v.n)
+}
 const fxText=t=>String(t||'').normalize('NFKC').replace(/[\s()（）]/g,'');
 async function readTraits(shots,progress){
  const cards=shots.flatMap(s=>s.cards.filter(c=>c.apt));if(!cards.length)return;
@@ -3621,7 +3716,7 @@ async function readTraits(shots,progress){
   a.stamp=textPrint(a.cvs[0]);const evidence=[];if(worker)for(const cv of a.cvs)try{
    const {data}=await worker.recognize(cv,{tessedit_pageseg_mode:'7',tessedit_char_whitelist:[...new Set(allowed+'()')].join('')},{text:true});
    const text=fxText(data.text),match=names.find(n=>fxText(n)===text);
-   if(match&&data.confidence>=56&&(!a.glyph||!('零近中遠'.includes(match[0]))||a.glyph===match[0])){a.n=match;break}
+   if(match&&data.confidence>=56&&(!a.glyph||a.glyph===match[0])&&(!a.color||match.endsWith('（'+a.color+'）'))){a.n=match;break}
    evidence.push({text,confidence:data.confidence});
   }catch(e){}
   if(!a.n&&a.glyph&&'零近中遠'.includes(a.glyph)&&evidence.length>=2){
@@ -3633,7 +3728,9 @@ async function readTraits(shots,progress){
    };
    if(good.length>=2&&good.some(r=>r.text.length>=4||a.family==='適性'&&r.text===a.glyph+'距性'&&r.confidence>=35)&&option(good[0])&&good.every(r=>option(r)===option(good[0])))a.n=option(good[0])
   }
-  delete a.cvs;delete a.glyph
+  if(a.color&&a.n&&!a.n.endsWith('（'+a.color+'）'))a.n='';
+  if(!a.n||!a.s)a.options=suggestedNames(names,[a.n,...evidence.map(e=>e.text)],a.glyph,a.color);
+  delete a.cvs;delete a.glyph;delete a.color
  }
 }
 function portrait(c,b,parent,k){const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,cx=b.x0-(parent?46:35)*k,cy=b.y0+(parent?14:24)*k;
@@ -3680,9 +3777,18 @@ function textPrint(ink){
  let v='';for(let i=0;i<p.length;i+=4)v+=String.fromCharCode(Math.min(200,p[i]));return btoa(v)
 }
 function pvec(src,sx,sy,sw,sh){const cv=document.createElement('canvas');cv.width=cv.height=24;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(src,sx,sy,sw,sh,0,0,24,24);const d=x.getImageData(0,0,24,24).data,v=new Float32Array(24*24*3);
- // centre region only (the frame differs between screens)
- for(let i=0;i<576;i++){const yy=(i/24)|0,xx=i%24,r=Math.hypot(xx-11.5,yy-11.5);const m=r<9.5?1:0;v[i*3]=d[i*4]*m;v[i*3+1]=d[i*4+1]*m;v[i*3+2]=d[i*4+2]*m}
- let mu=0;v.forEach(a=>mu+=a);mu/=v.length;let sd=0;v.forEach(a=>sd+=(a-mu)**2);sd=Math.sqrt(sd/v.length)||1;for(let i=0;i<v.length;i++)v[i]=(v[i]-mu)/sd;return v}
+ // 枠の外の黒い余白が全員で一致してしまわないよう、顔の内側だけで平均・分散を取る。
+ const inside=[];let sum=0;
+ for(let i=0;i<576;i++)if(Math.hypot(i%24-11.5,Math.floor(i/24)-11.5)<9.5){
+  for(let j=0;j<3;j++){inside.push(3*i+j);v[3*i+j]=d[4*i+j];sum+=v[3*i+j]}
+ }
+ const mean=sum/inside.length;let total=0;
+ for(const i of inside){v[i]-=mean;total+=v[i]*v[i]}
+ if(total<inside.length*144)return null;
+ const sd=Math.sqrt(total/v.length);
+ for(const i of inside)v[i]/=sd;
+ return v
+}
 const vsim=(a,b)=>{if(!a||!b)return -1;let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s/a.length};
 // 伝授モンスター選択の「1体目／2体目」枠：総合力の黒い札と親の顔を読む
 // 黒い服と数値札がつながっていても、選択枠の下辺と左辺があれば、親の顔の下だけを探せる。
@@ -3692,7 +3798,7 @@ function framedPower(d,W,H){
   const i=(y*W+x)*4,r=d[i],g=d[i+1],b=d[i+2];
   return r>185&&g>167&&r-b>50&&g-b>40&&Math.abs(r-g)<60
  };
- const end=Math.min(Math.floor(.45*H),H-1),step=Math.max(1,Math.round(W/260));
+ const end=Math.min(Math.max(Math.floor(.45*H),Math.floor(.62*W)),H-1),step=Math.max(1,Math.round(W/260));
  for(const left of [.38,.68]){
   for(let y=end;y>.14*W;y--){
    let line=0;
@@ -3748,12 +3854,12 @@ function readSlot(img){
    const v=255-(.299*dd[i]+.587*dd[i+1]+.114*dd[i+2]);dd[i]=dd[i+1]=dd[i+2]=v
   }
   x.putImageData(im,0,0);
-  return {y:by,x:b.x0,w,canvas:cv,vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:cutOut(c,cx-sz/2,cy-sz/2,sz,sz,64)}
+  return {y:by,x:b.x0,w,canvas:cv,pwi:cutOut(c,b.x0,by,w,ph,240),vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:cutOut(c,cx-sz/2,cy-sz/2,sz,sz,64)}
  })
 }
 // 旧レイアウトで下辺が写っていない場合は、左の黄色い線と独立した黒い札を探す。
 function blackPower(d,W,H){
- const hMax=Math.floor(H*.45),M=new Uint8Array(W*hMax);
+ const hMax=Math.min(H,Math.max(Math.floor(H*.45),Math.floor(W*.62))),M=new Uint8Array(W*hMax);
  for(let i=0;i<M.length;i++){const p=i*4;if(Math.max(d[p],d[p+1],d[p+2])<70)M[i]=1}
  const out=[];for(const b of label(M,W,hMax)){const w=b.x1-b.x0,h=b.y1-b.y0;if(w<40||b.x0<W*.30||w>W*.19||w/h<2.2||w/h>4.6||b.n<w*h*0.45)continue;
   let white=0;for(let y=b.y0;y<b.y1;y++)for(let x=b.x0;x<b.x1;x++){const p=(y*W+x)*4;if(d[p]>200&&d[p+1]>200&&d[p+2]>200)white++}if(white<w*h*0.05)continue;
@@ -3764,15 +3870,94 @@ function blackPower(d,W,H){
  }
  return out.sort((a,b)=>a.x0-b.x0)
 }
-function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
+// 金→灰、または桃→金という順番が崩れた札は、数字として採用しない。
+function starSequence(d,W,H,b){
+ const w=b.x1-b.x0,h=b.y1-b.y0,colors=[];
+ for(const off of [-1,0,1]){
+  const cx=b.x0+w*(.50+off*.126),cy=b.y0+Math.min(.94*h,.35*w);
+  let gold=0,pink=0,idle=0,n=0;
+  for(let y=Math.ceil(cy-.041*w);y<=cy+.041*w;y++)for(let x=Math.ceil(cx-.039*w);x<=cx+.039*w;x++){
+   if(x<0||y<0||x>=W||y>=H)continue;
+   const j=4*(W*y+x),r=d[j],g=d[j+1],v=d[j+2];n++;
+   if(r>=181&&g>=108&&g<=236&&r>=g+6&&g-v>=61&&v<=124)gold++;
+   else if(r>=190&&g<158&&v>116&&v-g>36&&r-v>=17)pink++;
+   else if(Math.max(r,g,v)-Math.min(r,g,v)<41&&r>105&&r<248)idle++
+  }
+  colors.push(n&&gold/n>.20&&gold>pink*2?'g':n&&pink/n>.20&&pink>gold*2?'p':n&&idle/n>.18?'-':'?')
+ }
+ return ({'g--':1,'gg-':2,ggg:3,pgg:4,ppg:5,ppp:6})[colors.join('')]||0
+}
+function recoverColumn(d,W,H,x0,width,from,to,found,accept){
+ const x=Math.round(x0),w=Math.round(width),cx=x+w*.375;
+ if(x<0||x+w>W||w<66)return;
+ let first=-1,last=-1;
+ const finish=()=>{
+  const rh=last-first+1;if(first<0||rh<.043*w||rh>.135*w)return;
+  const y0=Math.round((first+last)/2-.348*w),y1=y0+Math.round(w*.375);
+  if(y0<from||y1+Math.round(w*.013)>to)return;
+  const old=found.find(b=>Math.abs(b.x0-x)<w*.21&&Math.abs(b.y0-y0)<w*.18);
+  if(old&&Math.abs(old.x1-old.x0-w)<.065*w&&Math.abs(old.y0-y0)<w*.026)return;
+  const b={x0:x,y0,x1:x+w,y1};
+  if(!starSequence(d,W,H,b))return;
+  // 光った模様だけを札と誤認しない。中央に文字、左右に紙面とは別の色が必要。
+  let ink=0,edge=0,n=0;
+  for(let j=y0+Math.round(.100*w);j<y0+.246*w;j++)for(let i=x+1;i<x+w-1;i+=2){
+   const k=4*(j*W+i),r=d[k],g=d[k+1],bl=d[k+2];n++;
+   if(i-x>w*.15&&i-x<w*.85&&r+g+bl<395)ink++;
+   if((i-x<w*.14||i-x>w*.86)&&Math.abs(254-r)+Math.abs(251-g)+Math.abs(218-bl)>48)edge++
+  }
+  if(ink>n*.018&&edge>n*.10){
+   if(old)found.splice(found.indexOf(old),1);
+   accept(b)
+  }
+ };
+ for(let y=Math.max(0,Math.ceil(from));y<Math.min(to,H);y++){
+  let count=0;
+  for(let i=Math.ceil(cx-.043*w);i<cx+.043*w;i++){
+   const k=4*(y*W+i),r=d[k],g=d[k+1],bl=d[k+2];
+   if(r>187&&(g>113&&g<235&&r>g+5&&g-bl>66&&bl<118||g<150&&bl-g>38&&bl>119&&r>bl+15))count++
+  }
+  if(count>=.021*w){if(first===-1)first=y;last=y}
+  else if(first>=0&&y-last>1){finish();first=-1}
+ }
+ finish()
+}
+function readShot(img){const {c,d,W,H}=getData(img);let k=W/REF;
  const cx=Math.round(30*k);let top=0,bot=H-1,f=-1,l=-1;for(let y=0;y<H;y++){const p=(y*W+cx)*4;if(d[p]>235&&d[p+2]>180){if(f<0)f=y;l=y}}if(f>=0){top=f;bot=l}
  const w=W>>1,h=H>>1,M=new Uint8Array(w*h),B=new Uint8Array(w*h),xl=40*k/2,xr=w-32*k/2;
  for(let y=0;y<h;y++){const yy=y*2;if(yy<top||yy>bot)continue;for(let x=0;x<w;x++){const p=(yy*W+x*2)*4,r=d[p],g=d[p+1],b=d[p+2];
   if(x>xl&&x<xr&&Math.abs(r-254)+Math.abs(g-250)+Math.abs(b-220)>45)M[y*w+x]=1;
-  if(Math.abs(r-88)+Math.abs(g-50)+Math.abs(b-22)<60)B[y*w+x]=1}}
+  if(Math.abs(r-88)+Math.abs(g-50)+Math.abs(b-22)<60||r>=34&&r<=70&&g<=60&&b<=52&&r>=g-5&&g>=b-4)B[y*w+x]=1}}
  const heads=label(B,w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})).filter(b=>b.x1-b.x0>0.5*W&&b.y1-b.y0>35*k&&b.y1-b.y0<70*k).sort((a,b)=>a.y0-b.y0);
  // 茶帯の右端は親・祖父母でそろう。左右の余白・数十pxずれたスクショでも同じ3列を基準にする。
- const edge=heads.map(x=>x.x1).sort((a,b)=>a-b),delta=(edge[edge.length>>1]||1072*k)-1072*k,dx=Math.abs(delta)<.10*W?delta:0;
+ const edge=heads.map(x=>x.x1).sort((a,b)=>a-b),right=edge[edge.length>>1]||1072*k;
+ // 系図の縦線と帯の終端を定規にする。画面の一部を左右から切った場合にも同じ座標系で読む。
+ let stem=0,bestRun=0;
+ if(heads.length)for(let x=0;x<W*.20;x++){
+  let count=0,run=0,gap=0,max=0;
+  for(let y=top;y<=bot;y+=2){
+   const p=4*(y*W+x);
+   if(d[p]>35&&d[p]<145&&d[p]-d[p+1]>15&&d[p+1]-d[p+2]>5){count++;run++;gap=0;max=Math.max(run,max)}
+   else if(++gap>Math.max(2,5*k))run=0
+  }
+  if(max*2>W*.22&&count>bestRun){bestRun=count;stem=x}
+ }
+ const scale=(right-stem)/974;
+ const stemOK=bestRun>0&&scale>k*.88&&scale<k*1.16;
+ if(stemOK&&Math.abs(scale/k-1)>.012)k=scale;
+ const delta=right-1072*k,dx=Math.abs(delta)<.14*W?delta:0;
+ const parentBand=b=>{
+  // 伝授元には左上に短い茶文字の見出しがあり、顔も本人より一回り小さい。
+  let dark=0,total=0;
+  for(let y=Math.max(0,Math.round(b.y0-28*k));y<b.y0-3*k;y++)
+   for(let x=Math.round(235*k+dx);x<315*k+dx;x++){
+    const p=4*(y*W+x);total++;
+    if(d[p]>35&&d[p]<155&&d[p]-d[p+1]>15&&d[p+1]-d[p+2]>6)dark++
+   }
+  const left=(b.x0-dx)/k;
+  const mark=total&&dark/total>.12;
+  return left<210&&!(left>192&&mark)||heads.length===3&&b===heads[0]&&!mark
+ };
  const raw=label(open(M,w,h),w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})),full=(b,r)=>{const bw=b.x1-b.x0,bh=b.y1-b.y0;return bw>0.2*W&&bw<0.28*W&&bh>85*k&&bh<135*k&&bh/bw>r};
  // 下辺が細い札（例 149×55）も3列の決まった位置なら拾う。画面の端で切れた札は除く。
  const onGrid=b=>full(b,.348)&&b.y0>top+4*k&&b.y1<bot-4*k&&
@@ -3794,34 +3979,44 @@ function readShot(img){const {c,d,W,H}=getData(img),k=W/REF;
     for(const o of L)if(o!==b&&!o.u&&o.y0<u.y1-4*k&&o.y1>u.y0+4*k&&Math.max(o.y1,u.y1)-Math.min(o.y0,u.y0)<135*k){u.x0=Math.min(u.x0,o.x0);u.y0=Math.min(u.y0,o.y0);u.x1=Math.max(u.x1,o.x1);u.y1=Math.max(u.y1,o.y1);G.push(o)}
     if(G.length>1&&(full(u,0.378)||onGrid(u))&&!cards.some(c=>c.x0<u.x1&&c.x1>u.x0&&c.y0<u.y1-6*k&&c.y1>u.y0+6*k)){G.forEach(o=>o.u=1);cards.push(u)}}}}
 
+ // 端末の縮小で隣の枠と接触した札。各帯の横幅から3列を決め、色付きの星から縦位置を復元する。
+ for(let j=0;j<heads.length;j++){
+  const head=heads[j],parent=parentBand(head),width=(parent?296:278)*k;
+  const from=head.y1,to=heads[j+1]?.y0||bot;
+  for(const left of parent?[152,464,776]:[178,474,768])
+   recoverColumn(d,W,H,left*k+dx,width,from,to,cards,b=>cards.push(b))
+ }
  cards.sort((a,b)=>a.y0-b.y0||a.x0-b.x0);
  const C=cards.map(b=>{const ix0=b.x0+8*k|0,ix1=b.x1-8*k|0,iy0=b.y0+8*k|0,iy1=b.y1-30*k|0,R=[],Gc=[],Bc=[];
   for(let y=iy0;y<iy1;y+=2)for(let x=ix0;x<ix1;x+=2){const p=(y*W+x)*4;R.push(d[p]);Gc.push(d[p+1]);Bc.push(d[p+2])}
   const med=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]},mr=med(R),mg=med(Gc),mb=med(Bc),sat=Math.max(mr,mg,mb)-Math.min(mr,mg,mb),mean=(mr+mg+mb)/3;
   const kind=sat<22&&mean>175&&mean<245?'silver':(mb-mr>60?'blue':(mr>200&&mg>200&&mb<130?'boss':(mr>180&&mg<100?'lord':'other'))),bw=b.x1-b.x0,bh=b.y1-b.y0;
-  let bl=null;if(kind==='boss'||kind==='lord'){const f=feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),lf=feat(d,W,b.x0+0.19*bw,b.y0+0.22*bh,b.x0+0.38*bw,b.y0+0.58*bh,32,20);bl={f,lf,cls:classifyBL(kind,f,lf),s:stars3(d,W,b)};
+  const seq=starSequence(d,W,H,b);let bl=null;if(kind==='boss'||kind==='lord'){const f=feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),lf=feat(d,W,b.x0+0.19*bw,b.y0+0.22*bh,b.x0+0.38*bw,b.y0+0.58*bh,32,20);bl={f,lf,cls:classifyBL(kind,f,lf),s:seq&&(seq===stars3(d,W,b)||seq===traitStars(d,W,H,b))?seq:0};
    if(kind==='boss'){const cv=document.createElement('canvas'),tw=(bw-60*k)|0,th=(bh-50*k)|0;cv.width=tw*2;cv.height=th*2;cv.getContext('2d').drawImage(c,b.x0+40*k,b.y0+14*k,tw,th,0,0,tw*2,th*2);bl.canvas=cv}}
   const cl=kind==='silver'?classify(feat(d,W,b.x0+10*k,b.y0+8*k,b.x1-10*k,b.y1-34*k,96,28),feat(d,W,b.x0+0.685*bw,b.y0+0.32*bh,b.x0+0.80*bw,b.y0+0.59*bh,24,24)):null;
-  const family=mg-mb>35&&mg-mr>8&&mr-mb>=3?'適性':mr-mg>15&&mg>128&&Math.abs(mg-mb)<33?'技':mb-mr>=20&&mb>174&&mg>168&&mr>145&&mg>mr?'能力':'';
+  const family=mg-mb>35&&mg-mr>8&&mr-mb>=3?'適性':mr-mg>15&&mg>128&&Math.abs(mg-mb)<33?'技':mb-mr>=16&&mb>174&&mg>168&&mr>145&&mg>mr||mb>=245&&mg>=230&&mr>188&&bluePaper(d,W,b)?'能力':'';
   // 既存の大会・ボス・ロードの分類は優先。鮮やかなノーブル札を淡い能力札に変えない。
-  const trait=(kind==='other'||(kind==='blue'&&family==='能力'&&mr>142))&&family&&heads.length&&(family!=='能力'||mb>mg+5);
-  const apt=trait?{family,n:'',glyph:family==='能力'?'':firstGlyph(d,W,b),s:traitStars(d,W,H,b),cvs:[traitCanvas(d,W,b),traitCanvas(d,W,b,1)]}:null;
-  return{box:b,y:b.y0,x:b.x0,kind:trait?'trait':kind,apt,cls:cl,nb:kind==='blue'?stars(d,W,b,k):null,bl,ink:cl&&!strongSample(cl)?tournamentInk(d,W,b):null,cut:cl||trait?cutOut(c,b.x0,b.y0,bw,bh,160):''}});
- const Hh=heads.map(b=>{const parent=b.x0-dx<210*k;
+  const trait=(kind==='other'||(kind==='blue'&&family==='能力'&&mr>142))&&family&&heads.length&&(family!=='能力'||mb>mg+5||mg>=249&&mb>=251);
+  const apt=trait?{family,n:'',glyph:family==='能力'?'':firstGlyph(d,W,b)||stableGlyph(d,W,b),color:family==='技'?detailTechniqueColour(d,W,b):'',s:seq&&(seq===traitStars(d,W,H,b)||seq===detailCardStars(d,W,H,b))?seq:0,cvs:[traitCanvas(d,W,b),traitCanvas(d,W,b,1),detailInk(d,W,b,family)].filter(Boolean)}:null;
+  return{box:b,y:b.y0,x:b.x0,kind:trait?'trait':kind,apt,cls:cl,nb:kind==='blue'?(seq&&(seq===stars(d,W,b,k)||seq===detailCardStars(d,W,H,b))?seq:0):null,bl,ink:cl&&!strongSample(cl)?tournamentInk(d,W,b):null,cut:cl||trait||bl||kind==='blue'?cutOut(c,b.x0,b.y0,bw,bh,240):''}});
+ const Hh=heads.map(b=>{const parent=parentBand(b);
+  // JPEG で名前の左端と帯が分離したときだけ、系図と顔から帯の開始位置を戻す。
+  const normal=(parent?192:230)*k+dx;
+  if(stemOK&&b.x0>normal+24*k)b={...b,x0:Math.round(normal)};
   const x0=Math.max(b.x0+5*k,(parent?212:244)*k+dx)|0,x1=Math.min(b.x1-20*k,x0+800*k)|0,y0=b.y0+4*k|0,y1=b.y1-4*k|0;const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,pcx=b.x0-(parent?46:35)*k,pcy=b.y0+(parent?14:24)*k;return{y:b.y0,parent,canvas:headCanvas(c,x0,y0,x1-x0,y1-y0),ic:portrait(c,b,parent,k),vec:pvec(c,pcx-sz/2,pcy-sz/2,sz,sz)}});
  // 詳細で見せるための、1体ずつの切り抜き（読み取りには使わない）
- const part=raw.filter(b=>b.x1-b.x0>0.2*W&&b.x1-b.x0<0.28*W&&b.y1-b.y0<85*k&&b.y1-b.y0>16*k),htop=b=>b.y0-(b.x0-dx<210*k?60:44)*k,segs=[];
+ const part=raw.filter(b=>b.x1-b.x0>0.2*W&&b.x1-b.x0<0.28*W&&b.y1-b.y0<85*k&&b.y1-b.y0>16*k),htop=b=>b.y0-(parentBand(b)?60:44)*k,segs=[];
  for(let i=heads.length?-1:0;i<heads.length;i++){const a=i<0?0:heads[i].y0,z=i+1<heads.length?heads[i+1].y0:H,L=cards.filter(b=>b.y0>=a&&b.y0<z),P=part.filter(b=>b.y0>=a&&b.y0<z&&(!L.length||b.y0>Math.max(...L.map(c=>c.y0))));if(!L.length)continue;
   const y0=Math.max(0,i<0?Math.min(...L.map(b=>b.y0))-6*k:htop(heads[i])),y1=Math.min(H,i+1<heads.length?htop(heads[i+1]):Math.max(...L.concat(P).map(b=>b.y1))+8*k);
   // 画面の下ぎりぎりに札が並んでいるだけでは、まだ続きがあるかもしれない。
   const last=Math.max(...L.map(b=>b.y1)),start=i>=0&&htop(heads[i])>=top;
   const blank=()=>{if(last+150*k>=bot)return false;
    for(let y=Math.ceil(last+24*k);y<last+150*k;y+=Math.max(1,Math.round(8*k)))
-    for(const x of [280,560,850]){const v=4*(W*y+Math.round(x*k));
+    for(const x of [280,560,850]){const v=4*(W*y+Math.round(x*k+dx));
      if(Math.abs(d[v]-254)+Math.abs(d[v+1]-250)+Math.abs(d[v+2]-220)>45)return false}
    return true};
   const end=!part.some(b=>b.y0>=a&&b.y0<z)&&(i+1<heads.length||blank());
-  segs.push({i,n:L.length,top:start,end,im:cutOut(c,80*k,y0,1005*k,y1-y0,760)})}
+  segs.push({i,n:L.length,top:start,end,im:cutOut(c,80*k+dx,y0,1005*k,y1-y0,760)})}
  return{heads:Hh,cards:C,segs,frame:{c,d,W,H}}}
 // 全部写っている切り抜きがあればその1枚、無ければ上から順に
 function pickSeg(L){if(!L)return[];const by=(a,b)=>b.n-a.n,f=L.filter(s=>s.top&&s.end).sort(by)[0];if(f)return[f.im];const t=L.filter(s=>s.top).sort(by)[0];return(t?[t]:[]).concat(L.filter(s=>!s.top)).slice(0,3).map(s=>s.im).filter(Boolean)}
@@ -3829,12 +4024,28 @@ function pickSeg(L){if(!L)return[];const by=(a,b)=>b.n-a.n,f=L.filter(s=>s.top&&
 function assemble(shots){const sets=[];
  for(const r of shots){const H=r.heads;if(!H.length)continue;
   const partial=!H[0].parent&&H.length<3,first=partial?3-H.length:0,roles=H.map((_,i)=>first+i);
-  const cur={m:{},partial,src:r.src};sets.push(cur);
+  const cur={m:{},partial,roleOpen:partial&&H.length===1,src:r.src};sets.push(cur);
   const body=head=>({head,t:{},nb:null,unk:0,bm:[],ld:[],fx:[],fxUnknown:[]});
   H.forEach((h,i)=>{if(roles[i]<=2)cur.m[roles[i]]=body(h)});
   for(const c of r.cards){let i=-1;for(let j=0;j<H.length;j++)if(H[j].y<c.y)i=j;const role=i>=0?roles[i]:first-1;
    if(i<0&&partial&&!cur.m[role])cur.m[role]=body(null);
    const m=cur.m[role];if(!m)continue;
+   const pending=(k,guess,s,options=[])=>{
+    m.hadUnread=true;
+    (m.extraPending??=[]).push({role,k,guess:text40(guess),s:detailStar(s),options,cut:c.cut||'',legacy:true})
+   };
+   // 札名だけ、または★だけが読めた場合は両方を元画像の横で確認する。
+   if(c.apt&&(!c.apt.n||!c.apt.s)){
+    const a=c.apt,guess=a.n||a.options?.[0]||'';
+    pending(a.family==='適性'?(fxNames.地形.includes(guess)?'地形':'間合い'):a.family,guess,a.s,a.options);continue
+   }
+   if(c.kind==='silver'&&c.tournament!=='EX'&&(!c.tournament||!c.extraStar)){
+    pending('大会',c.tournament||c.options?.[0]||'',c.extraStar,c.options);continue
+   }
+   if(c.kind==='blue'&&!c.nb){pending('ノーブル','',0);continue}
+   if(c.bl&&(!c.bl.s||!c.bl.cls.label||c.bl.cls.score<.80)){
+    pending(c.kind==='boss'?'ボスモン':'ロード',c.bl.cls.score>.56?c.bl.cls.label:'',c.bl.s);continue
+   }
    if(c.extra)(m.extra??=[]).push(c.extra);
    if(c.kind==='silver'&&c.extraStar&&TA.includes(c.tournament))(m.extra??=[]).push({k:'大会',n:c.tournament,s:c.extraStar});
    if(c.extraPending)(m.extraPending??=[]).push({...c.extraPending,role});
@@ -3929,6 +4140,8 @@ async function ocrName(cv){
   cv.uncertain=best.confidence<76;
   if(best.confidence<50)return '';
   const selected=printedSuffix(ink,text(best));
+  // 公開用に伏せられた表示は見出しの照合にも保存にも使わない。
+  if(/(?:非表示|非公開|匿名|伏せ字|マスク済み)$/.test(selected)){cv.obscured=true;return ''}
   cv.readNames=[...new Set([selected,...[...alternatives].map(value=>printedSuffix(ink,value))])].filter(Boolean);
   return selected
  }catch(e){return ''}
@@ -3942,6 +4155,13 @@ async function ocrNum(cv){
    return data.confidence>=80&&/^\d{3,7}$/.test(digits)?digits:''
   };
   const normal=await read(cv);if(normal)return normal;
+  // 桁区切りを小数点と読む場合がある。区切りの位置と、文字制約の有無で同じ数字が得られることを確認。
+  const raw=await w.recognize(cv,{tessedit_char_whitelist:'',tessedit_pageseg_mode:'7'});
+  const printed=raw.data.text.normalize('NFKC').replace(/\s/g,'');
+  if(/^\d{1,3}[,.]\d{3}$/.test(printed)&&raw.data.confidence>=80){
+   const check=await w.recognize(cv,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'10'});
+   if(printed.replace(/[,.]/,'')===check.data.text.trim())return check.data.text.trim()
+  }
   // 薄い縁を白黒にして読み直す。明るさの境目を変えても一致した数字だけ使う。
   const alt=document.createElement('canvas');alt.width=cv.width;alt.height=cv.height;
   const g=alt.getContext('2d',{willReadFrequently:true});
@@ -4032,13 +4252,15 @@ async function readDetail(img){
  const gray=(r,g,bv)=>near(r,g,bv,[105,91,68],65),cream=(r,g,bv)=>r>219&&g>192&&bv>137&&r-g<45;
  const orange=(r,g,bv)=>r>207&&g>118&&g<196&&bv<89&&r-g>35;
  const brown=(r,g,bv)=>near(r,g,bv,[89,49,15],60);
+ const nameBand=(r,g,bv)=>brown(r,g,bv)||r>=28&&r<=78&&g<=64&&bv<=55&&r>=g-6&&g>=bv-5;
  // 窓見出しの左右の灰茶色帯、直下の名前帯、離れた橙のタブと3つの未選択タブの組がすべて必要。
  const bars=spans(0,H,y=>frac(85,200,y,gray)>.91&&frac(510,636,y,gray)>.91,Math.round(3*k))
   .filter(([a,b])=>b-a>46*k&&b-a<70*k);
  let anchor=null,otherDetail=false;
  for(const [,base] of bars){
-  if(base+1010*k>H)continue;
-  const nm=frac(151,242,base+44*k,brown)>.80;
+  if(base+510*k>H)continue;
+  // 長い名前でも左の行に白い文字、左右に暗色の地があれば名前帯。
+  const nm=[28,33,44,55].filter(dy=>frac(44,241,base+dy*k,nameBand)>.52).length>=2;
   const yup=Math.round(base+397*k),ydown=Math.round(base+444*k);
   let orangeN=0,creamN=0;
   for(let y=yup;y<ydown;y+=Math.max(1,Math.round(1.5*k))){
@@ -4078,6 +4300,7 @@ async function readDetail(img){
  const codeName=async(x0,y0,x1,y1)=>{
   const cv=headCanvas(c,Math.round(x0*k),Math.round(y0),Math.round((x1-x0)*k),Math.round(y1-y0));
   let n=await ocrName(cv),uncertain=!n||!!cv.uncertain;
+  if(cv.obscured)return {n:'',hi:cutOut(cv,0,0,cv.width,cv.height,400),uncertain:true,readNames:[],headKey:''};
   const names=[n,...(cv.readNames||[])].filter(Boolean),count=charRuns(crop(x0,y0,x1,y1)).length;
   // 白い字の間隔と文字数が合わない時は倍率/白黒を変える。単なる辞書置換を行わない。
   if(!n||uncertain||count!==[...n].length||/[バビブベボパピプペポ]/.test(n)){
@@ -4101,10 +4324,32 @@ async function readDetail(img){
    if(!/^\d{3,7}$/.test(number))continue;
    if(large?count!==number.length&&count!==number.length+1:inkWidth/number.length<4.6*k||inkWidth/number.length>8.4*k)continue;
    const old=votes.get(number)||{n:0,confidence:0};old.n++;old.confidence=Math.max(old.confidence,confidence);votes.set(number,old);
-   if(old.n>=3&&[...votes.values()].filter(v=>v.n>=2).length===1)break;
+   if(old.n>=3&&old.confidence>=75&&[...votes.values()].filter(v=>v.n>=2).length===1)break;
+  }
+  // 数字制限時の信頼度が低い場合、制限なしでも同じ桁数と区切りが読めたかを確認。
+  if(large&&votes.size&&![...votes.values()].some(v=>v.n>=3&&v.confidence>=75)){
+   for(const [scale,t] of [[3,0],[4,135]]){
+    const alt=await recognize(x0,y0,x1,y1,scale,t,7);
+    const printed=alt.text.normalize('NFKC');
+    if(!/^\d{1,3}[,.]\d{3}$/.test(printed)||alt.confidence<80)continue;
+    const vote=votes.get(printed.replace(/[,.]/,''));
+    if(vote&&vote.n>=2){vote.n++;vote.confidence=Math.max(vote.confidence,alt.confidence)}
+   }
   }
   const top=[...votes].sort((a,b)=>b[1].n-a[1].n||b[1].confidence-a[1].confidence),ok=top[0]?.[1].n>=3&&(!top[1]||top[1][1].n===1);
-  return {pw:ok?top[0][0]:'',pwi:cutOut(original,0,0,original.width,original.height,240),uncertainPower:!ok||top[0][1].confidence<75}
+  // 確信度0の読みが同じ前処理で繰り返されても、数値として結合や登録に使わない。
+  const confident=ok&&top[0][1].confidence>=75;
+  return {pw:confident?top[0][0]:'',pwi:cutOut(original,0,0,original.width,original.height,240),
+   uncertainPower:!confident,powerOptions:top.filter(([,v])=>v.n>=2&&v.confidence>=20||v.confidence>=55).slice(0,3).map(([n])=>n)}
+ }
+ async function ancestorPower(base){
+  const dark=(r,g,b)=>Math.max(r,g,b)<75&&Math.max(r,g,b)-Math.min(r,g,b)<30;
+  const spansBelow=spans(base-4*k,Math.min(H,base+18*k),y=>frac(34,75,y,dark)>.30,Math.round(k));
+  const box=spansBelow.find(([a,b])=>b-a>=8*k&&b-a<=17*k&&b<H-1);
+  if(box)return power(33,box[0],76,box[1]);
+  // 画面の下で見切れた数字は切り抜きだけを残す。
+  if(base+10*k<=to)return power(34,base+k,75,base+10*k);
+  return {pw:'',pwi:'',uncertainPower:true}
  }
  function digitRole(a,b){
   // 1は細い縦線、2は上下に幅のある形。あらかじめ役割欄の固定された数字だけを検出。
@@ -4112,17 +4357,24 @@ async function readDetail(img){
   const src=crop(85,a+3*k,108,b-3*k),{width:w,height:h}=src,dd=src.getContext('2d').getImageData(0,0,w,h).data;
   let l=w,r=-1,t=h,bt=-1;const pts=[];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(Math.min(dd[i],dd[i+1],dd[i+2])>=175){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);bt=Math.max(bt,y);pts.push([x,y])}}
+  // 番号の右に隣の「体」の線が入る場合、最初の空白列で切って番号だけを比べる。
+  const cols=new Set(pts.map(([x])=>x));
+  let end=l;while(end<=r&&cols.has(end))end++;
+  if(end<r&&end-l>=3*k){
+   r=end-1;const first=pts.filter(([x])=>x<=r);
+   t=Math.min(...first.map(([,y])=>y));bt=Math.max(...first.map(([,y])=>y))
+  }
   if(r<=l||bt<=t||bt-t+1<12*k||bt-t+1>21*k)return null;
-  const hh=bt-t+1,ww=r-l+1,bottom=pts.filter(([x,y])=>y>=bt-Math.max(1,Math.round(2*k))),bw=Math.max(...bottom.map(x=>x[0]))-Math.min(...bottom.map(x=>x[0]))+1;
+  const hh=bt-t+1,ww=r-l+1,bottom=pts.filter(([x,y])=>x<=r&&y>=bt-Math.max(1,Math.round(2*k))),bw=Math.max(...bottom.map(x=>x[0]))-Math.min(...bottom.map(x=>x[0]))+1;
   if(ww/hh<.53&&ww/hh>.24&&bw/ww<.65)return 1;
   if(ww/hh>.67&&ww/hh<1.1&&bw/ww>.72)return 2;
   return null
  }
  const root={...await codeName(42,anchor+29*k,246,anchor+61*k),...await power(111,anchor+333*k,233,anchor+371*k,true),
   ic:cutOut(c,Math.round(80*k),Math.round(anchor+111*k),Math.round(182*k),Math.round(182*k),128),role:0};
- const from=Math.round(anchor+456*k),to=Math.round(anchor+1006*k);
+ const from=Math.round(anchor+456*k),to=Math.min(H,Math.round(anchor+1006*k));
  // 1体目・2体目の茶色帯。名前の先頭から役割を読み、番号を推測で付けない。
- const hs=spans(from,to,y=>frac(373,640,y,brown)>.9,Math.round(2*k)).filter(([a,b])=>b-a>=25*k&&b-a<=35*k);
+ const hs=spans(from,to,y=>frac(373,640,y,nameBand)>.85,Math.round(2*k)).filter(([a,b])=>b-a>=25*k&&b-a<=35*k);
  const heads=[],boundaries=[];
  for(const [a,b] of hs){
   if(a<from+3*k||b>to-2*k){boundaries.push({y:a,role:null});continue}
@@ -4130,24 +4382,42 @@ async function readDetail(img){
   let role=null;
   if(shape){
    const label=await recognize(86,a,156,b,3,0,7);
-   if(/体目$/.test(label.text)&&label.confidence>=64&&(!/^[12]/.test(label.text)||label.text.startsWith(String(shape))))role=shape;
+   const valid=t=>/体目$/.test(t.text)&&t.confidence>=64;
+   const disagrees=t=>/^\d/.test(t.text)&&!t.text.startsWith(String(shape))&&t.confidence>=64;
+   if(valid(label)&&!disagrees(label))role=shape;
+   else if(!disagrees(label)){
+    // 「2」が仮名として読まれた場合などは、右の「体目」だけを独立して確認。
+    for(const [scale,t] of [[4,0],[5,132]]){
+     const suffix=await recognize(108,a,156,b,scale,t,7);
+     if(valid(suffix)){role=shape;break}
+    }
+   }
+  }
+  if(!shape){
+   const first=await recognize(86,a,156,b,3,0,7);
+   if(/^[12]体目$/.test(first.text)&&first.confidence>=80){
+    const check=await recognize(86,a,156,b,5,140,7);
+    if(first.text===check.text&&check.confidence>=78)role=Number(first.text[0])
+   }
   }
   boundaries.push({y:a,role});
   if(!role)continue;
-  const head={role,y:a,...await codeName(155,a+1*k,640,b-1*k),...(b+10*k<=to?await power(34,b+1*k,75,b+10*k):{pw:'',pwi:'',uncertainPower:true}),
+  const head={role,y:a,...await codeName(155,a+1*k,640,b-1*k),...await ancestorPower(b),
    ic:a-15*k>=from?cutOut(c,Math.round(30*k),Math.round(a-15*k),Math.round(49*k),Math.round(46*k),64):''};
   heads.push(head);
  }
  // スクロール先頭の「秘伝」見出しと、左端のスクロールされる領域の最初の札。
  // 上まで表示されていなければ、最初の祖先帯の前を本人に決めつけない。
- const topLine=spans(from,from+33*k,y=>frac(30,302,y,brown)>.70&&frac(375,651,y,brown)>.70);
+ // 縮小すると細罫線は紙面と混ざる。両罫線の濃さと中央の「秘伝」2字の幅を別に見る。
+ const ruled=(r,g,b)=>r<184&&g<159&&b<130&&r>g+9&&g>b-4;
+ const topLine=spans(from,from+33*k,y=>frac(30,302,y,ruled)>.58&&frac(375,651,y,ruled)>.58);
  const started=!(hs.length&&hs[0][0]<from+45*k)&&topLine.some(([a,b])=>{
-  if(b-a<Math.max(1,Math.floor(1.5*k))||b-a>7*k)return false;
+  if(b-a<1||b-a>7*k)return false;
   // 「秘伝」の細い左右罫線は縮小画像では1pxになる。中央の短い字の形も確認し、
   // 幅の広い「伝授元秘伝」の見出しを本人の開始位置と間違えない。
   let center=0,left=0,right=0,n=0;
   for(let y=Math.round(a-8*k);y<=Math.round(b+12*k);y++){
-   center+=frac(315,370,y,brown);left+=frac(280,313,y,brown);right+=frac(374,414,y,brown);n++
+   center+=frac(315,370,y,ruled);left+=frac(280,313,y,ruled);right+=frac(374,414,y,ruled);n++
   }
   return center/n>.16&&left/n<.20&&right/n<.20
  });
@@ -4165,7 +4435,12 @@ async function readDetail(img){
    cards.push({x0:Math.round(x*k),y0:a,x1:Math.round((x+boxW)*k),y1:end,role})
   }
  }
- cards.sort((a,b)=>Math.abs(a.y0-b.y0)<4*k?a.x0-b.x0:a.y0-b.y0);
+ for(const x of [35,242,448])recoverColumn(d,W,H,x*k,boxW*k,from,to,cards,b=>{
+  if(boundaries.some(h=>b.y0<h.y&&b.y1>h.y)||b.y1+6*k>to)return;
+  const last=boundaries.filter(h=>h.y<b.y0).at(-1);
+  cards.push({...b,y1:b.y1+Math.round(6*k),role:last?last.role:started?0:null})
+ });
+ cards.sort((a,b)=>Math.abs(a.y0-b.y0)<12*k?a.x0-b.x0:a.y0-b.y0);
  // 正規の伝授画面で札の途中までしか写っていないときも区別するため、固定部は返す。
  const unowned=cards.some(b=>b.role==null);
  const incomplete=!cards.length||unowned||started&&!cards.some(b=>b.role===0);
@@ -4174,12 +4449,23 @@ async function readDetail(img){
 
 // Detail / inheritance cards. Layout and ownership are supplied only by the
 // detail-panel detector. These routines never learn from or retain a screenshot.
+// 白飛びした無彩色の中央だけで能力と大会を区別しない。左右の縁に残った青を確認する。
+function bluePaper(d,W,b){
+ const w=b.x1-b.x0,h=b.y1-b.y0;
+ let blue=0,total=0;
+ for(const f of [.07,.12,.86,.91])for(let y=b.y0+Math.round(h*.36);y<b.y0+h*.72;y++){
+  const i=4*(y*W+b.x0+Math.round(w*f)),r=d[i],g=d[i+1],v=d[i+2];
+  if(v>194&&v-r>22&&g-r>6&&g>145&&r>128)blue++;
+  total++
+ }
+ return blue>total*.35
+}
 function detailCardColour(d,W,b){
  const w=b.x1-b.x0,h=b.y1-b.y0,rr=[],gg=[],bb=[];
  for(let y=Math.round(b.y0+h*.24);y<b.y0+h*.65;y+=2)for(let x=Math.round(b.x0+w*.10);x<b.x1-w*.10;x+=2){let i=4*(y*W+x);rr.push(d[i]);gg.push(d[i+1]);bb.push(d[i+2])}
  const med=a=>a.sort((a,b)=>a-b)[a.length>>1],r=med(rr),g=med(gg),bl=med(bb),spread=Math.max(r,g,bl)-Math.min(r,g,bl);
  if(r<145&&bl>195&&g>145&&bl-r>80)return 'ノーブル';
- if(bl>r+18&&g>r+6&&r>145)return '能力';
+ if(bl>r+16&&g>r+6&&r>145||bl>=245&&g>=230&&r>188&&bluePaper(d,W,b))return '能力';
  if(g>r+18&&g>bl+44)return '適性';
  if(r>g+22&&Math.abs(g-bl)<30&&g>130)return '技';
  if(bl>g+25&&r>g+10&&r>150)return 'モン種';
@@ -4430,7 +4716,8 @@ async function readDetailCardsNative(detail,progress=()=>true){
   if(b.x1<=b.x0||b.y1<=b.y0||b.x0<0||b.y0<0||b.x1>W||b.y1>H)continue;
   if(!progress(i,detail.cards.length))break;
   const bb={...b,y1:b.y1-Math.round(W/710*6)};
-  const kind=detailCardColour(d,W,bb),s=detailCardStars(d,W,H,bb),evidence=[];
+  const kind=detailCardColour(d,W,bb),seq=starSequence(d,W,H,bb),
+    s=seq&&(seq===detailCardStars(d,W,H,bb)||seq===traitStars(d,W,H,bb))?seq:0,evidence=[];
   let n='',k=kind,visual=null;
   if(kind==='gray'){const w=bb.x1-bb.x0,h=bb.y1-bb.y0,ks=w/198;visual=classify(feat(d,W,bb.x0+6*ks,bb.y0+5*ks,bb.x1-6*ks,bb.y1-20*ks,96,28),feat(d,W,bb.x0+.685*w,bb.y0+.32*h,bb.x0+.80*w,bb.y0+.59*h,24,24));}
   if(visual?.label&&visual.label!=='EX'&&TA.includes(visual.label)&&visual.score>=.90&&!visual.label.startsWith('六英雄'))n=visual.label;
@@ -4443,11 +4730,15 @@ async function readDetailCardsNative(detail,progress=()=>true){
    }catch(e){}
   }
   // Never auto-save partials/unknowns; show the cropped card for manual reading.
-  const glyph=(kind==='適性'||kind==='技')?firstGlyph(d,W,bb):'';
+  const glyph=(kind==='適性'||kind==='技')?firstGlyph(d,W,bb)||stableGlyph(d,W,bb):'';
   const ranks=n?[]:detailShapeRanks(detailInk(d,W,bb,kind),detailWords[kind]||[]);
   const color=kind==='技'?detailTechniqueColour(d,W,bb):'';
   const charRanks=kind==='ソロモン'||kind==='モン種'?detailTitleGlyphs(d,W,bb,kind):[];
   const raw=evidence.filter(e=>e.confidence>=35),top=ranks[0],margin=top?top[1]-(ranks[1]?.[1]??0):0;
+  // 短い能力名は全文字の形と、複数回読めた同じ末尾がそろった場合だけ補う。
+  if(!n&&kind==='能力'&&top?.[1]>=.75&&margin>.22&&evidence.filter(v=>v.text.length===top[0].length&&v.text.endsWith(top[0].slice(-1))&&v.confidence>=20).length>=2)n=top[0];
+  if(!n&&kind==='能力'&&top?.[1]>.52&&margin>.16&&evidence.some(v=>detailNorm(v.text)===detailNorm(top[0])&&v.confidence>=30))n=top[0];
+  if(!n&&kind==='適性'&&glyph&&'砂森海雪火'.includes(glyph)&&top?.[0][0]===glyph&&top[1]>.46&&margin>.08&&raw.filter(v=>v.text.includes(top[0][1])&&v.text.endsWith('適性')).length>=2)n=top[0];
   if(!n&&kind==='適性'&&glyph&&'零近中遠'.includes(glyph)&&top?.[0]===glyph+'距離適性'&&top[1]>=.48&&raw.filter(e=>e.text.includes('距')&&e.text.endsWith('性')).length>=2)n=top[0];
   if(!n&&kind==='技'&&glyph&&'零近中遠'.includes(glyph)&&color&&raw.filter(e=>e.text.includes('距')&&e.text.includes('技')).length>=2){
    // Colour letter is compared directly, independent of the distance letter.
@@ -4462,8 +4753,12 @@ async function readDetailCardsNative(detail,progress=()=>true){
   if(!n&&kind==='ノーブル'&&top&&top[1]>=.55&&margin>=.10&&raw.filter(e=>e.text.includes('なる')).length>=2&&raw.some(e=>e.text.includes(top[0].slice(-2,-1))||e.text.endsWith(top[0].at(-1))))n=top[0];
   if(kind==='gray'){if(n==='育成論')k='EXトレ';else if(n==='EX')k='その他';else k='大会'}
   if(kind==='適性')k=n&&fxNames.地形.includes(n)?'地形':'間合い';
-  const guess=evidence.sort((a,b)=>b.confidence-a.confidence)[0]?.text||'';
-  out.push({role:b.role,k,n:s?n:'',s,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:n?'':guess})
+  const rawTop=evidence.sort((a,b)=>b.confidence-a.confidence)[0]?.text||'';
+  const conflict=n&&(glyph&&n[0]!==glyph||color&&!n.endsWith('（'+color+'）')||visual?.score>=.85&&visual.label!==n&&tournamentGroup(visual.label)===tournamentGroup(n));
+  const options=suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color);
+  const accepted=s&&n&&!conflict?n:'';
+  if(kind==='適性'&&!accepted&&fxNames.地形.includes(options[0]))k='地形';
+  out.push({role:b.role,k,n:accepted,s,options,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:accepted?'':n||rawTop})
  }
  return out
 }
@@ -4472,7 +4767,7 @@ async function readLegacyExtras(shots,progress=()=>true){
  for(const [j,r] of shots.entries()){
   if(!progress(j,shots.length))return;
   if(!r.heads.length||!r.frame)continue;const f=r.frame,{c,d,W,H}=f;
-  const reliableStar=b=>{const a=[traitStars(d,W,H,b),detailCardStars(d,W,H,b),stars(d,W,b,W/REF),stars3(d,W,b)];return a[0]>0&&a.every(x=>x===a[0])?a[0]:0};
+  const reliableStar=b=>{const a=[traitStars(d,W,H,b),detailCardStars(d,W,H,b),stars(d,W,b,W/REF),stars3(d,W,b)];const seq=starSequence(d,W,H,b);return seq&&a.filter(x=>x===seq).length>=3?seq:0};
   for(const card of r.cards){
    if(card.kind!=='silver')continue;
    card.extraStar=reliableStar(card.box);
@@ -4504,13 +4799,13 @@ async function readLegacyExtras(shots,progress=()=>true){
    if(confirmed&&(card.kind!=='blue'||star===card.nb)){card.extra={k:votes[0].k,n:votes[0].n,s:star,stamp:textPrint(detailInk(d,W,b,rr[0]?.k||votes[0].k))};continue}
    if(card.kind==='blue'){
     // The noble count was already read. A title-only confirmation does not create another physical card or change its star.
-    if(card.nb>0)card.extraPending={k:'ノーブル',guess:same?votes[0].n:'',s:card.nb,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,nameOnly:true};
+    if(card.nb>0)card.extraPending={k:'ノーブル',guess:same?votes[0].n:'',options:[...new Set(rr.flatMap(a=>a.options||[]))].slice(0,3),s:card.nb,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,nameOnly:true};
     continue
    }
    const first=rr[0],kind=same?votes[0].k:possible.includes(first?.k)?first.k:'その他';
    // Do not present a new name as final; fill the candidate hint only. The user chooses category/name/star.
    const value=same?votes[0].n:rr.find(a=>a.guess)?.guess||'';
-   card.extraPending={k:kind,guess:text40(value),s:star,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,stamp:textPrint(detailInk(d,W,b,first?.k||'その他'))};
+   card.extraPending={k:kind,guess:text40(value),options:[...new Set(rr.flatMap(a=>a.options||[]))].slice(0,3),s:star,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,stamp:textPrint(detailInk(d,W,b,first?.k||'その他'))};
   }
  }
 }
@@ -4868,7 +5163,27 @@ const faceEngine=(()=>{
   }
   return {score:best>=limit?Infinity:Math.sqrt(best/count),auto:best<count*400&&a.info&&b.info&&similarColor(A,B,pos)}
  }
- return {decode,compare}
+ // 詳細の3D表示では顔の向きや位置が少し動く。中央の各区画の色を隣接区画とも比較し、
+ // ずれを許す分だけ「候補」に限定。自動反映・同じ顔の一括設定には compare だけを使う。
+ const neighbours=tiles.map(t=>tiles.flatMap((u,j)=>Math.hypot(t.x-u.x,t.y-u.y)<=11.4?[j]:[]));
+ function near(a,b){
+  if(!a?.info||!b?.info)return Infinity;
+  function distance(A,B){
+   let total=0;
+   for(let j=0;j<tiles.length;j++){
+    let cost=10000;const p=12*row+3*j;
+    for(const i of neighbours[j]){
+     const q=12*row+3*i;
+     const err=((A[p]-B[q])**2+(A[p+1]-B[q+1])**2+(A[p+2]-B[q+2])**2)/(64*64*3);
+     cost=Math.min(cost,err+(i===j?0:225))
+    }
+    total+=cost
+   }
+   return total/tiles.length
+  }
+  return Math.sqrt((distance(a.sums,b.sums)+distance(b.sums,a.sums))/2)
+ }
+ return {decode,compare,near}
 })();
 
 // 照合結果は端末のメモリだけ。保存済みの sp / sub は自分で決めた種類のままにする。
@@ -4920,7 +5235,9 @@ function faceQuery(ic,index=currentFaces()){
   const choices=new Map();let time=performance.now();
   if(src?.info)for(const {ic:image,u,i} of index.known){
    const target=await facePixels.get(image);if(!target?.info)continue;
-   const {score,auto}=faceEngine.compare(src,target);
+   const strict=faceEngine.compare(src,target),auto=strict.auto;
+   const moved=strict.score===Infinity?faceEngine.near(src,target):Infinity;
+   const score=moved<25?25+moved:strict.score;
    if(score<50){
     const sp=u.sp[i],sub=unitSub(u,i),key=sp+'|'+sub;
     if(!choices.has(key)||choices.get(key).score>score)choices.set(key,{sp,sub,score,auto,ic:image})
@@ -4929,7 +5246,7 @@ function faceQuery(ic,index=currentFaces()){
   }
   result.choices=[...choices.values()].sort((a,b)=>a.score-b.score);
   const [first,next]=result.choices;
-  if(first?.auto&&(!next||next.score>=20))result.auto=first;
+  if(first?.auto&&(!next||next.score>=20&&next.score-first.score>=7))result.auto=first;
   result.done=true
  })();
  return result
@@ -4965,14 +5282,14 @@ function inferredLine(u,i){
 }
 function faceHint(u,i,si){
  const r=faceResults(u,i);if(!r?.choices?.length)return '';
- if(r.auto)return '<small class="faceTag">前に選んだ種類</small>';
- const title=r.choices.filter(v=>v.score<20).length>1?'同じ顔に別の種類があります':'これかも';
- return `<div class="faceCandidates"><b>${title}</b>${r.choices.map((v,j)=>`<button class="tb" data-facechoice="${si??'e'}-${i}-${j}"><img class="hic" alt="" src="${esc(v.ic)}">${esc(v.sp)}／${esc(v.sub)}</button>`).join('')}</div>`
+ if(r.auto&&si==null)return '<small class="faceTag">前に選んだ種類</small>';
+ const title=r.choices.filter(v=>v.score<20).length>1?'同じ顔に別の種類があります':r.auto?'前に選んだ種類を使う':'似た顔の候補から選ぶ';
+ return `<div class="faceCandidates"><b>${title}</b>${r.choices.slice(0,3).map((v,j)=>`<button type="button" class="tb" data-facechoice="${si??'e'}-${i}-${j}"><img class="hic" alt="" src="${esc(v.ic)}">${esc(v.sp)}／${esc(v.sub)}</button>`).join('')}</div>`
 }
 function faceEditor(u,i,si){
  // 自分でどちらかを変更した後は、その選択を優先する。
  const edited=faceEdits.get(si==null?HE:RV.items[si])?.[i];
- const v=edited?u:inferred(u);
+ const v=edited||si!=null?u:inferred(u);
  return (edited?'':faceHint(u,i,si))+typeFields(v,i,si)+
   `<div class="also" data-faceoffer="${si??'e'}-${i}">${offerButton(edited)}</div>`
 }
@@ -5035,11 +5352,11 @@ function spreadTypes(changes,owners){
 function chooseType(si,i,sp,sub){
  const editing=si==null,owner=editing?HE:RV.items[si];
  if(!owner)return;
- const base=editing?owner:scannedFaces(owner),v=inferred(base);
+ const base=editing?owner:scannedFaces(owner),v=editing?inferred(base):base;
  const main=sp??v.sp[i],second=sub??unitSub(v,i);
  (owner.sp??=[])[i]=main;
  if(editing)owner.sub=unitSubs(owner);
- if(editing||sub!=null||faceResults(base,i)?.auto)(owner.sub??=[])[i]=second;
+ if(editing||sub!=null)(owner.sub??=[])[i]=second;
  offerFaces(owner,i,si,editing?owner:scannedFaces(owner));
  if(editing){renderEdit();return}
  match(RV.items);draft();renderRev();
@@ -5349,7 +5666,7 @@ async function hGroupManageChange(op,src,dst){
 }
 
 const hnorm=u=>({id:String(u.id||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),n:String(u.n||'名前なし').slice(0,40),pw:powerDigits(u.pw),...(hGroup(u)?{grp:hGroup(u)}:{}),...(Array.isArray(u.sub)?{sub:unitSubs(u)}:{}),sp:[0,1,2].map(i=>{const v=(u.sp||[])[i];return M.includes(v)||v===RARE?v:''}),ic:[0,1,2].map(i=>{const v=(u.ic||[])[i];return typeof v==='string'&&v.startsWith('data:image/')?v:''}),m:[0,1,2].map(i=>{const x=(u.m||[])[i]||{};const bl=(a,max=12)=>(Array.isArray(a)?a:[]).map(e=>({n:String(e&&e.n||'').slice(0,30),s:Math.max(0,Math.min(6,+(e&&e.s)||0))})).slice(0,max);return{...detailFields(x,i),n:String(x.n||'').slice(0,40),nb:Math.max(0,Math.min(6,+x.nb||0)),t:(Array.isArray(x.t)?x.t:[]).filter(t=>TA.includes(t)),bm:bl(x.bm),ld:bl(x.ld),...(x.fx?.length?{fx:bl(x.fx,40).filter(e=>fxAll.includes(e.n))}:{})}})});
-const ucnt=u=>{const c={};u.m.forEach(x=>x.t.forEach(t=>c[t]=(c[t]||0)+1));return{III:TA.filter(t=>c[t]===3),II:TA.filter(t=>c[t]===2),nb:u.m.reduce((a,x)=>a+x.nb,0)}};
+const ucnt=u=>{const c={};u.m.forEach(x=>new Set(x.t).forEach(t=>c[t]=(c[t]||0)+1));return{III:TA.filter(t=>c[t]===3),II:TA.filter(t=>c[t]===2),nb:u.m.reduce((a,x)=>a+x.nb,0)}};
 const mico=(u,i)=>u.ic[i]?`<img class="hic" src="${u.ic[i]}" alt="">`:(u.sp[i]?ico(u.sp[i],'hic'):'<span class="hic none">?</span>');
 const BLN={bm:'ボスモン',ld:'ロード',fx:'適性・技・能力'};
 const BMK=['キジン','ムー','イブリース','イルミネ','ヒノトリ','ハクタク・妖'],LDK=[['皓白','#f4f4f4'],['紅華','#d8222e'],['陽光','#f5a300'],['蒼空','#2f8fe0'],['深翠','#1f9a55'],['漆黒','#222']];
@@ -6366,6 +6683,7 @@ function memberChecks(it,x,i){
  if(n)R.push(role+'の大会'+n+'枚が不明');
  if(i===0&&it.pendingDetail?.length)R.push('持ち主・名前・★の確認待ち '+it.pendingDetail.length+'枚');
  if(x.fxUnknown?.length)R.push(role+'の適性・技・能力を確認（'+x.fxUnknown.length+'枚）');
+ if(i&&x.pwi&&!x.mpw&&!x.mpwT)R.push(role+'の総合力を確認');
  if(x.nbT===false&&!x.nb)R.push(role+'のノーブル★');
  for(const k of ['bm','ld','fx']){
   const entries=x[k]||[],fields=[];
@@ -6383,14 +6701,14 @@ const todo=it=>{
 };
 // 未入力の任意項目をエラーと分ける。開かなくても登録前に何が入るかを確認できる。
 function reviewAlert(s,si){
- const old=hby(s.dup),base=scannedFaces(s,old),v=inferred(base);
+ const old=hby(s.dup),base=scannedFaces(s,old),v=base;
  const R=todo(s),optional=[];
  const roles=test=>{
   const list=ROLE3.filter((_,i)=>test(i));
   return list.length===3?'3体':list.join('・')
  };
  const missingMain=roles(i=>!v.sp[i]);
- const defaultSub=roles(i=>!s.sub?.[i]&&!old?.sub?.[i]&&!faceResults(base,i)?.auto);
+ const defaultSub=roles(i=>!s.sub?.[i]&&!old?.sub?.[i]);
  const candidate=roles(i=>!v.sp[i]&&faceResults(base,i)?.choices?.length);
  const partial=roles(i=>!s.m[i].missing&&s.m[i].whole===false&&!s.m[i].edited);
  const missingPower=!powerDigits(s.pw);
@@ -6413,8 +6731,8 @@ function jumpReview(i,target){
  renderRev();
  const box=document.querySelector(`[data-review-alert="${i}"]`).closest('.rv');
  let dest=box;
- if(target==='types'){dest=box.querySelector('[data-types]');dest.open=true}
- else if(target==='detail'){dest=box.querySelector('[data-detailcheck],.rvm:not([hidden])')||box}
+ if(target==='types'){dest=box.querySelector('[data-types]')||box}
+ else if(target==='detail'||target==='check'&&s.pendingDetail?.length&&s.mode!=='pick'){dest=box.querySelector('[data-detailcheck],.rvm:not([hidden])')||box}
  else if(target==='power'||target==='check'&&s.pwGuess&&s.mode!=='pick')dest=$('rvp'+i);
  else if(target==='check'&&s.mode!=='pick')dest=box.querySelector('.rvm:not([hidden])')||box;
  if(dest.matches('input'))dest.focus({preventScroll:true});
@@ -6503,6 +6821,7 @@ function overlapsShot(a,b){
   const x=a.m[i],y=b.m[i];if(x.missing||y.missing)continue;
   const n=x.nT?x.n:x.raw||x.n,m=y.raw||y.n;
   if(x.nb&&y.nb&&x.nb!==y.nb)return false;
+  if(['dc','fx','bm','ld'].some(k=>(x[k]||[]).some(a=>a.n&&a.s&&(y[k]||[]).some(b=>a.k===b.k&&a.n===b.n&&b.s&&b.s!==a.s))))return false;
   const identicalInk=sameHeading(x.headKey,y.headKey);
   if(identicalInk)visualPairs++;
   if(n&&m&&n!==m){
@@ -6571,10 +6890,11 @@ async function joinShots(keep,items,tgt){
  // 「スクショを付ける」で指定した相手を、別の確認中のセットと混ぜない。
  const target=tgt&&(items.find(it=>!it.partial)||items[0]);if(target)target.tgt=tgt;
  const all=await foldDetails((keep?keep.items.map(it=>({...it,m:it.m.map(x=>({...x}))})):[]).concat(items));
- for(const it of items)if(it.partial&&it!==target){it.joinPending=true;it.use=false;it.useT=true}
+ for(const it of items)if(it.partial&&(it!==target||it.roleOpen)){it.joinPending=true;it.use=false;it.useT=true}
  const bases=all.filter(it=>!it.joinPending),rest=[];
  for(const part of all.filter(it=>it.joinPending)){
-  const hits=bases.filter(it=>overlapsShot(it,part));
+  if(part.roleOpen){rest.push(part);continue}
+  const hits=bases.filter(it=>it.sourceKind!=='detail'&&overlapsShot(it,part));
   if(hits.length!==1){rest.push(part);continue}
   const a=hits[0];Object.assign(a,await combineShot(a,part));
  }
@@ -6584,7 +6904,16 @@ function joinBlocked(items){
  return RV&&RV.joinBusy?'スクショをつないでいます':items.some(it=>it.joinPending)?'続きのスクショをどのセットに足すか選んでください。':''
 }
 function joinChoice(s,i,items){
- const options=items.map((a,j)=>a.joinPending?'':`<option value="${j}">${j+1}. ${esc(a.n||a.m[0].n||'名前なし')}（${esc(a.m.slice(1).map(x=>x.n||'？').join('・'))}）</option>`).join('');
+ if(s.roleOpen){
+  const h=s.m[2];
+  return `<section class="slot rv"><b>伝授元の帯が1つだけ写っています</b>
+   <p class="note">${esc(s.src||'続きの画像')}　この帯の持ち主を選んでください。帯より上の札は1つ前の体に入ります。</p>
+   <div class="hmt">${h.ic?`<img class="hic" src="${esc(h.ic)}" alt="伝授元の顔">`:''}<b>${esc(h.n||'名前不明')}</b></div>
+   ${irCrop(h.hi,'伝授元の名前')}<div class="hcs">${starH(h.nb)}${chipsH(h)}</div>
+   <div class="hrow">${[1,2].map(role=>`<button class="gb" data-legacyrole="${i}|${role}">${ROLE3[role]}（${role}体目）</button>`).join('')}</div>
+   <button class="lk" data-join="${i}" data-how="skip">この画像は使わない</button></section>`
+ }
+ const options=items.map((a,j)=>a.joinPending||a.sourceKind==='detail'?'':`<option value="${j}">${j+1}. ${esc(a.n||a.m[0].n||'名前なし')}（${esc(a.m.slice(1).map(x=>x.n||'？').join('・'))}）</option>`).join('');
  return `<section class="slot rv"><b>どのセットの続きですか？</b>
  <p class="note">${esc(s.src||'続きの画像')}　名前や秘伝だけでは決められませんでした。</p>
  ${s.m.map((x,k)=>x.missing?'':`<div class="hmt"><span class="hrl">${ROLE3[k]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:''}<b>${esc(x.n||'名前不明')}</b></div><div class="hcs">${starH(x.nb)}${chipsH(x)}</div>`).join('')}
@@ -6645,32 +6974,29 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;flushDraft();const 
    const bl=async(arr,t)=>{const o={};for(const c of arr){let nm=c.cls.label&&c.cls.score>=0.8?c.cls.label:'';if(!nm&&t==='bm'&&c.canvas)nm=(await SHOT.ocrName(c.canvas)).replace(/[^ぁ-んァ-ヶー・一-龠A-Za-z0-9]/g,'');if(!nm)nm='';const key=nm||('?'+Object.keys(o).length);o[key]={n:nm,s:Math.max(o[key]?o[key].s:0,c.s)}}return Object.values(o)};
    let gk='';if((x.gs||[]).length){gk=shotKey();if(!await gPut(gk,x.gs))gk=''}
    const whole=(x.segs||[]).some(a=>a.top&&a.end),hadUnread=!!(x.hadUnread||x.unk);
-   m.push({complete:whole&&!hadUnread,hadUnread,gk,n:raw,raw,readNames:x.head?.canvas?.readNames||[],headKey:x.head?SHOT.headPrint(x.head.canvas):'',
+   m.push({complete:whole&&!hadUnread,hadUnread,gk,n:raw,raw,readNames:x.head?.canvas?.readNames||[],headKey:x.head&&!x.head.canvas.obscured?SHOT.headPrint(x.head.canvas):'',
     ...(raw&&x.head?.canvas.uncertain?{snap:uncertainName}:{}),
     ...(x.nb===0?{nbT:false}:{}),rvCardOrder:legacyReviewOrder(s,shots,i),nb:x.nb||0,t:TA.filter(t=>x.t[t]!=null),ic:x.head?x.head.ic:'',unk:x.unk,cuts:x.cuts||[],whole,hi:x.head?SHOT.cutOut(x.head.canvas,0,0,x.head.canvas.width,x.head.canvas.height,420):'',bm:await bl(x.bm||[],'bm'),ld:await bl(x.ld||[],'ld'),fx:x.fx||[],fxUnknown:x.fxUnknown||[],dc:x.extra||[]})}
-  items.push({use:true,m,pendingDetail:Object.values(s.m).flatMap(x=>x.extraPending||[]),detailAlerts:['旧一覧の一部の札名・大会★・ノーブルの固有名は読めないことがあります。未読は元画像を見ながら確認できます。'],partial:!!s.partial,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
+  items.push({use:true,m,pendingDetail:Object.values(s.m).flatMap(x=>x.extraPending||[]),detailAlerts:['旧一覧の一部の札名・大会★・ノーブルの固有名は読めないことがあります。未読は元画像を見ながら確認できます。'],partial:!!s.partial,roleOpen:!!s.roleOpen,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
  for(const sl of slots){step(.75+n++/tot*.25,'総合力を読んでいます');sl.pw=await SHOT.ocrNum(sl.canvas);if(run!==RUN)return}
- // 総合力：1セットだけならそのまま、複数なら顔の似ている親のセットへ
- const pi=sl=>SHOT.cutOut(sl.canvas,0,0,sl.canvas.width,sl.canvas.height,160);
+ // 手動で割り当てる場合にも切り抜きと候補の顔を残す。
+ const pi=sl=>sl.pwi||SHOT.cutOut(sl.canvas,0,0,sl.canvas.width,sl.canvas.height,160);
  const all=await joinShots(keep,items,tgt);if(run!==RUN)return;
- const cand=all.filter(it=>!it.joinPending),assignable=cand.filter(it=>it.sourceKind!=='detail'),open=assignable.filter(it=>!it.pw&&!it.pwT),fresh=assignable.filter(it=>items.includes(it));
- // 読めないときも数字の切り抜きを残す。確認画面の手入力を優先する。
- function attachPower(it,sl,guess){
-  if(!it||it.pw||it.pwT)return;
-  it.pw=sl.pw;it.pwi=pi(sl);it.pwGuess=guess||!sl.pw;sl.put=1
- }
- if(!joinBlocked(all)&&slots.length===1&&fresh.length===1)attachPower(fresh[0],slots[0],false);
- else if(!joinBlocked(all)&&slots.length===1&&!fresh.length&&open.length===1)attachPower(open[0],slots[0],true);
- else for(const sl of slots){
-  if(!sl.pw)continue;
-  let closest=null,best=.3;
-  for(const it of assignable){const score=SHOT.vsim(sl.vec,it.vec);if(score>best){best=score;closest=it}}
-  attachPower(closest,sl,true)
+ const cand=all.filter(it=>!it.joinPending),assignable=cand.filter(it=>it.sourceKind!=='detail');
+ // 同一の顔に複数の候補がある場合も、一覧が1枚だけでも、総合力の割り当ては保留。
+ // 顔中央の相関が高く、双方の相手を一つに絞れる場合だけ数字を仮置きする。
+ if(!joinBlocked(all))for(const sl of slots){
+  if(!sl.pw||!sl.vec)continue;
+  const [best,next]=assignable.map(it=>({it,score:SHOT.vsim(sl.vec,it.vec)})).sort((a,b)=>b.score-a.score);
+  if(!best||best.score<.75||next&&best.score-next.score<.13)continue;
+  const it=best.it;
+  if(it.pw||it.pwT||slots.some(o=>o!==sl&&SHOT.vsim(o.vec,it.vec)>best.score-.13))continue;
+  it.pw=sl.pw;it.pwi=pi(sl);it.pwGuess=true;sl.put=1
  }
  const left=slots.filter(sl=>!sl.put),HV={};
  if(left.length)for(const u of HL){if(!u.ic[0])continue;try{const im=new Image();im.src=u.ic[0];await im.decode();HV[u.id]=SHOT.pvec(im,0,0,im.width,im.height)}catch(e){}}
  if(run!==RUN)return;
- const ls=left.map(sl=>({pw:sl.pw,ic:sl.ic,pwi:pi(sl),c:HL.map(u=>[u.id,SHOT.vsim(sl.vec,HV[u.id])]).filter(x=>x[1]>-1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}));
+ const ls=left.map(sl=>({pw:sl.pw,ic:sl.ic,pwi:pi(sl),c:HL.map(u=>[u.id,SHOT.vsim(sl.vec,HV[u.id])]).filter(x=>x[1]>.42).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}));
  // 名前の自動補正は、続きの判断を済ませたセットだけで行う。
  snapNames(cand);match(all);
  const pendingFaces=prepareReview(all);
@@ -6694,7 +7020,7 @@ function refreshChecks(t,it){
 const fullReview=new WeakSet();
 function openReview(items,focus){
  const needs=s=>s&&s.use&&todo(s).length;
- const first=needs(focus)?focus:items.find(needs);
+ const first=needs(focus)?focus:items.find(needs)||focus||items.find(s=>s.use&&!s.joinPending);
  items.forEach(s=>{s.op=s===first;fullReview.delete(s)});
  return first
 }
@@ -6716,7 +7042,7 @@ function powerSlot(sl,i){
  <input data-slotpw="${i}" inputmode="numeric" maxlength="7" aria-label="総合力を手入力" value="${esc(powerDigits(sl.pw))}" placeholder="親の顔の下にある数字"></label>
  <p class="note">どのセットの総合力ですか？${choices.length?'顔が近い順です。':''}</p>
  <div class="hrow">
- ${RV.items.map((s,k)=>s.pw||s.joinPending?'':`<button class="tb" data-rvslot="${i}" data-id="rv:${k}">${esc(s.n||'名前なし')}（確認中）</button>`).join('')}
+ ${RV.items.map((s,k)=>s.pw||s.joinPending?'':`<button class="tb" data-rvslot="${i}" data-id="rv:${k}">${s.m[0].ic?`<img class="hic" src="${esc(s.m[0].ic)}" alt="本人の顔">`:''}${esc(s.n||'名前なし')}（確認中）</button>`).join('')}
  ${choices.map(u=>`<button class="tb" data-rvslot="${i}" data-id="${esc(u.id)}">${mico(u,0)}${esc(u.n)}</button>`).join('')}
  ${HL.length?`<select data-rvslotsel="${i}" aria-label="入れるセット"><option value="">${choices.length?'ほかのセット':'セットを選ぶ'}</option>${HL.map(u=>`<option value="${esc(u.id)}">${esc(u.n)}</option>`).join('')}</select>`:''}
  <button class="lk" data-rvslotx="${i}">使わない</button></div>
@@ -6784,10 +7110,10 @@ function reviewUnseen(x,o,key){
  return parts.length?`<div class="wbox"><b>今回は写っていない物</b><p>そのままなら残ります。消したい物だけタップしてください。</p><div class="hrow">${parts.join('')}</div></div>`:''
 }
 function reviewTypeFields(s,si,old){
- const types=scannedFaces(s,old),v=inferred(types),count=v.sp.filter(Boolean).length;
- const knownSub=ROLE3.filter((_,i)=>s.sub?.[i]!==undefined||old?.sub?.[i]!==undefined||!!faceResults(types,i)?.auto).length;
+ const types=scannedFaces(s,old),count=types.sp.filter(Boolean).length;
+ const knownSub=ROLE3.filter((_,i)=>s.sub?.[i]!=null||old?.sub?.[i]!=null).length;
  return `<section class="irTypes" data-types="${si}" aria-label="メインとサブの種類"><h3>メイン・サブをここで選ぶ<small class="${count===3?'done':''}">メイン ${count}/3</small></h3>
- <p class="irHelp">顔の候補を見て3体の種類を選んでください。メイン未設定・サブ未選択（レア等の初期値）はここで変更できます。サブ確認 ${knownSub}/3。未設定のまま保存もできます。</p>
+ <p class="irHelp">顔を見比べて、候補を押すとメインとサブが一緒に入ります。選んで保存した種類が次回の候補になります。サブ ${knownSub}/3（初期値はレア等）。種類は後からでも選べます。</p>
  ${s.m.map((x,i)=>`<div class="irRole" data-irrole="${si}|${i}"><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${esc(x.ic)}" alt="元スクショの顔">`:''}<b>${esc(x.n||old?.m[i].n||'名前なし')}</b></div>${faceEditor(types,i,si)}<div class="irSpecies" data-irbox hidden></div></div>`).join('')}
  </section>`
 }
@@ -6814,20 +7140,21 @@ function revItem(s,si){const old=hby(s.dup),R=todo(s),C=ucnt(buildReviewedUnit(s
  const types=scannedFaces(s,old),fromFaces=ROLE3.map((_,i)=>faceResults(types,i));
  const label=fromFaces.some(q=>q?.auto)?'前に選んだ種類':fromFaces.some(q=>q?.choices?.length)?'種類の候補あり':'';
  return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${si+1}. ${esc(s.m[0].n||s.n||'名前なし')}</b>${s.n&&s.m[0].n&&s.n!==s.m[0].n?'<small class="aliasCaption">別名：'+esc(s.n)+'</small>':''}<span class="tgs">${st}${label?`<small class="faceTag">${label}</small>`:''}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力</small><span class="lk">入力</span>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
- <div class="hpShared" aria-label="登録結果の共通秘伝"><span><b>共通Ⅲ</b><strong>${C.III.length}種</strong><small>3体で共通</small></span><span><b>共通Ⅱ</b><strong>${C.II.length}種</strong><small>2体で共通</small></span><small class="hpCommonNote">保存する予定の大会秘伝での集計</small></div>${reviewDetailStatus(s,si)}${s.use||s.op?reviewTypeFields(s,si,old):`<button class="uxTypeBanner" data-check="${si}" data-focus="types">メイン・サブを確認　${inferred(types).sp.filter(Boolean).length}/3 ›</button>`}<div data-review-alert="${si}">${reviewAlert(s,si)}</div>${huxWarningPanel(s,si)}
+ <div class="hpShared" aria-label="登録結果の共通秘伝"><span><b>共通Ⅲ</b><strong>${C.III.length}種</strong><small>3体で共通</small></span><span><b>共通Ⅱ</b><strong>${C.II.length}種</strong><small>2体で共通</small></span><small class="hpCommonNote">保存する予定の大会秘伝での集計</small></div>${s.op?reviewDetailStatus(s,si):''}${s.op?reviewTypeFields(s,si,old):`<button class="uxTypeBanner" data-check="${si}" data-focus="types">メイン・サブを確認　${types.sp.filter(Boolean).length}/3 ›</button>`}<div data-review-alert="${si}">${reviewAlert(s,si)}</div>${huxWarningPanel(s,si)}
  ${s.op?s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join(''):changeLine(s,si,old)}
  ${s.op?`<div class="acb">
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
   ${reviewTarget(s,si)}${detailPending(s,si)}${detailJoinOption(s,si)}
   ${hGroupEditor(s,si,old)}
   <details class="optionalAlias"><summary>管理用の別名（任意）${s.n&&s.n!==s.m[0].n?'<small>'+esc(s.n)+'</small>':''}</summary><p>通常は本人名で登録します。別名を付ける必要がある場合だけ入力してください。</p><label class="hf">管理用の別名<input id="rvn${si}" data-rvn="${si}" value="${esc(s.n===s.m[0].n?'':s.n)}" maxlength="40" placeholder="任意（本人名でOK）"></label></details>
-  ${s.pwi?irCrop(s.pwi,'総合力の元画像'):''}<label class="hf"><span>総合力（手入力可）${s.pwGuess?`<span class="tgw">${s.pw?'数字を確認':'数字を読み取れませんでした'}</span>`:''}</span><input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="7" placeholder="親の顔の下の数字（任意）"></label>
+  ${s.pwi?irCrop(s.pwi,'総合力の元画像'):''}${s.pwGuess?readChoices(s.m[0].powerOptions,'data-irread="'+si+'|0|p"','総合力の候補'):''}<label class="hf"><span>総合力（手入力可）${s.pwGuess?`<span class="tgw">${s.pw?'数字を確認':'数字を読み取れませんでした'}</span>`:''}</span><input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="7" placeholder="親の顔の下の数字（任意）"></label>
   ${s.m.map((x,i)=>{const e=s.ed===i,o=old?.m[i],m=reviewedMember(x,o);return`<section class="rvm" data-rvsrc="${si}|${i}"${brief&&!e&&!memberChecks(s,x,i).length?' hidden':''}><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:'<span class="hic none">?</span>'}</div>${x.hi?irCrop(x.hi,ROLE3[i]+'の名前の元画像'):''}${i>0&&x.pwi?irCrop(x.pwi,ROLE3[i]+'の総合力の元画像'):''}
    ${x.missing?`<p class="wbox" data-rvmissing${x.n.trim()?' hidden':''}>${s.dup?'写っていないので、手で直した所以外はそのまま残します。':'写っていませんでした。下の「スクショを足す」で足すか、手で入れてください。'}</p>`:''}
    <label class="aliasMemberName">${i===0?'本人のモンスター名':ROLE3[i]+'のモンスター名'}<input id="rvm${si}_${i}" data-rvmn="${si}-${i}" value="${esc(m.n)}" placeholder="モンスター名" maxlength="40"></label>
    ${x.snap?`<p class="note">${esc(x.snap)}</p>`:''}${x.sug?`<p class="note">${x.guess?`「${esc(x.sug)}」かもしれません。`:`登録済みの「${esc(x.sug)}」と似ています。`}<button class="lk" data-rvsug="${si}-${i}">${x.guess?'この名前にする':'同じ名前にする'}</button></p>`:''}
    ${!x.nT&&(x.sug||x.snap===uncertainName)?`<button class="tb" data-rvkeep="${si}-${i}">「${esc(x.n)}」のままにする</button>`:''}
-   ${i>0&&x.mpw?`<p class="note">この伝授元の総合力 <b>${esc(x.mpw)}</b></p>`:''}
+   ${!x.nT?readChoices((x.readNames||[]).filter(n=>n!==m.n),'data-irread="'+si+'|'+i+'|n"','名前の別候補'):''}
+   ${i>0?`<label class="hf">この伝授元の総合力<input inputmode="numeric" maxlength="24" data-mpw="rv${si}|${i}" value="${esc(x.mpwT?x.mpw:x.mpw||o?.mpw||'')}" placeholder="任意"></label>${!x.mpw&&!x.mpwT?readChoices(x.powerOptions,'data-irread="'+si+'|'+i+'|p"','総合力の候補'):''}`:''}
    ${cardChecks(x,si,i)}${fxUncertain(x,si,i)}
    ${reviewUnseen(x,o,si+'-'+i)}
    ${e?`<div class="hf">ノーブル★<span class="st"><button data-rvnb="${si}-${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${m.nb}</b><button data-rvnb="${si}-${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>${tourList('rv'+si+'-'+i,n=>m.t.includes(n),t=>`<button class="${m.t.includes(t)?'on':''}" aria-pressed="${m.t.includes(t)}" data-rvt="${si}-${i}" data-tn="${esc(t)}">${m.t.includes(t)&&(C.III.includes(t)||C.II.includes(t))?`<small class="hpEdTag">${C.III.includes(t)?'共通Ⅲ':'共通Ⅱ'}</small>`: ''}${esc(t)}</button>`)}${blEditor('rv'+si,i,{bm:m.bm.slice(0,x.bm.length),ld:m.ld.slice(0,x.ld.length)})}${fxEditor('rv'+si,i,{fx:(m.fx||[]).slice(0,(x.fx||[]).length)})}${detailExtras('rv'+si,i,x)}<button class="gb" data-rvo="${si}-${i}">直し終わる</button>`
@@ -7322,8 +7649,17 @@ document.addEventListener('click',async e=>{
  if(q('[data-irclose]')){irClosePick();return}
  if(el=q('[data-irvalue]')){irChoosePick(el);return}
  if(el=q('[data-irzoom]')){el.setAttribute('aria-expanded',String(el.getAttribute('aria-expanded')!=='true'));return}
- if(el=q('[data-irguess]')){const c=el.closest('[data-detailcheck]');c.querySelector('[data-dname]').value=el.dataset.irguess;return}
- if(el=q('[data-irstar]')){const c=el.closest('[data-detailcheck]'),n=el.dataset.irstar;c.querySelector('[data-dstar]').value=n;c.querySelectorAll('[data-irstar]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));return}
+ if(el=q('[data-irguess]')){
+  const c=el.closest('[data-detailcheck]'),name=el.dataset.irtext,k=fxKind(name);
+  if(k!=='秘伝'){c.querySelector('[data-dkind]').value=k;c.querySelector('[data-irnames]').innerHTML=irNameOptions(k)}
+  c.querySelector('[data-dname]').value=name;c.querySelector('[data-irnames]').value=name;rememberPending(c);return
+ }
+ if(el=q('[data-irread]')){
+  const [si,i,k]=el.dataset.irread.split('|'),field=k==='n'?$('rvm'+si+'_'+i):+i===0?$('rvp'+si):document.querySelector('[data-mpw="rv'+si+'|'+i+'"]');
+  if(field){field.value=el.dataset.irtext;field.dispatchEvent(new Event('input',{bubbles:true}));match(RV.items);draft();renderRev()}
+  return
+ }
+ if(el=q('[data-irstar]')){const c=el.closest('[data-detailcheck]'),n=el.dataset.irstar;c.querySelector('[data-dstar]').value=n;c.querySelectorAll('[data-irstar]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));rememberPending(c);return}
  if(el=q('[data-typepick]')){openSpecies(el);return}
  if(q('[data-facebulk]')){groupFaces();return}
  if(q('[data-faceapply]')){applyGroups();return}
@@ -7577,12 +7913,23 @@ document.addEventListener('click',async e=>{
   if(el.dataset.detailuse){
    const card=el.closest('[data-detailcheck]'),r=card.querySelector('[data-drole]').value,k=card.querySelector('[data-dkind]').value,n=card.querySelector('[data-dname]').value,ss=card.querySelector('[data-dstar]').value;
    if(a.nameOnly&&(Number(r)!==a.role||k!=='ノーブル'||Number(ss)!==a.s)){flash('固有名だけを確認してください。★や持ち主は元の編集欄から直せます');return}
-   if(r===''||!(+ss>=1&&+ss<=6)||!putDetail(s.m[+r],{k,n,s:+ss})){flash('持ち主・種類・札の正しい名前・★1〜6を確認してください');return}
+   if(r===''||!putPending(s.m[+r],k,n,+ss)){flash('持ち主・種類・札の正しい名前・★1〜6を確認してください');return}
    s.m[+r].edited=true
   }
-  s.pendingDetail.splice(j,1);match(RV.items);draft();renderRev();return
+  s.pendingDetail.splice(j,1);match(RV.items);draft();renderRev();
+  const next=s.pendingDetail.length?document.querySelector('[data-detailcheck="'+si+'|'+Math.min(j,s.pendingDetail.length-1)+'"]'):document.querySelector('[data-review-alert="'+si+'"]');
+  next?.scrollIntoView({block:'nearest'});return
  }
  if(el=q('[data-rvstop]')){RUN++;RV=RV.keep||null;render();flash('読み取りをやめました');return}
+ if(el=q('[data-legacyrole]')){
+  const [i,r]=el.dataset.legacyrole.split('|').map(Number),s=RV?.items[i];
+  if(!s?.roleOpen||![1,2].includes(r))return;
+  if(r===1){
+   s.m=[s.m[1],s.m[2],blankDetailMember()];
+   for(const p of s.pendingDetail||[])if(p.role===1||p.role===2)p.role--
+  }
+  s.roleOpen=false;draft();renderRev();return
+ }
  if(el=q('[data-join]')){chooseJoin(+el.dataset.join,el.dataset.how);return}
  if(el=q('input[data-rvu]')){const s=RV.items[+el.dataset.rvu];s.use=el.checked;s.useT=true;draft();renderRev();return}
  if(el=q('[data-manualpower]')){
@@ -7630,8 +7977,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT&&!trio.open&&!s
 {let y0=null;document.addEventListener('touchstart',e=>{y0=e.target.closest&&e.target.closest('.shh')?e.touches[0].clientY:null},{passive:true});document.addEventListener('touchend',e=>{if(y0!=null&&SHT&&e.changedTouches[0].clientY-y0>50)closeSheet();y0=null},{passive:true})}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
  if(d.hgrInput!=null){hGroupInput(t,t.value,true);return}
+ if(t.matches('[data-dname],[data-dstar]')){rememberPending(t.closest('[data-detailcheck]'));return}
  if(HE&&t.closest('#hed')){if(d.hn){HE.n=t.value;HE.aliasTouched=true}if(d.hpw)HE.pw=powerDigits(t.value)||editBase?.pw||'';if(d.hmn!=null){const i=+d.hmn,inherit=i===0&&!HE.aliasTouched&&(!HE.n.trim()||HE.n===HE.m[0].n);HE.m[i].n=t.value;if(inherit)HE.n=t.value}}
- if(d.mpw){const m=blTarget(d.mpw);if(m)m.mpw=powerDigits(t.value);if(d.mpw.startsWith('rv'))draft()}
+ if(d.mpw){if(!e.isComposing)setAncestorValue(t,false);return}
  if(d.dcn||d.dcs){const id=d.dcn||d.dcs,[ctx,,k,j]=id.split('|'),m=blTarget(id),v=m?.[k]?.[+j];
   if(v){if(d.dcn&&v.k!=='大会'){if(ctx!=='he'&&!v.prevKey){v.prevKey=extraKey(v);markRemoved(m,'dc',v.prevKey)}v.n=text40(t.value)}
    if(d.dcs){
@@ -7655,8 +8003,15 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
    const missing=t.closest('.rvm').querySelector('[data-rvmissing]');if(missing)missing.hidden=!!x.n.trim();
    refreshChecks(t,it);if(b===0&&!it.nTouched){const old=hby(it.dup);it.n=old&&old.n!==old.m[0].n?old.n:t.value;const g=document.querySelector(`[data-rvn="${a}"]`);if(g)g.value=it.n!==t.value?it.n:''}}draft()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
+ if(d.mpw){setAncestorValue(t,true);return}
  if(d.hgrFilter!=null){hGroupFilter(t.value);return}if(d.hgrPick!=null){hGroupInput(t,t.value);return}
- if(t.closest('[data-detailcheck]')){const c=t.closest('[data-detailcheck]');if(t.matches('[data-dkind]')){c.querySelector('[data-irnames]').innerHTML=irNameOptions(t.value,'');return}if(t.matches('[data-irnames]')){if(t.value)c.querySelector('[data-dname]').value=t.value;return}if(t.matches('[data-dstar]')){c.querySelectorAll('[data-irstar]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.irstar===t.value)));return}}
+ if(t.closest('[data-detailcheck]')){
+  const c=t.closest('[data-detailcheck]');
+  if(t.matches('[data-dkind]'))c.querySelector('[data-irnames]').innerHTML=irNameOptions(t.value,'');
+  if(t.matches('[data-irnames]')&&t.value)c.querySelector('[data-dname]').value=t.value;
+  if(t.matches('[data-dstar]'))c.querySelectorAll('[data-irstar]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.irstar===t.value)));
+  rememberPending(c);return
+ }
 if(t.closest('#hfs')&&d.uxselect){huxSetFilter(d.uxselect,t.value,false);return}
  if(t.matches('[data-group-main],[data-group-sub]')){groupChanged(t);return}
  if(RV&&!RV.busy&&d.cupfix&&t.value){resolveCard(...d.cupfix.split('-').map(Number),t.value);return}
