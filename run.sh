@@ -7,6 +7,7 @@ m=$1; case $m in
  shot) python3 -u shot.py 2>&1 | tee out/log.txt;;
  t:*) python3 -u alltests.py ${m#t:} 2>&1 | tee "out/$(echo $m | tr :/ __).txt";;
  tour:*) python3 -u tour.py $(echo ${m#tour:} | tr "," " ") 2>&1 | tee "out/$(echo $m | tr :/ __).txt";;
+ film2) python3 -u film2.py 2>&1 | tee out/film2.txt;;
  measure2) python3 -u measure2.py 2>&1 | tee out/measure2.txt;;
  measure) python3 -u measure.py 2>&1 | tee out/measure.txt;;
  load) python3 -u load.py 2>&1 | tee out/load.txt;;
