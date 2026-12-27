@@ -5152,7 +5152,7 @@ function slotInk(cv){
    }else if(left>=0){
     const width=x-left,height=bottom-top+1;
     if(width>h*1.1){cells.length=0;break}
-    if(width>=h*.14&&height>h*.42)cells.push({left,right:x,width,height});
+    if(width>=h*.14&&height>h*.42)cells.push({left,right:x,width,height,top});
     left=-1
    }
   }
@@ -5165,14 +5165,38 @@ function slotInk(cv){
  const low=cells.some(a=>a.height<tallest*.78);
  // 左右端は文字の一部が消えても高さだけは残る。複数の濃さで一貫して
  // 幅が狭い場合、輪郭でも明確に読めなければその桁を空けておく。
- const edge=[];
+ const edge=[],bar=[];
  for(const i of [0,cells.length-1]){
   if(readings.some(r=>r.length===cells.length&&r[i].width>=.75*Math.max(...r.map(c=>c.width))))continue;
-  const [a,b]=slotGlyph(v,W,H,cells[i]);
-  edge[i]=a&&a[1]>=.30&&a[1]-b[1]>=.10?a[0]:'？'
+  const cell=cells[i],{left,right,width,height,top}=cell;
+  // 幅の狭い桁で複数の線が同じ外縁で切れていると、別の数字の輪郭に見える。
+  const outer=i===0?left:right-1;
+  let strokes=0,ink=0,last=-H;
+  for(let y=top;y<top+height;y++)if(v[4*(y*W+outer)]<128){
+   if(y-last>.1*height)strokes++;
+   last=y;ink++
+  }
+  if(strokes>=3&&ink>=.25*height){edge[i]='？';bar[i]=true;continue}
+  // 細い「1」も、縦線の途中で急に太い横棒が現れる場合は別の数字の欠けを疑う。
+  let narrow=width,wide=0;
+  for(let y=top+Math.ceil(.35*height);y<top+Math.floor(.77*height);y++){
+   let n=0;
+   for(let x=left;x<right;x++)if(v[4*(y*W+x)]<128)n++;
+   narrow=Math.min(narrow,n);wide=Math.max(wide,n)
+  }
+  bar[i]=wide>.8*width&&wide-narrow>.25*width;
+  const [a,b]=slotGlyph(v,W,H,cell);
+  // 白飛びで細い線が弱くなったときは、濃さを変えた2通りで同じ形かも調べる。
+  const clear=a&&a[1]>=.30&&(a[1]-b[1]>=.10||[110,150].every(level=>{
+   const [p,q]=slotGlyph(v,W,H,cell,level);
+   return p&&p[0]===a[0]&&p[1]>=.48&&p[1]-q[1]>=.15
+  }));
+  edge[i]=clear?a[0]:'？'
  }
- const mask=digits=>digits.length===cells.length?cells.map((a,j)=>
-  a.height<tallest*.78||digits[j]!=='1'&&(a.width<widest*.63||edge[j]&&edge[j]!==digits[j])?'？':digits[j]).join(''):'';
+ const mask=digits=>digits.length===cells.length?cells.map((a,j)=>{
+  const thin=digits[j]==='1'?bar[j]:a.width<widest*.63||edge[j]&&edge[j]!==digits[j];
+  return a.height<tallest*.78||thin?'？':digits[j]
+ }).join(''):'';
  const fits=digits=>digits===mask(digits);
  const place=cells.length-3;
  let ungrouped;
