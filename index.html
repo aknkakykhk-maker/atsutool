@@ -4339,12 +4339,16 @@ async function readTournaments(shots,progress){
  for(let i=0;i<cards.length;i++){
   if(!progress(i,cards.length))return;
   const c=cards[i];c.tournament='';let guess='';
-  if(strongSample(c.cls))c.tournament=tournamentName(c.ocr,c.cls);
+  if(c.print?.n==='育成論'&&c.extra)c.tournament='EX';
+  else if(TA.includes(c.print?.n))c.tournament=c.print.n;
+  else if(strongSample(c.cls))c.tournament=tournamentName(c.ocr,c.cls);
   else if(worker&&c.ink)try{
    const {data}=await worker.recognize(tournamentCanvas(c.ink),{tessedit_pageseg_mode:'6',tessedit_char_whitelist:''},{text:true,blocks:true});
    c.tournament=tournamentName(data,c.cls);guess=data.text
   }catch(e){} // 読めなければ切り抜きを「確かめる」に残す。
-  delete c.ink;if(!c.tournament)c.options=suggestedNames(TA,[guess,c.cls?.score>=.72?c.cls.label:'']);if(c.tournament&&c.extraStar)c.cut=''
+  if(c.print?.contradicted)c.tournament='';
+  if(!c.tournament)c.options=printOptions(c.print?.hints,suggestedNames(TA,[guess,c.cls?.score>=.72?c.cls.label:'']));
+  delete c.ink;delete c.print;if(c.tournament&&c.extraStar)c.cut=''
  }
 }
 // 1行の色札。縁、左上の斜めの種別、下の星は名前のOCRに渡さない。
@@ -4453,7 +4457,9 @@ async function readTraits(shots,progress){
  const worker=await ocrInit();for(const [i,c] of cards.entries()){
   if(!progress(i,cards.length))return;
   const a=c.apt,names=fxScanNames[a.family],allowed=names.join('');
-  a.stamp=textPrint(a.cvs[0]);const evidence=[];if(worker)for(const cv of a.cvs)try{
+  a.stamp=textPrint(a.cvs[0]);const evidence=[];
+  if(a.print?.n&&names.includes(a.print.n)&&(!a.glyph||a.glyph===a.print.n[0])&&(!a.color||a.print.n.endsWith('（'+a.color+'）')))a.n=a.print.n;
+  if(!a.n&&worker)for(const cv of a.cvs)try{
    const {data}=await worker.recognize(cv,{tessedit_pageseg_mode:'7',tessedit_char_whitelist:[...new Set(allowed+'()')].join('')},{text:true});
    const text=fxText(data.text),match=names.find(n=>fxText(n)===text);
    if(match&&data.confidence>=56&&(!a.glyph||a.glyph===match[0])&&(!a.color||match.endsWith('（'+a.color+'）'))){a.n=match;break}
@@ -4472,9 +4478,10 @@ async function readTraits(shots,progress){
    const ok=evidence.filter(e=>e.text.includes('距')&&(a.family==='技'?e.text.includes('技')&&e.text.endsWith(a.color):e.text.endsWith('性')));
    if(ok.length>=2&&!ok.some(e=>e.confidence>=56&&/^[零近中遠]/.test(e.text)&&e.text[0]!==a.letters[0]))a.n=a.letters
   }
-  if(a.color&&a.n&&!a.n.endsWith('（'+a.color+'）'))a.n='';
-  if(!a.n||!a.s)a.options=suggestedNames(names,[a.n,...evidence.map(e=>e.text)],a.glyph,a.color);
-  delete a.cvs;delete a.glyph;delete a.color
+  if(!a.n&&a.print?.weak&&a.print.check&&(!a.glyph||a.glyph===a.print.weak[0])&&evidence.some(v=>v.confidence>=30&&v.text.includes(a.print.check)&&v.text.includes(a.print.weak.at(-2))))a.n=a.print.weak;
+  if(a.print?.contradicted||a.color&&a.n&&!a.n.endsWith('（'+a.color+'）'))a.n='';
+  if(!a.n||!a.s)a.options=printOptions(a.print?.hints,suggestedNames(names,[a.n,...evidence.map(e=>e.text)],a.glyph,a.color));
+  delete a.print;delete a.cvs;delete a.glyph;delete a.color
  }
 }
 function portrait(c,b,parent,k){const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,cx=b.x0-(parent?46:35)*k,cy=b.y0+(parent?14:24)*k;
@@ -5603,10 +5610,370 @@ function redPaper(d,W,b){
   return red>total*.36
  })
 }
+// 小さな札では二値化で細い画や濁点が消えるため、紙と字の色から筆画の濃淡を残す。
+// 紙面内のインク量から行を見つけ、本文と逆色の種別帯・★を除外する。
+function paperInk(d,W,b,kind){
+ const w=b.x1-b.x0,h=b.y1-b.y0,p=new Float32Array(w*h),row=new Float32Array(h);
+ const light=kind==='ノーブル',double=kind==='gray'||kind==='ソロモン';
+ const limit=(n)=>Math.max(0,Math.min(1,n));
+ for(let y=Math.floor(h*(double?.15:.29));y<h*(double?.74:.67);y++)for(let x=Math.ceil(w*(light?.20:.08));x<w*(light?.80:.92);x++){
+  const u=x/w,v=y/h;
+  if(u<.29&&u+v*.62<.37)continue;
+  const at=4*((y+b.y0)*W+x+b.x0),r=d[at],g=d[at+1],bl=d[at+2];
+  const lum=(r+2*g+bl)/4;
+  const f=light?limit((Math.min(r,g,bl)-125)/125):limit((192-lum)/130)*limit(1.2+(r-bl)/48);
+  p[y*w+x]=f;row[y]+=f
+ }
+ const pitch=w*.095,span=(a,t)=>{const spans=[];let l=0;
+  for(let i=0;i<=a.length;i++){
+   if(a[i]>t)continue;
+   if(l<i)spans.push([l,i]);l=i+1
+  }
+  return spans
+ };
+ const bands=span(row,Math.max(1,Math.max(...row)*.10)).filter(([l,r])=>r-l>=pitch*.48);
+ const lines=bands.map(([t,z])=>{
+  const cols=new Float32Array(w);for(let y=t;y<z;y++)for(let x=0;x<w;x++)cols[x]+=p[y*w+x];
+  const runs=span(cols,pitch*.09);return {t,z,runs}
+ });
+ return {w,h,p,pitch,lines}
+}
+
+// 見本は端末で描いた辞書の各文字だけを再利用する。利用者の画像・名前・配置は保持しない。
+// 全体と中央の線を別々に正規化し、字の大枠が似ていても内部の違いを残す。
+const paperFontCache=new Map();
+const paperN=12;
+function paperCore(a){
+ const N=paperN,small=new Float32Array((N-4)**2);let sum=0,pow=0,k=0;
+ for(let y=2;y<N-2;y++)for(let x=2;x<N-2;x++){const v=a[y*N+x];small[k++]=v;sum+=v;pow+=v*v}
+ const mean=sum/k,dev=Math.sqrt(Math.max(0,pow-sum*mean))||1;
+ for(let i=0;i<k;i++)small[i]=(small[i]-mean)/dev;
+ return small
+}
+function paperGlyph(ch){
+ if(paperFontCache.has(ch))return paperFontCache.get(ch);
+ const size=72;
+ const big=document.createElement('canvas');big.width=big.height=size;
+ const c=big.getContext('2d',{willReadFrequently:true});c.font='900 64px "Hiragino Sans","Noto Sans CJK JP",sans-serif';
+ c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=2.1;
+ const m=c.measureText('国'),h=(size+m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+ c.fillText(ch,size*.5,h);c.strokeText(ch,size*.5,h);
+ const cv=document.createElement('canvas'),N=paperN;cv.width=cv.height=N;
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(big,0,0,N,N);
+ const p=cx.getImageData(0,0,N,N).data,a=new Float32Array(N*N);let sum=0,pow=0;
+ for(let k=0;k<a.length;k++){const v=p[k*4+3]/255;a[k]=v;sum+=v;pow+=v*v}
+ const mean=sum/a.length,dev=Math.sqrt(Math.max(0,pow-sum*mean))||1;
+ for(let k=0;k<a.length;k++)a[k]=(a[k]-mean)/dev;
+ const result={a,core:paperCore(a),width:ch.charCodeAt(0)>255?1:c.measureText(ch).width/64+.145};
+ paperFontCache.set(ch,result);return result
+}
+function paperCell(ink,cx,cy,pitch,advance=1){
+ const N=paperN,{w,h,p}=ink,t=pitch/N,samples=[];
+ for(const sx of [0,-.055,.055])for(const sy of [0,-.055,.055]){
+  const a=new Float32Array(N*N);let sum=0,pow=0;
+  for(let j=0;j<N;j++){
+   const yy=cy+(j-(N-1)/2)*t+sy*pitch-.5,y=Math.floor(yy),v=yy-y;
+   for(let i=0;i<N;i++){
+    const xx=cx+(i-(N-1)/2)*t+sx*pitch-.5,x=Math.floor(xx),u=xx-x,m=y*w+x;
+    const val=x<0||y<0||x+1>=w||y+1>=h?0:(p[m]*(1-u)+p[m+1]*u)*(1-v)+(p[m+w]*(1-u)+p[m+w+1]*u)*v;
+    const masked=advance===1||Math.abs(i-(N-1)/2)<advance*N*.5?val:0;
+    a[j*N+i]=masked;sum+=masked;pow+=masked*masked
+   }
+  }
+  const mean=sum/a.length,dev=Math.sqrt(Math.max(0,pow-sum*mean))||1;
+  for(let k=0;k<a.length;k++)a[k]=(a[k]-mean)/dev;
+  samples.push({a,core:paperCore(a),penalty:(Math.abs(sx)+Math.abs(sy))*.28})
+ }
+ const cache=new Map();
+ const score=ch=>{
+  if(cache.has(ch))return cache.get(ch);
+  const {a:target,core:inner}=paperGlyph(ch);let best=-1;
+  for(const {a,core,penalty} of samples){
+   let q=0,r=0;for(let i=0;i<a.length;i++)q+=a[i]*target[i];
+   for(let i=0;i<core.length;i++)r+=core[i]*inner[i];
+   const fit=.80*q+.20*r-penalty;if(fit>best)best=fit
+  }
+  cache.set(ch,best);return best
+ };
+ return {tone:()=>{const a=samples[0].a,lo=Math.min(...a),span=Math.max(...a)-lo||1;return a.map(t=>(t-lo)/span)},score}
+}
+// 文字幅（半角を含む）と行分けが実際のインクの範囲に合う候補だけを照合。
+// 活字の間の余白からピッチ・中心を寄せ、各字ごとにわずかな位置ずれを許す。
+function paperText(ink,kind){
+ const {lines,w,pitch,p}=ink,words=detailWords[kind]||[],cache=new Map();
+ if(lines.length<1||lines.length>2||lines.some(line=>!line.runs.length))return [];
+ const mono=lines.length===1;
+ const layout=(name,line,j)=>{
+  const glyphs=Array.from(name),widths=glyphs.map(ch=>ch.charCodeAt(0)>255?1:paperGlyph(ch).width);
+  const count=widths.reduce((a,b)=>a+b,0),key=j+':'+widths.join(',');
+  if(cache.has(key))return cache.get(key);
+  const {t,z,runs}=line,l=runs[0][0],r=runs.at(-1)[1],extent=(r-l)/pitch;
+  if(Math.abs(extent-count+.3)>.68||Math.abs((l+r-w)/2)>.42*pitch)return;
+  const midy=(t+z)/2;
+  let best=-Infinity,cx=w/2,step=pitch;
+  for(const dx of [0,-.06,.06,-.12,.12])for(const d of [0,-.02,.02,-.04,.04]){
+   const x0=w/2+dx*pitch,scale=(1+d)*pitch;let x=x0-count*scale/2,score=-Math.abs(dx)*.12-Math.abs(d)*.24;
+   for(let i=0;i<=widths.length;i++){
+    for(let y=t;y<z;y++){
+     const ix=Math.floor(x-.5),f=x-.5-ix;
+     score-=(p[y*w+ix]*(1-f)+p[y*w+ix+1]*f)/(z-t)
+    }
+    if(i<widths.length)x+=widths[i]*scale
+   }
+   if(score>best){best=score;cx=x0;step=scale}
+  }
+  const cells=[];let x=cx-count*step/2;
+  for(const a of widths){cells.push(paperCell(ink,x+a*step/2,midy,step,a));x+=a*step}
+  const result={cells};cache.set(key,result);return result
+ };
+ const choices=[];
+ for(const n of words){
+  for(let i=mono?n.length:1;i<=(mono?n.length:n.length-1);i++){
+   const first=layout(n.slice(0,i),lines[0],0);if(!first)continue;
+   const second=!mono&&layout(n.slice(i),lines[1],1);if(!mono&&!second)continue;
+   const cells=second?[...first.cells,...second.cells]:first.cells;
+   const scores=cells.map((c,j)=>c.score(n[j]));
+   const q=scores.reduce((a,b)=>a+b,0)/scores.length;
+   choices.push({n,q,cells,scores});
+  }
+ }
+ return choices.sort((a,b)=>b.q-a.q)
+}
+// 種別の印刷は本文とは別の色。白飛びした銀札も、左上の帯が無彩色で
+// 紙との明度差があるときだけ救済する。白い紙面だけを根拠にしない。
+function printBadge(d,W,b,kind){
+ const w=b.x1-b.x0,h=b.y1-b.y0;
+ let dark=0,neutral=0,colored=0,light=0,n=0;
+ for(let y=Math.ceil(.05*h);y<h*.25;y++)for(let x=Math.ceil(.04*w);x<w*.2;x++){
+  const q=4*((b.y0+y)*W+b.x0+x),r=d[q],g=d[q+1],z=d[q+2],s=Math.max(r,g,z)-Math.min(r,g,z);n++;
+  if(r>135&&r<200&&s<18)dark++;
+  if(r>125&&s<28)neutral++;
+  if(r>220&&z>215&&g>220)light++;
+  if(kind==='ノーブル'||kind==='能力'?z>r+47&&g>r+19:
+     kind==='技'?r>g+64&&g<169&&r>z+62:
+     kind==='適性'?g>r+52&&g>z+72&&r<150:
+     kind==='モン種'?z>g+62&&r>g+18&&g<166:
+     kind==='ノラモン'?r>z+94&&g>z+52&&r>193:false)colored++
+ }
+ return n>0&&(kind==='gray'?dark/n>.30&&neutral/n>.65&&light/n>.03:colored/n>.36)
+}
+// 濁点・半濁点と小書きの違いだけで別の名称になる。辞書にない字も対照に含める。
+const paperKana=['カガ','キギ','クグ','ケゲ','コゴ','サザ','シジ','スズ','セゼ','ソゾ','タダ','チヂ','ツヅッ','テデ','トド','ハバパ','ヒビピ','フブプ','ヘベペ','ホボポ','ヤャ','ユュ','ヨョ','ウゥヴ','アァ','イィ','エェ','オォ'];
+// 「ろ」と「る」の下の輪、数字の縦棒など、書体や圧縮で紛らわしい部分は
+// 字の枠内の筆画も見る。画面全体の座標や札の並びには依存しない。
+function printedLoop(cell){
+ const v=cell.tone();let sum=0;
+ for(let y=7;y<10;y++)for(let x=3;x<6;x++)sum+=v[paperN*y+x];
+ return sum/9>.40
+}
+function printedStem(cell){
+ const v=cell.tone();let min=Infinity,max=-Infinity,width=0;
+ for(let y=4;y<9;y++){
+  let mass=0,center=0;
+  for(let x=0;x<paperN;x++){const value=v[paperN*y+x];mass+=value;center+=value*x}
+  if(mass<.7)return false;
+  min=Math.min(min,center/mass);max=Math.max(max,center/mass);width+=mass
+ }
+ return max-min<.65&&width/5<2.4
+}
+// 扌は下端で左にはね、木はその手前で左にはらう。まず縦棒を見つけてから
+// 左側の墨の重心を比較し、技／枝を字の右半分だけで取り違えないようにする。
+function printedHook(cell){
+ const v=cell.tone();let weight=0,center=0;
+ for(let x=0;x<5;x++){
+  let mass=0;for(let y=2;y<10;y++)mass+=v[y*12+x];
+  const ink=Math.max(0,mass/8-.55)**2;
+  weight+=ink;center+=x*ink
+ }
+ if(!weight)return 0;
+ const a=center/weight-2.25,b=a+1.25;let upper=0,lower=0;
+ for(let x=0;x<5;x++){
+  const width=Math.max(0,Math.min(x+.5,b)-Math.max(x-.5,a))/1.25;
+  upper+=width*(v[7*12+x]+v[8*12+x])*.5;
+  lower+=width*(v[9*12+x]+v[10*12+x])*.5
+ }
+ return upper-lower>.31&&lower<.34?-1:upper-lower<.17&&lower>.20?1:0
+}
+// フの横線との差を取って右上の点だけを測る。半濁点に相当する小さな塊と、
+// 幅のある濁点・印のない清音を識別できないときは候補に留める。
+function printedMark(cell){
+ const v=cell.tone(),line=y=>(v[y*12+2]+v[y*12+3]+v[y*12+4]+v[y*12+5])/4;
+ let sum=0,mid=0;
+ for(let y=1;y<=4;y++){sum+=line(y);mid+=line(y)*y}
+ if(!sum)return 0;mid/=sum;
+ let mass=0,peak=0,x1=0,x2=0,y1=0;
+ for(let y=0;y<4;y++)for(let x=6;x<12;x++){
+  const ink=Math.max(0,v[y*12+x]-line(y))*Math.max(0,Math.min(1,mid-y));
+  mass+=ink;peak=Math.max(peak,ink);x1+=x*ink;x2+=x*x*ink;y1+=y*ink
+ }
+ if(mass<.22)return -1;
+ const cx=x1/mass,spread=Math.sqrt(Math.max(0,x2/mass-cx*cx));
+ if(mass>.4&&mass<2.25&&peak<.73&&spread<.92&&cx>8.4&&mid-y1/mass>1.1)return 1;
+ return spread>.92&&peak>.74&&cell.score('ブ')>=cell.score('プ')? -1:0
+}
+function printedVowel(cell){
+ const v=cell.tone();let width=0;
+ for(let x=0;x<12;x++){
+  let max=0;for(let y=0;y<12;y++)max=Math.max(max,v[y*12+x]);
+  width+=max
+ }
+ return width
+}
+// 雨冠の字は上半分が共通する。下の横画が両端まで広がるか、中央からの
+// 墨の分布で比較する。つぶれて違いを確かめられない場合は補完しない。
+function printedFoot(cell){
+ const v=cell.tone();let mass=0,center=0;
+ for(let y=2;y<9;y++)for(let x=0;x<12;x++){const f=v[y*12+x];mass+=f;center+=x*f}
+ if(!mass)return false;center/=mass;
+ const edge=(y,x)=>{
+  const i=Math.max(0,Math.min(10,Math.floor(x))),d=Math.max(0,Math.min(1,x-i));
+  return (1-d)*v[y*12+i]+d*v[y*12+i+1]
+ };
+ const span=y=>(edge(y,center-4.8)+edge(y,center+4.8))/2;
+ const width=y=>{
+  let sum=0,weight=0;
+  for(let x=0;x<12;x++){const f=v[y*12+x];sum+=f*Math.abs(x-center);weight+=f}
+  return weight?sum/weight:0
+ };
+ return width(6)<2.2&&span(10)>.12&&span(10)-span(8)>-.095&&width(10)>=width(8)-.01
+}
+function printedTitle(d,W,b,kind,visual=null){
+ const w=b.x1-b.x0,h=b.y1-b.y0;
+ if(w<84||h<w*.28||h>w*.50||!detailWords[kind]||kind==='ソロモン')return null;
+ const choices=paperText(paperInk(d,W,b,kind),kind),best=choices[0];
+ if(!best||best.q<.66)return null;
+ const {n,q,scores,cells}=best;
+ const hints=choices.filter(x=>x.q>=q-.045&&x.q>.68).map(x=>x.n).slice(0,3);
+ const result={hints};
+ if(!printBadge(d,W,b,kind))return result;
+ // 語全体で高得点でも、判別に必要な1字を無視しない。
+ const test=(i,chars,margin=0)=>{
+  const target=n.at(i),cell=cells.at(i);
+  const other=Math.max(-1,...Array.from(new Set(chars),c=>c===target?-1:cell.score(c)));
+  const value=cell.score(target);
+  if(other>=.79&&other>value+Math.max(.05,-margin+.01)||other>=.73&&other>value+.10)result.contradicted=true;
+  return value-other>=margin
+ };
+ if(q>=.76&&kind==='適性')test(-2,'属耐');
+ if(q<.80)return result;
+ const marks=new Set();
+ for(let i=0;i<n.length;i++)if(n[i]==='プ'){
+  const mark=printedMark(cells[i]);
+  if(mark<0)result.contradicted=true;
+  if(mark>0&&test(i,'フブ',-.022))marks.add(i)
+ }
+ let agreed=true;
+ if(kind==='技'||kind==='適性'){
+  const tech=kind==='技',distance='零近中遠'.includes(n[0]);
+  agreed=test(0,'零近中遠砂森海雪火短長超高単多夏',.055);
+  // 距離の初字には地形の初字と雨冠が共通する字もある。
+  // 先頭を別の4通りの露出でも分離でき、後続の「距離」も一致したときだけ補う。
+  if(!agreed&&distance&&test(0,'零近中遠短長超',.060)&&test(0,'砂森海雪火',-.032)&&
+     firstGlyph(d,W,b)===n[0]&&stableGlyph(d,W,b)===n[0])agreed=true;
+  if(tech){
+   agreed=test(3,'技枝抜攻持術',-.045)&&agreed;
+   const hook=printedHook(cells[3]);
+   if(hook<0)result.contradicted=true;
+   if(!hook&&scores[3]<cells[3].score('枝')+.040)result.check='技';
+   agreed=test(-2,techSamples+'蒼翠琥煌星月雪炎水地風光影竜無碧箔',.018)&&agreed;
+  }else{
+   agreed=test(-2,'適過連遠通運退属耐',-.015)&&test(-1,'性生技術種正',.035)&&agreed;
+  }
+  if(distance){
+   agreed=agreed&&scores[1]>=.76&&scores[2]>=.73
+  }else{
+   // 地名は「適性」を除く2文字のどちらが違っても別名になる。
+   // 地形の辞書外の地名も比較に含める。形だけで補わず全文OCRで確かめる。
+   const land='砂漠森林海岸雪火山川河浜辺谷湖島田岩原地池空雲雨霜霞村野草高崖峡竹洞窟水氷石土風';
+   for(const i of [0,1])if(!test(i,land,.02))result.contradicted=true;
+   if(!test(-2,'適過連遠通運退属耐',.015))result.contradicted=true;
+   agreed=false
+  }
+ }else if(kind==='モン種'||kind==='ノーブル'){
+  agreed=test(-2,'魔幻麻刻遍鬼磨神精獣竜妖龍王英雄血星戦',.018);
+  if(n.at(-2)==='魔')agreed=test(-2,'摩鬼',.018)&&test(-2,'磨',.045)&&agreed;
+  agreed=test(-1,'霊族旅遊神像法王楽山血竜海龍魔泡影想空主武妖零犬魂',.012)&&agreed;
+  if(n.at(-1)==='霊'){
+   if(!printedFoot(cells.at(-1)))result.contradicted=true;
+   agreed=test(-1,'雪',.016)&&test(-1,'雲雷',-.070)&&test(-1,'露',-.012)&&agreed
+  }
+  if(kind==='ノーブル'){
+   agreed=test(0,'低',.05)&&test(0,'古百鳥',-.045)&&test(1,'価',.050)&&test(1,'真宝',-.08)&&test(2,'なにからはもをみや',.065)&&agreed;
+   agreed=test(3,'るうもをとしり',.04)&&test(3,'るろ',-.08)&&printedLoop(cells[3])&&agreed
+  }
+ }else if(kind==='gray'){
+  const ex=n==='育成論',hero=n.startsWith('六英雄杯・');
+  if(hero){
+   // 末尾が違う大会名は全体の見本だけでは判別できない。字形と、位置を微調整した末尾の見本が同じ時だけ。
+   const sf=feat(d,W,b.x0+.685*w,b.y0+.32*h,b.x0+.80*w,b.y0+.59*h,24,24);
+   const label=bestS(protos().P2,q24(sf),24,24);
+   agreed=test(-1,'冥煌蒼紅琥翠春夏秋冬雪星日月陽雲海山風炎光水晴雨空',.05)&&label===n&&visual?.label?.startsWith('六英雄')&&visual.score>.60;
+   result.hero=true
+  }else{
+   agreed=visual?.label===(ex?'EX':n)&&visual.score>=(ex?.74:.58);
+   if(ex)agreed=test(-1,'論倫録語期記法力型学訓説',.025)&&agreed;
+   for(let i=0;i<n.length;i++){
+    if(/[0-9]/.test(n[i])){
+     const lead=n[i]==='1'&&printedStem(cells[i]);
+     const rivals='0123456789'+(lead?'':'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+     agreed=test(i,rivals,lead?-.03:visual?.score>=.74&&scores[i]>.65?-.02:.025)&&agreed
+    }
+    const small='ァィゥェォッャュョ'.indexOf(n[i]);
+    if(small>=0)agreed=test(i,'アイウエオツヤユヨ'[small],.025)&&agreed;
+    if(n[i]==='M')agreed=test(i,'MNW',.05)&&agreed;
+    if(n[i]==='ン')agreed=test(i,'ソツシ',.012)&&agreed;
+    if(n[i]==='リ')agreed=test(i,'ソンル',.015)&&agreed
+   }
+  }
+ }else if(kind==='ノラモン'||kind==='能力'){
+  const alphabet='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンー';
+  const hira='あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+  const similar={中:'申虫田甲由',命:'令合会',避:'退進返連選過追逃近遠速術壁',回:'向同団囲固国戻',丈:'大夫才犬文',夫:'天大太犬文'};
+  for(let i=0;i<n.length;i++){
+   const kana=hira.includes(n[i])?String.fromCharCode(n.charCodeAt(i)+96):n[i];
+   const pair=paperKana.find(a=>a.includes(kana));
+   const near=pair&&hira.includes(n[i])?Array.from(pair,c=>String.fromCharCode(c.charCodeAt(0)-96)).join(''):pair;
+   if(near&&!marks.has(i)&&!test(i,near,.012))result.diacritic=true;
+   if(alphabet.includes(n[i])&&!test(i,alphabet,-.014))agreed=false;
+   if(hira.includes(n[i])&&!test(i,hira,-.010))agreed=false;
+   if(similar[n[i]]&&!test(i,similar[n[i]],.04))agreed=false;
+   if(n[i]==='ー'){
+    const width=printedVowel(cells[i]);
+    if(width>10.1&&cells[i].score('一')>=.8)result.contradicted=true;
+    if(!test(i,'一',width<9.7?-.025:.015))agreed=false
+   }
+  }
+  if(q-(choices[1]?.q||0)<.10)agreed=false
+ }else return result;
+ if(scores.some((s,i)=>s<(/[A-Za-z]/.test(n[i])?.50:/[0-9]/.test(n[i])?.65:
+    kind==='ノーブル'?.66:kind==='gray'&&visual?.score>=.74&&/[0-9]/.test(n[i+1])?.61:.73)))agreed=false;
+ if(agreed&&!result.contradicted){if(result.diacritic||result.check)result.weak=n;else result.n=n}
+ return result
+}
+
+// 二値化された色の字だけが濃淡の照合と割れるときは、文字種を制限しない
+// OCRで「技」直後の色を読み直す。別の色も読めた場合は保留する。
+function printedColourAgrees(n,evidence){
+ const votes=[];
+ for(const e of evidence){
+  if(e.confidence<35)continue;
+  const ch=detailNorm(e.text).match(/技[〔【(]*([^)]?)[)】〕!！」「]*$/u)?.[1];
+  if(ch&&techSamples.includes(ch))votes.push({...e,ch})
+ }
+ return votes.length>=3&&votes.every(v=>v.ch===n.at(-2))&&votes.some(v=>v.confidence>=50&&v.text.startsWith(n[0]+'距'))
+}
+
+function printedVisual(d,W,b){
+ const w=b.x1-b.x0,h=b.y1-b.y0,ks=w/198;
+ return classify(feat(d,W,b.x0+6*ks,b.y0+5*ks,b.x1-6*ks,b.y1-20*ks,96,28),
+  feat(d,W,b.x0+.685*w,b.y0+.32*h,b.x0+.80*w,b.y0+.59*h,24,24))
+}
+function printOptions(hints,other){return [...new Set([...(hints||[]),...other])].slice(0,3)}
 function detailCardColour(d,W,b){
  const w=b.x1-b.x0,h=b.y1-b.y0,rr=[],gg=[],bb=[];
  for(let y=Math.round(b.y0+h*.24);y<b.y0+h*.65;y+=2)for(let x=Math.round(b.x0+w*.10);x<b.x1-w*.10;x+=2){let i=4*(y*W+x);rr.push(d[i]);gg.push(d[i+1]);bb.push(d[i+2])}
  const med=a=>a.sort((a,b)=>a-b)[a.length>>1],r=med(rr),g=med(gg),bl=med(bb),spread=Math.max(r,g,bl)-Math.min(r,g,bl);
+ if(Math.min(r,g,bl)>184&&spread<45&&printBadge(d,W,b,'gray'))return 'gray';
  if(r<145&&bl>195&&g>145&&bl-r>80)return 'ノーブル';
  if(bl>r+16&&g>r+6&&r>145||bl>=245&&g>=230&&r>188&&bluePaper(d,W,b))return '能力';
  if(g>r+18&&g>bl+44)return '適性';
@@ -5998,21 +6365,25 @@ async function readDetailCardsNative(detail,progress=()=>true){
   const bb={...b,y1:b.y1-Math.round(W/710*6)};
   const kind=detailCardColour(d,W,bb),seq=starSequence(d,W,H,bb),
     s=seq&&(seq===detailCardStars(d,W,H,bb)||seq===traitStars(d,W,H,bb))?seq:0,evidence=[];
-  let n='',k=kind,visual=null;
-  if(kind==='gray'){const w=bb.x1-bb.x0,h=bb.y1-bb.y0,ks=w/198;visual=classify(feat(d,W,bb.x0+6*ks,bb.y0+5*ks,bb.x1-6*ks,bb.y1-20*ks,96,28),feat(d,W,bb.x0+.685*w,bb.y0+.32*h,bb.x0+.80*w,bb.y0+.59*h,24,24));}
-  if(visual?.label&&visual.label!=='EX'&&TA.includes(visual.label)&&visual.score>=.90&&!visual.label.startsWith('六英雄'))n=visual.label;
-  if(worker&&!n)for(const [variant,psm] of [[3,6],[4,7],[0,6],[1,7],[2,6]]){
+  const visual=kind==='gray'?printedVisual(d,W,bb):null,proof=printedTitle(d,W,bb,kind,visual);
+  let n=proof?.n||'',k=kind;
+  if(!n&&visual?.label&&visual.label!=='EX'&&TA.includes(visual.label)&&visual.score>=.90&&!visual.label.startsWith('六英雄'))n=visual.label;
+  const color=kind==='技'?detailTechniqueColour(d,W,bb):'';
+  const checkColour=proof?.n&&color&&color!==proof.n.at(-2);
+  if(worker&&(!n||checkColour))for(const [variant,psm] of [[3,6],[4,7],[0,6],[1,7],[2,6]]){
    try{
     const cv=variant>=3?detailInk(d,W,bb,kind,variant-3):detailCardCanvas(d,W,bb,kind,variant);if(!cv)continue;
     const {data}=await worker.recognize(cv,{tessedit_pageseg_mode:String(psm),tessedit_char_whitelist:''},{text:true});
     evidence.push({text:data.text.replace(/\s/g,'').trim(),confidence:data.confidence});
-    n=detailReadText(kind,evidence);if(n)break
+    if(checkColour)continue;
+    n=detailReadText(kind,evidence);
+    if(!n&&proof?.weak&&proof.check&&evidence.some(v=>v.confidence>=30&&v.text.includes(proof.check)&&v.text.includes(proof.weak.at(-2))))n=proof.weak;
+    if(n)break
    }catch(e){}
   }
   // Never auto-save partials/unknowns; show the cropped card for manual reading.
   const glyph=(kind==='適性'||kind==='技')?firstGlyph(d,W,bb)||stableGlyph(d,W,bb):'';
   const ranks=n?[]:detailShapeRanks(detailInk(d,W,bb,kind),detailWords[kind]||[]);
-  const color=kind==='技'?detailTechniqueColour(d,W,bb):'';
   const charRanks=kind==='ソロモン'||kind==='モン種'?detailTitleGlyphs(d,W,bb,kind):[];
   const raw=evidence.filter(e=>e.confidence>=35),top=ranks[0],margin=top?top[1]-(ranks[1]?.[1]??0):0;
   // 短い能力名は全文字の形と、複数回読めた同じ末尾がそろった場合だけ補う。
@@ -6031,14 +6402,14 @@ async function readDetailCardsNative(detail,progress=()=>true){
   if(!n&&kind==='モン種'&&top?.[0]==='魔族'&&top[1]>=.62&&raw.some(e=>e.text.endsWith('族'))&&pairStrong(charRanks[0],'魔')&&pairStrong(charRanks[1],'族',.10))n=top[0];
   if(!n&&kind==='ソロモン'&&top?.[0]==='ソロモンの鍵（如月）'&&top[1]>=.50&&raw.filter(e=>e.text.startsWith('ソロモンの鍵')&&e.text.endsWith('月)')).length>=2&&pairStrong(charRanks[0],'如',.12)&&pairStrong(charRanks[1],'月',.12))n=top[0];
   if(!n&&kind==='ノーブル'&&top&&top[1]>=.55&&margin>=.10&&raw.filter(e=>e.text.includes('なる')).length>=2&&raw.some(e=>e.text.includes(top[0].slice(-2,-1))||e.text.endsWith(top[0].at(-1))))n=top[0];
-  const byParts=kind==='技'||kind==='適性'?detailDistanceTitle(d,W,bb,kind,evidence):'';
+  const byParts=proof?.n||(proof?.weak===n&&n)||((kind==='技'||kind==='適性')?detailDistanceTitle(d,W,bb,kind,evidence):'');
   if(!n)n=byParts||detailSpeciesTitle(d,W,bb,kind,evidence);
   if(kind==='gray'){if(n==='育成論')k='EXトレ';else if(n==='EX')k='その他';else k='大会'}
   if(kind==='適性')k=n&&fxNames.地形.includes(n)?'地形':'間合い';
   const rawTop=evidence.sort((a,b)=>b.confidence-a.confidence)[0]?.text||'';
-  const conflict=n&&(glyph&&n[0]!==glyph||color&&!n.endsWith('（'+color+'）')||visual?.score>=.85&&visual.label!==n&&tournamentGroup(visual.label)===tournamentGroup(n)&&!detailHeroes(d,W,bb,n,evidence));
-  const options=suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color);
-  const outside=kind==='技'&&unsupportedTech(d,W,bb,evidence);
+  const conflict=n&&(glyph&&n[0]!==glyph||color&&!n.endsWith('（'+color+'）')&&!(checkColour&&printedColourAgrees(n,evidence))||visual?.score>=.85&&visual.label!==n&&tournamentGroup(visual.label)===tournamentGroup(n)&&!(proof?.hero&&proof.n===n)&&!detailHeroes(d,W,bb,n,evidence));
+  const options=printOptions(proof?.hints,suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color));
+  const outside=!!proof?.contradicted||kind==='技'&&unsupportedTech(d,W,bb,evidence);
   const accepted=s&&n&&!conflict&&!outside?n:'';
   if(kind==='適性'&&!accepted&&fxNames.地形.includes(options[0]))k='地形';
   out.push({role:b.role,k,n:accepted,s,options,outside,byParts:!!byParts&&byParts===accepted,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:accepted?'':outside?rawTop:n||rawTop})
@@ -6076,16 +6447,30 @@ async function readLegacyExtras(shots,progress=()=>true){
   if(!r.heads.length||!r.frame)continue;const f=r.frame,{c,d,W,H}=f;
   const reliableStar=b=>{const a=[traitStars(d,W,H,b),detailCardStars(d,W,H,b),stars(d,W,b,W/REF),stars3(d,W,b)];const seq=starSequence(d,W,H,b);return seq&&a.filter(x=>x===seq).length>=3?seq:0};
   for(const card of r.cards){
-   if(card.apt&&card.apt.family!=='能力')card.apt.letters=distanceLetters(d,W,card.box,card.apt.family);
-   if(card.kind==='other'||card.kind==='blue'&&card.nb>0){
-    const b=card.box,k=detailCardColour(d,W,b);
-    if(k==='モン種'&&card.kind==='other'||k==='ノーブル'&&card.kind==='blue'){
-     const n=legacyTitle(d,W,b,k),s=reliableStar(b);
-     if(n&&s&&(k!=='ノーブル'||s===card.nb))card.extra={k,n,s,stamp:textPrint(detailInk(d,W,b,k))}
-    }
+   if(card.bl)continue;
+   const b=card.box,kind=detailCardColour(d,W,b);
+   // 白飛びして銀の紙が白くなったときも、帯と本文を独立に照合する。
+   if(kind==='gray'&&(card.kind==='other'||card.apt)&&printBadge(d,W,b,'gray')){
+    card.kind='silver';card.apt=null;card.cls=printedVisual(d,W,b);
+    card.ink=tournamentInk(d,W,b);card.cut ||= cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240)
+   }
+   const k=card.kind==='silver'?'gray':card.apt?.family||kind,proof=printedTitle(d,W,b,k,card.cls);
+   if(card.apt){
+    card.apt.print=proof;
+    if(k!=='能力')card.apt.letters=distanceLetters(d,W,b,k);
+    continue
+   }
+   if((k==='モン種'||k==='ノラモン')&&card.kind==='other'||k==='ノーブル'&&card.kind==='blue'&&card.nb>0){
+    const n=proof?.n||(k!=='ノラモン'&&!proof?.contradicted&&legacyTitle(d,W,b,k)),s=reliableStar(b);
+    if(n&&s&&(k!=='ノーブル'||s===card.nb))card.extra={k,n,s,stamp:textPrint(detailInk(d,W,b,k))}
    }
    if(card.kind!=='silver')continue;
-   card.extraStar=reliableStar(card.box);
+   card.extraStar=reliableStar(b);card.print=proof;
+   if(proof?.n==='育成論'&&card.extraStar){
+    card.extra={k:'EXトレ',n:proof.n,s:card.extraStar,stamp:textPrint(detailInk(d,W,b,k))};
+    continue
+   }
+   if(proof?.contradicted)continue;
    // 銀色のEX札も大会と別に記録。見本の種類、本文の字形、星の読みがそろう場合のみ。
    if(card.cls?.label==='EX'&&strongSample(card.cls)){
     const ink=detailInk(d,W,card.box,'gray'),[first,second]=detailShapeRanks(ink,detailWords.gray);
