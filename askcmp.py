@@ -2,17 +2,11 @@
 import sys,base64,json
 from lib import *
 sys.path.insert(0,'app/tests')
-import importlib.util
-src=open('app/tests/ask.py').read()
-ns={};exec(compile(src[src.index("SHEET = r'''"):src.index("STATE = '''")],'s','exec'),ns)
-def cards():
-    out=[list(c) for c in ns['SURE']]
-    for i,c in ns['HARD'].items(): out[i]=c
-    return out
+from sheet import make,cards
 def run(pw,w,which):
     p=open_page(pw,'webkit',w,APP if which=='app' else BASE);p.set_default_timeout(20000)
     p.goto(p.app+'#reg');p.wait_for_timeout(300)
-    data=base64.b64decode(p.evaluate(ns['SHEET'],dict(cards=cards())))
+    data=make(p)
     p.locator('#hshot').set_input_files(dict(name='photo.png',mimeType='image/png',buffer=data))
     p.wait_for_selector('[data-intake], .rvAll, [data-ask], [data-quick-full=check]',timeout=60000);p.wait_for_timeout(600)
     n=f'{which}_we{w}_ask';taps=0;move=0
@@ -30,7 +24,7 @@ def run(pw,w,which):
         while p.locator('[data-detailcheck]').count() and i<6:
             box=p.locator('[data-detailcheck]').first
             role=int(box.locator('[data-drole]').input_value());kind=box.locator('select').nth(1).input_value()
-            nm=[c for j,c in enumerate(cards()) if j//3==role and c[0]==kind][0][1];nm=fix.get(nm,nm)
+            nm=[c for j,c in enumerate(cards()) if j//3==role and c[0]=={'地形':'適性','間合い':'適性'}.get(kind,kind)][0][1];nm=fix.get(nm,nm)
             print('CARD',role,kind,nm,flush=True)
             g=box.locator(f'[data-irtext="{nm}"]')
             if g.count(): tap(g.first)
