@@ -52,6 +52,7 @@ def check(browser, root, width):
         tap(f'[data-kin-slot="{slot}"][data-kin-name="{name}"]')
 
     def preview():
+        assert loc('[data-kin-free]:visible').bounding_box()['height'] >= 44
         tap('[data-kin-free]:visible')
 
     def restore():
@@ -88,6 +89,29 @@ def check(browser, root, width):
             assert actual == scores.column(family, k)[family[k]], (k, family, actual, expected)
         verify_storage()
         return family, expected[3]
+
+    # Long, separate grandparents and an active filter share the same line.
+    page.set_viewport_size({'width':320, 'height':436})
+    start('short-filter', ex=['ガリ'], kin={
+        'c':'ケンタウロス', 'g1':'ゴーレム', 'g2':'ゴーレム',
+        'g3':'ケンタウロス', 'g4':'ユグドラシル', 'link':True, 'sync':False
+    })
+    for _ in range(2):
+        expect(loc('#kinHint')).to_contain_text('祖父 ケンタウロス')
+        expect(loc('#kinHint')).to_contain_text('祖母 ユグドラシル')
+        expect(loc('#kinHint b>span>span')).to_have_count(2)
+        assert page.evaluate("""()=>{
+            const root=document.documentElement, q=s=>document.querySelector(s).getBoundingClientRect();
+            return root.scrollHeight<=innerHeight+1 && root.scrollWidth<=innerWidth
+                && q('#kinHint b').right<=q('[data-kin-free]').left
+                && q('[data-kin-apply]').bottom<q('#nav').top
+                && [...document.querySelectorAll('#kinHint b>span>span')].every(
+                    label=>label.offsetHeight<22 && label.scrollWidth<=label.clientWidth+1);
+        }""")
+        preview()
+    verify_storage()
+    page.set_viewport_size({'width':width, 'height':SIZES[width]})
+    print('PASS long names, filter toggle and apply fit at 320×436')
 
     # Parent-only ownership, grandparent-only exclusion and the reverse scope.
     for scope, other in [('parent', 'gp'), ('gp', 'parent')]:

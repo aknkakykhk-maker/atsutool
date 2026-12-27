@@ -168,6 +168,58 @@ def pair_example(browser, root, width, height, out):
     print(width, 'PASS #9 parent 1 scores', points, 'pair totals 482 ○ -> 502 ◎, applied')
     page.close()
 
+
+def short_viewports(browser, root, out=None):
+    """Model a changing address bar and safe-area insets, without shrinking tap targets."""
+    page, errors = local_page(browser, root, 320, 436, scale=1)
+    page.goto(URL+'#ref')
+    loc = page.locator
+    loc('[data-kin-child]').select_option('ユグドラシル')
+    loc('[data-kin-slot=g1][data-kin-name=ガリ]').tap()
+    loc('[data-kin-slot=p1][data-kin-name=デュラハン]').tap()
+    expect(loc('#kinSum strong')).to_have_text('502')
+    views = [(320,436,0,0), (320,456,0,0), (320,480,0,0), (320,505,0,0),
+             (320,568,20,0), (360,512,0,0), (375,548,0,0), (375,553,20,0),
+             (375,615,44,34), (390,644,0,34), (390,690,47,34), (390,844,47,34),
+             (402,874,62,34), (430,737,59,34), (430,932,59,34)]
+    for w,h,top,bottom in views:
+        page.set_viewport_size({'width':w, 'height':h})
+        page.evaluate("""([t,b])=>{
+            const style=document.documentElement.style;
+            style.setProperty('--sat', t+'px');
+            style.setProperty('--sab', b+'px');
+            return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        }""", [top,bottom])
+        issues = page.evaluate("""()=>{
+            const root=document.documentElement, bad=[];
+            const nav=document.querySelector('#nav').getBoundingClientRect();
+            if(root.scrollWidth>innerWidth || root.scrollHeight>innerHeight+1 || scrollY) bad.push('overflow');
+            const lists=[...document.querySelectorAll('.kinRows')];
+            if(lists.length!==4) bad.push('columns');
+            for(const list of lists){
+                const row=list.firstElementChild.getBoundingClientRect();
+                if(row.height<44 || row.width<44 || list.clientHeight<2*row.height) bad.push(list.id);
+            }
+            for(const el of document.querySelectorAll('.kinTitle,#kinSum,[data-kin-apply]')){
+                const r=el.getBoundingClientRect();
+                const hit=document.elementFromPoint(r.left+r.width/2, r.top+r.height/2);
+                if(r.bottom>=nav.top || r.left<0 || r.right>innerWidth || !el.contains(hit))
+                    bad.push(el.className||el.id);
+            }
+            return bad;
+        }""")
+        assert not issues, (w,h,issues)
+        if out and w==320 and h==456:
+            page.screenshot(path=out/'320-short.png', animations='disabled')
+    page.set_viewport_size({'width':320, 'height':436})
+    page.evaluate("['--sat','--sab'].forEach(p=>document.documentElement.style.removeProperty(p))")
+    loc('[data-kin-apply]').tap()
+    expect(loc('#res .agNowBadge strong')).to_have_text('502')
+    assert not errors, errors
+    print('PASS',len(views),'viewport and inset combinations, four columns, two rows, total, apply')
+    page.close()
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--baseline', type=Path)
@@ -184,4 +236,5 @@ if __name__=='__main__':
             if args.baseline:
                 exercise(b,args.baseline.resolve(),width,height,True,args.out)
             exercise(b,args.root.resolve(),width,height,False,args.out)
+        short_viewports(b,args.root.resolve(),args.out)
         b.close()
