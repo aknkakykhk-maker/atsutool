@@ -5042,14 +5042,22 @@ function recoverColumn(d,W,H,x0,width,from,to,found,accept){
  finish()
 }
 function readShot(img,needBand=false){const {c,d,W,H}=getData(img);let k=W/REF;
- const cx=Math.round(30*k);let top=0,bot=H-1,f=-1,l=-1;for(let y=0;y<H;y++){const p=(y*W+cx)*4;if(d[p]>235&&d[p+2]>180){if(f<0)f=y;l=y}}if(f>=0){top=f;bot=l}
+ // 紙面の左余白を複数の列で測る。1列だけだと切り取り時に系図の線と重なり、
+ // 本来写っている上半分まで消える。
+ const cols=[12,21,30,40,56].map(x=>{
+  const cx=Math.round(x*k);let f=-1,l=-1;
+  for(let y=0;y<H;y++){const p=4*(W*y+cx);if(d[p]>235&&d[p+2]>180){if(f<0)f=y;l=y}}
+  return [f,l]
+ }).filter(([f])=>f>=0);
+ const median=i=>cols.map(c=>c[i]).sort((a,b)=>a-b)[cols.length>>1];
+ const top=median(0)??0,bot=median(1)??(H-1);
  const w=W>>1,h=H>>1,M=new Uint8Array(w*h),B=new Uint8Array(w*h),xl=40*k/2,xr=w-32*k/2;
  for(let y=0;y<h;y++){const yy=y*2;if(yy<top||yy>bot)continue;for(let x=0;x<w;x++){const p=(yy*W+x*2)*4,r=d[p],g=d[p+1],b=d[p+2];
   if(x>xl&&x<xr&&Math.abs(r-254)+Math.abs(g-250)+Math.abs(b-220)>45)M[y*w+x]=1;
   if(Math.abs(r-88)+Math.abs(g-50)+Math.abs(b-22)<60||r>=34&&r<=70&&g<=60&&b<=52&&r>=g-5&&g>=b-4)B[y*w+x]=1}}
  const heads=label(B,w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})).filter(b=>b.x1-b.x0>0.5*W&&b.y1-b.y0>35*k&&b.y1-b.y0<70*k).sort((a,b)=>a.y0-b.y0);
  // 登録時、帯のない旧一覧は札を使わず選択画面の判定へ進む。詳細の伝授と保存画像の解析は別経路。
- if(needBand&&(!heads.length||heads.some(b=>b.x1-b.x0>.846*W)))return {heads:[],cards:[]};
+ if(needBand&&(!heads.length||heads.some(b=>b.x1-b.x0>.898*W)))return {heads:[],cards:[]};
  // 茶帯の右端は親・祖父母でそろう。左右の余白・数十pxずれたスクショでも同じ3列を基準にする。
  const edge=heads.map(x=>x.x1).sort((a,b)=>a-b),right=edge[edge.length>>1]||1072*k;
  // 系図の縦線と帯の終端を定規にする。画面の一部を左右から切った場合にも同じ座標系で読む。
@@ -5088,8 +5096,19 @@ function readShot(img,needBand=false){const {c,d,W,H}=getData(img);let k=W/REF;
    }
   }
  }
+ // 縦線が左側で見切れた場合は、揃っている複数の伝授元の帯と右端を定規にする。
+ // 1本しかないと親と区別できないため、ここでは使わない。
+ if(!bestRun&&heads.length>=2&&heads.length<=3){
+  const last=heads.at(-1),prev=heads.at(-2),size=(right-(last.x0+prev.x0)*.5)/842;
+  const start=right-size*974;
+  if(start<=2&&start>=-36*size&&Math.abs(last.x0-prev.x0)<16*size&&
+     heads.every(b=>Math.abs(b.x1-right)<9*size&&b.y1-b.y0>39*size&&b.y1-b.y0<61*size)&&
+     (heads.length===2||last.x0-heads[0].x0>19*size&&last.x0-heads[0].x0<52*size)){
+   stem=start;bestRun=1
+  }
+ }
  const scale=(right-stem)/974;
- const stemOK=bestRun>0&&scale>k*.88&&scale<k*1.16;
+ const stemOK=bestRun>0&&scale>k*.88&&scale<k*1.22;
  if(stemOK&&Math.abs(scale/k-1)>.012)k=scale;
  const delta=right-1072*k,dx=Math.abs(delta)<.14*W?delta:0;
  const parentBand=b=>{
@@ -5105,7 +5124,8 @@ function readShot(img,needBand=false){const {c,d,W,H}=getData(img);let k=W/REF;
   if(!stemOK&&heads.length===2&&Math.abs(heads[0].x0-heads[1].x0)<18*k)return false;
   return left<210&&!(left>192&&mark)||heads.length===3&&b===heads[0]&&!mark
  };
- const raw=label(open(M,w,h),w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})),full=(b,r)=>{const bw=b.x1-b.x0,bh=b.y1-b.y0;return bw>0.2*W&&bw<0.28*W&&bh>85*k&&bh<135*k&&bh/bw>r};
+ const pageWidth=Math.max(W,k*REF);
+ const raw=label(open(M,w,h),w,h).map(b=>({x0:b.x0*2,y0:b.y0*2,x1:b.x1*2,y1:b.y1*2})),full=(b,r)=>{const bw=b.x1-b.x0,bh=b.y1-b.y0;return bw>0.2*W&&bw<0.28*pageWidth&&bh>85*k&&bh<135*k&&bh/bw>r};
  // 下辺が細い札（例 149×55）も3列の決まった位置なら拾う。画面の端で切れた札は除く。
  const onGrid=b=>full(b,.348)&&b.y0>top+4*k&&b.y1<bot-4*k&&
   [152,464,776,178,474,768].some(x=>Math.abs(b.x0-(x*k+dx))<14*k);
@@ -5120,7 +5140,7 @@ function readShot(img,needBand=false){const {c,d,W,H}=getData(img);let k=W/REF;
   if(onGrid(upper)&&onGrid(lower))cards.push(upper,lower)
  }
  // 圧縮や縮小をされた画像では、色の薄い札が左右に割れて見つからない事がある。同じマスの中のかけらを合わせて、札の大きさになれば1枚と数える（ふつうに見つかった札には触らない）
- {const pc=raw.filter(b=>!cards.includes(b)&&b.x1-b.x0<0.27*W&&b.y1-b.y0>30*k&&b.y1-b.y0<135*k).sort((a,b)=>a.y0-b.y0);
+ {const pc=raw.filter(b=>!cards.includes(b)&&b.x1-b.x0<0.27*pageWidth&&b.y1-b.y0>30*k&&b.y1-b.y0<135*k).sort((a,b)=>a.y0-b.y0);
   for(const [X,cw] of [[[152,464,776],296],[[178,474,768],278]])for(const x of X){const L=pc.filter(b=>b.x0>(x-14)*k+dx&&b.x1<(x+cw+14)*k+dx);
    for(const b of L){if(b.u)continue;const u={x0:b.x0,y0:b.y0,x1:b.x1,y1:b.y1},G=[b];
     for(const o of L)if(o!==b&&!o.u&&o.y0<u.y1-4*k&&o.y1>u.y0+4*k&&Math.max(o.y1,u.y1)-Math.min(o.y0,u.y0)<135*k){u.x0=Math.min(u.x0,o.x0);u.y0=Math.min(u.y0,o.y0);u.x1=Math.max(u.x1,o.x1);u.y1=Math.max(u.y1,o.y1);G.push(o)}
@@ -5153,7 +5173,7 @@ function readShot(img,needBand=false){const {c,d,W,H}=getData(img);let k=W/REF;
   if(stemOK&&b.x0>normal+24*k)b={...b,x0:Math.round(normal)};
   const x0=Math.max(b.x0+5*k,(parent?212:244)*k+dx)|0,x1=Math.min(b.x1-20*k,x0+800*k)|0,y0=b.y0+4*k|0,y1=b.y1-4*k|0;const hh=b.y1-b.y0,sz=parent?hh*2.56:hh*1.84,pcx=b.x0-(parent?46:35)*k,pcy=b.y0+(parent?14:24)*k;return{y:b.y0,parent:parent&&!unsure,unsure,canvas:headCanvas(c,x0,y0,x1-x0,y1-y0),ic:portrait(c,b,parent,k),vec:pvec(c,pcx-sz/2,pcy-sz/2,sz,sz)}});
  // 詳細で見せるための、1体ずつの切り抜き（読み取りには使わない）
- const part=raw.filter(b=>b.x1-b.x0>0.2*W&&b.x1-b.x0<0.28*W&&b.y1-b.y0<85*k&&b.y1-b.y0>16*k),htop=b=>b.y0-(parentBand(b)?60:44)*k,segs=[];
+ const part=raw.filter(b=>b.x1-b.x0>0.2*W&&b.x1-b.x0<0.28*pageWidth&&b.y1-b.y0<85*k&&b.y1-b.y0>16*k),htop=b=>b.y0-(parentBand(b)?60:44)*k,segs=[];
  for(let i=heads.length?-1:0;i<heads.length;i++){const a=i<0?0:heads[i].y0,z=i+1<heads.length?heads[i+1].y0:H,L=cards.filter(b=>b.y0>=a&&b.y0<z),P=part.filter(b=>b.y0>=a&&b.y0<z&&(!L.length||b.y0>Math.max(...L.map(c=>c.y0))));if(!L.length)continue;
   const y0=Math.max(0,i<0?Math.min(...L.map(b=>b.y0))-6*k:htop(heads[i])),y1=Math.min(H,i+1<heads.length?htop(heads[i+1]):Math.max(...L.concat(P).map(b=>b.y1))+8*k);
   // 画面の下ぎりぎりに札が並んでいるだけでは、まだ続きがあるかもしれない。
@@ -5689,11 +5709,50 @@ function detailGeometry(img,input,tabs){
  };
  const c=shift(input.c);
  if(shotRaw.has(input.c))shotRaw.set(c,shift(shotRaw.get(input.c)));
- const adjusted={W,H,c,d:c.getContext('2d').getImageData(0,0,W,H).data};
+ const adjusted={W,H,c,clippedLeft:left,d:c.getContext('2d').getImageData(0,0,W,H).data};
  releaseFrame(img);shotFrames.set(img,adjusted);
  return adjusted
 }
-async function readDetail(img){
+// タブも左右も切れた伝授欄。白い「数字・体・目」の字幅、2つの字間、帯の右端を使う。
+// 欄の縮尺を測るための検査。祖父・祖母の判定は別途、実際の数字と「体目」のOCRで行う。
+function detailStrip({d,W},lines,nameBand){
+ const result=[];
+ for(const [a,b] of lines){
+  const edges=[],runs=[];
+  for(let y=Math.round(a+(b-a)*.33);y<b-(b-a)*.33;y++){
+   let x=Math.round(.76*W);
+   for(;x<W;x++){const i=4*(y*W+x);if(!nameBand(d[i],d[i+1],d[i+2]))break}
+   edges.push(x)
+  }
+  const end=edges.sort((x,y)=>x-y)[edges.length>>1];
+  if(end<.899*W||end>W-3)continue;
+  let start=-1;
+  for(let x=0;x<.24*W;x++){
+   let light=0;
+   for(let y=Math.round(a+(b-a)*.14);y<b-(b-a)*.13;y++){
+    const i=4*(y*W+x);
+    if(Math.min(d[i],d[i+1],d[i+2])>175)light++
+   }
+   if(light>.075*(b-a)){if(start<0)start=x;continue}
+   if(start>=0)runs.push([start,x]);start=-1
+  }
+  for(let i=2;i<runs.length;i++){
+   const [[n0,n1],[t0,t1],[m0,m1]]=runs.slice(i-2,i+1);
+   const scale=(end-m1)/(652-146),full=Math.round(710*scale);
+   if(full<W-2||full>W*1.11||b-a<24*scale||b-a>35*scale)continue;
+   const left=Math.round(652*scale-end),right=full-W-left;
+   if(Math.min(left,right)<-2||left>58*scale||right>49*scale)continue;
+   // 桁の形で横幅が異なる「1」「2」は外側の2点を許容する。
+   const close=(x,expected,tol)=>Math.abs(x+left-expected*scale)<=Math.max(1.5,tol*scale);
+   if(!close(m0,133,2.5)||!close(t1,127,2)||!close(t0,111,2.5)||
+      !close(n1,103.5,3.8)||!close(n0,94.5,3.2)||n1-n0<3*scale)continue;
+   result.push({width:full,left:Math.max(0,Math.min(full-W,left))})
+  }
+ }
+ const v=result[0];
+ if(v&&v.width>=W+3&&result.every(z=>Math.abs(z.width-v.width)<=2&&Math.abs(z.left-v.left)<=2))return v
+}
+async function readDetail(img,straightened=false){
  const input=getData(img),tabs=detailTabs(input);
  if(tabs&&tabs.active!==2)return {kind:'unsupportedDetail'};
  const frame=detailGeometry(img,input,tabs),{c,d,W,H}=frame,k=W/710;
@@ -5742,8 +5801,14 @@ async function readDetail(img){
  if(bodyOnly){
   if(tabs)return {kind:'partialDetail'};
   if(otherDetail)return {kind:'unsupportedDetail'};
-  const lines=spans(0,H,y=>frac(373,640,y,nameBand,15)>.86,Math.round(2*k))
-    .filter(([a,b])=>b-a>=25*k&&b-a<=35*k);
+  const bands=spans(0,H,y=>frac(373,640,y,nameBand,15)>.86,Math.round(2*k));
+  // 詳細の伝授元は最大2本。親の帯もある一覧を「途中で切れた詳細」として破棄しない。
+  if(bands.filter(([a,b])=>b-a>=22*k&&b-a<=42*k).length>=3)return null;
+  const lines=bands.filter(([a,b])=>b-a>=25*k&&b-a<=35*k);
+  if(!straightened){
+   const strip=detailStrip(frame,lines,nameBand);
+   if(strip){detailGeometry(img,frame,strip);return readDetail(img,true)}
+  }
   let possibleDetail=false;
   const fragment=lines.some(([a,b])=>{
    let bar=0,letters=0,number=0;
@@ -5752,10 +5817,10 @@ async function readDetail(img){
     letters+=frac(90,155,y,(r,g,b)=>Math.min(r,g,b)>=170,32)
    }
    if(letters<.073*(b-a)||letters>.52*(b-a))return false;
-   if(bar>.19*(b-a))possibleDetail=true;
-   if(bar<.38*(b-a))return false;
+   if(bar<.19*(b-a))return false;
    for(let y=b;y<Math.min(H,b+11*k);y++)number+=frac(30,76,y,(r,g,b)=>Math.max(r,g,b)<85,20);
-   return number>1.6*k||b+6*k>=H
+   if(number>.58*k)possibleDetail=true;
+   return bar>=.38*(b-a)&&(number>1.6*k||b+6*k>=H)
   });
   if(!fragment)return possibleDetail?{kind:'partialDetail'}:null;
   anchor=-Math.ceil(456*k)
@@ -6197,9 +6262,9 @@ async function readDetail(img){
   }
   boundaries.push({y:a,role});
   if(!role)continue;
-  const face=a-15*k>=from?crop(30,a-15*k,79,a+28*k):null;
-  const head={role,y:a,faceKey:facePrint(face),...await codeName(155,a+1*k,640,b-1*k),...await ancestorPower(b),
-   ic:a-15*k>=from?cutOut(c,Math.round(30*k),Math.round(a-15*k),Math.round(49*k),Math.round(46*k),64,true):''};
+  const face=a-15*k>=from&&!(frame.clippedLeft>30*k)?crop(30,a-15*k,79,a+28*k):null;
+  const head={role,y:a,faceKey:facePrint(face),...await codeName(155,a+1*k,640,b-1*k),...(frame.clippedLeft>30*k?{}:await ancestorPower(b)),
+   ic:face?cutOut(c,Math.round(30*k),Math.round(a-15*k),Math.round(49*k),Math.round(46*k),64,true):''};
   heads.push(head);
  }
  // スクロール先頭の「秘伝」見出しと、左端のスクロールされる領域の最初の札。
@@ -6209,6 +6274,9 @@ async function readDetail(img){
  const topLine=spans(from,bodyOnly?Math.min(hs[0]?.[0]??H,140*k):from+33*k,y=>frac(30,302,y,ruled)>.58&&frac(375,651,y,ruled)>.58);
  const started=!(hs.length&&hs[0][0]<from+45*k)&&topLine.some(([a,b])=>{
   if(b-a<1||b-a>7*k)return false;
+  // 帯の下端がわずかに残った画像では、茶色の横線だけを「秘伝」とは読めない。
+  // 本人とするには罫線の上の紙面と見出し全体が残っている必要がある。
+  if(bodyOnly&&(a<8*k||frac(46,260,a-5*k,cream)<.70||frac(416,632,a-5*k,cream)<.70))return false;
   // 「秘伝」の細い左右罫線は縮小画像では1pxになる。中央の短い字の形も確認し、
   // 幅の広い「伝授元秘伝」の見出しを本人の開始位置と間違えない。
   let center=0,left=0,right=0,n=0;

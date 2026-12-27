@@ -6,6 +6,7 @@ import shutil
 
 from playwright.sync_api import sync_playwright
 from recognition import site, ROOT, LABELS
+from detail_bounds import read as read_edges
 
 READ = """async ([name,top,bottom])=>{
   const src=new Image();src.src='guide/'+name+'.png';await src.decode();
@@ -50,6 +51,12 @@ def check(browser, root, prior):
             if not prior:
                 assert scores['blocked_illustration']==(1 if example=='game-common' else 2),row
         if not prior:
+            for name in ('legacy-first','legacy-next'):
+                for left,right in ((22,22),(24,24),(36,12),(34,26),(42,30)):
+                    row=read_edges(p,[left,right,88,44],name)
+                    assert not any(row['names']),row
+                    assert Counter(map(tuple,row['cards']))==Counter(LABELS[name]),(left,right,row)
+                    scores['horizontal']+=1
             for role,top,bottom in [(0,174,683),(0,151,760),(0,0,760),(1,603,34)]:
                 row=read('guide-game-legacy-first' if role==0 else 'guide-game-legacy-next',top,bottom)
                 if row['hold']:
