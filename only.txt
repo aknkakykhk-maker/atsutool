@@ -1,1 +1,1 @@
-recognition title_ocr registration_cleanup review_undo intake join_review shot_duplicates legacy_bounds list_names slot_frames learning power_link audit_flow guide_tabs
+power_link intake shot_duplicates audit_learning title_ocr recognition registration_cleanup review_undo join_review
