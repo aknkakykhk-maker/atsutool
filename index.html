@@ -5821,6 +5821,7 @@ function paperInk(d,W,b,kind){
   const u=x/w,v=y/h;
   if(u<.29&&u+v*.62<.37)continue;
   const at=4*((y+b.y0)*W+x+b.x0),r=d[at],g=d[at+1],bl=d[at+2];
+  if(kind==='lord'&&(r-g>70||r>185))continue; // 赤い台紙と白い縁は本文に含めない。
   const lum=(r+2*g+bl)/4;
   const f=light?limit((Math.min(r,g,bl)-125)/125):limit((192-lum)/130)*limit(1.2+(r-bl)/48);
   p[y*w+x]=f;row[y]+=f
@@ -5908,8 +5909,8 @@ function paperCell(ink,cx,cy,pitch,advance=1){
 }
 // 文字幅（半角を含む）と行分けが実際のインクの範囲に合う候補だけを照合。
 // 活字の間の余白からピッチ・中心を寄せ、各字ごとにわずかな位置ずれを許す。
-function paperText(ink,kind){
- const {lines,w,pitch,p}=ink,words=detailWords[kind]||[],cache=new Map();
+function paperText(ink,kind,words=detailWords[kind]||[]){
+ const {lines,w,pitch,p}=ink,cache=new Map();
  if(lines.length<1||lines.length>2||lines.some(line=>!line.runs.length))return [];
  const mono=lines.length===1;
  const layout=(name,line,j)=>{
@@ -6688,13 +6689,56 @@ function legacyTitle(d,W,b,kind){
  const last=detailLetter(letters.at(-1),n.at(-1),'霊族旅遊神',noble?.37:.33,noble?.06:.041);
  return first&&last?n:''
 }
+// 明るいロード札は背景と赤い枠がつながることがある。文字列の両端から
+// 本文の中心と間隔を測り直し、全体・色名2字・各文字の一致を確かめる。
+function printedLord(d,W,b,visual){
+ const ink=paperInk(d,W,b,'lord'),{lines,w,h}=ink,n=visual.label;
+ if(lines.length!==1||lines[0].runs.length!==n.length)return;
+ const [a,next]=paperText(ink,'lord',LDK.map(([c])=>c+'の先導者'));
+ if(!a||!next||a.n!==n||a.q<.80||a.q-next.q<.07||a.scores.some(s=>s<.73))return;
+ const colors=LDK.map(([c])=>c).join('')+'赤青黄緑闇暗影純色日自百';
+ for(const [i,others] of [colors,colors,'はがなをとへ','兄充元生失洗','道尊遵遺遣','物車師士星人'].entries())
+  if([...others].some(ch=>ch!==n[i]&&a.cells[i].score(ch)>a.scores[i]-.04))return;
+ const {runs,t,z}=lines[0],mid=([l,r])=>(l+r)/2;
+ const first=mid(runs[0]),last=mid(runs.at(-1)),step=(last-first)/(runs.length-1);
+ const width=step*w/ink.pitch,height=width*.39,k=width/296;
+ if(Math.abs(width/w-1)>.10||Math.abs(height/h-1)>.10)return;
+ const x=b.x0+(first+last-width)/2,y=b.y0+(t+z)/2-height*.48;
+ if(x<0||y<0||x+width>W||y+height>d.length/(4*W))return;
+ const {L,L2}=protos();
+ const sample=q24(feat(d,W,x+10*k,y+8*k,x+width-10*k,y+height-34*k,96,28));
+ const [label,score]=best(L,sample);
+ const [color,match]=best(L2,q24(feat(d,W,x+.19*width,y+.22*height,x+.38*width,y+.58*height,32,20)));
+ if(label!==n||color!==n||Math.min(score,match)<.85)return;
+ // 語尾が1字だけ違うときも語全体の点は高くなる。実際の印字範囲ごとに
+ // 両方の濃淡を標準化し、同じ見本の全ての文字が一致することを求める。
+ const dx=x+10*k,dy=y+8*k,sx=96/(width-20*k),sy=28/(height-42*k);
+ const same=ref=>runs.every(([l,r])=>{
+  let p=0,q=0,p2=0,q2=0,pq=0,m=0;
+  for(let j=Math.floor((b.y0+t-dy)*sy);j<Math.ceil((b.y0+z-dy)*sy);j++)
+   for(let i=Math.floor((b.x0+l-dx)*sx);i<Math.ceil((b.x0+r-dx)*sx);i++){
+    if(i<0||i>=96||j<0||j>=28)return false;
+    const u=sample[j*96+i],v=ref[j*96+i];
+    p+=u;q+=v;p2+=u*u;q2+=v*v;pq+=u*v;m++
+   }
+  const scale=Math.sqrt((p2-p*p/m)*(q2-q*q/m));
+  return scale>0&&pq-p*q/m>=.88*scale
+ });
+ if(!L.some(([key,v])=>key===n&&same(v)))return;
+ return {label,score}
+}
 async function readLegacyExtras(shots,progress=()=>true){
  for(const [j,r] of shots.entries()){
   if(!progress(j,shots.length))return;
   if(!r.heads.length||!r.frame)continue;const f=r.frame,{c,d,W,H}=f;
   const reliableStar=b=>{const a=[traitStars(d,W,H,b),detailCardStars(d,W,H,b),stars(d,W,b,W/REF),stars3(d,W,b)];const seq=starSequence(d,W,H,b);return seq&&a.filter(x=>x===seq).length>=3?seq:0};
   for(const card of r.cards){
-   if(card.bl)continue;
+   if(card.bl){
+    const v=card.bl.cls;
+    if(card.kind==='lord'&&card.bl.s&&v?.label&&v.score<.80)
+     card.bl.cls=printedLord(d,W,card.box,v)||v;
+    continue
+   }
    const b=card.box,kind=detailCardColour(d,W,b);
    // 白飛びして銀の紙が白くなったときも、帯と本文を独立に照合する。
    if(kind==='gray'&&(card.kind==='other'||card.apt)&&printBadge(d,W,b,'gray')){
