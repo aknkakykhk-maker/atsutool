@@ -85,7 +85,7 @@ def exercise(browser, root, width, height, output):
     assert loc('#res .agNowBadge strong').inner_text() == '668.5'
     tap('#affResultUndo button')
     assert state()['lk'] == before
-    assert loc('#ph .bdTotal').inner_text().startswith('加点 ＋177.5')
+    assert loc('#ph .bdTotal').inner_text().startswith('相性 ＋177.5')
 
     start('rev')
     tap('#l1 [data-n=ハム]')

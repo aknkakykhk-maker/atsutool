@@ -177,8 +177,8 @@ def checks(browser, root, out, scale=1):
     capture('sorted')
     tap(key(1)+' summary')
     capture('breakdown')
-    assert '共通Ⅲ 2個・Ⅱ 4個' in loc(key(1)+' dl').inner_text()
-    assert 'ノーブル6体 ★9' in loc(key(1)+' dl').inner_text()
+    assert all(x in loc(key(1)+' dl').inner_text() for x in ('共通Ⅲ 2個','共通Ⅱ 4個'))
+    assert 'ノーブル ★9（6体）' in loc(key(1)+' dl').inner_text()
     use('a', '1')
 
     start()
@@ -450,7 +450,7 @@ def book_checks(browser, root, out, scale, width, height):
      r.querySelector('.s').textContent,r.querySelector('.scoreLine').textContent])''')
     assert len(ranked)==34
     for caption,score in ranked:
-        base=float(caption.removeprefix('加算前 '))
+        base=float(caption.removeprefix('元の相性 '))
         assert base+gain==float(re.search(r'[0-9.]+',score).group(0)),(caption,score,gain)
     assert rows == page.evaluate('JSON.parse(localStorage.lmf_hiden_v1)')
     assert not errors,errors

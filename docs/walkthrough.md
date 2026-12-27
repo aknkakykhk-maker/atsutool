@@ -16,7 +16,7 @@
 
 総合力を入れたいときだけ、上に親を選んだ状態の「伝授モンスター選択」も一緒に選びます。「確認」が出たら、違う所だけ直して「この内容で登録」を押します。
 
-| 元画像と結果 | 相性と加点 | 祖父母から親②までの比較 |
+| 元画像と結果 | 相性と、上がった分 | 祖父母から親②までの比較 |
 | --- | --- | --- |
 | ![同じ3枚の札と★を見比べる](review/v9/compare.webp) | ![共通Ⅱで559.5から564.5へ](review/v9/points.webp) | ![親①を変えて親②側の点を比較](review/v9/family.webp) |
 
@@ -85,12 +85,12 @@
 | [2:20](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/140) | 育てる子の選択 | 育てる子はエーデルロート。 |
 | [2:24](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/144) | 手持ちの相性順位 | 手持ちの親を相性順に並べるよ。 |
 | [2:28](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/148) | 1位の親の詳細 | 1位はさくら。内訳を見よう。 |
-| [2:31](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/151) | 共通とノーブルの加点 | 両親の合算は559.5。「使う」を押そう。 |
+| [2:31](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/151) | 共通とノーブルで上がる相性 | 両親の合算は559.5。「使う」を押そう。 |
 | [2:35](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/155) | 残りを最適化 | 空いた枠を自動で埋めよう。 |
-| [2:38](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/158) | ゲージの現在地 | 加算前は437.5。今は559.5で◎！ |
+| [2:38](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/158) | ゲージの現在地 | 元の相性は437.5。今の相性は559.5で◎！ |
 | [2:43](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/163) | 共通Ⅱを追加 | 親②に共通Ⅱを1個足したら？ |
-| [2:47](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/167) | 加点の比較 | 559.5 → 564.55点アップ！ |
-| [2:51](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/171) | 加点だけリセット | 共通だけでも消せるよ。今回は加点を全部0に。 |
+| [2:47](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/167) | 変える前と後の比較 | 559.5 → 564.5　相性＋5！ |
+| [2:51](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/171) | 共通とノーブルを0に戻す | 共通だけでも消せるよ。今回は両方を0に。 |
 | [2:55](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/175) | 枠を外す場所 | 枠も外したいときは右上のリセットへ。 |
 
 ## [2:59　早引き表](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v9-20261227d#watch/179)

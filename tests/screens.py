@@ -1,5 +1,6 @@
 """Faces per row, first-screen contents and the folded settings, using fictional data."""
 import argparse
+import re
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -108,10 +109,10 @@ def main():
 
         # 印の意味は、名前と並べて出す。
         visit('list', rows)
-        assert '加点' in loc('#hl .gt').first.inner_text()
+        assert re.search(r'相性\s*＋[\d.]+', loc('#hl .gt').first.inner_text())
         tap('[data-hgv=l]')
         text = loc('#hl .hrw').nth(1).inner_text()
-        assert all(word in text for word in ('共通', 'ノーブル', '加点')), text
+        assert all(word in text for word in ('共通', 'ノーブル', '相性')), text
 
         # ホーム。入口が全部、下のタブに隠れずに最初の画面へ入る。
         visit('home', rows)
