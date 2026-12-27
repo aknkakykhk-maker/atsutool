@@ -435,6 +435,9 @@ input,select,textarea{border:1.5px solid #a9824a;border-radius:12px;background:#
 #transfer .how{margin-top:10px}
 #transfer label:focus-within{outline:2px solid var(--ink)}
 #hmsg:empty{display:none}
+#hmsg,#hcopyBox{scroll-margin-bottom:calc(var(--nav) + var(--sab) + 12px)}
+#transfer #hmsg.done{background:#eff9de;border:1px solid #64a245;color:#22491a;font-size:15px}
+#hmsg .gb{margin-top:8px;min-height:44px;width:100%}
 #transfer input[type=radio]{width:20px;height:20px;margin:0 8px 0 0;flex:none}
 #transfer .transferChoice{display:flex;align-items:center;min-height:48px}
 #transfer .transferChoice:focus-within{outline:none}
@@ -8942,6 +8945,19 @@ function showHandRanking(){
   window.scrollBy({top:Math.max(0,Math.min(report.top-top,row.top+Math.min(row.height,210)-bottom)),behavior:'instant'})
  }
 }
+// 復元直後・登録直後は、固定ナビと取り消し通知の上に手持ちの名前を出す。
+function showSavedUnit(id){
+ if($('hvl').hidden)return;
+ const rows=Array.from($('hl').querySelectorAll('[data-hopen]'));
+ const row=(id&&rows.find(b=>b.dataset.hopen===id))||rows[0];
+ if(!row)return;
+ const r=row.getBoundingClientRect(),nav=$('nav').getBoundingClientRect().top;
+ const bottom=Math.min(nav,document.querySelector('#toast.on')?.getBoundingClientRect().top||nav)-8;
+ if(r.bottom>bottom){
+  const top=$('top').getBoundingClientRect().bottom+10;
+  window.scrollBy({top:Math.max(0,Math.min(r.top-top,r.top+Math.min(r.height,195)-bottom)),behavior:'instant'})
+ }
+}
 function showHandResults(){
  $('familyFind').open=false;
  // 件数と候補の先頭を一緒に表示する。シートを閉じてから、上の入力欄の高さを再計算。
@@ -9374,9 +9390,16 @@ function renderBL(only){const cnt={bm:{},ld:{}};const sc=S.bsc||'p',inS=i=>(hInd
 // データ引き継ぎ。外部に渡すのは従来の v1 の登録済みセットだけ。
 const TRANSFER_KEY='lmf_transfer_slot';
 let transferPreview=null,transferToken=0;
-function transferMsg(msg){
- $('hmsg').textContent=msg;
- if(msg&&S.view==='hold'&&S.hv==='reg')$('hmsg').scrollIntoView({block:'nearest'})
+function transferMsg(msg,restored=false){
+ const el=$('hmsg');
+ el.textContent=msg;el.classList.toggle('done',restored);
+ if(restored){
+  const button=document.createElement('button');
+  button.type='button';button.className='gb';button.textContent='手持ち一覧で確認する';
+  button.onclick=()=>{clearHandSearch();$('familyFind').open=false;S.pick='';goHold('list');showSavedUnit()};
+  el.append(button)
+ }
+ if(msg&&S.view==='hold'&&S.hv==='reg')el.scrollIntoView({block:'nearest',behavior:'instant'})
 }
 function liveBackup(){
  const list=hRead();return JSON.stringify(hGroupBackup(list,hGroupUnion(hGroupRead(),list)))
@@ -9586,7 +9609,7 @@ async function commitRestore(){
  hWriting=false;if(hPending)setTimeout(hSync,0);
  $('htext').value='';$('hcode').value='';$('hcopyBox').hidden=true;
  transferMode('import');render();
- transferMsg(`${target.length}セットに復元しました。「手持ち」の「一覧」で確認できます。`)
+ transferMsg(`${target.length}セットに復元しました。`,true)
 }
 const hexport=()=>JSON.stringify(hGroupBackup(HL,hGroupUnion(hGroupCatalog(),HL)));
 const today=()=>{const d=new Date();return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
@@ -10596,7 +10619,9 @@ async function saveRev(){
  RV=rest?{busy:false,items:held,slots,bad:[]}:null;
  rest?writeDraft():dropDraft();
  if(!rest)S.hv='list';clearHandSearch();$('familyFind').open=false;render();window.scrollTo(0,0);
- undoH(bk,[a&&`${a}セット登録`,b&&`${b}セット更新`].filter(Boolean).join('、')+'しました',review)}
+ undoH(bk,[a&&`${a}セット登録`,b&&`${b}セット更新`].filter(Boolean).join('、')+'しました',review);
+ if(!rest)showSavedUnit(changes[0].after.id)
+}
 const putSlot=async(i,id,confirm=false)=>{
  const sl=RV.slots[i];if(!sl||hWriting)return;
  if(!powerDigits(sl.pw)){
@@ -11437,7 +11462,7 @@ document.addEventListener('click',async e=>{
   const changes=spreadTypes([{before:editBase,after:u}],[HE]);if(!changes)return;
   const bk=await hCommit(changes);if(!bk)return;
   HE=null;if(nw){manualDrop();NEWID.add(u.id);SHT='';SETID='';S.hv='list';clearHandSearch();$('familyFind').open=false;window.scrollTo(0,0)}
-  render();undoH(bk,`「${u.n}」を保存しました`);return}
+  render();undoH(bk,`「${u.n}」を保存しました`);if(nw)showSavedUnit(u.id);return}
  if(el=q('[data-hdel]')){
   if(!editBase)return;if(HUX.del!==editBase.id){HUX.del=editBase.id;renderEdit();document.querySelector('#hed .uxDelete')?.scrollIntoView({block:'center'});return}HUX.del='';
   const bk=await hCommit([{before:editBase}]);if(!bk)return;

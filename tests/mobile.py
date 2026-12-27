@@ -1,5 +1,6 @@
 """Run with Python Playwright and Chromium or WebKit. All fixtures are fictional, stored in an isolated context."""
 import argparse
+import json
 import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -267,6 +268,30 @@ def mobile(browser, width, url, output):
         tap('[data-hcancel]')
         assert page.evaluate("!sessionStorage.getItem('lmf_manual_tab_v1')")
         assert len(inventory(page))==9
+        tap('[data-tmode=import]')
+        def on_screen():
+            assert l('#hmsg').evaluate('''e=>{
+               const r=e.getBoundingClientRect();
+               return r.top>=document.querySelector('#top').getBoundingClientRect().bottom-1 &&
+                      r.bottom<=document.querySelector('#nav').getBoundingClientRect().top+1
+            }'''),l('#hmsg').bounding_box()
+        l('#htext').fill('{"v":1,"units":[')
+        tap('[data-himp]')
+        expect(l('#hmsg')).to_contain_text('読み取れません')
+        on_screen()
+        assert len(inventory(page))==9
+        extra=dict(sample(1)[0],id='more',n='復元用')
+        l('#htext').fill(json.dumps(dict(app='lmf-aisho',v=1,units=[extra]),ensure_ascii=False))
+        tap('[data-himp]')
+        tap('[data-happly]')
+        expect(l('#hmsg')).to_contain_text('10セットに復元しました')
+        on_screen()
+        check('restored',True)
+        tap('#hmsg button')
+        expect(l('#hl [data-hopen]')).to_have_count(10)
+        assert l('#hl [data-hopen]').first.evaluate('''e=>
+            e.getBoundingClientRect().top+80<=document.querySelector('#nav').getBoundingClientRect().top
+        '''),l('#hl [data-hopen]').first.bounding_box()
         print(width,'OK',flush=True)
     except Exception:
         if output:
