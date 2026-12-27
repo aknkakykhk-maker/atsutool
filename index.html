@@ -6044,10 +6044,23 @@ function printedFoot(cell){
  };
  return width(6)<2.2&&span(10)>.12&&span(10)-span(8)>-.095&&width(10)>=width(8)-.01
 }
+// 雨冠などで先頭の字が紛らわしい時、文字間の空白で切り出した濃淡を別の見本で照合する。
+// 露出を変えて二値化した4通りが同じ字を示しても、ここではまだ札名を確定しない。
+function printedLead(ink,d,W,b,first){
+ const {w,p,lines}=ink,line=lines[0];
+ if(lines.length!==1||line.runs.length!==7)return false;
+ const lead=detailAdaptiveLead(d,W,b);
+ if(lead.length!==4||!lead.every(([a,z])=>a[0]===first&&a[1]-z[1]>.04))return false;
+ const {t,z,runs}=line,[l,r]=runs[0],cut=new Float32Array((r-l)*(z-t));
+ for(let y=t;y<z;y++)cut.set(p.subarray(y*w+l,y*w+r),(y-t)*(r-l));
+ const v=glyphVector(cut,r-l,z-t);if(!v)return false;
+ const [a,next]=glyphRanking(v,'零近中遠砂森海雪火短長超高単多夏雲震雷露霜霊霧');
+ return a[0]===first&&a[1]>=.50&&a[1]-next[1]>=.10
+}
 function printedTitle(d,W,b,kind,visual=null){
  const w=b.x1-b.x0,h=b.y1-b.y0;
  if(w<84||h<w*.28||h>w*.50||!detailWords[kind]||kind==='ソロモン')return null;
- const choices=paperText(paperInk(d,W,b,kind),kind),best=choices[0];
+ const ink=paperInk(d,W,b,kind),choices=paperText(ink,kind),best=choices[0];
  if(!best||best.q<.66)return null;
  const {n,q,scores,cells}=best;
  const hints=choices.filter(x=>x.q>=q-.045&&x.q>.68).map(x=>x.n).slice(0,3);
@@ -6069,14 +6082,17 @@ function printedTitle(d,W,b,kind,visual=null){
   if(mark<0)result.contradicted=true;
   if(mark>0&&test(i,'フブ',-.022))marks.add(i)
  }
- let agreed=true;
+ let agreed=true,checkLead=false;
  if(kind==='技'||kind==='適性'){
   const tech=kind==='技',distance='零近中遠'.includes(n[0]);
   agreed=test(0,'零近中遠砂森海雪火短長超高単多夏',.055);
   // 距離の初字には地形の初字と雨冠が共通する字もある。
   // 先頭を別の4通りの露出でも分離でき、後続の「距離」も一致したときだけ補う。
-  if(!agreed&&distance&&test(0,'零近中遠短長超',.060)&&test(0,'砂森海雪火',-.032)&&
-     firstGlyph(d,W,b)===n[0]&&stableGlyph(d,W,b)===n[0])agreed=true;
+  if(!agreed&&distance&&test(0,'零近中遠短長超',.060)&&test(0,'砂森海雪火',-.032)){
+   const first=firstGlyph(d,W,b),stable=stableGlyph(d,W,b);
+   if(first===n[0]&&stable===n[0])agreed=true;
+   else if(tech&&!first&&!stable&&printedLead(ink,d,W,b,n[0])){agreed=true;checkLead=true}
+  }
   if(tech){
    agreed=test(3,'技枝抜攻持術',-.045)&&agreed;
    const hook=printedHook(cells[3]);
@@ -6121,6 +6137,12 @@ function printedTitle(d,W,b,kind,visual=null){
    result.hero=true
   }else{
    agreed=visual?.label===(ex?'EX':n)&&visual.score>=(ex?.74:.58);
+   // 一覧の2行の大会名は、画面全体の倍率で切ると上下の余白がずれる。
+   // 全文字が濃淡で一致し、札幅に合わせ直した見本も同名のときだけ補う。
+   if(!agreed&&!ex&&visual?.label===n&&ink.lines.length===2&&q>=.87&&scores.every(s=>s>=.80)){
+    const local=printedVisual(d,W,b);
+    agreed=local.label===n&&local.score>=.80&&(!n.endsWith('杯')||test(-1,'盃賞戦冠王者',.05))
+   }
    if(ex)agreed=test(-1,'論倫録語期記法力型学訓説',.025)&&agreed;
    for(let i=0;i<n.length;i++){
     if(/[0-9]/.test(n[i])){
@@ -6157,7 +6179,11 @@ function printedTitle(d,W,b,kind,visual=null){
  }else return result;
  if(scores.some((s,i)=>s<(/[A-Za-z]/.test(n[i])?.50:/[0-9]/.test(n[i])?.65:
     kind==='ノーブル'?.66:kind==='gray'&&visual?.score>=.74&&/[0-9]/.test(n[i+1])?.61:.73)))agreed=false;
- if(agreed&&!result.contradicted){if(result.diacritic||result.check)result.weak=n;else result.n=n}
+ if(agreed&&!result.contradicted){
+  if(checkLead)result.verifyTech=n;
+  else if(result.diacritic||result.check)result.weak=n;
+  else result.n=n
+ }
  return result
 }
 
@@ -6590,6 +6616,14 @@ async function readDetailCardsNative(detail,progress=()=>true){
     if(!n&&proof?.weak&&proof.check&&evidence.some(v=>v.confidence>=30&&v.text.includes(proof.check)&&v.text.includes(proof.weak.at(-2))))n=proof.weak;
     if(n)break
    }catch(e){}
+  }
+  // 先頭の字を濃淡で再判定した場合、文字を制限しない全文OCRで
+  // 距離の表記と技の色が2回以上一致し、異なる読みがないことも確かめる。
+  if(!n&&proof?.verifyTech&&color===proof.verifyTech.at(-2)){
+   const name=proof.verifyTech,tail=detailNorm(name.slice(3));
+   const reads=evidence.filter(e=>e.confidence>=35).map(e=>detailNorm(e.text));
+   const conflict=reads.some(t=>/^[零近中遠砂森海雪火短長超高単多夏]/.test(t)&&t[0]!==name[0]||/技\(.\)$/.test(t)&&!t.endsWith(tail));
+   if(!conflict&&reads.filter(t=>/^.距.技\(.\)$/.test(t)&&t.endsWith(tail)).length>=2)n=name
   }
   // Never auto-save partials/unknowns; show the cropped card for manual reading.
   const glyph=(kind==='適性'||kind==='技')?firstGlyph(d,W,bb)||stableGlyph(d,W,bb):'';
