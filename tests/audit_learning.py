@@ -156,11 +156,12 @@ def gallery(page, url):
     assert len(row['m'][0]['fx']) == 2
     assert {e['n']: e['s'] for e in row['m'][1]['fx']} == {
         'ライフ': 2, '遠距離適性': 2, '近距離技（白）': 1, 'ちから': 5}
-    # The next read is a suggestion, even with the exact same crop.
+    # 同じ顔の2回目は、前に選んだ種類が自動で入る。手持ちは登録を押すまで変わらない。
     upload(page, url + '?repeat=1')
     role = page.locator('[data-irrole="0|0"]')
-    expect(role.locator('[data-facechoice]')).to_contain_text('ハム／ドラゴン')
-    expect(role.locator('[data-irpick="0|0|sp"]')).to_have_attribute('value', '')
+    expect(role.locator('.autoLine')).to_contain_text('自動')
+    expect(role.locator('[data-irpick="0|0|sp"]')).to_have_attribute('value', 'ハム')
+    expect(role.locator('[data-irpick="0|0|sub"]')).to_have_attribute('value', 'ドラゴン')
     expect(page.locator('#rvm0_0')).to_have_value('')
     assert stored(page, HK) == [row]
 
@@ -352,28 +353,31 @@ def conflicting_samples(page, url, icon):
     page.locator('[data-hopen=untyped]').tap()
     label = page.locator('#hsd .unitLine').first
     expect(label).to_contain_text('未設定')
-    expect(label).to_contain_text('候補が2種類')
+    expect(label).to_contain_text('ほか1')
     write_examples(page, [first, second])
     upload(page, url + '?two=1')
     role = page.locator('[data-irrole="0|0"]')
-    offers = role.locator('[data-facechoice]')
+    offers = role.locator('[data-autopick]')
     main = role.locator('[data-irpick="0|0|sp"]')
     sub = role.locator('[data-irpick="0|0|sub"]')
-    expect(offers).to_have_count(2)
-    expect(role).to_contain_text('ハム／ドラゴン')
-    expect(role).to_contain_text('ライガー／ドラゴン')
-    expect(main).to_have_attribute('value', '')
-    expect(sub).to_have_attribute('value', 'レア等')
+    # 1つは自動で入り、もう1つは同じ場所に1回で選べる形で出る。
+    expect(offers).to_have_count(1)
+    chosen = main.get_attribute('value')
+    assert chosen in ('ハム', 'ライガー'), chosen
+    expect(offers).to_contain_text(('ライガー' if chosen == 'ハム' else 'ハム') + '／ドラゴン')
+    expect(sub).to_have_attribute('value', 'ドラゴン')
     other = page.context.new_page()
     try:
         other.goto(url + '#list')
         # Keep the review open while the available samples change in another tab.
         write_examples(other, [second])
         page.bring_to_front()
-        expect(offers).to_have_count(1)
-        expect(offers).to_contain_text('ライガー／ドラゴン')
-        expect(main).to_have_attribute('value', '')
-        in_review(page, '[data-facechoice="0-0-0"]')
+        expect(offers).to_have_count(0)
+        expect(main).to_have_attribute('value', 'ライガー')
+        # 本人が選ぶと、見本が変わっても動かない。
+        in_review(page, '[data-irpick="0|0|sp"]')
+        page.locator('[data-irvalue="ライガー"]').tap()
+        expect(role.locator('.autoLine')).to_have_count(0)
         expect(main).to_have_attribute('value', 'ライガー')
         expect(sub).to_have_attribute('value', 'ドラゴン')
         write_examples(other, [first])
@@ -538,14 +542,18 @@ def book_faces(page, url, icon):
     write_examples(page, [first, second, target])
     page.goto(url + '?samples=1#list')
     page.locator('[data-hopen=target]').tap()
-    expect(page.locator('#hsd .unitLine').first).to_contain_text('候補が2種類')
+    expect(page.locator('#hsd .unitLine').first).to_contain_text('ほか1')
     page.locator('#setf [data-hedit]').tap()
-    suggestions = page.locator('#hed [data-facechoice]')
-    expect(suggestions).to_have_count(2)
-    for number in ('0156', '0190'):
-        expect(suggestions.filter(has_text=BOOK[number])).to_have_count(1)
+    member = page.locator('#hed [data-book-member="e|0"]')
+    expect(member.locator('.bookLine')).to_contain_text(BOOK['0156'])
+    suggestions = member.locator('[data-autopick]')
+    expect(suggestions).to_have_count(1)
+    expect(suggestions).to_contain_text(BOOK['0190'])
     assert stored(page, HK)[2] == target
-    suggestions.filter(has_text=BOOK['0156']).tap()
+    suggestions.tap()
+    expect(member.locator('.bookLine')).to_contain_text(BOOK['0190'])
+    expect(member.locator('.autoLine')).to_have_count(0)
+    choose_book(page, 'e|0', '0156')
     save_entry(page)
     saved = stored(page, HK)[2]
     assert saved['n'] == 'みどり' and saved['book'] == first['book']
@@ -560,8 +568,7 @@ def book_faces(page, url, icon):
     expect(matches).to_contain_text('あか')
     write_examples(page, [first, target])
     open_draft(page, url, fictional_draft(icon))
-    expect(page.locator('[data-facechoice="0-0-0"]')).to_contain_text(BOOK['0156'])
-    in_review(page, '[data-facechoice="0-0-0"]')
+    expect(page.locator('[data-irrole="0|0"] .autoLine')).to_contain_text('前に選んだ同じ顔')
     expect(page.locator('[data-book-member="0|0"]')).to_contain_text(BOOK['0156'])
     choose_book(page, '0|0', '0180')
     in_review(page, '[data-facealso]')

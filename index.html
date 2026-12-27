@@ -2085,7 +2085,8 @@ html:has(#readCard[open]){overflow:hidden}
 .autoLine em{flex:none;font-style:normal;font-weight:800;font-size:11.5px;padding:2px 8px;border-radius:99px;background:#1d6157;color:#fff}
 .autoLine.none{color:#7a4a1a}
 .bookMember .bookOption .hic{width:40px;height:40px;flex:none}
-#hed .editRoles small{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;opacity:.92}
+#hed .editRoles strong{white-space:nowrap}
+#hed .editRoles small{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;opacity:.92}
 #hed .editRoles small .autoTag{font-size:10.5px;padding:0 5px}
 #hrev .uxTypeBanner{display:flex;align-items:center;gap:7px;min-height:44px}
 #hrev .uxTypeBanner>span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:700}
@@ -11030,8 +11031,8 @@ function learnedPair(v){
  return x?esc(x.n)+'　'+esc(x.sp)+'／'+esc(x.sub):esc(v.sp)+'／'+esc(v.sub)
 }
 function inferredLine(u,i){
- const official=monsterBook.current(u,i),auto=autoMark(u,i)===1,candidate=auto?null:typeChoices(u,i)[0];
- return `${official?'<small class="faceTag">'+esc(official.n)+' ・ '+esc(official.aura)+'オーラ</small>':''}<span>メイン ${esc(u.sp[i]||'未設定')}</span><span>サブ ${esc(official?.sub||unitSub(u,i))}</span><b>${u.sp[i]?'変更':'種類を選ぶ'}</b>${auto?'<small class="autoTag">顔から自動</small>':''}${candidate?`<small class="faceTag">顔の候補　${learnedPair(candidate)}　押すと入ります</small>`:''}`
+ const official=monsterBook.current(u,i),auto=autoMark(u,i)===1,list=auto?[]:typeChoices(u,i),candidate=list[0];
+ return `${official?'<small class="faceTag">'+esc(official.n)+' ・ '+esc(official.aura)+'オーラ</small>':''}<span>メイン ${esc(u.sp[i]||'未設定')}</span><span>サブ ${esc(official?.sub||unitSub(u,i))}</span><b>${u.sp[i]?'変更':'種類を選ぶ'}</b>${auto?'<small class="autoTag">顔から自動</small>':''}${candidate?`<small class="faceTag">顔の候補　${learnedPair(candidate)}${list.length>1?'　ほか'+(list.length-1):''}　押すと入ります</small>`:''}`
 }
 function faceHint(u,i,si){
  const r=faceResults(u,i);if(!r?.choices?.length)return '';

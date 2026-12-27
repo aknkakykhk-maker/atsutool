@@ -206,8 +206,11 @@ def review(page, screens):
     assert negatives[2] == 0
     page.evaluate('''ic=>{recTest.seed(ic,true);const s=recHarness.review().items[0];
         s.m[0].n=s.m[0].raw=s.n="見本のそら";s.pw="31570";s.asNew=true;recHarness.setReview(s)}''',icons[2])
-    assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value') == ''
-    assert page.locator('[data-facechoice="0-0-0"]').is_visible()
+    # 前に選んだ種類が、押さなくても入る。本人が選んだ印は付かない。
+    assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value') == 'ピクシー'
+    assert page.locator('[data-irpick="0|0|sub"]').get_attribute('value') == 'ライガー'
+    assert page.locator('[data-irrole="0|0"] .autoLine').is_visible()
+    assert not page.evaluate('()=>recHarness.review().items[0].sp?.some(Boolean)')
     if screens:
         screens.mkdir(exist_ok=True,parents=True)
         page.set_viewport_size({'width':390,'height':1700})
@@ -220,7 +223,9 @@ def review(page, screens):
     page.locator('[data-drole]').select_option('2')
     page.locator('[data-irguess][data-irtext="森林適性"]').click()
     page.locator('[data-irstar="3"]').click()
-    page.locator('[data-facechoice="0-0-0"]').click()
+    page.locator('[data-irpick="0|0|sp"]').click()
+    page.locator('[data-irvalue="ピクシー"]').click()
+    assert not page.locator('[data-irrole="0|0"] .autoLine').count()
     assert page.locator('[data-drole]').input_value()=='2' and page.locator('[data-dstar]').input_value()=='3'
     assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')=='ピクシー'
     assert page.locator('[data-irpick="0|0|sub"]').get_attribute('value')=='ライガー'
@@ -296,7 +301,9 @@ def selection(page,screens):
     role=page.locator('[data-irrole="0|0"]')
     offer=role.locator('[data-book-suggest="0|0"]')
     offer.first.wait_for()
-    assert role.locator('[data-irpick="0|0|sp"]').get_attribute('value')==''
+    # 種類は自動で入り、名前だけはボタンを押すまで空のまま。
+    assert role.locator('[data-irpick="0|0|sp"]').get_attribute('value')
+    assert not page.evaluate('recHarness.review().items[0].m[0].n')
     if screens:
         role.evaluate('e=>e.scrollIntoView({block:"center"})')
         role.screenshot(path=screens/'face-offer.png',animations='disabled')
@@ -330,13 +337,13 @@ def assign_selection(page):
     assert not page.evaluate('recHarness.review().items[0].pw')
     button.tap()
     assert not page.locator('[data-scroll-slot]').count()
-    offer=page.locator('[data-book-suggest="0|0"]').first
-    offer.wait_for()
+    offer=page.locator('[data-book-member="0|0"]')
+    page.locator('[data-irrole="0|0"] .autoLine em').wait_for()
     assert 'グレイスウィッチ' in offer.inner_text()
-    assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')==''
+    assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')=='ピクシー'
     page.wait_for_function('JSON.parse(localStorage.lmf_hiden_draft||"{}").items?.[0].pw==="12345"')
     page.reload()
-    offer.wait_for()
+    page.locator('[data-irrole="0|0"] .autoLine em').wait_for()
     assert 'グレイスウィッチ' in offer.inner_text()
     assert page.evaluate('''()=>{const s=recHarness.review().items[0];
         return [s.pw,s.m.some((m,i)=>!!(s.sp?.[i]||s.book?.[i])),s.m.slice(1).some(m=>m.altIc)]}
@@ -348,10 +355,10 @@ def assign_selection(page):
         ''')==['',False,'つばさ','12345']
     assert page.locator('.slot .selectionFaces>div img').count()==1
     button.tap()
-    offer.tap()
+    page.locator('[data-irrole="0|0"] .autoLine em').wait_for()
     assert page.locator('#rvm0_0').input_value()=='つばさ'
     assert page.locator('[data-irpick="0|0|sp"]').get_attribute('value')=='ピクシー'
-    print('Manual pairing: offered the selected face, kept nickname and unchosen roles after reload.',flush=True)
+    print('Manual pairing: filled the type from the selected face, kept nickname and unchosen roles after reload.',flush=True)
 
 
 def main():
