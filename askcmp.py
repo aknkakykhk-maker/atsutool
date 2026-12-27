@@ -26,14 +26,18 @@ def run(pw,w,which):
             tap(p.locator(f'[data-askname="{nm}"]').first);shot(p,f'{n}{i+1}')
     else:
         tap(p.locator('[data-quick-full=check]').first);shot(p,n+'1');shot(p,n+'1f',full=True) if False else None
-        for i,nm in enumerate(('スナイプ','火山適性','サンドゴーレム')):
+        fix={'スナイブ':'スナイプ','火山属性':'火山適性','サンドコーレム':'サンドゴーレム'};i=0
+        while p.locator('[data-detailcheck]').count() and i<6:
             box=p.locator('[data-detailcheck]').first
+            role=int(box.locator('[data-drole]').input_value());kind=box.locator('select').nth(1).input_value()
+            nm=[c for j,c in enumerate(cards()) if j//3==role and c[0]==kind][0][1];nm=fix.get(nm,nm)
+            print('CARD',role,kind,nm,flush=True)
             g=box.locator(f'[data-irtext="{nm}"]')
             if g.count(): tap(g.first)
             else:
                 q=box.locator('[data-irnames]');a=y();q.scroll_into_view_if_needed();move+=abs(y()-a);q.select_option(nm);taps+=2
-            shot(p,f'{n}{i+2}');tap(box.locator('[data-detailuse]'))
-        shot(p,n+'5');tap(p.locator('[data-quick-back]').first)
+            shot(p,f'{n}{i+2}');tap(box.locator('[data-detailuse]'));i+=1
+        shot(p,n+'8');tap(p.locator('[data-quick-back]').first)
     shot(p,n+'9')
     print('CMP',which,w,json.dumps(dict(taps=taps,move=round(move),left=p.locator('[data-quick-save]').count(),err=p.errors),ensure_ascii=False),flush=True)
     p.context.browser.close()
