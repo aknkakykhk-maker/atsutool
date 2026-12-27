@@ -122,6 +122,7 @@ def mobile(browser, width, url, output):
         l('#hl [data-hopen]').first.wait_for()
         assert [x['n'] for x in inventory(page)[0]['m']] == ['ハム','ライガー','ドラゴン']
         tap('#toast.on button')
+        expect(l('#he_m2')).to_be_visible()
         expect(l('#he_m2')).to_have_value('ドラゴン')
         assert not inventory(page)
         page.reload()

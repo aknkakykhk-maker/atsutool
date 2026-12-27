@@ -35,12 +35,15 @@ def evaluate(b, root, baseline):
         score = Counter()
         for key, bounds in [
                 ('left', (20, 2, 0, 0)), ('right', (2, 19, 0, 0)),
-                ('both', (18, 24, 0, 0)), ('no-title', (8, 5, 180, 0))]:
+                ('both', (18, 24, 0, 0)), ('no-title', (8, 5, 180, 0)),
+                ('paper', (0, 0, 516, 0)), ('title-cut', (0, 0, 31, 0))]:
             subtotal = Counter()
             for name, expected in LABELS.items():
                 if not name.startswith('detail-'):
                     continue
                 row = read(p, bounds, name)
+                if key == 'paper' and not baseline:
+                    assert not row['powers'][0] and not row['names'][0], 'No parent field remains'
                 actual = Counter(map(tuple, row['cards']))
                 reference = Counter(expected)
                 result = Counter(hit=(actual & reference).total(), wrong=(actual - reference).total(),
@@ -55,7 +58,7 @@ def evaluate(b, root, baseline):
         print('all', dict(score), flush=True)
         if not baseline:
             assert score['wrong'] == score['wrong_power'] == score['masked'] == 0
-            assert score['detail'] == 12
+            assert score['detail'] == 18
             assert score['hit'] == score['max']
 
 
