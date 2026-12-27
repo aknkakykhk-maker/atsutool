@@ -5426,9 +5426,18 @@ async function readDetail(img){
     if(!tail||tail.right<x-1){tail={left:x,top,bottom};groups.push(tail)}
     tail.right=x;tail.top=Math.min(top,tail.top);tail.bottom=Math.max(bottom,tail.bottom)
    }
-   if(groups.length<5||groups.length>7)continue;
+   if(groups.length<5||groups.length>8)continue;
+   const isComma=z=>z.top>=.48*h&&z.right-z.left+1<=.09*w&&z.bottom>=.59*h;
    const comma=groups.at(-4);
-   if(comma.top<.48*h||comma.right-comma.left+1>.09*w||comma.bottom<.59*h)continue;
+   if(!isComma(comma)){
+    // 千区切りの後ろが4つに分離し、隣り合う2本だけ極端に細いときは欠けた1桁。
+    if(groups.length>=6&&isComma(groups.at(-5))){
+     const widths=groups.slice(-4).map(z=>z.right-z.left+1),widest=Math.max(...widths);
+     if(widths.slice(0,-1).some((v,i)=>v+widths[i+1]<widest*.95))damage.set(-1,1+(damage.get(-1)||0))
+    }
+    continue
+   }
+   if(groups.length>7)continue;
    // 端で切れた「4」が「1」に見える場合がある。細いだけの1は除かず、
    // 千区切りをまたがない桁間隔と縦横の大きさを同じ行の別の桁と比べる。
    const digits=groups.filter(z=>z!==comma);
@@ -5438,7 +5447,9 @@ async function readDetail(img){
    const mw=median(widths),mh=median(heights),pitch=median(gaps.filter(Boolean));
    for(let i=0;i<digits.length;i++){
     const edgeGap=i===0?gaps[1]:i===digits.length-1?gaps[i]:0;
-    const clipped=edgeGap>0&&widths[i]<mw*.8&&pitch-edgeGap>Math.max(1.6,pitch*.12);
+    // 4桁なら先頭の隣はカンマ。区切りを挟んだ左右の距離で先頭の欠けを調べる。
+    const skew=digits.length===4&&i===0?centers[1]+centers[0]-comma.left-comma.right:0;
+    const clipped=widths[i]<mw*.8&&Math.max(edgeGap?pitch-edgeGap:0,skew)>Math.max(1.6,pitch*.12);
     if(clipped||heights[i]<mh*.8||widths[i]<mw*.46){
      const key=digits.length*10+i;
      damage.set(key,1+(damage.get(key)||0))
