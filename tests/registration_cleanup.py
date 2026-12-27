@@ -23,6 +23,7 @@ CASES = (
     'branches', 'stop', 'failure', 'append', 'unsupported', 'manual', 'auto',
     'cancel', 'skipbad', 'stale', 'stale_cancel', 'quota', 'saved', 'partial',
     'corrupt', 'fresh', 'abandoned', 'broken', 'retained', 'face',
+    'whole', 'full_images', 'full_auto', 'pending_edit', 'rename', 'slot_link',
 )
 
 

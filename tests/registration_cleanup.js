@@ -142,20 +142,63 @@ window.probe=(()=>{
      await skip();await chooseJoin(0,'skip');flushDraft();expected=!localStorage.getItem(RVK)
    }else if(name==='corrupt'){
      RV=view([item(key)]);writeDraft();renderRev();await cancel();expected=!!(await gGet(key))
-   }else if(name==='manual'||name==='auto'||name==='quota'){
+   }else if(name==='pending_edit'||name==='rename'){
      await two();
+     const [a,b]=RV.items;
+     if(name==='pending_edit'){
+       a.pendingDetail=[{role:1,k:'地形',guess:'砂漠適性',s:2,edit:{role:1,k:'地形',n:'火山適性',s:'2'}}]
+     }else{
+       a.cardEdits={'[1,"能力|命中",1]':'[1,"能力|ライフ",2]'};
+       b.cardEdits={'[1,"能力|命中",3]':'[1,"能力|ちから",2]'};
+     }
+     writeDraft();renderRev();
+     const before=JSON.stringify(a.pendingDetail||a.cardEdits);
+     const select=document.querySelector('[data-join-target="1"]');select.value='0';
+     await chooseJoin(1,'add');flushDraft();
+     expected=RV.items.length===2&&draftConflict(a,b)&&!overlapsShot(a,b)&&!cardDialog.open&&
+        JSON.stringify(a.pendingDetail||a.cardEdits)===before;
+   }else if(name==='slot_link'){
+     let ok=true;
+     for(const idx of [0,1]){
+       const slot={side:2,family:[stamp('red'),stamp('blue'),stamp('green')],c:[],pwi:stamp('orange')};
+       const parts=[item(''),item('')],linked=parts[idx];
+       parts.forEach(s=>Object.assign(s,{sourceKind:'detail',pw:'',pwGuess:true,pwi:stamp('purple')}));
+       attachSelection(linked,slot,true);
+       linked.pwi=slot.pwi;linked.pw='54321';
+       const joined=await combineShot(...parts);
+       ok=ok&&joined.slotLink?.side===2&&joined.pw==='54321'&&joined.pwi===slot.pwi&&joined.m[0].assignedFace&&
+        joined.m.every((m,i)=>m.altIc===slot.family[i]);
+       RV=view([joined]);writeDraft();renderRev();
+       reassignPower(0);flushDraft();
+       ok=ok&&RV.slots.length===1&&RV.slots[0].pw==='54321'&&RV.slots[0].pwi===slot.pwi&&
+        RV.slots[0].family.every((s,i)=>s===slot.family[i])&&!joined.pw&&!joined.slotLink&&joined.pwi===stamp('purple')
+     }
+     expected=ok;
+   }else if(['manual','auto','quota','whole','full_images','full_auto'].includes(name)){
+     await two();
+     if(name==='whole')RV.items[0].m[0].whole=true;
+     const full=name.startsWith('full_');
+     if(full){
+       const put=IDBObjectStore.prototype.put;
+       IDBObjectStore.prototype.put=function(...args){
+        if(args[0]?.length===2)throw new DOMException('quota','QuotaExceededError');
+        return put.apply(this,args)
+       }
+     }
      const old=localStorage.getItem(RVK);
      if(name==='quota'){
       const write=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===RVK)throw new DOMException('quota','QuotaExceededError');return write.call(this,k,v)}
      }
-     if(name==='auto'){
+     if(name==='auto'||name==='full_auto'){
        RV.items=await joinShots(null,RV.items);writeDraft();renderRev()
      }else{
        const select=document.querySelector('[data-join-target="1"]');select.value='0';
        await chooseJoin(1,'add');flushDraft();
      }
      const saved=await gGet(RV.items[0].m[0].gk);
-     expected=RV.items.length===1&&JSON.stringify(saved)==='["alpha","beta"]'&&(name!=='quota'||localStorage.getItem(RVK)===old);
+     expected=full?
+      RV.items.length===2&&RV.items[1].joinPending&&saved?.[0]==='alpha'&&(await gGet(RV.items[1].m[0].gk))?.[0]==='beta':
+      RV.items.length===1&&JSON.stringify(saved)==='["alpha","beta"]'&&(name!=='quota'||localStorage.getItem(RVK)===old);
    }else if(name==='saved'||name==='partial'){
      await two();RV.items[1].joinPending=false;RV.items[1].use=false;
      if(name==='saved'){await skipRegistrationSecond()}
