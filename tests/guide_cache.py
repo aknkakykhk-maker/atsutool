@@ -1,4 +1,4 @@
-"""Run against a separate checkout of b24a279, 1919529 or b7e3116, with an actual Chromium HTTP cache."""
+"""Run against a separate checkout of b24a279, 1919529, b7e3116 or a153a2a, with an actual Chromium HTTP cache."""
 import argparse
 import hashlib
 import re
@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v7-20261227c'
+V = '?v=v7-20261227d'
 
 
 class Switch(Static):
@@ -63,8 +63,10 @@ def verify(browser, old, url, width):
     first_v7=(old/'guide/v7/guide-home-reg.webp').is_file()
     v6=not first_v7 and (old/'guide/guide-home-reg.png').is_file()
     if first_v7:
+        prev = re.search(r'guide/v7/start\.mp4(\?v=[\w-]+)',(old/'guide.html').read_text())[1]
+        assert prev != V
         for path in ('','guide.html','index.html','guide/v7/guide-home-reg.webp'):
-            p.goto(url+path+'?v=v7-20261227b')
+            p.goto(url+path+prev)
     elif v6:
         p.goto(url+'guide.html?v=v6-20261227a#shot/5')
         p.goto(url+'index.html?v=v6-20261227a')
@@ -78,7 +80,7 @@ def verify(browser, old, url, width):
     p.goto(url+'guide.html')
     assert '/guide.html' not in Switch.requests, ('old guide should still be cached',Switch.requests)
     if first_v7:
-        expect(p.locator('#filmFile')).to_have_attribute('href','guide/v7/start.mp4?v=v7-20261227b')
+        expect(p.locator('#filmFile')).to_have_attribute('href','guide/v7/start.mp4'+prev)
     elif v6:
         assert p.locator('.fgAction a').first.get_attribute('href')=='#shot'
     else:
@@ -235,6 +237,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '1b26067504fb19970bb7689d2ff2da304a5c003168e51160a97454bb52bfb816',  # a153a2a
         'f10bb71705e5965a30b5b19d629247a5c819ba1bc29e9797e353a927397e44d5',  # b7e3116
         '05bfd1129cbcb0368283040c219ef3331e17cf2990ba6fd40b0eef3a32387a49',  # b24a279
         '5d8021bb2a3bdcc568632068f240ade89e5df45fdac6fca4a904d2fe714731c3'  # 1919529

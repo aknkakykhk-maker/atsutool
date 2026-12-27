@@ -13,7 +13,9 @@
 :root{--wood:#6b3d18;--ink:#38200e;--rim:#d3b684;--red:#c82119;--paper:#fffaf0;--cream:#efdcb2;--focus:#1763b5;--dim:#41312bcc}
 *{box-sizing:border-box}html{background:#f8ebca;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-text-size-adjust:100%}
 body{margin:0;background:radial-gradient(circle at 22px 22px,#f2dfb9 5px,transparent 6px) 0 0/44px 44px,radial-gradient(circle at 22px 22px,#f2dfb9 5px,transparent 6px) 22px 22px/44px 44px;min-height:100vh;min-height:100dvh}
-a,button{touch-action:manipulation;font:inherit;font-weight:bold;text-decoration:none;color:inherit;cursor:pointer}
+/* ダブルタップによる意図しない拡大だけを避け、ピンチ操作は残す。 */
+html,body,button,a,summary,label,select,[role=button]{touch-action:manipulation}
+a,button{font:inherit;font-weight:bold;text-decoration:none;color:inherit;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 [hidden]{display:none!important}h1,h2,h3,p,figure{margin:0}h1,h2,h3{text-wrap:balance}
 header{background:repeating-linear-gradient(2deg,#40200a1a 0 1px,transparent 1px 11px),linear-gradient(#8f5a2c,var(--wood));color:white;box-shadow:0 3px 6px #38190540;padding-top:env(safe-area-inset-top)}
@@ -22,7 +24,7 @@ header:after{content:"";display:block;height:5px;background:linear-gradient(#ffe
 .bar{display:flex;gap:9px;align-items:center}.bar h1{flex:1;font-size:18px;text-shadow:0 2px #47270f}
 .bar a{display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;min-height:44px;min-width:44px}
 .bar img{height:40px;border-radius:11px;border:2px solid #ffe0a0}
-.page{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+.page{padding-bottom:calc(18px + var(--guide-tabs))}
 .btn,.topics a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 12px;border-radius:13px;border:1.5px solid #4a2a12;background:linear-gradient(var(--paper),var(--cream));color:var(--ink);box-shadow:inset 0 0 0 1.5px #ffffffbf,0 3px #a9824a}
 .btn:active,.topics a:active{transform:translateY(2px)}
 .btn.main{background:linear-gradient(#ffc864,#f7932b);box-shadow:inset 0 0 0 1.5px #ffffffbf,0 3px #9c4a08}
@@ -31,7 +33,7 @@ header:after{content:"";display:block;height:5px;background:linear-gradient(#ffe
 .topics a{font-size:15px;gap:5px;flex-direction:column;padding:9px 3px;text-align:center;line-height:1.35}
 .topics .icon{width:39px;height:39px;padding:7px;border-radius:13px;background:var(--accent,#ffce73);box-shadow:inset 0 0 0 1px #4a2a1222}
 .topics svg{width:100%;height:100%;display:block}
-#topic{display:flex;flex-direction:column;min-height:calc(100vh - 98px);min-height:calc(100dvh - 98px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+#topic{display:flex;flex-direction:column;min-height:calc(100vh - 98px - var(--guide-tabs));min-height:calc(100dvh - 98px - env(safe-area-inset-top) - var(--guide-tabs))}
 .path{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:14px;color:#613817;padding:2px}
 .path span{white-space:nowrap}
 .progress{display:flex;flex:1;gap:3px}.progress i{flex:1;height:6px;border-radius:3px;background:#c09d6c}.progress i.done{background:#975013}
@@ -89,8 +91,8 @@ p+p{margin-top:7px}p a{color:#80420a;text-decoration:underline;text-underline-of
 @media(max-height:690px){.bar{padding-block:6px}.topics a{padding-block:6px}.topics .icon{width:32px;height:32px;padding:5px}figure{margin:10px 0}.controls{padding-top:14px}article{padding-block:12px}#menu h2{margin:5px 0 12px}}
 @media(min-width:510px){.duo .items b{font-size:14px}.duo .member{font-size:15px}.topics a{min-height:92px}.duo .scene{font-size:16px}}
 @media(max-height:625px){
- .bar{padding-block:3px}.page{padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
- #topic{min-height:calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ .bar{padding-block:3px}.page{padding-top:6px;padding-bottom:calc(8px + var(--guide-tabs))}
+ #topic{min-height:calc(100dvh - 72px - env(safe-area-inset-top) - var(--guide-tabs))}
  article{margin-top:6px;padding:8px}.controls{padding-top:10px}.controls a{min-height:45px}
  p{font-size:15px;line-height:1.46}figure{margin:7px 0}.duo .scene{margin:6px 0}
  .compare{padding:5px 4px}.compare b{padding:4px 1px}.compare .setA,.compare .setB{padding:4px}
@@ -228,7 +230,7 @@ figure .guide-real figcaption{display:inline-block;margin:.45rem auto 0;padding:
 .guideJump a:not(:last-child){border-bottom:1px solid #eee1c7}
 .path #name{white-space:normal;flex:0 1 auto;line-height:1.25}
 .path #step{white-space:nowrap}
-#topic:not(.mechanism) .controls{position:sticky;bottom:0;z-index:2;background:linear-gradient(#f8ebca00,#f8ebca 24%,#f8ebca);padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+#topic .controls{position:sticky;bottom:var(--guide-tabs);z-index:2;background:linear-gradient(#f8ebca00,#f8ebca 24%,#f8ebca);padding-bottom:6px}
 #topic:not(.mechanism) article{margin-bottom:5px}
 #topic.mechanism .guideJump{margin:5px 0 2px}
 #topic.mechanism .guideJump summary{min-height:32px}
@@ -254,10 +256,29 @@ figure img.capture{cursor:zoom-in}
 #enlarge form{position:sticky;top:0;left:0;text-align:right}
 #enlarge img{display:block;min-width:100%;max-width:none}
 html:has(#enlarge[open]){overflow:hidden}
+
+/* 本体の用途タブ。ガイドでは選択中の用途はなく、帯の端もタップできる。 */
+:root{--guide-bottom:env(safe-area-inset-bottom,0px);--guide-tabs:calc(68px + var(--guide-bottom));scroll-padding-bottom:calc(var(--guide-tabs) + 8px)}
+html:has(#topic:not([hidden])){scroll-padding-bottom:calc(var(--guide-tabs) + 76px)}
+#guideTabs{position:fixed;inset:auto 0 0;z-index:30;display:flex;height:var(--guide-tabs);padding:0 env(safe-area-inset-right,0px) var(--guide-bottom) env(safe-area-inset-left,0px);
+ background:linear-gradient(rgba(255,226,166,.14),rgba(255,226,166,0) 22px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='48' fill='none' stroke='%232d1604' stroke-opacity='.2'%3E%3Cpath d='M0 6C130 0 250 13 390 5M0 18c130-6 250 7 390-1M0 30c130-6 250 7 390-1M0 42c130-6 250 7 390-1'/%3E%3C/svg%3E"),linear-gradient(#6f4220,#42240e)}
+#guideTabs::before{content:"";position:absolute;inset:-1px 0 auto;height:4px;background:linear-gradient(#fff3cc,#f3c868 40%,#a86a1e);pointer-events:none}
+#guideTabs a{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;flex:1 1 0;min-width:0;gap:1px;color:#f0d8ad;font:700 11px/1.55 "Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+#guideTabs a::after{content:"";position:absolute;inset:0 0 -8px}
+#guideTabs a:first-child{padding-left:4px}
+#guideTabs a:last-child{padding-right:4px}
+#guideTabs svg{display:block;width:22px;height:22px}
+#guideTabs a:focus-visible{outline-color:#ffdc87;outline-offset:-4px}
+#guideTabs a:active>*{transform:translateY(2px)}
+@media(max-width:350px){#guideTabs a{font-size:10.5px;letter-spacing:-.06em}}
+html:has(dialog[open]) #guideTabs{visibility:hidden}
+/* 動画の下の章ボタンも1行分、タブより上に確保する。 */
+#watch video{--watch-frame:179px;max-height:clamp(144px,calc(100dvh - var(--watch-frame) - env(safe-area-inset-top,0px) - var(--guide-tabs)),69dvh)}
+@media(max-height:625px){#watch video{--watch-frame:161px}}
 </style>
 </head>
 <body>
-<header><div class="bar"><a href="./?v=v7-20261227c#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
+<header><div class="bar"><a href="./?v=v7-20261227d#home" aria-label="あつ～るのホームへ"><img src="icon-180-v2.png" alt="">あつ～る</a><h1>使い方ガイド</h1><a class="btn" id="tocLink" href="#toc">目次</a></div></header>
 <main class="page">
 <section id="menu">
  <h2 class="homeGuideTitle">やりたいことから探す</h2>
@@ -265,7 +286,7 @@ html:has(#enlarge[open]){overflow:hidden}
  <section class="firstGuide" aria-label="初めての登録">
   <div class="fgKicker">初めての方はここ</div><h3>1セットを登録して探す</h3>
   <div class="fgSteps"><span><b>1</b>画像を選ぶ</span><span><b>2</b>確認・保存</span><span><b>3</b>手持ちで検索</span></div>
-  <div class="fgAction"><a class="btn main" href="#start">実画面で手順を見る</a><a class="btn" href="./?v=v7-20261227c#reg">登録を始める</a></div>
+  <div class="fgAction"><a class="btn main" href="#start">実画面で手順を見る</a><a class="btn" href="./?v=v7-20261227d#reg">登録を始める</a></div>
   <a class="fgWatch" href="#watch"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3v18l16-9z"/></svg>登録・相性の動画を見る <span>3分43秒</span></a>
   <p class="fgFoot">1セットは親1体と祖父母2体。グループはあとから付けられる分類です。</p>
  </section>
@@ -314,8 +335,8 @@ html:has(#enlarge[open]){overflow:hidden}
   <button type="button" data-time="206"><time datetime="PT206S">3:26</time>491 で ◎ に到達<span>共通Ⅱで 5 点、ちょうど ◎ の境界です。ゲージの色と現在地も変わります。</span></button>
   <button type="button" data-time="214"><time datetime="PT214S">3:34</time>最後にバックアップ<span>「手持ち」→「登録・引き継ぎ」で保存。名前や顔を含むので自分だけで保管します。</span></button>
  </details>
- <p class="filmHelp">字幕・音楽付き　声なし（約9.9 MB）<br><a id="filmFile" href="guide/v7/start.mp4?v=v7-20261227c">動画ファイルを開く（MP4）</a></p>
- <div class="fgAction"><a class="btn" href="#start">画像で手順を見る</a><a class="btn main" href="./?v=v7-20261227c#reg">登録を始める</a></div>
+ <p class="filmHelp">字幕・音楽付き　声なし（約9.9 MB）<br><a id="filmFile" href="guide/v7/start.mp4?v=v7-20261227d">動画ファイルを開く（MP4）</a></p>
+ <div class="fgAction"><a class="btn" href="#start">画像で手順を見る</a><a class="btn main" href="./?v=v7-20261227d#reg">登録を始める</a></div>
 </section>
 <section id="topic" hidden>
 <div class="path"><span id="name"></span><div class="progress" aria-hidden="true"></div><span id="step"></span></div><details id="guideJump" class="guideJump"><summary>手順一覧 <span id="jumpLabel">必要な箇所へ</span></summary><div id="jumpRows"></div></details>
@@ -325,10 +346,17 @@ html:has(#enlarge[open]){overflow:hidden}
 <dialog id="enlarge" aria-label="画像を拡大"><form method="dialog"><button class="btn">閉じる</button></form><img alt=""></dialog>
 <noscript>ガイドを表示するには、ブラウザのJavaScriptをオンにしてください。</noscript>
 </main>
+<nav class="vtab" id="guideTabs" aria-label="あつ～るの用途">
+ <a href="./?v=v7-20261227d#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></a>
+ <a href="./?v=v7-20261227d#plan" data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M6 15v-3h12v3"/></svg><span>組み合わせ</span></a>
+ <a href="./?v=v7-20261227d#rev" data-tab="rev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3h12V9M12 12v3"/></svg><span>逆引き</span></a>
+ <a href="./?v=v7-20261227d#list" data-tab="hold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="5" rx="1.5"/><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg><span>手持ち</span></a>
+ <a href="./?v=v7-20261227d#ref" data-tab="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.8h16M9.5 4v16M14.8 4v16"/></svg><span>早引き表</span></a>
+</nav>
 <script>
 'use strict';
 const find=s=>document.querySelector(s);
-const capture=(src,alt)=>`<img class="capture" role="button" tabindex="0" aria-label="拡大　${alt}" src="guide/${src}.${src.startsWith('v7/')?'webp':'png'}?v=v7-20261227c" alt="${alt}">`;
+const capture=(src,alt)=>`<img class="capture" role="button" tabindex="0" aria-label="拡大　${alt}" src="guide/${src}.${src.startsWith('v7/')?'webp':'png'}?v=v7-20261227d" alt="${alt}">`;
 const example=(html,caption='ゲーム画面の例（模式図）')=>`${html}<figcaption>${caption}</figcaption>`;
 const arrowSteps=(...steps)=>`<div class="panel">${steps.map((t,i)=>`<b${i===steps.length-1?' class="mark"':''}>${t}</b>`).join('<em>↓</em>')}</div>`;
 
@@ -586,7 +614,7 @@ const rootCards=dtCards('かしこさ<i>★★</i>','森林適性<i>★★★</i
 const grandCards=dtCards('大会<i>★★★</i>','ノーブル<i>★5</i>','モン種<i>★★</i>');
 const detailSheet=part=>'<div class="detail-diagram"><div class="detail-mini"><h3>モンスター詳細</h3><div class="dt-head"><span class="face">顔</span><div><strong>見本さくら</strong><em>41,000　総合力</em></div></div><div class="dt-tabs"><b>技</b><b>能力</b><b class="current">伝授</b><b>育成情報</b></div>'+(part===0?'<div class="dt-tag">秘伝（本人）</div>'+rootCards+tag1:tag1+grandCards+tag2)+'</div><div class="dt-help">赤い枠のタブや見出しと、札の最後の★まで写す</div><figcaption>ゲーム画面の例（説明用の模式図）</figcaption></div>';
 const detailOverlap='<div class="detail-diagram"><div class="dt-side"><div class="detail-mini"><h3>1枚目</h3><b>本人＋秘伝</b>'+rootCards+'<div class="dt-tag dt-overlap">1体目　見本かえで<b>39,000</b></div>'+grandCards+'</div><div class="detail-mini"><h3>2枚目</h3><div class="dt-tag dt-overlap">1体目　見本かえで<b>39,000</b></div>'+grandCards+tag2+dtCards('地形<i>★★</i>','大会<i>★★</i>','育成論<i>★★</i>')+'</div></div><div class="dt-help">青い見出し・総合力と札が両方に写るようにスクロール。札が切れるときは、もう1枚。</div><figcaption>続きのスクショを撮る例（模式図）</figcaption></div>';
-const guideProtect='<div class="guide-shortcuts"><a href="./?v=v7-20261227c&amp;refresh='+Date.now()+'">最新版のあつ～るを開く ›</a><a href="#backup">登録データの引き継ぎ方法 ›</a><div class="guide-callout">サイトデータや履歴を消さないでください。</div></div>';
+const guideProtect='<div class="guide-shortcuts"><a href="./?v=v7-20261227d&amp;refresh='+Date.now()+'">最新版のあつ～るを開く ›</a><a href="#backup">登録データの引き継ぎ方法 ›</a><div class="guide-callout">サイトデータや履歴を消さないでください。</div></div>';
 
 
 const faqRows=[
@@ -793,7 +821,7 @@ const topics={
 // 本体の公開ファイルから表・アイコン・例の定義だけを読む。端末の選択や手持ちは使わない。
 let diagramData;
 async function readDiagramData(){
- const response=await fetch('./index.html?v=v7-20261227c',{credentials:'omit'});
+ const response=await fetch('./index.html?v=v7-20261227d',{credentials:'omit'});
  if(!response.ok)throw Error();
  const lines=(await response.text()).split('\n');
  const read=key=>JSON.parse(lines.find(row=>row.startsWith(key)).slice(key.length).replace(/;\s*$/,''));
@@ -1045,7 +1073,7 @@ function render(){
  if(watching){
   document.title='登録から相性の比較まで｜あつ～るの使い方';
   if(!film.src){
-   film.poster='guide/v7/start-cover.webp?v=v7-20261227c';
+   film.poster='guide/v7/start-cover.webp?v=v7-20261227d';
    film.src=find('#filmFile').href
   }
   filmPart();
@@ -1078,7 +1106,7 @@ function render(){
   find('#prev').textContent=step===1?'目次':'戻る';
   find('#prev').href=step===1?'#toc':'#'+key+(step===2?'':'/'+(step-1));
   find('#next').textContent=step===count?t.action:'次へ';
-  find('#next').href=step===count?'./?v=v7-20261227c#'+t.go:'#'+key+'/'+(step+1);
+  find('#next').href=step===count?'./?v=v7-20261227d#'+t.go:'#'+key+'/'+(step+1);
   find('#title').focus({preventScroll:true})
  }else{
   document.title='使い方ガイド｜あつ～る';
