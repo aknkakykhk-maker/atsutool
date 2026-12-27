@@ -1651,6 +1651,186 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
  #hvl .listArrange:has([aria-expanded=true]) #groupSelect{flex-basis:100%}
 }
 
+
+/* 結果画面では同じ尺度でⅢ、Ⅱ、ノーブルの加点を比較する。 */
+.affSpoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.affGraph{font-variant-numeric:tabular-nums}
+.affGraph .agNumbers{gap:6px}
+.affGraph .agEnd{display:flex;justify-content:center;align-items:center;gap:5px;padding:5px 1px;line-height:1.25;flex-wrap:wrap}
+.affGraph .agEnd>span{font-weight:700;white-space:nowrap}
+.affGraph .agEnd[data-scorelong="1"] b{font-size:14px}
+.affGraph .agGain{position:relative;padding:0 3px 7px}
+.affGraph .agGain span{position:absolute;bottom:0;left:0;right:0;border-top:2px solid currentColor;font-size:0}
+.affGraph .agGain span:after{content:"";position:absolute;bottom:-3px;right:0;width:6px;height:6px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg)}
+.affGraph .meter{margin-top:7px;padding:8px 10px 7px}
+.affGraph .agTrack{margin-top:36px;height:40px}
+.affGraph .agNowBadge{height:28px;font-size:12px;border-width:2px;box-shadow:0 1px 1px #543c2526,inset 0 0 0 1px #fff}
+.affGraph .agNowBadge strong{font-weight:900}
+.affGraph .agBasePin{top:0;bottom:0;background:repeating-linear-gradient(#132947 0 4px,#fff 4px 8px);box-shadow:0 0 0 1px #fff,0 0 0 2px #132947}
+.affGraph .agBasePin:before{content:"";position:absolute;top:-7px;left:50%;width:8px;height:8px;transform:translate(-50%) rotate(45deg);background:#132947;border:1px solid #fff;box-shadow:0 0 0 1px #132947}
+.affGraph .agNowPin{top:-3px;bottom:-2px;box-shadow:0 0 0 1.5px #120b18,0 0 4px #120b18}
+.affGraph .agNowPin:before,.affGraph .agNowPin:after{width:15px;height:12px}
+.affGraph .agNowPin:before{top:-7px;background:#fff}
+.affGraph .agNowPin:after{bottom:-5px;background:#fff}
+.affGraph .agEnergy .agGrowth{bottom:3px;height:5px;opacity:1}
+.affGraph .rankBand .rankStage{border-inline-end:1px dashed #fffc}
+.affGraph .agAxis{margin-top:31px;height:34px;border-color:#a98c5c}
+.affGraph .agTick b{font-size:11px;color:#523e22}
+.affGraph .agLegend{margin:6px 1px 0;font-size:12px;justify-content:space-between;align-items:center}
+.affGraph .agLegend b{font-size:12px;display:flex;align-items:center;margin-left:auto;gap:3px;white-space:nowrap}
+.affGraph .agLegend .affMark{width:21px;height:21px;min-width:21px;padding:0}
+.affGraph .agLegend strong{font-size:16px;letter-spacing:-.02em}
+.affGraph .agKey i.base{background:repeating-linear-gradient(#132947 0 3px,#fff 3px 6px);border-color:#132947}
+.affGraph .agKey i.nowMarker{width:5px;position:relative}
+.affGraph .agKey i.nowMarker:before{content:"";border:5px solid transparent;border-top:5px solid #281922;position:absolute;top:-3px;left:-3.5px}
+.affGraph .agFoot,.affGraph .agEdgeNote{font-size:11px;line-height:1.5;color:inherit;margin-top:4px}
+.agParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px;border-radius:10px;background:#fffdf4;color:#492e13;border:1px solid #d3b785;padding:6px 0}
+.agPart{padding:0 9px;font-size:12px;line-height:1.35;--shade:#7c4397}
+.agPart+.agPart{border-left:1px solid #e3d1b1}
+.agPart[data-part=ii]{--shade:#227465}
+.agPart[data-part=nb]{--shade:#985600}
+.agPart>span{display:flex;justify-content:center;gap:5px;align-items:baseline;font-weight:700;white-space:nowrap}
+.agPart small{font-size:11px;color:#6c5335}
+.agPart b{display:block;text-align:center;font-size:17px;color:var(--shade);margin-bottom:3px}
+.agPart i{background:#eee3cf;height:5px;display:block;border-radius:4px;overflow:hidden}
+.agPart i:before{content:"";display:block;height:100%;width:var(--part);background:var(--shade);border-radius:inherit}
+#res .hero{padding:12px 12px 10px;margin-bottom:13px}
+#res .hero .mts{margin:5px 0 0}
+#res .hero .bst:before{content:"✓";font-weight:800;color:inherit}
+#res .affQuick{padding:7px}
+#res .aqHead b{font-size:14px}
+#res .aqHead button{min-height:42px}
+#res .aqSide{padding:4px 5px 5px}
+#res .aqField{font-size:12px;font-weight:600}
+#res .aqField select{height:40px;font-size:16px}
+#res .aqNote{font-size:12px;line-height:1.5}
+#res .aqCommon .gb{font-size:12px;min-height:40px}
+@media(max-width:415px){
+ .affGraph .agEnd{flex-direction:column;gap:1px}
+}
+@media(max-width:360px){
+ #res .hero{padding:10px 8px}
+ .affGraph .agEnd b{font-size:15px}
+ .affGraph .agEnd[data-scorelong="1"] b{font-size:12px}
+ .affGraph .agParts .agPart{padding:0 4px;font-size:11px}
+ .agPart>span{gap:3px}.agPart small{font-size:10px}
+ .affGraph .agTick b{font-size:10px}
+ .affGraph .agLegend,.affGraph .agLegend b{font-size:11px}
+ .affGraph .agLegend strong{font-size:14px}
+ .affGraph .agLegend .agKey{gap:5px}
+ #res .aqHead b{font-size:13px}
+ #res .aqField{font-size:11px}
+ #res .aqField select{font-size:16px;padding:0}
+ #res .aqSide{padding:4px}
+ .hero .hv[data-scorelong="1"]{font-size:22px}
+}
+
+/* 絞り込み後も元の順位と比較中の枠が分かるようにする。 */
+.affFindStatus:empty{display:none}
+.affFindStatus{font-size:12px;line-height:1.45;margin:0 2px}
+.affFindBar{gap:7px}
+.affSearch{position:relative;min-width:0;flex:1;display:flex;align-items:center}
+.affSearch>svg{position:absolute;width:19px;height:19px;color:#7c5c2c;left:10px;pointer-events:none}
+.affSearch>input{width:100%;height:44px;border-radius:12px;padding-inline:35px 8px}
+.affSearch>input:not(:placeholder-shown){padding-right:44px}
+.affSearch input::-webkit-search-cancel-button{display:none}
+.affSearch>button{position:absolute;right:0;font-size:18px;border-radius:10px;color:#6a471d;background:transparent}
+.affFindBar .compareToggle{font-size:13px;min-width:94px}
+.affFindEmpty{flex:1 0 100%;padding:14px 4px;text-align:center}
+.affFindEmpty button{min-height:42px;font-size:13px;margin:8px auto 0}
+#rail.one .r[data-aff-rank]:before{content:attr(data-aff-rank)}
+#rail .r[data-aff-choice],#lc .chip[data-aff-choice]{position:relative;box-shadow:inset 0 0 0 2px #905411;background:#fff1bf;border-radius:10px}
+#rail .r[data-aff-choice]:after,#lc .chip[data-aff-choice]:after{content:attr(data-aff-choice);position:absolute;top:1px;left:1px;background:#754415;color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:0 6px}
+#rail:not(.one) .r[data-aff-choice]:after{position:static;margin-left:4px}
+#sh_affCompare .acCompare{table-layout:fixed;border-collapse:separate;border-spacing:0;overflow:hidden;background:#fffcf4;border-radius:12px;border:1px solid #cfab71;font-variant-numeric:tabular-nums}
+#sh_affCompare .acDiff{margin:0 0 8px;padding:7px;text-align:center;font-size:14px}
+#sh_affCompare .acCompare .affCompareCard{background:#f5ebd7;border:0;border-radius:0}
+#sh_affCompare .acCompare :is(th,td){padding:5px 3px;font-size:13px;text-align:center;border:0;border-bottom:1px solid #e8d6b5;font-weight:600}
+#sh_affCompare .acCompare tr>*+*{border-left:1px solid #e8d6b5}
+#sh_affCompare .acCompare th{color:#69451f;font-size:12px}
+#sh_affCompare .acCompare .affCompareCard span{display:block;font-size:11px;white-space:nowrap}
+#sh_affCompare .acCompare .affCompareCard b{font-size:14px;color:var(--ink)}
+#sh_affCompare .acCompare .acTotal b{font-size:18px}
+#sh_affCompare .acCompare .acStack{height:6px;margin:5px 5px 0}
+#sh_affCompare .acCompare .acHigher{background:#e0f1fc;color:#194579;font-weight:800}
+#sh_affCompare .acCompare .acCommon th{color:#236951}
+#sh_affCompare .acCompare .acNoble th{color:#744495}
+#sh_affCompare .acCompare .acBaseRow>*{font-size:11px;color:#735634;padding-block:3px}
+#sh_affCompare .acCompare .acBaseRow th{padding-left:15px}
+#sh_affCompare .acCompare .acFamily{display:table-row-group}
+#sh_affCompare .acCompare .acFamily td{padding:4px 3px}
+#sh_affCompare .acCompare .acFamily span{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;line-height:1.3}
+#sh_affCompare .acCompare .acChanged td{background:#fff0c7}
+#sh_affCompare .acCompare .acFamily img{border-radius:50%;width:22px;height:22px;box-shadow:0 0 0 1px #af9061}
+#sh_affCompare .acCompare .acActions{display:table-footer-group}
+#sh_affCompare .acCompare .acActions td{padding:6px 3px 9px;border-bottom:0}
+#sh_affCompare .acCompare .acActions button{font-size:13px;padding:3px 1px;min-height:44px;margin:0;width:100%;white-space:nowrap}
+#sh_affCompare .acNote{margin:8px 2px 0;font-size:12px}
+@media(max-width:365px){
+ .affSearch>input{padding-inline-start:28px;font-size:16px}.affSearch>svg{width:16px;left:7px}
+ .affFindBar .compareToggle{min-width:84px;font-size:12px}
+ #sh_affCompare .acCompare .affCompareCard b{font-size:12px}
+ #sh_affCompare .acCompare :is(th,td){padding:4px 2px;font-size:11.5px}
+ #sh_affCompare .acCompare th{font-size:11px;white-space:normal}
+ #sh_affCompare .acCompare .affCompareCard span{font-size:10.5px}
+ #sh_affCompare .acCompare .acTotal b{font-size:16px}
+ #sh_affCompare .acCompare .acFamily span{gap:3px;letter-spacing:-.04em}
+ #sh_affCompare .acCompare .acFamily img{width:18px;height:18px}
+ #sh_affCompare .acCompare .acActions button{font-size:11.5px}
+}
+
+#sortRow:has(#affGrandSort:not([hidden])){flex-wrap:wrap}
+#sortRow:has(#affGrandSort:not([hidden])) .sg{width:100%}
+#sortRow:has(#affGrandSort:not([hidden])) .sg button{font-size:13px;min-height:44px;padding-inline:5px}
+#sh_affCompare .acActions{position:sticky;bottom:0;background:#fffcf4;box-shadow:0 -2px 4px #80613824}
+#rail.one .r .pred b{color:var(--ct)}
+#rail.one .r:has(.affV[data-scorelong="1"]) :is(.n,.s){flex-basis:calc(100% - 115px)}
+@media(max-width:365px){
+ #rail.one .r{padding-left:69px;column-gap:4px}
+ #rail.one .r .ic{left:30px;width:32px;height:32px;top:14px}
+ #rail.one .r .n{font-size:15px}
+ #rail.one .r .s{font-size:11.5px}
+ #rail.one .r .pred{white-space:normal}
+ #rail.one .r .v.affV{font-size:18px}
+ #rail.one .r:has(.affV[data-scorelong="1"]) :is(.n,.s){flex-basis:calc(100% - 99px)}
+ #sortRow:has(#affGrandSort:not([hidden])) .sg button{font-size:12px}
+}
+
+#affResultUndo{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#eaf5ff;border:1px solid var(--ce);border-radius:12px;margin-bottom:10px;padding:3px 5px 3px 10px;font-size:13px;color:var(--ct);font-weight:700}
+#affResultUndo button{min-height:42px;white-space:nowrap;font-size:13px;padding-inline:12px}
+@media(max-height:700px){
+ #top:has(#plan:not([hidden])){top:var(--sat);padding-block:4px 7px}
+ #top:has(#plan:not([hidden])) h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #top:has(#plan:not([hidden])) .steps{margin:0}
+ #plan .strip{margin-top:5px}
+ #plan .slt{min-height:54px;gap:3px;padding-block:3px}
+ #plan .slt .ti,#plan .slt .pl{width:30px;height:30px}
+ #plan .slt .pl{line-height:27px}
+ #vplan{padding-top:8px}
+ #ph{display:grid;grid-template-columns:95px minmax(0,1fr);gap:6px 5px;margin-bottom:7px;align-items:start}
+ #ph>*{grid-column:1/-1;margin:0}
+ #ph .pht{order:-3}
+ #ph .pickHeading{margin:0}
+ #ph .pt.tools{order:-2}
+ #ph .bonusDoor{grid-column:1;order:-1;min-height:44px;flex-direction:column;align-items:center;gap:0;padding:4px 1px}
+ #ph .bonusDoor strong,#ph .bonusDoor .bdTotal{font-size:11px;line-height:1.45;white-space:nowrap;letter-spacing:-.05em}
+ #ph .bonusDoor .bdDetail{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #ph .affFindBar{grid-column:2;order:-1;gap:5px}
+ #ph .affSearch>svg{display:none}
+ #ph .affSearch input{padding-left:7px;text-overflow:ellipsis}
+ #ph .affSearch input::placeholder{font-size:14px}
+ #ph .affFindBar .compareToggle{font-size:11px;min-width:72px;padding-inline:4px}
+ #ph .affFindStatus{font-size:11px}
+ #ph .sw{min-height:42px}
+ #ph .pickHeading .phx p{font-size:11.5px;line-height:1.35}
+ #ph .pickHeading h2{font-size:17px}
+ #ph .easyReverseTip{padding:4px 8px;margin:0 0 5px}
+ #ph .easyReverseTip b{font-size:13px}
+ #ph .easyReverseTip span{font-size:11.5px}
+ #ph .pt.tools .tb{min-height:43px}
+ #ph .handDoor{min-height:44px}
+ #ph .pickDoors{margin:6px 0 0}
+}
 </style></head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
@@ -1679,7 +1859,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
   </div>
  </section>
  <section id="pres" hidden>
-  <div id="res"></div>
+  <div id="affResultUndo" role="status" hidden></div><div id="res"></div><div id="affLiveResult" role="status" class="affSpoken"></div>
   <details class="rd" data-od="judge"><summary>判定と、次のマークまで</summary><div class="rdb"><div id="rjudge"></div><button class="cls" data-dcl="1">閉じる</button></div></details>
   <details class="rd" data-od="calc"><summary>計算の内訳</summary><div class="rdb"><div id="calc" class="calc"></div><div id="rcalc"></div><button class="cls" data-dcl="1">閉じる</button></div></details>
  </section>
@@ -1812,7 +1992,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
    <li><b>両親</b><em>片親① ＋ 片親② ＋ 親①×親② ＋ ノーブル ＋ 補正</em>片親①と②はノーブル抜きの合計を使い、ノーブルは6体分の★で計算します。</li>
-   <li><b>判定</b>片親：○161〜 ◎211〜 ☆261〜 👑311〜<br>両親：○375〜 ◎491〜 ☆612〜 👑660.5〜<br>親①×親②：○55〜 ◎71〜 ☆87〜<br>👑の下限は仮です。</li>
+   <li><b>判定</b>片親：△111〜 ○161〜 ◎211〜 ☆261〜 👑311〜<br>両親：△258〜 ○375〜 ◎491〜 ☆612〜 👑660.5〜<br>親①×親②：△38〜 ○55〜 ◎71〜 ☆87〜<br>👑の下限は仮です。</li>
   </ol>
   <h2>ザンの相性値（調査範囲）</h2>
   <div class="scroll"><table class="zt"><thead><tr><th>ザン ×</th><th>子がザン</th><th>親がザン</th></tr></thead><tbody id="zan"></tbody></table></div>
@@ -1836,7 +2016,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
  <div class="shh"><b id="subTitle"></b><button class="shx" data-sheet="">閉じる</button></div>
  <div class="shb" id="subOptions"></div>
 </div>
-<div class="sheet" id="sh_affCompare" role="dialog" aria-modal="true" aria-labelledby="affCompareTitle" hidden><div class="shh"><b id="affCompareTitle">最適な組み合わせを比べる</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb" id="affCompareBody"></div><div class="shf"><button class="gb" data-ac-clear>比較を消す</button><button class="mb" data-ac-next>別の候補も見る</button></div></div>
+<div class="sheet" id="sh_affCompare" role="dialog" aria-modal="true" aria-labelledby="affCompareTitle" hidden><div class="shh"><b id="affCompareTitle">2候補の組み合わせ</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb" id="affCompareBody"></div><div class="shf"><button class="gb" data-ac-clear>比較を消す</button><button class="mb" data-ac-next>別の候補も見る</button></div></div>
 <div class="sheet" id="sh_quick" role="dialog" aria-modal="true" aria-labelledby="qTitle" hidden>
  <div class="shh"><b id="qTitle">3体の相性</b><button class="shx" data-sheet="">閉じる</button></div>
  <div class="shb">
@@ -1852,7 +2032,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
  <button data-count-input="b" id="directb">個数を入力</button><button data-hs="b" id="hsB" aria-controls="hdg">大会を選ぶ</button></div></div>
  <div class="skr" id="countRowb"><span class="st"><span class="sl">Ⅲ</span><button data-st="b3" data-d="-1" aria-label="親②のⅢを減らす">−</button><input id="b3" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親②のⅢ"><button data-st="b3" data-d="1" aria-label="親②のⅢを増やす">＋</button></span><span class="st"><span class="sl">Ⅱ</span><button data-st="b2" data-d="-1" aria-label="親②のⅡを減らす">−</button><input id="b2" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親②のⅡ"><button data-st="b2" data-d="1" aria-label="親②のⅡを増やす">＋</button></span></div><p class="note" id="countSumb" aria-live="polite" hidden></p><div class="hdg" id="hdg" hidden></div></div><h3>ノーブル★</h3><div class="skp" id="skNb"><div class="skh" style="margin:0 0 2px">1体ずつの★（黄1〜3・ピンク4〜6）。合計は自動で計算</div><div class="skr nbr"><b>①</b><span class="st"><span class="sl" id="l_an0">親</span><button data-st="an0" data-d="-1" aria-label="親を減らす">−</button><input id="an0" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="親"><button data-st="an0" data-d="1" aria-label="親を増やす">＋</button></span><span class="st"><span class="sl" id="l_an1">父</span><button data-st="an1" data-d="-1" aria-label="父を減らす">−</button><input id="an1" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="父"><button data-st="an1" data-d="1" aria-label="父を増やす">＋</button></span><span class="st"><span class="sl" id="l_an2">母</span><button data-st="an2" data-d="-1" aria-label="母を減らす">−</button><input id="an2" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="母"><button data-st="an2" data-d="1" aria-label="母を増やす">＋</button></span></div><div class="nbs" id="sumA"></div><div class="skr nbr"><b>②</b><span class="st"><span class="sl" id="l_bn0">親</span><button data-st="bn0" data-d="-1" aria-label="親を減らす">−</button><input id="bn0" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="親"><button data-st="bn0" data-d="1" aria-label="親を増やす">＋</button></span><span class="st"><span class="sl" id="l_bn1">父</span><button data-st="bn1" data-d="-1" aria-label="父を減らす">−</button><input id="bn1" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="父"><button data-st="bn1" data-d="1" aria-label="父を増やす">＋</button></span><span class="st"><span class="sl" id="l_bn2">母</span><button data-st="bn2" data-d="-1" aria-label="母を減らす">−</button><input id="bn2" type="text" min="0" max="6" value="0" inputmode="numeric" aria-label="母"><button data-st="bn2" data-d="1" aria-label="母を増やす">＋</button></span></div><div class="nbs" id="sumB"></div><input type="hidden" id="an" value="0"><input type="hidden" id="bn" value="0"></div></div><div class="shf"><button class="mb" data-sheet="">これで決める</button></div></div>
 <div class="sheet" id="sh_flt" role="dialog" aria-modal="true" aria-labelledby="fltTitle" hidden><div class="shh"><b id="fltTitle">並び・絞り込み</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb">
- <div class="fr" id="sortRow"><span class="fl">並び順</span><div class="sg"><button data-srt="sum">合計順</button><button data-srt="kid">子との相性順</button></div></div>
+ <div class="fr" id="sortRow"><span class="fl">並び順</span><div class="sg"><button data-srt="sum">合計順</button><button id="affGrandSort" data-srt="best" hidden>最適合算順</button><button data-srt="kid">子との相性順</button></div></div>
  <details class="rd" data-od="f1"><summary>判定や値で絞る<span class="sm" id="fs1"></span></summary><div class="rdb"><div class="fr"><span class="fl">両親の合算（これ以上）</span><div class="seg fs"><button data-mk2="">なし</button><button data-mk2="○" aria-label="○"><span class="affPlain" data-emblem="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="agSr">○</span></span></button><button data-mk2="◎" aria-label="◎"><span class="affPlain" data-emblem="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg><span class="agSr">◎</span></span></button><button data-mk2="☆" aria-label="☆"><span class="affPlain" data-emblem="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agStar" d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg><span class="agSr">☆</span></span></button><button data-mk2="王冠" aria-label="👑"><span class="affPlain" data-emblem="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agCrown" d="m3.3 7 4.5 4.6L12 4.4l4.2 7.2L20.7 7l-2 9.5H5.3Z"/><path class="agCrownBase" d="M6 20h12"/><path class="agCrownShine" d="M8 13.8h2.4m2.1-3.7.3.7"/></svg><span class="agSr">👑</span></span></button></div></div><div class="fr"><span class="fl" id="affSideFilterText">片親（これ以上）</span><div class="seg fs"><button data-mk1="">なし</button><button data-mk1="○" aria-label="○"><span class="affPlain" data-emblem="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="agSr">○</span></span></button><button data-mk1="◎" aria-label="◎"><span class="affPlain" data-emblem="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/></svg><span class="agSr">◎</span></span></button><button data-mk1="☆" aria-label="☆"><span class="affPlain" data-emblem="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agStar" d="m12 2.8 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9Z"/></svg><span class="agSr">☆</span></span></button><button data-mk1="王冠" aria-label="👑"><span class="affPlain" data-emblem="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="agCrown" d="m3.3 7 4.5 4.6L12 4.4l4.2 7.2L20.7 7l-2 9.5H5.3Z"/><path class="agCrownBase" d="M6 20h12"/><path class="agCrownShine" d="M8 13.8h2.4m2.1-3.7.3.7"/></svg><span class="agSr">👑</span></span></button></div></div><div class="fr"><span class="fl">祖父母の値（これ以上）</span><div class="seg fs"><button data-gmin="0">なし</button><button data-gmin="30">30</button><button data-gmin="33">33</button><button data-gmin="35">35</button><button data-gmin="37">37</button></div></div><p class="note" id="affFilterNote">今選んでいるものは、条件から外れても残して表示します。</p></div></details>
  <details class="rd" data-od="f2"><summary>使わないモンスター<span class="sm" id="fxs"></span></summary><div class="rdb"><div class="fr"><span class="fl">外す所</span><div class="seg fs"><button data-exs="all">親と祖父母</button><button data-exs="parent">親だけ</button><button data-exs="gp">祖父母だけ</button></div></div><div class="fx" id="fx"></div></div></details>
  <details class="rd" data-od="f3"><summary>手持ちだけで探す<span class="sm" id="fs3"></span></summary><div class="rdb"><label class="chk"><input type="checkbox" id="ownOn">手持ちだけにする</label><div class="fr"><span class="fl">対象</span><select id="ownScope" aria-label="手持ちで絞る対象"><option value="all">親と祖父母</option><option value="gp">祖父母だけ</option><option value="parent">親だけ</option></select></div><p class="note">持っているモンスターにチェックを付けてください。</p><div class="own" id="own"></div></div></details>
@@ -2211,8 +2391,8 @@ const lim2=(id,rows,on,ok)=>{const[R,O,h]=FL(rows,on,ok);return lim(id,R,O)+(h?`
 const lim=(id,rows,isOn)=>{const x=S.exp[id]||!S.cols;if(!S.cols)return rows.join('')||'<div class="empty">条件に合う候補がありません。絞り込みをゆるめてください。</div>';const h=rows.map((r,i)=>(!x&&i>=LIM&&!isOn[i])?r.replace('class="r','class="r hid'):r).join('');return h+(rows.length>LIM?`<button class="more" data-more="${id}">${x?'閉じる':'残り'+(rows.length-LIM)+'件'}</button>`:'')};
 // ===== 画面の外枠：用途（下の並び）→ 手順（上の並び）→ 中身を1つだけ =====
 const NMK={c:'子',p1:'親①',p2:'親②',g1:'親①の祖父',g2:'親①の祖母',g3:'親②の祖父',g4:'親②の祖母'},SK=['p1','g1','g2','p2','g3','g4'],SHORT={p1:'親①',g1:'祖父',g2:'祖母',p2:'親②',g3:'祖父',g4:'祖母'},MATE={g1:'g2',g2:'g1',g3:'g4',g4:'g3'};
-const TH2=[[375,'○'],[491,'◎'],[612,'☆'],[660.5,'王冠']];
-const nxt=v=>{const n=TH2.find(x=>v<x[0]);return n?`${markText(n[1])}まであと${f(n[0]-v)}`:'判定は最高'};
+const TH2=[[258,'△'],[375,'○'],[491,'◎'],[612,'☆'],[660.5,'王冠']];
+const nxt=v=>{const n=TH2.find(x=>v<x[0]);return n?`${markText(n[1])}まであと${scoreGap(n[0]-v)}`:'判定は最高'};
 const fltN=()=>(S.rev&&S.step!==2?0:(S.mk1?1:0)+(S.mk2?1:0)+(+S.gmin?1:0))+(S.ex.length?1:0)+(S.ownOn&&S.own.length?1:0)+(S.gm2==='same'?1:0);
 const SVG={home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',plan:'<circle cx="12" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M12 9v3M6 15v-3h12v3"/>',rev:'<circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M6 9v3h12V9M12 12v3"/>',hold:'<rect x="4" y="5" width="16" height="5" rx="1.5"/><rect x="4" y="14" width="16" height="5" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',ref:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.8h16M9.5 4v16M14.8 4v16"/>'};
 const SV='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
@@ -2243,7 +2423,13 @@ function setKid(c){const was=S.c,any=SK.some(k=>S.lk[k]);S.rev=false;S.ed='';S.e
  S.step=SK.every(filled)&&!was?3:2;if(c!==was)S.act=SK.find(k=>!filled(k))||'p1'}
 // 取り消し用の写し（組み合わせ）
 const snapS=()=>JSON.stringify({S,n:NUMS.map(i=>$(i).value)});
-const undoS=(j,msg)=>flash(msg,()=>{const o=JSON.parse(j);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o.S);S.ed='';NUMS.forEach((i,k)=>$(i).value=o.n[k]);PAIR=null;render()});
+function undoS(j,msg){
+ const restore=()=>{const o=JSON.parse(j);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o.S);S.ed='';NUMS.forEach((i,k)=>$(i).value=o.n[k]);PAIR=null;render()};
+ if(S.view!=='plan'||S.rev||S.step!==3){flash(msg,restore);return}
+ const box=$('affResultUndo');
+ box.hidden=false;box.innerHTML='<span>'+esc(msg)+'</span><button class="gb">元に戻す</button>';
+ box.querySelector('button').onclick=restore
+}
 
 // 補正値も含め、両親の合算に実際に入る分（★は6体の合計で換算）。
 const affMark=m=>'<span class="affMark j'+RK[m]+'" data-emblem="'+affRank(m)+'" role="img" aria-label="'+markText(m)+'">'+affinityGlyph(m)+'</span>';
@@ -2268,26 +2454,43 @@ const AFF_GLYPH=[
 const affRank=m=>m==='冠'||m==='👑'?5:RK[m];
 const affinityGlyph=m=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+AFF_GLYPH[affRank(m)]+'</svg><span class="agSr">'+markText(m)+'</span>';
 const affinityEmblem=m=>'<span class="rankEmblem" data-emblem="'+affRank(m)+'" role="img" aria-label="'+markText(m)+'">'+affinityGlyph(m)+'</span>';
+// 加算の3項目を同じ尺度で示す。★は両側を合わせた換算値を使う。
+function affContributions(){
+ const {common,noble,star}=bonusParts(),three=num('a3')+num('b3'),two=num('a2')+num('b2');
+ return [
+  ['iii','共通Ⅲ',three+'個',three*12.5],
+  ['ii','共通Ⅱ',two+'個',common-three*12.5],
+  ['nb','ノーブル','★'+star,noble]
+ ]
+}
+function affGainBars(gain){
+ return '<div class="agParts" aria-label="加点に占める割合">'+affContributions().map(([key,name,count,points])=>
+  `<div class="agPart" data-part="${key}"><span>${name}<small>${count}</small></span><b>＋${f(points)}</b><i aria-hidden="true" style="--part:${gain?points*100/gain:0}%"></i></div>`
+ ).join('')+'</div>'
+}
 function affinityGraph(total,best=false,region="res"){
  const {common,noble}=bonusParts(),gain=common+noble,before=total-gain;
- const seg=[[200,258,'×'],[258,375,'△'],[375,491,'○'],[491,612,'◎'],[612,660.5,'☆'],[660.5,700,'王冠']];
+ const seg=[[200,'×'],...TH2].map(([a,m],i)=>[a,TH2[i]?.[0]??700,m]);
  const at=n=>Math.max(0,Math.min(100,(n-200)/5)),p0=at(before),p1=at(total);
  // 表示の経過だけをアニメーションに使用。点数・判定と両端の座標は以前のまま。
  const last=document.querySelector('#'+region+' .agTrack'),prior=last?parseFloat(getComputedStyle(last).getPropertyValue('--ag-progress')):NaN;
  const from=Number.isFinite(prior)?Math.max(0,Math.min(100,prior)):p0;
- const endpoint=(v,cls,label)=>'<div class="agEnd '+cls+'"><span>'+label+'</span><b>'+rankScore(v)+affinityEmblem(j2(v))+'</b></div>';
+ const endpoint=(v,cls,label)=>'<div class="agEnd '+cls+'" data-scorelong="'+(rankScore(v).length>5?'1':'0')+'"><span>'+label+'</span><b>'+rankScore(v)+affinityEmblem(j2(v))+'</b></div>';
  const ticks=[...seg.map(x=>x[0]),700],axis='<div class="agAxis" aria-label="相性の目盛り">'+ticks.map((x,i)=>'<span class="agTick" data-row="'+(i%2)+'" style="--t:'+at(x)+'%"><b>'+x+'</b></span>').join('')+'</div>';
  const outside=(n,label)=>n<200?label+'：200未満':n>700?label+'：700超':'';
  const edge=[outside(before,'加算前'),outside(total,'現在')].filter(Boolean).join('／');
- const next=seg.slice(1).find(([a])=>total<a),nextText=next?markText(next[2])+'まであと'+scoreGap(next[0]-total):'判定は最高';
- return '<div class="affGraph" data-samepin="'+(p0===p1?'1':'0')+'" data-aff-rank="'+RK[j2(total)]+'" aria-label="共通秘伝とノーブルの加算前 '+before+markText(j2(before))+'、加算後 '+total+markText(j2(total))+'">'+
+ const next=TH2.find(([a])=>total<a);
+ const nextText=next?affMark(next[1])+' '+next[0]+'まで あと <strong>'+scoreGap(next[0]-total)+'</strong>':affMark('王冠')+' 最高判定';
+ const explain=bonusParts().correction?'加算前は補正込み。':'';
+ const note=explain+(j2(total)==='王冠'||next?.[1]==='王冠'?'王冠の下限は仮の値です。':'');
+ return '<div class="affGraph" role="group" data-samepin="'+(p0===p1?'1':'0')+'" data-aff-rank="'+RK[j2(total)]+'" aria-label="共通秘伝とノーブルの加算前 '+rankScore(before)+markText(j2(before))+'、加算後 '+rankScore(total)+markText(j2(total))+'">'+
  '<div class="agNumbers">'+endpoint(before,'base','加算前')+'<div class="agGain"><b>＋'+f(gain)+'</b><span>→</span></div>'+endpoint(total,'added','加算後')+'</div>'+
  '<div class="meter"><div class="agTrack" style="--ag-start:'+p0+'%;--ag-end:'+p1+'%;--ag-from:'+from+'%">'+
  '<div class="agEnergy" aria-hidden="true"><i class="agBeamFill"></i><i class="agBeamSprite"></i><i class="agBeamPulse"></i><i class="agGrowth"></i></div>'+
  '<div class="rankBand" aria-label="判定の段階" style="grid-template-columns:'+seg.map(([a,b])=>(b-a)+'fr').join(' ')+'">'+seg.map(([a,b,m],i)=>'<i class="rankStage '+(m===j2(total)?'on':'')+'" data-stage="'+i+'" data-reached="'+(total>=(a+b)/2?'1':'0')+'" title="'+markText(m)+' '+(i===0?'258未満':i===5?'660.5以上':a+'以上'+b+'未満')+'"><span class="rankGlyph">'+affinityGlyph(m)+'</span></i>').join('')+'</div>'+
- '<i class="agBasePin" aria-hidden="true"></i><i class="agNowPin" aria-hidden="true"></i><div class="agNowBadge" data-scorelong="'+(rankScore(total).length>5?'1':'0')+'" aria-label="現在 '+total+markText(j2(total))+'"><span>現在</span><strong>'+rankScore(total)+'</strong>'+affinityEmblem(j2(total))+'</div></div>'+axis+'</div>'+
- '<div class="agLegend"><div class="agKey">'+(before===total?'<span class="agNowText"><i class="nowMarker"></i>加算前＝現在</span>':'<span><i class="base"></i>加算前</span><span class="agNowText"><i class="nowMarker"></i>現在</span>')+'</div><b>'+esc(nextText)+'</b></div>'+
- (edge?'<div class="agEdgeNote">'+edge+'</div>':'')+(best?'<p class="mts"><span class="bst">この子でいちばん高い組み合わせ</span></p>':'')+'</div>'
+ '<i class="agBasePin" aria-hidden="true"></i><i class="agNowPin" aria-hidden="true"></i><div class="agNowBadge" data-scorelong="'+(rankScore(total).length>5?'1':'0')+'" aria-label="現在 '+rankScore(total)+markText(j2(total))+'"><span>現在</span><strong>'+rankScore(total)+'</strong>'+affinityEmblem(j2(total))+'</div></div>'+axis+'</div>'+
+ '<div class="agLegend"><div class="agKey">'+(before===total?'<span class="agNowText"><i class="nowMarker"></i>加算前＝現在</span>':'<span><i class="base"></i>加算前</span><span class="agNowText"><i class="nowMarker"></i>現在</span>')+'</div><b>'+nextText+'</b></div>'+
+ (edge?'<div class="agEdgeNote">'+edge+'</div>':'')+affGainBars(gain)+(note?'<div class="agFoot">'+note+'</div>':'')+(best?'<p class="mts"><span class="bst">この子でいちばん高い組み合わせ</span></p>':'')+'</div>'
 }
 const quickNum=(id,label,side)=>{
  const v=num(id),el=$(id),lim=countLimit(id);
@@ -2298,8 +2501,8 @@ const quickNum=(id,label,side)=>{
 function quickBonus(){
  return '<section class="affQuick"><div class="aqHead"><b>秘伝・ノーブルで相性を調整</b><button class="gb" data-sheet="ex">詳しく設定</button></div><div class="aqSides">'+['a','b'].map(k=>{
   const side=k==='a'?'親①側':'親②側',auto=S.countMode[k]==='auto';
-  return '<div class="aqSide"><b>'+side+'</b><div class="aqCommon">'+quickNum(k+'3','Ⅲ',side)+quickNum(k+'2','Ⅱ',side)+(auto?'<button class="gb" data-sheet="ex">大会別</button>':'')+'</div><div class="aqStars">'+[0,1,2].map((i)=>quickNum(k+'n'+i,'★'+['親','祖父','祖母'][i],side)).join('')+'</div></div>'
- }).join('')+'</div><p class="aqNote">共通秘伝・ノーブル無しと現在の値を比較しています。大会別の入力は「詳しく設定」から。</p></section>'
+  return '<div class="aqSide"><b>'+side+'</b><div class="aqCommon">'+quickNum(k+'3','共通Ⅲ',side)+quickNum(k+'2','共通Ⅱ',side)+(auto?'<button class="gb" data-sheet="ex">大会別</button>':'')+'</div><div class="aqStars">'+[0,1,2].map((i)=>quickNum(k+'n'+i,'★'+['親','祖父','祖母'][i],side)).join('')+'</div></div>'
+ }).join('')+'</div><p class="aqNote">共通Ⅲは1個＋12.5、Ⅱは1個＋5。ノーブルは6体の★を合計して換算します。</p></section>'
 }
 function bonusDoor(){
  const common=(num('a3')+num('b3'))*12.5+(num('a2')+num('b2'))*5,star=num('an')+num('bn'),noble=nv(star);
@@ -2374,31 +2577,58 @@ function handDoor(k){
  const u=hby(S.unit[k]),side=k==='a'?'親①側':'親②側';
  return `<button class="mb k-hold handDoor" data-hpick="${k}">${svg('hold')}<span>${u?'手持ちを変更':'手持ちから選ぶ'}<small>${side}・${u?esc(u.n):'3体分'}</small></span></button>`
 }
-let affQueries={},affCompareMode=false,affCompared=[],affCompareContext='';
+let affQueries={},affCompareMode=false,affCompared=[],affCompareContext='',affGrandBest=false;
 const affKey=()=>tabNow()+':'+(S.rev&&S.step===2?'rank':S.step===1&&!S.rev?'kid':'pick');
 const affNorm=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96)).replace(/\s/g,'');
 function affFindBar(){
  const key=affKey(),query=affQueries[key]||'';
- return '<div class="affFindBar"><input type="search" data-aff-find placeholder="血統名・よみで探す" aria-label="候補の血統名を検索" value="'+esc(query)+'"><button class="gb" data-aff-clear aria-label="血統検索を消す">×</button><button class="gb compareToggle" data-aff-mode aria-pressed="'+affCompareMode+'">'+(affCompareMode?'比較中':'2候補を比較')+'</button><span class="affFindStatus" aria-live="polite"></span></div>'
+ return `<div class="affFindBar">
+  <div class="affSearch"><svg ${SV} aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5.5 5.5"/></svg>
+   <input type="search" autocomplete="off" enterkeyhint="search" data-aff-find placeholder="${matchMedia('(max-height:700px)').matches?'血統名・よみ':'血統名・よみで探す'}" aria-label="候補の血統名を検索" value="${esc(query)}">
+   <button data-aff-clear aria-label="血統検索を消す" ${query?'':'hidden'}>×</button></div>
+  <button class="gb compareToggle" data-aff-mode aria-pressed="${affCompareMode}">${affCompareMode?'比較を終了':'2候補を比較'}</button>
+  <div class="affFindStatus" role="status"></div></div>`
 }
 function runAffFind(){
  const kid=S.view==='plan'&&!S.rev&&S.step===1,rank=S.view==='plan'&&S.rev&&S.step===2,root=$(kid?'pkid':'pick');
  if(S.view!=='plan'||root.hidden)return;
  const input=root.querySelector('[data-aff-find]'),status=root.querySelector('.affFindStatus');
  if(!input||!status)return;
- const query=affNorm(affQueries[affKey()]||''),containers=kid?[$('lc')]:rank?[$('rvkw')]:Array.from($('rail').querySelectorAll('.col')).filter(c=>c.offsetWidth&&!c.hidden).map(c=>c.lastElementChild);
+ const query=affNorm(input.value).split(/[,、/]+/).filter(Boolean);
+ const containers=kid?[$('lc')]:rank?[$('rvkw')]:
+  Array.from($('rail').querySelectorAll('.col')).filter(c=>!c.hidden&&(S.cols||c.classList.contains('act'))).map(c=>c.lastElementChild);
+ root.querySelector('.affSearch [data-aff-clear]').hidden=!input.value;
+ const comparing=affCompareMode&&acContext()===affCompareContext?affCompared:[];
  let total=0,found=0;
  for(const wrap of containers){
-  if(!wrap)continue;wrap.querySelector('.affFindEmpty')?.remove();
-  const rows=[...wrap.querySelectorAll(kid?'[data-c]':'button[data-p],button[data-g],button[data-rvc]')];
-  let n=0;for(const row of rows){const label=row.dataset.c||row.dataset.rvc||row.dataset.n||row.dataset.g,match=!query||affNorm(label).includes(query);
-   row.classList.toggle('affMiss',!match);row.classList.toggle('affFound',!!query&&match);if(match)n++
+  if(!wrap)continue;
+  wrap.querySelector('.affFindEmpty')?.remove();
+  const rows=wrap.querySelectorAll(kid?'[data-c]':'button[data-p],button[data-g],button[data-rvc],.r.info');
+  let n=0;
+  for(const [i,row] of rows.entries()){
+   const label=row.dataset.c||row.dataset.rvc||row.dataset.n||row.dataset.g||row.querySelector('.nm')?.textContent;
+   const match=!query.length||query.some(q=>affNorm(label).includes(q));
+   if(!kid)row.dataset.affRank=String(i+1);
+   if(!row.classList.contains('info')){
+    const key=row.dataset.p||row.dataset.gk||'c',index=comparing.findIndex(x=>x.label===NMK[key]+'：'+label);
+    row.setAttribute('aria-pressed',String(affCompareMode?index>=0:row.classList.contains('on')));
+    if(index<0)delete row.dataset.affChoice;else row.dataset.affChoice='AB'[index]
+   }
+   row.classList.toggle('affMiss',!match);row.classList.toggle('affFound',!!query.length&&match);
+   if(match)n++
   }
-  wrap.querySelectorAll('.more').forEach(x=>x.classList.toggle('affMiss',!!query));
+  wrap.querySelectorAll('.more').forEach(x=>x.classList.toggle('affMiss',!!query.length));
   total+=rows.length;found+=n;
-  if(query&&rows.length&&!n){const e=document.createElement('div');e.className='affFindEmpty';e.textContent='血統名に一致する候補はありません';wrap.appendChild(e)}
+  if(query.length&&rows.length&&!n){
+   const e=document.createElement('div');e.className='affFindEmpty';
+   e.innerHTML='一致する血統がありません。'+(!S.cols||kid||rank?'<button class="gb" data-aff-clear>検索を消す</button>':'');
+   wrap.appendChild(e)
+  }
  }
- status.textContent=query?(found+'件／'+total+'件'+(found?'':'。検索または条件を戻してください')):affCompareMode?'比較したい候補を順にタップしてください。':'';
+ const summary=query.length?`${found}件／${total}件${!kid?'（順位は検索前のまま）':''}`:'';
+ const guide=!affCompareMode?'':!comparing.length?'比較する候補を2つ選びます。まずはAを選んでください。':
+  'A　'+comparing[0].label+'　'+(comparing.length===1?'次はBを選ぶ':'Bを入れ替えられます');
+ status.textContent=[summary,guide].filter(Boolean).join('　')
 }
 function acContext(){
  return JSON.stringify([S.rev,S.c,S.step,lockF(),S.diff,S.gm2,S.sub,S.subMode,S.ov,pool(),G(),S.mk1,S.mk2,S.gmin,NUMS.map(id=>num(id))]);
@@ -2413,8 +2643,20 @@ function acScore(c,F){
   return {c,...b,total,left:a.base+nv(num('an'))+num('x1'),right:d.base+nv(num('bn'))+num('x2'),leftBase:a.a+a.b+a.d+a.sub.total,rightBase:d.a+d.b+d.d+d.sub.total,pp,before:total-ex.common-ex.noble,common:ex.common,noble:ex.noble,correction:ex.correction}
  }finally{S.c=saved;PRC=cache}
 }
+function affLinkedSlots(k){
+ if(!MATE[k])return [k];
+ const sameSide=S.diff?[k]:[k,MATE[k]];
+ return S.gm2==='same'?[...sameSide,...sameSide.map(s=>'g'+(+s[1]>2?+s[1]-2:+s[1]+2))]:sameSide
+}
+function affWithChoice(fixed,k,n){
+ for(const slot of affLinkedSlots(k))fixed[slot]=n;
+ return fixed
+}
+function affUnpick(k){
+ for(const slot of affLinkedSlots(k))if(slot===k||S[slot]===S[k])delete S.lk[slot]
+}
 function acCandidate(k,n){
- const F=lockF();if(k!=='c'){F[k]=n;if(S.gm2==='same'&&k[0]==='g'){const t=+k[1];F['g'+(t>2?t-2:t+2)]=n}}
+ const F=lockF();if(k!=='c')affWithChoice(F,k,n);
  let v=null;
  if(k==='c')v=acScore(n,F);
  else if(S.c&&!S.rev)v=acScore(S.c,F);
@@ -2424,20 +2666,47 @@ function acCandidate(k,n){
 function openAc(k,n){
  const context=acContext();if(affCompareContext!==context){affCompared=[];affCompareContext=context}
  const v=acCandidate(k,n);if(!v){flash('条件に合う組み合わせがありません');return}
- if(affCompared.length===2)affCompared.pop();
- if(!affCompared.some(x=>x.label===v.label&&x.c===v.c&&x.total===v.total))affCompared.push(v);
- SHT='affCompare';S.ed='';syncSheet()
+ if(!affCompared.some(x=>x.label===v.label&&x.c===v.c&&x.total===v.total)){
+  if(affCompared.length===2)affCompared.pop();
+  affCompared.push(v)
+ }
+ SHT='affCompare';S.ed='';syncSheet();$('affCompareBody').scrollTop=0
 }
 function drawAc(){
  const body=$('affCompareBody'),pair=affCompared;
- if(!pair.length){body.innerHTML='<p class="lead">候補をタップすると、同じ条件で比較できます。</p>';return}
- const tr=(label,value,mark='')=>'<tr'+(label==='基礎'?' class="acBaseRow"':'')+'><td>'+label+'</td><td>'+(mark?rankScore(value):f(value))+(mark?affMark(mark):'')+'</td></tr>';
- const max=Math.max(1,...pair.map(x=>x.before+x.common+x.noble));
- const stack=x=>x.before<0?'':'<div class="acStack" aria-label="基礎と加算の内訳"><i class="base" style="width:'+100*x.before/max+'%"></i><i class="common" style="width:'+100*x.common/max+'%"></i><i class="noble" style="width:'+100*x.noble/max+'%"></i></div><div class="acStackLabels"><span>■基礎</span><span class="common">■共通</span><span class="noble">■★</span></div>';
- const family=x=>['c','p1','g1','g2','p2','g3','g4'].map(k=>'<div><span class="acRole">'+({c:'子',p1:'親①',g1:'①祖父',g2:'①祖母',p2:'親②',g3:'②祖父',g4:'②祖母'}[k])+'</span>'+ico(x[k],'pi')+'<b>'+esc(x[k])+'</b></div>').join('');
- body.innerHTML='<p class="acNote">選んだ枠を残して空き枠を最適化した結果です。共通秘伝・ノーブルは現在の入力で比較。片親判定は各側の秘伝・★込み、総合は6体の★で計算します。保存は「採用」を押した時だけ。</p>'+
- (pair.length===2?'<p class="acDiff">差 '+f(Math.abs(pair[0].total-pair[1].total))+'点　'+(pair[0].total===pair[1].total?'同点':pair[0].total>pair[1].total?'Aが高い':'Bが高い')+'</p>':'')+
- '<div class="affCompareGrid">'+pair.map((x,i)=>'<article class="affCompareCard"><h3>'+('AB'[i])+'：'+esc(x.label)+'</h3><div class="acTotal">'+rankScore(x.total)+affMark(j2(x.total))+'</div>'+stack(x)+'<table class="acRows">'+tr('片親①',x.left,j1(x.left))+tr('基礎',x.leftBase)+tr('片親②',x.right,j1(x.right))+tr('基礎',x.rightBase)+tr('親①×親②',x.pp,jp(x.pp))+tr('基礎合計'+(x.correction?'（補正込み）':''),x.before,j2(x.before))+tr('共通秘伝 ＋',x.common)+tr('ノーブル ＋',x.noble)+'</table><div class="acFamily">'+family(x)+'</div><div class="acActions"><button class="mb" data-ac-use="'+i+'">この組を採用</button></div></article>').join('')+(pair.length===1?'<article class="affCompareCard"><h3>B：未選択</h3><p>「別の候補も見る」を押して次の候補をタップ。</p></article>':'')+'</div>'
+ if(!pair.length){body.innerHTML='<p class="lead">比較する候補を選んでください。</p>';return}
+ const [a,b]=pair,diff=b?Math.abs(a.total-b.total):0,win=!diff?-1:a.total>b.total?0:1;
+ const summary=b?(diff?'差 '+scoreGap(diff)+'点　'+('AB'[win])+'が高い':'同点です'):'「別の候補も見る」でBを選べます。';
+ const cols=fn=>[a,b].map((x,i)=>x?fn(x,i):'<td aria-label="未選択">―</td>').join('');
+ const max=Math.max(1,...pair.map(x=>x.total));
+ const stack=x=>x.before<0?'':`<div class="acStack" aria-hidden="true"><i class="base" style="width:${100*x.before/max}%"></i><i class="common" style="width:${100*x.common/max}%"></i><i class="noble" style="width:${100*x.noble/max}%"></i></div>`;
+ const row=(label,key,judge,cls='')=>`<tr class="${cls}"><th scope="row">${label}</th>${cols((x,i)=>{
+  const v=x[key],higher=judge&&b&&v>pair[1-i][key];
+  return `<td class="${higher?'acHigher':''}">${judge?rankScore(v)+affMark(judge(v)):f(v)}</td>`
+ })}</tr>`;
+ const family=['c',...SK].map(k=>`<tr class="${b&&a[k]!==b[k]?'acChanged':''}"><th scope="row">${NMK[k].replace('親①の','①').replace('親②の','②')}</th>${cols(x=>`<td><span>${ico(x[k],'pi')}${esc(x[k])}</span></td>`)}</tr>`).join('');
+ body.innerHTML=`<p class="acDiff">${summary}</p>
+ <table class="acRows acCompare">
+  <colgroup><col style="width:23%"><col><col></colgroup>
+  <thead><tr><th scope="col">選んだ枠</th>${[a,b].map((x,i)=>{
+   const [slot,name]=x?x.label.split('：'):['未選択',''];
+   return `<th scope="col" class="affCompareCard"><span>${'AB'[i]}　${esc(slot)}</span><b>${esc(name)}</b></th>`
+  }).join('')}</tr></thead>
+  <tbody>
+   <tr><th scope="row">最適合算</th>${cols((x,i)=>`<td class="acTotal ${win===i?'acHigher':''}"><b>${rankScore(x.total)}</b>${affMark(j2(x.total))}${stack(x)}</td>`)}</tr>
+   ${row('加算前','before',j2)}
+   ${row('共通秘伝','common',null,'acCommon')}
+   ${row('ノーブル','noble',null,'acNoble')}
+   ${row('片親①','left',j1)}
+   ${row('基礎','leftBase',null,'acBaseRow')}
+   ${row('片親②','right',j1)}
+   ${row('基礎','rightBase',null,'acBaseRow')}
+   ${row('親①×親②','pp',jp)}
+  </tbody>
+  <tbody class="acFamily">${family}</tbody>
+  <tfoot class="acActions"><tr><td></td>${cols((x,i)=>`<td><button class="mb" data-ac-use="${i}" aria-label="${'AB'[i]}の組を採用">この組を採用</button></td>`)}</tr></tfoot>
+ </table>
+ <p class="acNote">空き枠を最適化して比較します。片親は各側の★、合算は6体分の★で換算。${a.correction?'加算前は補正込み。':''}「この組を採用」で反映します。</p>`
 }
 function pickHeading(rank,sel,sub){
  const note=`<p>${sub}</p>`;
@@ -2453,14 +2722,15 @@ function pickHeading(rank,sel,sub){
 // ザンを含む組の判別（画面では他血統と同様に表示）。
 const usesZan=o=>o.c==='ザン'||subSetting('c')==='ザン'||SK.some(k=>(o.SH(k)&&o.n(k)==='ザン')||subSetting(k)==='ザン');
 function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=>!SH(k));LASTO=o;
+ $('affResultUndo').hidden=true;$('affResultUndo').replaceChildren();
  head(o);strip(o);
  const P=S.view==='plan',kidPage=P&&!S.rev&&S.step===1,resPage=P&&!S.rev&&S.step===3,pickPage=P&&!kidPage&&!resPage,rank=P&&S.rev&&S.step!==1;
  $('pkid').hidden=!kidPage;$('pres').hidden=!resPage;$('pick').hidden=!pickPage;
  $('kidSub').innerHTML=kidPage?subBtn('c'):'';$('kidNote').innerHTML=kidPage?subBar()+affFindBar():'';
  // 候補の見出し
  if(pickPage){const g=act[0]==='g',sel=!rank&&SH(act),n=fltN();
-  const sortLabel=S.rev?(n?`${n}件`:'条件なし'):(S.srt==='kid'?'相性順':o.ALL?'合算順':g?'増加順':'最適合算順')+(n?`・${n}件`:'');
-  const sub=(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'両親・祖父母を最適に組んだ合算と判定です。')+'子をタップすると組み合わせに進みます。':!c?'選択分の相性です。合算と判定は「子の順位」で確認。':o.ALL?'数字と判定は入れ替え後の両親合算。':g?'数字は選択枠への増加分。全枠を決めると合算と判定が出ます。':'残りの枠も最適に埋めた場合の合算・片親判定です。');
+  const sortLabel=S.rev?(n?`${n}件`:'条件なし'):(S.srt==='kid'?'相性順':o.ALL?'合算順':g&&(!affGrandBest||S.cols)?'増加順':'最適合算順')+(n?`・${n}件`:'');
+  const sub=(usingSub()?'メインとサブの合計です。':'')+(rank?(any?'選んだ枠はそのまま、残りをいちばん高く埋めた合算です。':'両親・祖父母を最適に組んだ合算と判定です。')+'子をタップすると組み合わせに進みます。':!c?'選択分の相性です。合算と判定は「子の順位」で確認。':o.ALL?'数字と判定は入れ替え後の両親合算。':S.cols?'親は最適合算、祖父母は1枠の増加分です。':g?'1枠の増加分と、空き枠を埋めた場合の最適合算です。':'空き枠を埋めた場合の最適合算と片親判定です。');
   $('ph').innerHTML=`<div class="pht">${pickHeading(rank,sel,sub)}</div>
   ${rank?`<div class="pt tools"><button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>判定・絞り込み</small><b>${n?n+'件':'条件なし'}</b></span></button>${subBtn('c')}</div>`:`<div class="pt tools"><button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>${S.rev?'絞り込み':'並び・絞り込み'}</small><b>${sortLabel}</b></span></button>${subBtn(S.rev?'c':'mode')}<div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div></div>`}
   ${bonusDoor()}${pickedPair(o)}
@@ -2484,11 +2754,13 @@ let LASTO=null;
 
 // 結果：合算と目盛り・家系図・秘伝と★
 function result(o){const {c,SH}=o;
+ const message=o.ALL?'両親の合算 '+rankScore(o.tot)+' '+markText(j2(o.tot))+'。'+nxt(o.tot):'';
+ if($('affLiveResult').textContent!==message)$('affLiveResult').textContent=message;
  const mainTile=k=>{const g=k[0]==='g',has=SH(k);if(!has)return`<button class="tl ${g?'tg':'tp'} emp" data-act="${k}" aria-label="${NMK[k]}を選ぶ"><span class="tr0">${SHORT[k]}</span><b class="pl">＋</b></button>`;
   const n=o.n(k);return`<button class="tl ${g?'tg':'tp'}" data-ed="${k}" aria-label="${NMK[k]} ${esc(n)} の内訳"><span class="icw">${ico(n,'ti')}${o.star(k)}</span><span class="tx"><span class="tr0">${SHORT[k]}${g?` <b>${o.sub(k)}</b>`:''}</span><span class="tn0">${esc(n)}</span>${g?'':`<span class="ts">${o.sub(k)}</span>`}</span></button>`};
  const tile=k=>`<div class="subResult">${mainTile(k)}${subMark(k,SH(k)?o.n(k):'',true)}</div>`;
  const nk=SK.filter(k=>!SH(k));
- $('res').innerHTML=`<div class="hero"><div class="heroTop">${ico(c,'ci')}<div class="htx"><div class="hr1"><span>${esc(c)}</span>${subMark('c',c,subSetting('c')===RARE?true:'name')}</div>${o.ALL?`<b class="hv" data-scorelong="${rankScore(o.tot).length>5?'1':'0'}" aria-label="${o.tot}${markText(j2(o.tot))}">${rankScore(o.tot)}${affinityEmblem(j2(o.tot))}</b>`:'<b class="hv no">まだ決まっていません</b>'}</div></div>
+ $('res').innerHTML=`<div class="hero"><div class="heroTop">${ico(c,'ci')}<div class="htx"><div class="hr1"><span>${esc(c)}</span>${subMark('c',c,subSetting('c')===RARE?true:'name')}</div>${o.ALL?`<b class="hv" data-scorelong="${rankScore(o.tot).length>5?'1':'0'}" aria-label="両親の合算 ${rankScore(o.tot)}${markText(j2(o.tot))}">${rankScore(o.tot)}${affinityEmblem(j2(o.tot))}</b>`:'<b class="hv no">まだ決まっていません</b>'}</div></div>
  ${o.ALL?` ${affinityGraph(o.tot,o.best)}</div>${quickBonus()}`
  :`</div><p class="lead">空いている枠があと${nk.length}つあります。</p><div class="row2"><button class="mb g" data-act="${nk[0]}">${NMK[nk[0]]}を選ぶ</button><button class="mb gold" data-opt="1">残りを最適化</button></div>`}
  
@@ -2617,7 +2889,7 @@ function renderRV(P){
  const ranked=rows.filter(r=>r.valid&&(!S.mk2||RK[j2(r.t)]>=RK[S.mk2])&&(!S.mk1||Math.min(RK[j1(r.left)],RK[j1(r.right)])>=RK[S.mk1])&&r.minGP>=+S.gmin);
  $('rvkw').innerHTML=lim('rvk',ranked.map((r,i)=>`<button class="r st2" data-rvc="${esc(r.x)}"><span class="n">${rankIcon(r.x)}<span class="nm">${esc(r.x)}</span></span><span class="s">${nsel?`選択分 <b class="tn">${f(r.p)}</b>（未加点）`:''}</span>${affValue(r.t)}</button>`),ranked.map(()=>false))+(S.cols&&!ranked.length?'<div class="empty">条件を満たす子が見つかりません。</div>':'')+(ranked.length<rows.length?`<div class="hidn">条件で${rows.length-ranked.length}件を非表示</div>`:'');
  // 列：選んだ枠＋その候補で、いちばん相性がいい子との相性
- const cand=(k,x)=>{const m=Object.assign({},base,{[k]:x});if(k[0]==='g'&&!S.diff&&!S.lk[GO[k]])m[GO[k]]=x;return m};
+ const cand=(k,x)=>affWithChoice({...base},k,x);
  const col=(k,id,L0,attr)=>{const L=columns[k]??=L0.map(x=>{const m=cand(k,x);let bv=-1,bk='';KIDS.forEach(y=>{const v=part(y,m);if(v>bv){bv=v;bk=y}});return[x,bv,bk]}).sort((a,b)=>b[1]-a[1]);const on=L.map(x=>SH(k)&&S[k]===x[0]);
   $(id).innerHTML=lim(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" ${attr(x[0])}><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">子 <b class="tn">${esc(x[2])}</b></span><span class="v">${f(x[1])}</span></button>`),on)};
  col('p1','l1',P,x=>`data-p="p1" data-n="${esc(x)}"`);col('p2','l2',P,x=>`data-p="p2" data-n="${esc(x)}"`);
@@ -2638,7 +2910,13 @@ function tailUI(c){
  [['mk1',S.mk1],['mk2',S.mk2],['gmin',S.gmin],['exs',S.exs]].forEach(([k,v])=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.classList.toggle('on',b.dataset[k]===v)));
  
  $('fxs').textContent=S.ex.length?S.ex.join('・'):'なし';$('fs1').textContent=[S.mk2&&`合算${markText(S.mk2)}以上`,S.mk1&&`片親${markText(S.mk1)}以上`,+S.gmin&&`祖父母${S.gmin}以上`].filter(Boolean).join('・')||'なし';$('fs3').textContent=S.ownOn?`${S.own.length}体`:'なし';$('fs4').textContent=num('x1')||num('x2')||num('xt')?'補正あり':'';
- document.querySelectorAll('[data-srt]').forEach(b=>b.classList.toggle('on',b.dataset.srt===S.srt));
+ const canPreview=!S.rev&&c&&!S.cols&&!LASTO.ALL&&S.act[0]==='g';
+ $('affGrandSort').hidden=!canPreview;
+ $('sortRow').querySelector('[data-srt="sum"]').textContent=canPreview?'増加順':'合計順';
+ document.querySelectorAll('[data-srt]').forEach(b=>{
+  const chosen=b.dataset.srt===(canPreview&&affGrandBest?'best':S.srt);
+  b.classList.toggle('on',chosen);b.setAttribute('aria-pressed',String(chosen))
+ });
  $('fx').innerHTML=M.map(n=>`<button class="xc${S.ex.includes(n)?' on':''}" data-ex="${esc(n)}">${ico(n,'pi')}<span>${esc(n)}</span></button>`).join('')+(S.ex.length?`<button class="xc clr" data-exc="1">除外を解除（${S.ex.length}）</button>`:'');runAffFind()
 }
 function render(){
@@ -2687,7 +2965,7 @@ function render(){
    const partial=partialScores(),part=m=>partial(c,m);
    const activeSubs=usingSub(),cScore=(k,x)=>w(c,x)+(activeSubs?subW(subOf('c',c),subOf(k,x)):0);
    const ppScore=(a,b)=>w(a,b)+(activeSubs?pairSub(a,b):0);
-   const cand=(k,x)=>{const m=Object.assign({},base,{[k]:x});if(k[0]==='g'&&!S.diff&&!S.lk[GO[k]])m[GO[k]]=x;return m};
+   const cand=(k,x)=>affWithChoice({...base},k,x);
    const b0=part(base),CT=ALL?R2[4]-b0:0,pl=v=>(Object.keys(base).length?(v<0?'−'+f(-v):'+'+f(v)):f(v));
    const T1=new Map(l1.map(x=>[x[0],x])),T2=new Map(l2.map(x=>[x[0],x]));
    const bestTotal=(k,p)=>{const x=(k==='p1'?T1:T2).get(p);return k==='p1'?x[3]:x[7]};
@@ -2696,11 +2974,38 @@ function render(){
    };
    const okP=(k,p)=>{const x=(k==='p1'?T1:T2).get(p),t=k==='p1'?x[3]:x[7],o=k==='p1'?x[2]:x[8];return(!S.mk2||RK[j2(t)]>=RK[S.mk2])&&(!S.mk1||RK[j1(o)]>=RK[S.mk1])};
    const parCol=(k,id)=>{const bk=part((m=>{(k==='p1'?['p1','g1','g2']:['p2','g3','g4']).forEach(q=>delete m[q]);return m})(Object.assign({},base)));const L=P.map(x=>[x,ALL?part(cand(k,x))+CT:part(cand(k,x))-bk]).sort((a,b)=>S.srt==='kid'?cScore(k,b[0])-cScore(k,a[0])||b[1]-a[1]:(ALL?b[1]-a[1]:bestTotal(k,b[0])-bestTotal(k,a[0]))||cScore(k,b[0])-cScore(k,a[0]));const on=L.map(x=>sv(k)===x[0]);
-    $(id).innerHTML=lim2(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" data-p="${k}" data-n="${esc(x[0])}"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">${(o=>o&&S.cols?`${f(cScore(k,x[0]))}＋${f(k==='p1'?ppScore(x[0],o):ppScore(o,x[0]))}`:o?`子 <b class="tn">${f(cScore(k,x[0]))}</b>＋${k==='p1'?'親②':'親①'} <b class="tn">${f(k==='p1'?ppScore(x[0],o):ppScore(o,x[0]))}</b>`:`子との相性 <b class="tn">${f(cScore(k,x[0]))}</b>`)(k==='p1'?base.p2:base.p1)}${!ALL?bestPred(k,x[0]):''}</span>${affValue(ALL?x[1]:bestTotal(k,x[0]),ALL?'':'最適合算')}</button>`),on,L.map(x=>okP(k,x[0])))};
+    $(id).innerHTML=lim2(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" data-p="${k}" data-n="${esc(x[0])}"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">${(o=>o&&S.cols?`${f(cScore(k,x[0]))}＋${f(k==='p1'?ppScore(x[0],o):ppScore(o,x[0]))}`:o?`子 <b class="tn">${f(cScore(k,x[0]))}</b>＋${k==='p1'?'親②':'親①'} <b class="tn">${f(k==='p1'?ppScore(x[0],o):ppScore(o,x[0]))}</b>`:`子との相性 <b class="tn">${f(cScore(k,x[0]))}</b>`)(k==='p1'?base.p2:base.p1)}${!ALL||!S.cols?bestPred(k,x[0]):''}</span>${affValue(ALL?x[1]:bestTotal(k,x[0]),ALL?'':'最適合算')}</button>`),on,L.map(x=>okP(k,x[0])))};
    const gCol=(k,id)=>{const pk=k<'g3'?'p1':'p2',pp=base[pk];
     const score=x=>Math.min(w(c,x),pp?w(pp,x):Infinity)+(activeSubs?Math.min(subW(subOf('c',c),subOf(k,x)),pp?subW(subOf(pk,pp),subOf(k,x)):Infinity):0);
-    const L=G().map(x=>[x,ALL?part(Object.assign({},base,{[k]:x}))+CT:part(Object.assign({},base,{[k]:x}))-part((m=>{delete m[k];return m})(Object.assign({},base)))]).sort((a,b)=>S.srt==='kid'?cScore(k,b[0])-cScore(k,a[0])||b[1]-a[1]:b[1]-a[1]||cScore(k,b[0])-cScore(k,a[0]));const on=L.map(x=>sv(k)===x[0]);
-    $(id).innerHTML=lim2(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" data-g="${esc(x[0])}" data-gk="${k}"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">${activeSubs?`メイン＋サブ <b class="tn">${f(score(x[0]))}</b>`:S.cols?`${f(cScore(k,x[0]))}/${pp?f(w(pp,x[0])):'—'}`:pp?`子 <b class="tn">${f(cScore(k,x[0]))}</b>・親 <b class="tn">${f(w(pp,x[0]))}</b> の低い方`:`子との相性 <b class="tn">${f(cScore(k,x[0]))}</b>`}</span>${ALL?affValue(x[1]):`<span class="v">${pl(x[1])}</span>`}</button>`),on,L.map(x=>Math.min(w(c,x[0]),pp?w(pp,x[0]):99)>=+S.gmin))};
+    // 1枠分と空き枠を最適化した合算は区別する。表示する列だけ予測する。
+    const preview=!ALL&&!S.cols&&k===S.act&&S.view==='plan'&&S.step===2;
+    const without={...base};delete without[k];
+    const rest=part(without),left=pk==='p1',fixed=lockF();
+    const L=G().map(x=>{
+     const value=ALL?part(cand(k,x))+CT:part({...base,[k]:x})-rest;
+     const opt=preview||S.mk1||S.mk2?solve(affWithChoice({...fixed},k,x)):null;
+     const total=opt?opt.t+KK:value;
+     let ok=Math.min(w(c,x),pp?w(pp,x):99)>=+S.gmin;
+     if(S.mk2)ok=ok&&RK[j2(total)]>=RK[S.mk2];
+     if(S.mk1&&opt){
+      const one=left?side(c,opt.p1,opt.g1,opt.g2,c13,c12,'p1'):side(c,opt.p2,opt.g3,opt.g4,c23,c22,'p2');
+      ok=ok&&RK[j1(one.base+nv(left?n1:n2)+num(left?'x1':'x2'))]>=RK[S.mk1]
+     }
+     return {name:x,value,total,ok}
+    });
+    const byTotal=preview&&affGrandBest;
+    L.sort((a,b)=>S.srt==='kid'?cScore(k,b.name)-cScore(k,a.name)||b.value-a.value:
+      (byTotal?b.total-a.total:b.value-a.value)||cScore(k,b.name)-cScore(k,a.name));
+    const on=L.map(x=>sv(k)===x.name);
+    const line=x=>activeSubs?`メイン＋サブ <b class="tn">${f(score(x))}</b>`:
+      S.cols?`${f(cScore(k,x))}/${pp?f(w(pp,x)):'—'}`:
+      pp?`子 <b class="tn">${f(cScore(k,x))}</b>・親 <b class="tn">${f(w(pp,x))}</b> の低い方`:
+      `子との相性 <b class="tn">${f(cScore(k,x))}</b>`;
+    $(id).innerHTML=lim2(id,L.map(({name,value,total},i)=>`<button class="r st2${on[i]?' on':''}" data-g="${esc(name)}" data-gk="${k}">
+     <span class="n">${rankIcon(name)}<span class="nm">${esc(name)}</span></span>
+     <span class="s">${line(name)}${preview?`<span class="pred">この枠 <b>${pl(value)}</b></span>`:''}</span>
+     ${ALL?affValue(value):preview?affValue(total,'最適合算'):`<span class="v">${pl(value)}</span>`}</button>`),on,L.map(x=>x.ok))
+   };
    parCol('p1','l1');parCol('p2','l2');gCol('g1','lg');gCol('g2','lgb');gCol('g3','lg2');gCol('g4','lg2b')}}
  // 子→ / 親①→
  const info=(a)=>G().filter(x=>x!==a).map(x=>[x,w(a,x)]).sort((p,q)=>q[1]-p[1]);
@@ -6807,10 +7112,10 @@ function renderCalc(o){
   ${tr('子×親',`${esc(c)}→${esc(p)}`,f(sv.a))}${tr('祖父 '+ico(g1,'pi'),mn(c,p,g1),f(sv.b))}${tr('祖母 '+ico(g2,'pi'),mn(c,p,g2),f(sv.d))}
   ${tr('サブ',subDetail(sv.sub),f(sv.sub.total))}${tr('共通秘伝',`Ⅲ${x3}×12.5 ＋ Ⅱ${x2_}×5`,f(x3*12.5+x2_*5))}
   ${tr('ノーブル',`親★${st_[0]}＋父★${st_[1]}＋母★${st_[2]} ＝ ★${nn}`,f(nv(nn)))}${xc?tr('補正','',correctionScore(xc)):''}
-  ${tr('合計','',`${f(tot)} ${mk(j1(tot))}`,'sum')}</table>`;
+  ${tr('合計','',`${rankScore(tot)} ${mk(j1(tot))}`,'sum')}</table>`;
  $('rcalc').innerHTML=(o.ALL?'':'<p class="note">選んでいない枠は、いちばん高くなる組み合わせで計算しています</p>')+side('親①',p1,S.g1,S.g2,s1,c13,c12,A,n1,x1,t1)+side('親②',p2,G3,G4,R2b,c23,c22,B,n2,x2,r2[2])+
   `<table class="ct"><caption>両親</caption>${tr('親①×親②',`${esc(p1)}→${esc(p2)} ${f(w(p1,p2))}<br>サブ ${subLabel(subOf('p1',p1))}→${subLabel(subOf('p2',p2))} ${f(pairSub(p1,p2))}`,f(r2[3]))}${tr('片親①',`ノーブル抜き（${correctionScore(t1)} − ${f(nv(n1))}${x1?` − 補正${correctionScore(x1)}`:''}）`,f(t1-nv(n1)-x1))}${tr('片親②',`ノーブル抜き（${correctionScore(r2[2])} − ${f(nv(n2))}${x2?` − 補正${correctionScore(x2)}`:''}）`,f(r2[2]-nv(n2)-x2))}${tr('ノーブル6体',`★${n1}＋★${n2} ＝ ★${n1+n2}`,f(nb6))}${x1+x2+xt?tr('補正','①＋②＋両親',correctionScore(x1+x2+xt)):''}${tr('合算','',`${rankScore(r2[4])} ${mk(j2(r2[4]))}`,'sum')}</table>`;
- const TH={片親:[[161,'○'],[211,'◎'],[261,'☆'],[311,'王冠']],両親:[[375,'○'],[491,'◎'],[612,'☆'],[660.5,'王冠']],親親:[[55,'○'],[71,'◎'],[87,'☆']]};
+ const TH={片親:[[111,'△'],[161,'○'],[211,'◎'],[261,'☆'],[311,'王冠']],両親:TH2,親親:[[38,'△'],[55,'○'],[71,'◎'],[87,'☆']]};
  const nx=(v,t)=>{const n=t.find(x=>v<x[0]);return n?`${mk(n[1])}まで あと<b>${scoreGap(n[0]-v)}</b>`:'最高'};
  const jr=(lab,v,t,j)=>`<tr><th>${lab}</th><td class="v">${rankScore(v)} ${mk(j(v))}</td><td>${nx(v,t)}</td></tr>`;
  $('rjudge').innerHTML=`<table class="ct jt">${jr('片親①',t1,TH.片親,j1)}${jr('片親②',r2[2],TH.片親,j1)}${jr('親①×親②',r2[3],TH.親親,jp)}${jr('両親 合算',r2[4],TH.両親,j2)}</table>`}
@@ -6911,9 +7216,11 @@ function endPick(){
 document.addEventListener('click',async e=>{
  const q=s=>e.target.closest(s);let el;
  if(q('[data-aff-clear]')){affQueries[affKey()]='';const i=(S.rev||S.step!==1?$('pick'):$('pkid')).querySelector('[data-aff-find]');if(i)i.value='';runAffFind();return}
- if(el=q('[data-aff-mode]')){affCompareMode=!affCompareMode;el.setAttribute('aria-pressed',String(affCompareMode));el.textContent=affCompareMode?'比較中':'2候補を比較';if(!affCompareMode){affCompared=[];affCompareContext=''}runAffFind();return}
- if(q('[data-ac-clear]')){affCompared=[];drawAc();return}
- if(q('[data-ac-next]')){closeSheet();return}
+ if(el=q('[data-aff-mode]')){affCompareMode=!affCompareMode;el.setAttribute('aria-pressed',String(affCompareMode));el.textContent=affCompareMode?'比較を終了':'2候補を比較';if(!affCompareMode){affCompared=[];affCompareContext=''}runAffFind();return}
+ if(q('[data-ac-clear]')){affCompared=[];closeSheet();return}
+ if(q('[data-ac-next]')){
+  const searched=!!affQueries[affKey()];affQueries[affKey()]='';closeSheet();if(searched)top0();return
+ }
  if(el=q('[data-ac-use]')){
   if(acContext()!==affCompareContext){flash('条件が変わりました。候補をもう一度比較してください');closeSheet();return}
   const v=affCompared[+el.dataset.acUse];if(!v)return;const backup=snapS();
@@ -6987,15 +7294,35 @@ document.addEventListener('click',async e=>{
   S.ed='';S.act=k;S.step=S.rev?1:2;render();if(S.cols)toCol(+COLK[k].slice(1));else top0();return}
  if(el=q('[data-c]')){setKid(el.dataset.c);render();top0();return}
  if(el=q('[data-rvc]')){setKid(el.dataset.rvc);render();top0();return}
- if(el=q('[data-srt]')){S.srt=el.dataset.srt;render();return}
+ if(el=q('[data-srt]')){
+  affGrandBest=el.dataset.srt==='best';S.srt=affGrandBest?'sum':el.dataset.srt;render();return
+ }
  if(el=q('[data-cols]')){const v=el.dataset.cols==='1';if(v!==S.cols){S.cols=v;S.exp={};render();if(S.cols&&S.act!=='c')toCol(+COLK[S.act].slice(1))}return}
- if(el=q('[data-rm0]')){const k=el.dataset.rm0,o=MATE[k],n=S[k];delete S.lk[k];if(o&&S[o]===n)delete S.lk[o];render();return}
+ if(el=q('[data-rm0]')){affUnpick(el.dataset.rm0);render();return}
  if(el=q('[data-unlock]')){const bk=snapS();S.lk={};S.opt=false;S.ed='';S.act='p1';render();undoS(bk,'選んだ枠を全部外しました');return}
- if(el=q('[data-opt]')){const bk=snapS(),b=solve(lockF());if(b)['p1','p2','g1','g2','g3','g4'].forEach(k=>{S[k]=b[k];S.lk[k]=true});S.opt=false;S.step=3;render();top0();if(b)undoS(bk,'空いていた枠を、いちばん高い組み合わせで埋めました');return}
- if(el=q('[data-same]')){S.diff=!S.diff;S.diff2=S.diff;if(!S.diff)[['g1','g2'],['g3','g4']].forEach(([a,b])=>{if(S.lk[a]&&S.lk[b]&&S[a]!==S[b])S[b]=S[a]});render();return}
- if(el=q('[data-lk]')){const k=el.dataset.lk,o=MATE[k];if(S.lk[k]||(o&&S.lk[o]&&S[o]===S[k])){delete S.lk[k];if(o&&S[o]===S[k])delete S.lk[o];S.ed=''}else S.lk[k]=true;render();return}
- if(el=q('[data-g]')){const n=el.dataset.g,k=el.dataset.gk,o=MATE[k];if((S.lk[k]||S.lk[o])&&S[k]===n){delete S.lk[k];if(S[o]===n)delete S.lk[o];render();return}
-  S[k]=n;S.lk[k]=true;if(!S.diff&&!S.lk[o])S[o]=n;render();return}
+ if(el=q('[data-opt]')){const bk=snapS(),b=solve(lockF());if(b)['p1','p2','g1','g2','g3','g4'].forEach(k=>{S[k]=b[k];S.lk[k]=true});S.opt=false;S.step=3;render();top0();if(b)undoS(bk,'空き枠を最適化しました');return}
+ if(el=q('[data-same]')){
+  const backup=snapS();let changed=false;
+  S.diff=!S.diff;S.diff2=S.diff;
+  if(!S.diff)for(const [a,b] of [['g1','g2'],['g3','g4']]){
+   if(S.lk[a]&&S.lk[b]&&S[a]!==S[b]){S[b]=S[a];changed=true}
+  }
+  render();if(changed)undoS(backup,'祖母の血統を祖父に合わせました');return
+ }
+ if(el=q('[data-lk]')){
+  const k=el.dataset.lk;
+  if(filled(k)){affUnpick(k);S.ed=''}else S.lk[k]=true;
+  render();return
+ }
+ if(el=q('[data-g]')){
+  const n=el.dataset.g,k=el.dataset.gk;
+  if(filled(k)&&S[k]===n){affUnpick(k);render();return}
+  const slots=affLinkedSlots(k),undo=slots.some(slot=>slot!==k&&S.lk[slot]&&S[slot]!==n)?snapS():null;
+  affWithChoice(S,k,n);S.lk[k]=true;
+  // 左右の祖父母をそろえる設定では、計算に使う親①側の指定も同時に更新する。
+  if(S.gm2==='same')S.lk[slots[slots.length/2]]=true;
+  render();if(undo)undoS(undo,'同じ血統にする枠も入れ替えました');return
+ }
  if(el=q('[data-p]')){if(S.lk[el.dataset.p]&&S[el.dataset.p]===el.dataset.n){delete S.lk[el.dataset.p];render();return}S[el.dataset.p]=el.dataset.n;S.lk[el.dataset.p]=true;if(el.dataset.p==='p1'&&!S.lk.p2)S.p2='';render();return}
  if(el=q('[data-ed]')){S.ed=S.ed===el.dataset.ed?'':el.dataset.ed;render();return}
  if(el=q('[data-ov]')){const k=el.dataset.ov,[a,b]=k.split('>');S.ov[k]=Math.max(0,Math.round((w(a,b)+(+el.dataset.d))*2)/2);render();return}
@@ -7310,7 +7637,8 @@ $('res').addEventListener('change',e=>{
  const t=e.target.closest('select[data-affnum]');if(!t)return;
  const id=t.dataset.affnum;if(!['a2','a3','b2','b3','an0','an1','an2','bn0','bn1','bn2'].includes(id))return;
  const field=$(id);if(field.disabled||!validNumber(id,t.value)||!readyNumber(id,t.value))return;
- field.value=t.value;field.dispatchEvent(new Event('input',{bubbles:true}))
+ field.value=t.value;field.dispatchEvent(new Event('input',{bubbles:true}));
+ $('res').querySelector('[data-affnum="'+id+'"]')?.focus({preventScroll:true})
 });
 document.addEventListener('input',e=>{const el=e.target.closest('[data-aff-find]');if(!el||e.isComposing)return;affQueries[affKey()]=el.value;runAffFind()});
 document.addEventListener('compositionend',e=>{const el=e.target.closest('[data-aff-find]');if(!el)return;affQueries[affKey()]=el.value;runAffFind()});
