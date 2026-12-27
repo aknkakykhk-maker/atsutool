@@ -11,8 +11,8 @@ def inv(n):
         m=[dict(n=x,nb=(i*k+k)%7,t=[CUP[(i+j)%4] for j in range((i+k)%4)]) for k,x in enumerate((NMS[i%14]+(str(i//14+1) if i>13 else ''),'朝露','優しき風'))]
         if i%3==0:
             for x in m:x['t']=list(dict.fromkeys(x['t']+['ウィナーズ杯']))
-        if i%5==1:m[0]['bm']=[dict(n='キングスエゾー',s=2)];m[1]['ld']=[dict(n='暗黒のロード',s=1)]
-        R.append(dict(id='ex%d'%i,n=m[0]['n'],pw='' if i==9 else str(12345678-i*337711 if i%6==0 else 7654321-i*91177),sp=[SPS[i%14],SPS[(i*3+1)%14],SPS[(i*5+2)%14]],grp='春の大会用' if i%4==1 else '',m=m))
+        if i%5==1:m[0]['bm']=[dict(n='ムー',s=2)];m[1]['ld']=[dict(n='漆黒',s=1)]
+        R.append(dict(id='ex%d'%i,n=m[0]['n'],pw='' if i==9 else str(987654-i*3177 if i%6==0 else 7654321-i*91177),sp=[SPS[i%14],SPS[(i*3+1)%14],SPS[(i*5+2)%14]],grp='春の大会用' if i%4==1 else '',m=m))
     return R
 V=dict(a3=3,a2=2,an0=3,an1=2,an2=4,b3=2,b2=1,bn0=5,bn1=1,bn2=0)
 def load(p,frag,n=29,**st):
