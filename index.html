@@ -2781,7 +2781,7 @@ function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A
  const hold=`<div class="hcg k-hold"><button class="hc" data-go="list">${tx('手持ち秘伝',N?'検索・編集・グループ整理':'手入力・データ復元もこちら')}${N?`<span class="hcnt">${N}セット</span>`:''}${F.length>2?`<span class="p3x">${F.map(u=>mico(u,0)).join('')}</span>`:''}</button>
  ${N?`<button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>この${N}セットの中から</span></span></button>`:
  '<button class="hcs2" data-direct-manual><span class="hct"><b>画像なしで手入力する</b></span></button>'}</div>`;
- $('home').innerHTML=`${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>${RV.items.length}セット。タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
+ $('home').innerHTML=`${!demo&&manualRead()?'<button class="resume" data-direct-manual><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>':''}${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>${RV.items.length}セット。タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
  ${RV?'':reg}
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
@@ -2793,6 +2793,9 @@ function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A
  ${hold}${gd2()}`}
 
 // 履歴はホーム、目的の画面、上に開いた窓の3段。秘伝や入力値は履歴に入れない。
+// アプリ内の履歴はタブとシートの深さを表す。手持ち一覧のスクロール位置を
+// 「結果を見る」の遷移先（子の一覧など）へブラウザが復元しないようにする。
+if('scrollRestoration' in history)history.scrollRestoration='manual';
 let navReady=false,navMoving=false;
 function navPosition(){
  return {atsutool:1,level:S.view==='home'?0:SHT||PAIR?2:1,tab:tabNow(),
@@ -3077,12 +3080,17 @@ const detailKinds=['能力','間合い','地形','技','大会','ノラモン','
 const text40=t=>String(t||'').trim().slice(0,40);
 const detailStar=v=>Number.isFinite(+v)?Math.min(6,Math.max(0,Math.trunc(+v))):0;
 const extraKey=e=>e.k+'|'+e.n;
+// 加算に使う nb と、固有名検索用の札にある★は同じ値。
+function setNoble(m,value){
+ m.nb=detailStar(value);
+ for(const e of m.dc||[])if(e.k==='ノーブル')e.s=m.nb
+}
 function detailFields(x,i){
  const out={},mpw=powerDigits(x.mpw);if(i!==0&&mpw)out.mpw=mpw;
  const dc=Array.isArray(x.dc)?x.dc:[],map=new Map();
  for(const a of dc.slice(0,120)){if(!a||!detailKinds.includes(a.k)||!text40(a.n))continue;
   const n=text40(a.n);if(a.k==='大会'&&!(x.t||[]).includes(n)||a.k==='ノーブル'&&!x.nb)continue;
-  const e={k:a.k,n,s:detailStar(a.s)};map.set(extraKey(e),e)
+  const e={k:a.k,n,s:detailStar(a.k==='ノーブル'?x.nb:a.s)};map.set(extraKey(e),e)
  }
  if(map.size)out.dc=[...map.values()];return out
 }
@@ -4557,7 +4565,11 @@ function hUnits(rows,importing=false){
    }
    // detailFields は大会名やノーブルが合わない札、同じ種類・名前の重複札を省く。
    if(importing&&x.dc?.length&&detailFields(x,i).dc?.length!==x.dc.length)bad();
-   return {...x,n:x.n??'',nb:x.nb??0,bm:x.bm??[],ld:x.ld??[]}
+   const member={...x,n:x.n??'',nb:x.nb??0,bm:x.bm??[],ld:x.ld??[]};
+   if(x.dc?.some(e=>e.k==='ノーブル'&&e.s!==member.nb)){
+    member.dc=x.dc.map(e=>e.k==='ノーブル'?{...e,s:member.nb}:e)
+   }
+   return member
   });
   const u={...r,id,n:r.n||m[0].n||'名前なし',pw:r.pw==null?'':String(r.pw),sp:three(r.sp),ic:three(r.ic),m};
   if(importing)return hnorm(u);
@@ -4656,6 +4668,11 @@ function hSync(){
 let hSyncing=false;
 window.addEventListener('storage',e=>{
  if(e.key===HK||e.key===null)hSync();
+ // 一覧が別タブで差し替わったら、古いチェックを新しい一覧に適用しない。
+ if((e.key===HK||e.key===HGRK||e.key===null)&&$('hgrDialog')?.open&&!HGR.busy){
+  HGR.mode='';HGR.confirm=null;HGR.selected.clear();HGR.subset=null;HGR.target='';
+  HGR.message='別の画面で変更がありました。内容を確認して選び直してください。';hGroupRenderDialog()
+ }
  if(e.key===HGRK&&!HE&&!RV&&S.view==='hold'&&S.hv==='list')renderHold();
  if(e.key===HGRK||e.key===TRANSFER_KEY||e.key===null)transferStatus();
 });
@@ -5100,7 +5117,50 @@ if(oldSelection)for(const k of ['a','b']){
  const u=hby(S.unit[k]);
  if(u)hSide(k).forEach((slot,i)=>{if(!S.sub[slot])S.sub[slot]=unitSub(u,i)})
 }
-let HE=null; // editing draft
+let HE=null;
+// 新規の手入力は、このタブの再読み込みに備えて登録済みデータとは別に保管。
+const manualKey='lmf_manual_tab_v1';
+let manualTimer=0,manualFailed=false;
+function manualHasInput(u){
+ return !!(u.n.trim()||u.pw||hGroup(u)||u.sp.some(Boolean)||u.sub?.some(v=>v&&v!==RARE)||
+  u.m.some(x=>x.n.trim()||x.mpw||x.t.length||x.nb||x.bm?.length||x.fx?.length||x.ld?.length||x.dc?.length))
+}
+function manualRead(){
+ try{
+  const raw=sessionStorage.getItem(manualKey);
+  if(!raw)return null;
+  const saved=JSON.parse(raw);
+  if(!saved?.isNew||!saved.id||hby(saved.id))return null;
+  const [row]=hUnits([saved]);
+  row.n=saved.n||'';row.isNew=true;
+  row.op=[-1,0,1,2].includes(saved.op)?saved.op:0;
+  return row
+ }catch{return null}
+}
+function manualDrop(){
+ clearTimeout(manualTimer);
+ try{sessionStorage.removeItem(manualKey)}catch{}
+}
+function manualKeep(){
+ clearTimeout(manualTimer);
+ if(!HE?.isNew||demo)return;
+ if(!manualHasInput(HE)){manualDrop();return}
+ try{
+  sessionStorage.setItem(manualKey,JSON.stringify(HE));manualFailed=false
+ }catch{
+  if(!manualFailed)flash('一時保存できません。この画面で登録を完了してください。');
+  manualFailed=true
+ }
+}
+function manualSoon(){
+ if(!HE?.isNew)return;
+ clearTimeout(manualTimer);manualTimer=setTimeout(manualKeep,180)
+}
+window.addEventListener('pagehide',manualKeep);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)manualKeep()});
+$('hed').addEventListener('input',manualSoon);
+$('hed').addEventListener('change',manualSoon);
+$('hed').addEventListener('click',manualSoon);
 const HO=new Set(); // opened sets in the list
 // 総合力は全角数字も受け付ける。数字がなくなった入力では保存済みの値を消さない。
 const powerDigits=v=>String(v??'').replace(/[０-９]/g,c=>String(c.charCodeAt(0)-0xff10)).replace(/[^0-9]/g,'').slice(0,7);
@@ -5811,7 +5871,7 @@ function typeFields(u,i,si){
  </div>`
 }
 function renderEdit(){const u=HE,op=u.op==null?0:u.op;
- $('hed').innerHTML=`<p class="aliasExplain">親と祖父母をタップして、名前や秘伝を編集します。</p>
+ $('hed').innerHTML=`<p class="aliasExplain">${u.isNew?'同じタブで再開できます。「やめる」で下書きを消します。':'親と祖父母をタップして、名前や秘伝を編集します。'}</p>
  <details class="optionalAlias"><summary>セットの別名（任意）${u.n&&u.n!==u.m[0].n?'<small>'+esc(u.n)+'</small>':''}</summary><p>通常は本人のモンスター名で登録します。別の呼び名を付けたいときだけ入力してください。</p><label class="hf">管理用の別名<input id="he_n" data-hn="1" value="${esc(u.n===u.m[0].n?'':u.n)}" maxlength="40" placeholder="任意（本人名でOK）"></label></details>
  <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="7" placeholder="ゲームに出ている数字"></label>
  ${hGroupEditor(u,'edit')}
@@ -5832,10 +5892,16 @@ $('familyFind').addEventListener('input',e=>{
  familyTerms[i]=hText(e.target.value);renderHold()
 });
 function renderHF(){const results=matchingUnits(),n=results.length;
+ // 大会のバッジと実際の絞り込みに同じ共通区分を適用する。
+ const counts=new Map();
+ for(const u of results){
+  const available=HUX.shared?ucnt(u)[HUX.shared]:new Set(roleIndices().flatMap(i=>u.m[i].t));
+  for(const t of available)if(hhas(u,t))counts.set(t,(counts.get(t)||0)+1)
+ }
  const choose=(k,label)=>`<button type="button" class="typePick" id="species-filter-${k}" data-hspecies="${k}" data-typepick="${+(k==='sub')}" data-title="${label}の種類を選ぶ" aria-haspopup="dialog" value="${esc(hSpecies[k])}"><small>${label}</small>${speciesIcon(hSpecies[k])}<span>${esc(hSpecies[k]||'指定なし')}</span></button>`;
  $('hfs').innerHTML=scopeBar(holdScope())+`<h3>種類で探す</h3><div class="unitTypes">${choose('sp','メイン')}${choose('sub','サブ')}</div>
  ${huxFiltersUI()}<h3>大会秘伝</h3><button class="sw${S.hfs==='3'?' on':''}" data-hfs="${S.hfs==='3'?'any':'3'}" role="switch" aria-checked="${S.hfs==='3'}"><span>3体とも持っている秘伝だけ</span><i></i></button>
- ${tourList('hf',n=>S.hf.includes(n),t=>{const c=results.filter(u=>hhas(u,t)).length;return`<button class="${S.hf.includes(t)?'on':''}${c?'':' z'}" aria-pressed="${S.hf.includes(t)}" data-hf="${esc(t)}">${esc(t)} <small>${c}</small></button>`})}
+ ${tourList('hf',n=>S.hf.includes(n),t=>{const c=counts.get(t)||0;return`<button class="${S.hf.includes(t)?'on':''}${c?'':' z'}" aria-pressed="${S.hf.includes(t)}" data-hf="${esc(t)}">${esc(t)} <small>${c}</small></button>`})}
  <h3>間合い・地形秘伝</h3><p class="note">選んだ札をすべて持つセット。対象の「親」「祖父」「祖母」などで探す範囲を選べます。</p><div class="htg">${[...fxNames.間合い,...fxNames.地形].map(n=>`<button data-fxfilter="${n}" aria-pressed="${(S.fxFilters||[]).includes(n)}" class="${(S.fxFilters||[]).includes(n)?'on':''}">${n}</button>`).join('')}</div>
  <h3>総合力</h3><button class="sw${S.hfp?' on':''}" data-hfp="1" role="switch" aria-checked="${S.hfp}"><span>総合力が未入力のセットだけ</span><i></i></button><button class="gb wide hfl" data-go="boss">ボスモン・ロードで探す</button>`;
  $('hfg').textContent=`${n}セットを見る`}
@@ -7437,8 +7503,14 @@ document.addEventListener('click',async e=>{
   cardFocus=detailView='';SETID=id;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
  if(el=q('[data-hadd],[data-direct-manual]')){
   if(el.hasAttribute('data-direct-manual'))goHold('list');
-  HUX.del=HUX.manual='';editBase=undefined;HE=hnorm({n:' ',sub:[]});HE.n='';HE.isNew=true;HE.op=0;SHT='set';render();return}
- if(el=q('[data-hedit]')){HUX.del=HUX.manual='';editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));
+  HUX.del=HUX.manual='';editBase=undefined;
+  HE=manualRead();
+  if(!HE){HE=hnorm({n:' ',sub:[]});HE.n='';HE.isNew=true;HE.op=0}
+  SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
+ if(el=q('[data-hedit]')){
+  // 前の保存通知が編集欄を隠さないようにする。
+  $('toast')?.classList.remove('on');
+  HUX.del=HUX.manual='';editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));
   HE.op=el.dataset.species==null?(el.hasAttribute('data-edit-group')?-1:0):+el.dataset.species;render();
   if(el.hasAttribute('data-edit-group')){
    const group=$('hed').querySelector('.hgrEdit');group.open=true;group.scrollIntoView({block:'center'})
@@ -7446,24 +7518,24 @@ document.addEventListener('click',async e=>{
   else document.querySelector('#hed .unitTypes').scrollIntoView({block:'center'});
   return}
  if(el=q('[data-heo]')){const i=+el.dataset.heo;HE.op=HE.op===i?-1:i;render();return}
- if(el=q('[data-hcancel]')){const nw=HE.isNew;HE=null;if(nw){SHT='';SETID=''}render();return}
+ if(el=q('[data-hcancel]')){const nw=HE.isNew;if(nw)manualDrop();HE=null;if(nw){SHT='';SETID=''}render();return}
  if(el=q('[data-hsave]')){
   if(!HE)return;
-  if(HE.isNew&&!HE.m[0].n.trim()&&!HE.n.trim()&&!HE.m.some(x=>x.n||x.t.length||x.nb||x.bm?.length||x.fx?.length||x.ld?.length)&&!HE.sp.some(Boolean)&&!HE.pw){
+  if(HE.isNew&&!manualHasInput(HE)){
    HE.op=0;renderEdit();$('he_m0').focus();flash('名前や秘伝を入力してください');return
   }
   if(HE.m.some(x=>x.fx?.some(e=>!fxAll.includes(e.n)))){flash('追加した適性・技・能力の名前を選ぶか、不要な行を消してください');return}
   const nw=HE.isNew,u=hnorm({...HE,n:HE.n.trim()?HE.n:HE.m[0].n||'名前なし'});
   const clash=nw&&HL.some(v=>huxPotential(u,v)),sig=huxFamilySig(u);if(clash&&HUX.manual!==sig){HUX.manual=sig;flash('同名で総合力が同じ可能性のある登録があります。別個体と確認できた時だけもう一度保存を押してください。');document.querySelector('[data-hsave]').textContent='確認して別個体で保存';return}HUX.manual='';
   const bk=await hCommit(spreadTypes([{before:editBase,after:u}],[HE]));if(!bk)return;
-  HE=null;if(nw){NEWID.add(u.id);SHT='';SETID='';S.hv='list';clearHandSearch();$('familyFind').open=false;window.scrollTo(0,0)}
+  HE=null;if(nw){manualDrop();NEWID.add(u.id);SHT='';SETID='';S.hv='list';clearHandSearch();$('familyFind').open=false;window.scrollTo(0,0)}
   render();undoH(bk,`「${u.n}」を保存しました`);return}
  if(el=q('[data-hdel]')){
   if(!editBase)return;if(HUX.del!==editBase.id){HUX.del=editBase.id;renderEdit();document.querySelector('#hed .uxDelete')?.scrollIntoView({block:'center'});return}HUX.del='';
   const bk=await hCommit([{before:editBase}]);if(!bk)return;
   HE=null;SHT='';SETID='';render();undoH(bk,`「${editBase.n}」を削除しました`);return}
  if(el=q('[data-ht]')){const m=HE.m[+el.dataset.ht],t=el.dataset.tn;m.t=m.t.includes(t)?m.t.filter(x=>x!==t):m.t.concat([t]);renderEdit();return}
- if(el=q('[data-hnb]')){const m=HE.m[+el.dataset.hnb];m.nb=Math.max(0,Math.min(6,m.nb+(+el.dataset.d)));renderEdit();return}
+ if(el=q('[data-hnb]')){const m=HE.m[+el.dataset.hnb];setNoble(m,m.nb+(+el.dataset.d));renderEdit();return}
  {const red=c=>c==='he'?renderEdit():(match(RV.items),draft(),renderRev());
  if(el=q('[data-bla]')){const [ctx,,t]=el.dataset.bla.split('|'),m=blTarget(el.dataset.bla);if(m){if((m[t]||[]).length>=(t==='fx'?40:12)){flash('これ以上追加できません');return}if(ctx!=='he')m.edited=true;(m[t]=m[t]||[]).push({n:'',s:1});red(ctx)}return}
  if(el=q('[data-bls]')){const [ctx,,t,j]=el.dataset.bls.split('|'),m=blTarget(el.dataset.bls);if(m){const x=m[t][+j];
@@ -7533,12 +7605,12 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-rvremove],[data-rvzero]')){
   const {rvremove,rvzero,k,name}=el.dataset,[a,b]=at(rvremove||rvzero),s=RV.items[a],x=s.m[b];
   if(s.dup)s.choice=s.dup;
-  if(rvzero){x.nb=0;x.nbT=x.edited=true}
+  if(rvzero){setNoble(x,0);x.nbT=x.edited=true}
   else markRemoved(x,k,name,!removed(x,k,name));
   match(RV.items);draft();renderRev();return
  }
  if(el=q('[data-rvsug],[data-rvkeep]')){const [a,b]=at(el.dataset.rvsug||el.dataset.rvkeep),x=RV.items[a].m[b];if(el.dataset.rvsug)x.n=x.sug;x.sug='';x.snap='';x.nT=true;if(b===0&&!RV.items[a].nTouched)RV.items[a].n=x.n;match(RV.items);draft();renderRev();return}
- if(el=q('[data-rvnb]')){const [a,b]=at(el.dataset.rvnb),s=RV.items[a],x=s.m[b],o=hby(s.dup)?.m[b];if(s.dup)s.choice=s.dup;x.nb=Math.max(0,Math.min(6,reviewedMember(x,o).nb+(+el.dataset.d)));x.nbT=x.edited=true;match(RV.items);draft();renderRev();return}
+ if(el=q('[data-rvnb]')){const [a,b]=at(el.dataset.rvnb),s=RV.items[a],x=s.m[b],o=hby(s.dup)?.m[b];if(s.dup)s.choice=s.dup;setNoble(x,reviewedMember(x,o).nb+(+el.dataset.d));x.nbT=x.edited=true;match(RV.items);draft();renderRev();return}
  if(el=q('[data-rvt]')){const [a,b]=at(el.dataset.rvt),s=RV.items[a],x=s.m[b],o=hby(s.dup)?.m[b],t=el.dataset.tn;
   if(s.dup)s.choice=s.dup;
   const del=reviewedMember(x,o).t.includes(t);markRemoved(x,'t',t,del);
@@ -7562,7 +7634,16 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
  if(d.mpw){const m=blTarget(d.mpw);if(m)m.mpw=powerDigits(t.value);if(d.mpw.startsWith('rv'))draft()}
  if(d.dcn||d.dcs){const id=d.dcn||d.dcs,[ctx,,k,j]=id.split('|'),m=blTarget(id),v=m?.[k]?.[+j];
   if(v){if(d.dcn&&v.k!=='大会'){if(ctx!=='he'&&!v.prevKey){v.prevKey=extraKey(v);markRemoved(m,'dc',v.prevKey)}v.n=text40(t.value)}
-   if(d.dcs){v.s=detailStar(t.value);if(v.k==='ノーブル')m.nb=v.s}if(ctx!=='he')draft()}}
+   if(d.dcs){
+    const value=t.value.normalize('NFKC');
+    if(!/^[0-6]?$/.test(value)){t.value=v.s;flash('★は0〜6で入力してください');return}
+    v.s=detailStar(value);
+    if(v.k==='ノーブル'){
+     setNoble(m,v.s);if(ctx!=='he')m.nbT=m.edited=true;
+     const btn=ctx==='he'?document.querySelector('[data-hnb="'+id.split('|')[1]+'"]'):document.querySelector('[data-rvnb="'+ctx.slice(2)+'-'+id.split('|')[1]+'"]');
+     const label=btn?.parentElement.querySelector('.hnbv');if(label)label.textContent='★'+v.s
+    }
+   }if(ctx!=='he')draft()}}
  if(d.bln){const [,,tt,j]=d.bln.split('|'),m=blTarget(d.bln);if(m&&m[tt][+j]){
    const entry=m[tt][+j];
    if(d.bln.startsWith('rv')){if(!('originalName' in entry))entry.originalName=entry.n;markRemoved(m,tt,entry.originalName)}

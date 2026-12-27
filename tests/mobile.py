@@ -96,6 +96,11 @@ def mobile(browser, width, url, output):
         for i, name in [(1,'ライガー'), (2,'ドラゴン')]:
             tap(f'[data-heo="{i}"]')
             l(f'#he_m{i}').fill(name)
+        # A reload immediately after entering the last name must keep all three members.
+        page.reload()
+        tap('#nav [data-tab=home]')
+        tap('#home .resume[data-direct-manual]')
+        expect(l('#he_m2')).to_have_value('ドラゴン')
         tap('[data-hsave]')
         l('#hl [data-hopen]').first.wait_for()
         assert [x['n'] for x in inventory(page)[0]['m']] == ['ハム','ライガー','ドラゴン']
@@ -107,6 +112,7 @@ def mobile(browser, width, url, output):
         expect(l('.hgrDetail b')).to_have_text('練習用')
         tap('#setf [data-hedit]')
         l('#he_m0').fill('ハム改')
+        check('edit',True)
         tap('[data-hsave]')
         expect(l('#seth')).to_have_text('ハム改')
         tap('#sh_set .shx')
@@ -202,6 +208,14 @@ def mobile(browser, width, url, output):
             check('table-'+sub)
         tap('#nav [data-tab=hold]')
         check('return')
+        assert page.evaluate("!sessionStorage.getItem('lmf_manual_tab_v1')")
+        tap('[data-hv=reg]')
+        tap('#hreg [data-hadd]')
+        l('#he_m0').fill('下書きテスト')
+        page.wait_for_function("sessionStorage.getItem('lmf_manual_tab_v1')")
+        tap('[data-hcancel]')
+        assert page.evaluate("!sessionStorage.getItem('lmf_manual_tab_v1')")
+        assert len(inventory(page))==9
         print(width,'OK',flush=True)
     except Exception:
         if output:
