@@ -13,10 +13,10 @@ def open_page(pw,engine,width,url=APP,insets=True,motion=False,scale=2,video=Non
     p.app=url
     return p
 def go(p,frag,**state):
-    p.goto(p.app+'?t=0#'+frag)
+    p.goto(p.app+'?t=0#'+frag);p.evaluate('localStorage.clear()')
     if state:
         p.evaluate("v=>{const s=JSON.parse(localStorage.lmf_aisho_v1||'{}');Object.assign(s,v);localStorage.lmf_aisho_v1=JSON.stringify(s)}",state)
-        p.goto(p.app+'?t=1#'+frag)
+    p.goto(p.app+'?t=1#'+frag)
 def tap(p,css,n=0):
     q=p.locator(css).nth(n);q.scroll_into_view_if_needed();q.tap()
 def shot(p,name):
