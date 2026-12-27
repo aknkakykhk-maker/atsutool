@@ -2,13 +2,13 @@
 
 LINEモンスターファームで育てたい子に合う親・祖父母を探し、手持ちの秘伝を管理するブラウザー用ツールです。インストールや会員登録は不要です。
 
-[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v7-20261227b) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227b)
+[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v7-20261227c) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227c)
 
 [変更前後の画面と検査記録](docs/review.md) に、[改良候補 #3](https://github.com/aknkakykhk-maker/atsutool/pull/3) の `1919529` からの変更をまとめています。
 
 ## 最初の1セット
 
-[操作動画（3分43秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227b#watch) ・ [章ごとの字幕](docs/walkthrough.md)
+[操作動画（3分43秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v7-20261227c#watch) ・ [章ごとの字幕](docs/walkthrough.md)
 
 1. **スクショから登録する** を押します。ゲームの「秘伝一覧」か「モンスター詳細 → 伝授」を、名前の帯と前の札を重ねて下まで撮ります。親の顔と総合力は「伝授モンスター選択」も使えます。手入力でも始められます。
 2. **読み取り結果** と **元の秘伝画像** を見比べます。札を押すと名前、★、持ち主を直せます。ゲームで付けた名前は残したまま、図鑑の顔や正式名からメインとサブを選べます。
