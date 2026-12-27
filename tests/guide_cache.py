@@ -1,4 +1,4 @@
-"""Run against a separate checkout of b24a279, 1919529, b7e3116, a153a2a, 2735d00 or 9a72cd2, with an actual Chromium HTTP cache."""
+"""Check an earlier release in a real Chromium HTTP cache. See the allowed hashes below."""
 import argparse
 import hashlib
 import re
@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v8-20261227b'
+V = '?v=v8-20261227c'
 MOVIE = 'guide/v8/steps.mp4'
 
 
@@ -61,18 +61,19 @@ def verify(browser, old, url, width):
     p.evaluate("data=>localStorage.setItem('lmf_hiden_v1',JSON.stringify(data))",sample())
     raw=p.evaluate("localStorage.lmf_hiden_v1")
     p.goto(url+'guide.html')
-    first_v7=(old/'guide/v7/guide-home-reg.webp').is_file()
-    v6=not first_v7 and (old/'guide/guide-home-reg.png').is_file()
-    if first_v7:
-        prev = re.search(r'guide/v7/start\.mp4(\?v=[\w-]+)',(old/'guide.html').read_text())[1]
+    old_video=re.search(r'(guide/(?:v7/start|v8/steps))\.mp4(\?v=[\w-]+)',(old/'guide.html').read_text())
+    v6=not old_video and (old/'guide/guide-home-reg.png').is_file()
+    if old_video:
+        stem,prev=old_video.groups()
         assert prev != V
         home = 'guide/v8/home-reg.webp' if (old/'guide/v8/home-reg.webp').exists() else 'guide/v7/guide-home-reg.webp'
         for path in ('','guide.html','index.html',home):
             p.goto(url+path+prev)
         p.goto(url+'guide.html'+prev+'#watch')
         p.wait_for_function("document.querySelector('#film').readyState >= 1",timeout=20000)
-        assert p.locator('#film').evaluate("v=>Math.abs(v.duration-223)<.1")
-        assert '/guide/v7/start-cover.webp'+prev in Switch.requests
+        duration=238 if stem=='guide/v8/steps' else 223
+        assert p.locator('#film').evaluate("(v,t)=>Math.abs(v.duration-t)<.1",duration)
+        assert '/'+stem+'-cover.webp'+prev in Switch.requests
     elif v6:
         p.goto(url+'guide.html?v=v6-20261227a#shot/5')
         p.goto(url+'index.html?v=v6-20261227a')
@@ -85,8 +86,8 @@ def verify(browser, old, url, width):
     Switch.requests.clear()
     p.goto(url+'guide.html')
     assert '/guide.html' not in Switch.requests, ('old guide should still be cached',Switch.requests)
-    if first_v7:
-        expect(p.locator('#filmFile')).to_have_attribute('href','guide/v7/start.mp4'+prev)
+    if old_video:
+        expect(p.locator('#filmFile')).to_have_attribute('href',stem+'.mp4'+prev)
     elif v6:
         assert p.locator('.fgAction a').first.get_attribute('href')=='#shot'
     else:
@@ -269,6 +270,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        'cd51f51d55aed49d8dfb9a6b4e77ed6a5550c59994dd85a418275046e982c27b',  # 277064e
         '174c5e37cf421c2dc98371a08c5049939d74ff26a3929823832ca3bcefa2b41b',  # 9a72cd2
         'e7719b36419cf21578dc5382541d6707a1ac348f777bf6eb149d7f4823dc1b1d',  # 2735d00
         '1b26067504fb19970bb7689d2ff2da304a5c003168e51160a97454bb52bfb816',  # a153a2a

@@ -2,7 +2,7 @@
 
 2026年12月27日。比較元は [改良候補 #3](https://github.com/aknkakykhk-maker/atsutool/pull/3) の [1919529](https://github.com/aknkakykhk-maker/atsutool/commit/191952985231ff19fd31611a8c82a4c80a0a030b) です。このコミットから専用の作業枝を作成しました。更新前の公開版 [b24a279](https://github.com/aknkakykhk-maker/atsutool/commit/b24a27917ca4a4e2eac976a65bfdeeac1e23456a) は、古いキャッシュが残った状態の検査にも使用しました。
 
-[あつ～るを開く](https://aknkakykhk-maker.github.io/atsutool/?v=v8-20261227b) · [最初の登録](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227b#start) · [操作動画 3分58秒](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227b#watch) · [動画の新旧比較と字幕一覧](walkthrough.md)
+[あつ～るを開く](https://aknkakykhk-maker.github.io/atsutool/?v=v8-20261227c) · [最初の登録](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#start) · [操作動画 3分58秒](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#watch) · [動画の新旧比較と字幕一覧](walkthrough.md)
 
 [早引き表の4列と操作の比較](lineage.md) · [ガイドの下タブと連続タップ、ノーブルの二重選択の検査](touch.md)
 
@@ -10,12 +10,12 @@
 
 | 指摘 | 変更後と確認結果 |
 | --- | --- |
-| 早引き表で逆親まで見たい | [家系順](https://aknkakykhk-maker.github.io/atsutool/?v=v8-20261227b#ref)で祖父・祖母・親①・親②を縦画面に表示。祖父母は初め連動し、親②側だけ別の祖父母にもできます。ドラゴンとガリで1位を使う例は10操作から4操作に短縮。[比較画像と計測](lineage.md) ・ [公開先の確認](https://github.com/aknkakykhk-maker/atsutool/pull/8#issuecomment-8117879769) |
+| 早引き表で逆親まで見たい | [家系順](https://aknkakykhk-maker.github.io/atsutool/?v=v8-20261227c#ref)で祖父・祖母・親①・親②を縦画面に表示。320×436でも通常時は合算と反映ボタンまで見えます。祖父母は初め連動し、親②側だけ別の祖父母にもできます。ドラゴンとガリで1位を使う例は10操作から4操作に短縮。[比較画像と計測](lineage.md) ・ [公開先の確認](https://github.com/aknkakykhk-maker/atsutool/pull/8#issuecomment-8117879769) |
 | ノーブルを選んだ後、選択画面がまた開く | 選択中の欄を作り直す処理と再フォーカスを解消。Chromium・Linux版WebKitで各120回の値変更を検査しました。[操作と検査範囲](touch.md) |
 | ガイドからすぐ戻りたい。連続タップで拡大される | ガイドにも共通の下タブを置き、連続タップを有効にしたままダブルタップ拡大を抑えました。2本指での拡大も使えます。[公開先の確認](https://github.com/aknkakykhk-maker/atsutool/pull/7#issuecomment-8117371437) |
 | 動画の説明が操作する場所から遠く、写真を選んだ前後が分からない | [剣士モッチーの操作動画](walkthrough.md)で、案内をボタンの近くに置き、写真の選択前・選択例・読み取り中を順に表示。3分58秒、7章、62場面です。目次では動画のデータを読み込みません。 |
 
-今回の動画は約14.3MBです。旧動画と別のファイル名で保存し、本体・ガイド・画像に新しい版番号を付けました。旧公開版、#3、#4、#5、#7、#8の6通りをキャッシュして、320・390・430pxでの往復を検査しました。[写真を選ぶ直前](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227b#watch/20) ・ [加算の前後](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227b#watch/183) ・ [早引き表](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227b#watch/188)
+[3分58秒の動画の公開検査](https://github.com/aknkakykhk-maker/atsutool/pull/10#issuecomment-8119073715)では、390px幅で全62場面を通して再生しました。動画は約14.3MBです。旧動画と別のファイル名で保存し、本体・ガイド・画像に新しい版番号を付けました。旧公開版、#3、#4、#5、#7、#8、#10の7通りをキャッシュして、320・390・430pxでの往復を検査しました。[写真を選ぶ直前](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#watch/20) ・ [加算の前後](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#watch/183) ・ [早引き表](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v8-20261227c#watch/188)
 
 ## 最初に直したこと
 
