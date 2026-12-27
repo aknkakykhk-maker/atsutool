@@ -12,7 +12,7 @@ HOOK=r"""   if(near&&kind==='ノラモン'){
     (window.__v??=[]).push([n,i,kana,+q.toFixed(3),+scores[i].toFixed(3),+Math.max(...Array.from(near,c=>c===n[i]?-1:cells[i].score(c))).toFixed(3),+left.toFixed(2),+right.toFixed(2),+extra.toFixed(2),+(ly/left-ry/right).toFixed(2),Array.from(v.slice(0,60),x=>Math.round(x*9)).join('')]);
    }
 """
-MARK="   if(kind==='ノラモン'&&q>=.87&&scores[i]>=.79&&'ズデゴ'.includes(kana)"
+MARK="   if(kind==='ノラモン'&&q>=.87&&scores[i]>=.79&&'ズデゴガグゲ'.includes(kana)"
 RUN="""async rows=>{const out=[];for(const row of rows){window.__v=[];const r=await testTitles([row]);out.push([row.category,row.ref,r.known,r.accepted,r.errors,window.__v])}return out}"""
 KANA=['カガ','キギ','クグ','ケゲ','コゴ','サザ','シジ','スズ','セゼ','ソゾ','タダ','チヂ','ツヅッ','テデ','トド','ハバパ','ヒビピ','フブプ','ヘベペ','ホボポ','ヤャ','ユュ','ヨョ','ウゥヴ','アァ','イィ','エェ','オォ']
 with tempfile.TemporaryDirectory() as t, ns['sync_playwright']() as pw:
