@@ -24,7 +24,7 @@ def go1(engine,w,which):
             load(p,'plan',**V);t('#lc [data-c=ドラゴン]');S('pick');t('[data-opt]');p.wait_for_timeout(700);S('res');S('res2',330);t('#res [data-part=iii]');p.wait_for_timeout(300);S('be',None);t('[data-be-cancel]');t('#res [data-sheet=ex]');p.wait_for_timeout(700);S('ex',None)
         def reset():load(p,'plan',c='ドラゴン',**V);t('.resetOpen');S('reset',None)
         def rev():load(p,'rev',**V);t('[data-step="2"]');S('rev')
-        def ref():load(p,'ref',**V);p.wait_for_timeout(400);S('ref');t('[data-kin-detail]');p.locator('#kinBreakdown').scroll_into_view_if_needed();S('refd',None)
+        def ref():load(p,'ref',**V);p.wait_for_timeout(400);S('ref');t('[data-kin-detail]');t('[data-kin-explain]');S('refd',None)
         def inv1():load(p,'plan',**V);t('#lc [data-c=ドラゴン]');p.get_by_role('button',name='手持ちから選ぶ').first.tap();p.wait_for_timeout(500);t('#hl [data-inv-total] .ivDetail summary');S('inv',None)
         def comp():
             load(p,'plan',**V);t('#lc [data-c=ドラゴン]');t('[data-ac-open],[data-ac],button:has-text("2候補を比較")');p.locator('[data-ac-pick]').nth(0).tap() if p.locator('[data-ac-pick]').count() else p.locator('#pl .r, #pw .r, #pk .r, .r').nth(0).tap();p.wait_for_timeout(200)

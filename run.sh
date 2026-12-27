@@ -13,6 +13,8 @@ m=$1; case $m in
  jitter:*) f="out/$(echo $m | tr :/ __).txt"; python3 -u jitter.py $(echo ${m#jitter:} | tr "," " ") 2>&1 | tail -80 | tee $f;;
  upgrade) python3 -u upgrade.py 2>&1 | tail -30 | tee out/upgrade.txt;;
  words:*) f="out/$(echo $m | tr :/ __).txt"; python3 -u words.py ${m#words:} 2>&1 | tee $f;;
+ gshots) python3 -u gshots.py 2>&1 | tee out/gshots.txt;;
+ walk) (cd app && python3 -u tests/walkthrough.py --out ../out/walk) 2>&1 | tail -40 | cut -c1-300 | tee out/walk.txt; mv out/walk/geometry.json out/ 2>/dev/null; for n in result resultTop bonus one plus resetBonus zeroBonuses inventory amount fill; do cp out/walk/frames/$n.png out/w_$n.png; done; cp out/walk/error.png out/w_error.png; rm -rf out/walk;;
  measure2) python3 -u measure2.py 2>&1 | tee out/measure2.txt;;
  measure) python3 -u measure.py 2>&1 | tee out/measure.txt;;
  voice) python3 -u voice.py app > out/voice.txt 2>&1; grep -vc "^V" out/voice.txt; grep -v "^V" out/voice.txt | tail -15;;
