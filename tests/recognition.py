@@ -48,7 +48,8 @@ class Handler(SimpleHTTPRequestHandler):
 def site(browser, root, mobile=False):
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Handler, directory=str(root)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    page = browser.new_page(locale='ja-JP', has_touch=mobile, is_mobile=mobile, viewport={'width': 390, 'height': 950}, device_scale_factor=2)
+    context = browser.new_context(locale='ja-JP', has_touch=mobile, is_mobile=mobile, viewport={'width': 390, 'height': 950}, device_scale_factor=2)
+    page = context.new_page()
     page.set_default_timeout(5000)
     url = f'http://127.0.0.1:{server.server_port}/'
     html = (root / 'index.html').read_text()
@@ -77,7 +78,7 @@ def site(browser, root, mobile=False):
         yield page
         assert not errors, errors
     finally:
-        page.close()
+        context.close()
         server.shutdown()
         server.server_close()
 
@@ -313,7 +314,9 @@ def assign_selection(page):
     page.locator('#hshot').set_input_files([ROOT/'guide'/f'guide-game-{n}.png'
                                            for n in ('select','legacy-first')])
     page.wait_for_function('recHarness.review()?.busy===false',timeout=60000)
+    page.locator('#rvm0_0').fill('つばさ')
     page.locator('[data-scroll-slot]').tap()
+    page.wait_for_timeout(350)  # redraw after a name field loses focus
     button=page.locator('[data-rvslot="0"][data-id="rv:0"]')
     page.wait_for_function('document.querySelector(".slot").getBoundingClientRect().top < innerHeight/2')
     assert button.evaluate('''e=>{
@@ -337,7 +340,7 @@ def assign_selection(page):
     assert page.evaluate('''()=>{const s=recHarness.review().items[0];
         return [s.pw,s.m.some((m,i)=>!!(s.sp?.[i]||s.book?.[i])),s.m.slice(1).some(m=>m.altIc)]}
         ''')==['12345',False,False]
-    page.locator('#rvm0_0').fill('つばさ')
+    assert page.locator('#rvm0_0').input_value()=='つばさ'
     page.locator('[data-reassign="0"]').tap()
     assert page.evaluate('''()=>{const s=recHarness.review().items[0];
         return [s.pw,s.m.some(m=>m.altIc),s.m[0].n,recHarness.review().slots[0].pw]}

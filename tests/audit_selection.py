@@ -281,6 +281,9 @@ def direct_power(page, url, images):
     expect(page.locator('#toast')).to_contain_text('元に戻しました')
     restored = stored(page, HK)
     assert [u['pw'] for u in restored] == ['12345', '54321']
+    expect(page.locator('[data-slotpw]')).to_have_value('98765')
+    page.reload()
+    expect(page.locator('[data-slotpw]')).to_have_value('98765')
 
 
 def stale_draft(page, url, images):

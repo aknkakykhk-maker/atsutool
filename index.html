@@ -6984,7 +6984,7 @@ function guardReview(latest){
   }
  }
 }
-async function hCommit(changes,{append=false,order,review=false,fromDraft=review,images=[]}={}){
+async function hCommit(changes,{append=false,order,review=false,fromDraft=review,images=[],reopen}={}){
  if(hWriting||!changes.length)return null;
  hWriting=true;
  $('saveError').hidden=true;
@@ -7008,7 +7008,22 @@ async function hCommit(changes,{append=false,order,review=false,fromDraft=review
    if(!list)return;
    let catalog;
    try{catalog=hGroupRead()}catch(e){hReadError(HGRK,'グループ');return}
-   hGroupWriteLocked(list,hGroupUnion(catalog,latest,list));
+   const write=()=>hGroupWriteLocked(list,hGroupUnion(catalog,latest,list));
+   if(reopen){
+    // 別タブや保存後の編集を上書きしない。下書きを戻せないときは登録も維持する。
+    if(!sameReview(reopen))return;
+    const raw=JSON.stringify(reopen.before);
+    localStorage.setItem(RVK,raw);
+    try{write()}catch(e){
+     if(localStorage.getItem(RVK)===raw){
+      if(reopen.after===null)localStorage.removeItem(RVK);
+      else localStorage.setItem(RVK,reopen.after)
+     }
+     throw e
+    }
+    draftVersion=raw;
+    RV={...reopen.before,busy:false,back:true};
+   }else write();
    result={changes,order:latest.map(u=>u.id),snapshot,list};
   });
  }catch(e){
@@ -7030,12 +7045,20 @@ async function hCommit(changes,{append=false,order,review=false,fromDraft=review
  return result;
 }
 // 手持ちと一緒に、その操作で変わった親側の設定・加点だけを戻す。
-function undoH(bk,msg){
+function undoH(bk,msg,review){
+ const reopen=review&&{before:review,after:draftVersion,holder:RV};
  const ids=new Set(bk.changes.map(x=>(x.after||x.before).id));
  const selected={...S.unit};
  flash(msg,async()=>{
   const inverse=bk.changes.map(({before,after})=>({before:after,after:before}));
-  if(!await hCommit(inverse,{order:bk.order}))return;
+  if(reopen){
+   if(!sameReview(reopen))return;
+   if(bk.images&&!await stageReviewImages(await bk.images))return;
+  }
+  if(!await hCommit(inverse,{order:bk.order,reopen})){
+   if(reopen)releaseUnusedShots();
+   return
+  }
   const {S:old,n}=bk.snapshot;
   for(const k of ['a','b']){
    if(!ids.has(old.unit[k])||S.unit[k]!==selected[k])continue;
@@ -7049,7 +7072,9 @@ function undoH(bk,msg){
    NUMS.forEach((id,i)=>{if(id.startsWith(k))$(id).value=n[i]});
   }
   if(bk.images)bk.images.then(restoreImages);
-  render();flash('元に戻しました');
+  if(reopen){S.view='hold';S.hv='reg';S.pick='';SHT='';SETID=''}
+  render();if(reopen)top0();
+  flash(reopen?'元に戻しました。登録前の内容を確認できます。':'元に戻しました');
  });
 }
 const hby=id=>HL.find(u=>u.id===id);
@@ -8824,7 +8849,9 @@ function huxStatus(items,reason){
   const list=todo(items[i]),n=items.length>1?(i+1)+'件目・':'';
   return `<button type="button" class="rvNext" data-check="${i}" data-focus="check"><b>要確認</b><span>${n}${esc(list[0])}${list.length>1?' ほか'+(list.length-1)+'件':''}</span><strong>›</strong></button>`
  }
- return `<div class="uxSaveStatus" role="status"><b>保存 ${use}件 ／ 保留 ${rest}件</b><small>${reason?esc(reason):'選んだセットだけ保存。保留は下書きに残ります。'}</small></div>`
+ const count=RV?.slots?.length;
+ const note=count?'未割当と保留は下書きに残ります。':'選んだセットだけ保存。保留は下書きに残ります。';
+ return `<div class="uxSaveStatus" role="status"><b>保存 ${use}件 ／ 保留 ${rest}件${count?' ／ 未割当の総合力 '+count+'件':''}</b><small>${reason?esc(reason):note}</small></div>`
 }
 function huxLive(){if(!RV||RV.busy)return;const items=RV.items,r=joinBlocked(items)||reviewBlocked(items),use=items.some(s=>s.use&&!s.joinPending);const b=$('hrev').querySelector('[data-rvsave]');if(b)b.disabled=!use||!!r;const s=$('hrev').querySelector('[data-ux-status]');if(s)s.innerHTML=huxStatus(items,r)}
 function huxIdentityAction(t){
@@ -9903,6 +9930,19 @@ function draftCurrent(){
  hError('別の画面で下書きが変わりました。この画面の入力は保存していません。入力をメモして、最新の下書きを開き直してください。');
  return false
 }
+function reviewSnapshot(){
+ return {t:Date.now(),items:RV.items.map(({vec,...s})=>s),slots:RV.slots.slice(),bad:[],
+  ...(RV.compact?{compact:true}:{}),
+  targets:RV.items.map(s=>s.mode==='over'&&s.dup?huxTiny(hby(s.dup)):null)}
+}
+function sameReview(reopen){
+ try{
+  if(!draftBroken&&!dT&&RV===reopen.holder&&!RV?.busy&&!RV?.joinBusy&&
+     draftVersion===reopen.after&&localStorage.getItem(RVK)===reopen.after)return true
+ }catch(e){}
+ hError('登録後に下書きが変わったか、読み込めません。上書きせず、登録をそのまま残しました。');
+ return false
+}
 function writeDraft(){
  clearTimeout(dT);dT=0;if(!RV||RV.busy||RV.joinBusy)return;
  try{
@@ -9910,8 +9950,7 @@ function writeDraft(){
   // 更新先は再開時にも照合する。画像自体は大きいので既存の画像照合用の短い表現で残す。
   // 対象外の写真を選んだ場合、サムネイルはこの画面だけに表示。下書きには含めない。
   if(!RV.items.length&&!RV.slots.length)return;
-  const o={t:Date.now(),items:RV.items.map(({vec,...a})=>a),slots:RV.slots,bad:[],
-   targets:RV.items.map(s=>s.mode==='over'&&s.dup?huxTiny(hby(s.dup)):null)};
+  const o=reviewSnapshot();
   let json=JSON.stringify(o);
   try{localStorage.setItem(RVK,json)}catch(e){
    if(e?.name!=='QuotaExceededError'&&e?.name!=='NS_ERROR_DOM_QUOTA_REACHED')throw e;
@@ -10550,13 +10589,14 @@ async function saveRev(){
  }
  const a=changes.filter(x=>!x.before).length,b=changes.length-a;
  if(!spreadTypes(changes,RV.items.filter(s=>s.use)))return;
+ const review=reviewSnapshot();
  const bk=await hCommit(changes,{review:true,images});if(!bk)return;
  changes.forEach(x=>{if(!x.before)NEWID.add(x.after.id)});
  const slots=RV.slots,rest=slots.length+held.length;
  RV=rest?{busy:false,items:held,slots,bad:[]}:null;
  rest?writeDraft():dropDraft();
  if(!rest)S.hv='list';clearHandSearch();$('familyFind').open=false;render();window.scrollTo(0,0);
- undoH(bk,[a&&`${a}セット登録`,b&&`${b}セット更新`].filter(Boolean).join('、')+'しました')}
+ undoH(bk,[a&&`${a}セット登録`,b&&`${b}セット更新`].filter(Boolean).join('、')+'しました',review)}
 const putSlot=async(i,id,confirm=false)=>{
  const sl=RV.slots[i];if(!sl||hWriting)return;
  if(!powerDigits(sl.pw)){
@@ -10580,10 +10620,11 @@ const putSlot=async(i,id,confirm=false)=>{
   slotUpdates.set(sl,{u,pw:sl.pw});renderRev();
   document.querySelector('[data-slot-check="'+i+'"]')?.scrollIntoView({block:'center'});return
  }
+ const review=reviewSnapshot();
  const bk=await hCommit([{before:u,after:{...u,pw:sl.pw}}],{fromDraft:true});if(!bk)return;
  RV.slots.splice(i,1);
  if(!RV.items.length&&!RV.slots.length){RV=null;dropDraft()}else writeDraft();
- render();undoH(bk,`「${u.n}」の総合力を${sl.pw}にしました`)};
+ render();undoH(bk,`「${u.n}」の総合力を${sl.pw}にしました`,review)};
 // ===== ゲームの画面の絵：登録に使ったスクショから切り抜いて、端末の中（IndexedDB）に残す =====
 // 秘伝の登録（lmf_hiden_v1）とは別の場所。鍵は「セットのid:0〜2（親・祖父・祖母）」、確認の途中は「rv-…」。使えない端末では、絵なしで今までどおり動く
 let GDB=null;const GK=new Set();let GIM=null;
@@ -10605,7 +10646,7 @@ async function saveImages(images){
      if(!read.result)return;
      const old=store.get(to);
      old.onsuccess=()=>{
-      previous.push({to,old:old.result,current:read.result});
+      previous.push({from,to,old:old.result,current:read.result});
       store.put(read.result,to);if(!keep)store.delete(from);
      }
     }
@@ -10618,6 +10659,27 @@ async function saveImages(images){
  }catch(e){}
  hError('秘伝は保存しましたが、ゲームの画面の絵を付けられませんでした。元のスクショは残しておいてください。');
  return previous;
+}
+// 画像を登録前のキーにも確保してから保存を戻す。失敗しても現在の手持ちは消さない。
+async function stageReviewImages(previous){
+ if(!previous.length)return true;
+ try{
+  await gTx('readwrite',store=>{
+   for(const {from,current} of previous){
+    if(!temporaryShot(from))throw Error();
+    const read=store.get(from);
+    read.onsuccess=()=>{
+     if(read.result===undefined)store.add(current,from);
+     else if(!hEqual(read.result,current))store.transaction.abort()
+    }
+   }
+  });
+  for(const {from} of previous){GK.add(from);reviewImages.add(from)}
+  return true
+ }catch(e){
+  hError('元画像を下書きに戻せませんでした。登録はそのまま残しました。');
+  return false
+ }
 }
 async function restoreImages(previous){
  const done=[];
@@ -11490,7 +11552,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-slotapply]')){putSlot(+el.dataset.slotapply,el.dataset.id,true);return}
  if(el=q('[data-slotreset]')){slotUpdates.delete(RV.slots[+el.dataset.slotreset]);renderRev();return}
  if(el=q('[data-reassign]')){reassignPower(+el.dataset.reassign);return}
- if(q('[data-scroll-slot]')){reviewPosition($('hrev').querySelector('.slot'),true);return}
+ if(q('[data-scroll-slot]')){renderRev();reviewPosition($('hrev').querySelector('.slot'),true);return}
  if(el=q('[data-rvslot]')){putSlot(+el.dataset.rvslot,el.dataset.id);return}
  if(el=q('[data-rvslotx]')){RV.slots.splice(+el.dataset.rvslotx,1);if(!RV.items.length&&!RV.slots.length){RV=null;dropDraft();render()}else{draft();renderRev()}return}
  if(el=q('[data-rvcancel]')){if(hWriting)return;if(RV.items.length&&!RV.ask){RV.ask=true;renderRev();setTimeout(()=>{if(RV&&RV.ask){RV.ask=false;renderRev()}},4000);return}RV=null;dropDraft();render();top0();return}
