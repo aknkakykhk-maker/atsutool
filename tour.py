@@ -37,7 +37,7 @@ def job(a):
             load(p,'list');S('l1');t('[data-hgv=g]');S('l1z');t('#faceSize [data-tiles="6"]') if w>359 else t('#faceSize [data-tiles="5"]');S('l1six');t('#faceSize [data-tiles="3"]');S('l1big');t('#faceSize [data-tiles="4"]');S('l1four');t('[data-hgv=g]');t('[data-hgv=l]');S('l2');t('[data-hgv=g]')
             t('#hfb');S('l_flt',None);load(p,'list');t('#hsob');S('l_sort',None);load(p,'list');t('#groupToggle');S('l_grp');load(p,'list');t('#ivToggle');S('l_iv')
             load(p,'list');t('#hl [data-hopen]',1);S('l_det',None)
-            load(p,'list',3);S('l3');load(p,'boss');S('boss');load(p,'reg');S('reg');S('regb',99999)
+            load(p,'list',3);S('l3');load(p,'list');p.locator('#hq').fill('風');p.wait_for_timeout(200);S('l_find');load(p,'boss');S('boss');load(p,'reg');S('reg');S('regb',99999)
         def plan():
             load(p,'plan');S('p1');t('#lc [data-c=ザン]');S('p2');S('p2b',500);t('#rail .col.act button[data-p]',0);S('p2s');t('[data-opt]');S('p3');S('p3b',99999);t('#res [data-sheet=ex]');S('p_ex',None)
         def rev():
