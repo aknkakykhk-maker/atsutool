@@ -9,11 +9,15 @@ def job(a):
             p=open_page(pw,engine,w,APP if which=='app' else BASE);n=f'{which}_{engine[:2]}{w}'
             go(p,'plan');tap(p,'#lc [data-c=ザン]');tap(p,'[data-opt]');p.evaluate('scrollTo(0,0)');shot(p,n+'_res0')
             go(p,'plan',**V);tap(p,'#lc [data-c=ザン]');tap(p,'[data-opt]');p.evaluate('scrollTo(0,0)');shot(p,n+'_res1')
+            if which=='base':
+                p.evaluate("scrollTo(0,document.querySelector('#res .t2').getBoundingClientRect().top+scrollY-260)");shot(p,n+'_res1b')
             if which=='app':
                 for k in ('iii','nb'):
                     tap(p,f'#res [data-part={k}]');shot(p,n+f'_dlg_{k}');tap(p,'[data-be-cancel]')
             go(p,'rev',**V)
             tap(p,'#hd [data-step="2"]');p.evaluate('scrollTo(0,0)');shot(p,n+'_rank');tap(p,'#ph .bonusDoor');shot(p,n+'_ex')
+            if which=='base':
+                tap(p,'#sh_ex [data-st=a3][data-d="1"]');shot(p,n+'_exb')
             if which=='app':
                 tap(p,'#exAffinityLive [data-part=iii]');shot(p,n+'_exdlg');tap(p,'[data-be-cancel]')
             tap(p,'#sh_ex .shx');tap(p,'#pick [data-aff-mode]');tap(p,'#rvkw [data-rvc]');tap(p,'[data-ac-next]');tap(p,'#rvkw [data-rvc]',1);shot(p,n+'_cmp')
