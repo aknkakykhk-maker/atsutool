@@ -41,11 +41,8 @@ with sync_playwright() as pw:
     def rpick():ld(p,'rev',**BB);p.evaluate('scrollTo(0,0)');mark('#ph .bonusDoor','reverse-pick',('#pick .r',2))
     def rbon():ld(p,'rev',a3=1,an0=1);t('#ph .bonusDoor');p.wait_for_timeout(400);shot(p,'g_compare-reverse')
     def rankab():
-        ld(p,'ref');t('[data-ref-tab="pair"], #ref [data-rt=pair], button:has-text("1対1")');shot(p,'g_pair0')
-        t('button:has-text("2候補を比較")');shot(p,'g_pair1')
-        for n in range(2):
-            q=p.locator('#ref .r:visible, #ref button.rk:visible, #ref [data-rank-pick]:visible');print('候補',q.count(),flush=True)
-            if q.count()>n:q.nth(n).tap();p.wait_for_timeout(300);shot(p,'g_pair%d'%(n+2))
+        ld(p,'ref');t('[data-rt=mon]');t('[data-ref-compare]');shot(p,'g_pair1')
+        for n in range(2):t('#rmon .rr',n);p.wait_for_timeout(300);shot(p,'g_pair%d'%(n+2))
     def eres():
         ld(p,'list',[unit('ハム','12000',[('ハム',3,['グレイテスト4']),('ライガー',0,['グレイテスト4']),('モッチー',0,[])],['ハム','ライガー','モッチー'])]);el('#hq').fill('グレイテスト4');el('#hq').blur();p.wait_for_timeout(300);shot(p,'g_effect-result')
     for f in (hand,effect,rev,comp,cand,bon,rpick,rbon,rankab,eres):part(f.__name__,f)
