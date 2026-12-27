@@ -596,6 +596,11 @@ body.example [data-hpick]{display:none}
 .faceLibrary summary b{float:right;font-size:14px;color:#86501c}
 .faceLibrary p{margin:0 0 10px;font-size:13px;line-height:1.6}
 .faceLibrary input{width:100%;min-height:44px;font-size:16px;margin-bottom:8px}
+.readRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #dcc5a3}
+.readRow img{width:108px;height:auto;border-radius:4px;border:1px solid #d8bd8d}
+.readRow span{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere;line-height:1.35}
+.readRow small{font-size:12px;font-weight:600;color:#764c2e}
+.readRow .gb{min-height:42px;min-width:58px;margin:0}
 [data-learnlist]{padding-bottom:12px}
 [data-learnlist] [data-hedit]{display:flex;width:100%;text-align:left;align-items:center;gap:10px;padding:10px 0;background:transparent;color:#38220e;border:none;border-top:1px solid #dcc5a3;box-shadow:none}
 [data-learnlist] [data-hedit] span{flex:1;display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;font-weight:700;line-height:1.4}
@@ -618,7 +623,7 @@ body.example [data-hpick]{display:none}
 :root{--lat:rgba(176,124,52,.11);--trim:linear-gradient(#fff3cc,#f3c868 40%,#a86a1e);--tray:rgba(34,15,3,.46);--trayin:inset 0 1px 3px rgba(20,8,0,.55);--card:0 1px 0 #fff inset,0 2px 5px rgba(96,58,18,.16);
  --sheen:radial-gradient(120% 90% at 18% 0,rgba(255,255,255,.62),rgba(255,255,255,0) 62%);--ring:0 0 0 2px #fffaf0,0 0 0 3.2px #a58550}
 body,[data-v=home] body{background:none}
-html{background:linear-gradient(rgba(255,252,240,.6),rgba(255,252,240,0) 320px),linear-gradient(45deg,transparent 48.5%,var(--lat) 48.5%,var(--lat) 51.5%,transparent 51.5%) 0 0/30px 30px,linear-gradient(-45deg,transparent 48.5%,var(--lat) 48.5%,var(--lat) 51.5%,transparent 51.5%) 0 0/30px 30px,var(--page)}
+html{background:linear-gradient(rgba(255,252,240,.6),rgba(255,252,240,0)) 0 0/100% 320px no-repeat,linear-gradient(45deg,transparent 48.5%,var(--lat) 48.5%,var(--lat) 51.5%,transparent 51.5%) 0 0/30px 30px,linear-gradient(-45deg,transparent 48.5%,var(--lat) 48.5%,var(--lat) 51.5%,transparent 51.5%) 0 0/30px 30px,var(--page)}
 main h2,.sheet h3{color:#4a2609}
 #vhold h2::before,#vref h2::before,#pres h2::before{content:"";display:inline-block;width:8px;height:8px;margin:0 10px 3px 3px;transform:rotate(45deg);background:linear-gradient(135deg,#ffe9a8,#d38a1c);box-shadow:0 0 0 1.4px #7a4a14}
 
@@ -2355,6 +2360,38 @@ html[data-kin] #speciesGrid .ic{width:clamp(34px,10.5vw,46px);height:clamp(34px,
 #hrev .qiTitle h2,#recentRead .qiTitle h2{font-size:clamp(17px,5vw,21px);font-weight:800;margin:0;letter-spacing:0;line-height:1.4;overflow-wrap:anywhere;text-wrap:balance}
 .qiTitle strong{white-space:nowrap;border:1px solid #78a994;border-radius:9px;padding:5px 7px;color:#00583f;background:#e6f9eb;font-size:14px;font-variant-numeric:tabular-nums}
 .qiLead{margin:9px 0 14px;font-size:14px;line-height:1.65;color:#614323}
+.askCard{border:2px solid #c98a2b;border-radius:14px;background:#fff8e6;padding:10px;margin:10px 0 12px}
+.askHead{display:flex;align-items:center;gap:7px;font-size:15px;color:#5b3512}
+.askHead .qiFace{width:32px;height:32px}
+.askHead span:last-child{font-size:17px;font-weight:800;color:#442a14}
+.askHead b+span{margin-left:4px}
+.askCut{display:block;width:min(236px,78%);height:auto;margin:8px auto 10px;border-radius:8px;box-shadow:0 0 0 1px #b98b46,0 3px 8px #6b431c33}
+.askNone{margin:8px 0;font-size:14px;line-height:1.5;color:#8d370a}
+.askPicks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding-bottom:7px}
+#hrev .askPick{min-height:58px;height:auto;aspect-ratio:auto;padding:12px 5px 12px}
+#hrev .askPick .rgCardName{font-size:var(--cardfont)}
+#hrev .askPick .rgStamp{font-size:10px}
+#hrev .askPick.on{outline:3px solid #258366;outline-offset:1px}
+.askRow{margin:0 0 10px}
+.askRow>b{display:block;font-size:15px;margin-bottom:6px;color:#442a14}
+.askRoles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.askRoles button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:4px 2px;font-size:14px}
+.askRoles .qiFace{width:28px;height:28px;flex:none}
+.askStars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.askStars button{min-height:46px;padding:0;font-size:15px;font-weight:800}
+.askTools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.askTools button{min-height:44px;font-size:14px;margin:0}
+.askTools button:only-child{grid-column:1/-1}
+.askSearch{margin-top:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px}
+.askSearch label{font-size:12px;font-weight:700;color:#6a4a26;min-width:0}
+.askSearch select,.askSearch input{display:block;box-sizing:border-box;width:100%;height:46px;margin-top:3px;font-size:16px;border:1px solid #b98b46;border-radius:9px;background-color:#fffdf6;color:#402914}
+#hrev .askRest{flex:1;font-size:15px}
+.askFound{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;max-height:212px;overflow:auto;overscroll-behavior:contain;padding:2px 0 4px}
+.askFound button{min-height:42px;white-space:normal;overflow-wrap:anywhere;font-size:14px}
+.askFound p{margin:4px 0;font-size:14px}
+.askForm{margin:0 0 14px}
+.askForm>summary{min-height:40px;display:flex;align-items:center;font-size:13px;font-weight:700;color:#336459}
+.qiLearned{margin:0 0 10px;font-size:13px;line-height:1.5;color:#15553e;background:#e9f6ec;border-radius:9px;padding:7px 9px}
 .qiMessage{margin:8px 0;font-size:14px;line-height:1.5;color:#8d370a}
 .qiRoster{border:1px solid #d0ac78;border-radius:13px;background:#fffdf8;overflow:hidden}
 .qiPerson+.qiPerson{border-top:1px solid #e6d0a9}
@@ -2387,6 +2424,8 @@ html[data-kin] #speciesGrid .ic{width:clamp(34px,10.5vw,46px);height:clamp(34px,
 .qiAdd{display:flex;align-items:center;justify-content:center;cursor:pointer}
 .qiLinks .qiAdd{min-width:0;background:none;border:none;box-shadow:none;color:#336459}
 #hrev .rvf.qiActions{margin-top:12px;padding:11px 12px;align-items:stretch;gap:8px}
+#hrev:not([hidden]):has(>.qiActions){display:flex;flex-direction:column;min-height:calc(100vh - var(--pin,130px) - var(--nav) - var(--sab));min-height:calc(100dvh - var(--pin,130px) - var(--nav) - var(--sab));margin-bottom:-18px}
+#hrev>.qiBox{margin-bottom:12px}#hrev .rvf.qiActions{margin-top:auto}
 #hrev .rvf.qiActions>*{min-height:48px;height:auto;white-space:normal}
 #hrev .rvf.qiActions .mb{font-size:16px;font-weight:800}
 #hrev .qiBack{position:sticky;top:var(--headH,108px);z-index:3;box-shadow:0 2px 0 #a97a44;margin:0 0 12px;font-size:15px}
@@ -2944,7 +2983,7 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad t-home" id="top"><div class="wrap">
-<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html?v=v10-20261228b">ガイド</a></div></div>
+<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html?v=v10-20261228c">ガイド</a></div></div>
 <div id="plan" hidden></div>
 </div></header>
 
@@ -3016,9 +3055,9 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
    <button class="gb hand" data-hadd="1">画像なしで手入力する</button>
    <div class="shootChoices">
     <h3>どこを撮る？</h3>
-    <a data-guide href="guide.html?v=v10-20261228b#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
-    <a data-guide href="guide.html?v=v10-20261228b#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力を入れ、札の最後まで。</span></a>
-    <a class="helpReview" data-guide href="guide.html?v=v10-20261228b#detail/5">読み取りが違っていたら</a>
+    <a data-guide href="guide.html?v=v10-20261228c#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
+    <a data-guide href="guide.html?v=v10-20261228c#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力を入れ、札の最後まで。</span></a>
+    <a class="helpReview" data-guide href="guide.html?v=v10-20261228c#detail/5">読み取りが違っていたら</a>
    </div>
    <small class="hpPrivacy">画像はこの端末の中だけで読み取ります。</small>
    </section>
@@ -3119,7 +3158,7 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html?v=v10-20261228b#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v10-20261228c#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -4404,7 +4443,7 @@ function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A
  ${N?`<button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>この${N}セットの中から</span></span></button>`:
  '<button class="hcs2" data-direct-manual><span class="hct"><b>画像なしで手入力する</b></span></button>'}</div>`;
  $('home').innerHTML=`${!demo&&manualRead()?'<button class="resume" data-direct-manual><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>':''}${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
- ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v10-20261228b#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
+ ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v10-20261228c#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('組み合わせを探す','育てたい子から、親と祖父母を計算',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
@@ -4838,16 +4877,17 @@ function detailDraft(view,rows,file){
  }
  if(view.frame?.W>0&&view.frame.W<670)s.detailAlerts.push('画像の幅が小さく、細かな名前や★を読み落とすことがあります。元の大きさの画像がおすすめです。');
  if(view.bodyOnly)s.bodyOnly=true;
- if(view.hiddenName)s.detailAlerts.push('親の名前が画面外です。名前を入力するか、上まで写った画像を追加してください。');
+ if(view.veiled)s.detailAlerts.push('通知などが画面に重なっています。隠れた所の名前や札は読めません。足りない所は、通知を消して撮った画像を足してください。');
+ if(view.hiddenName&&!view.veiled)s.detailAlerts.push('親の名前が画面外です。名前を入力するか、上まで写った画像を追加してください。');
  if(!rows.length)s.detailAlerts.push('この画像から札を読み取れませんでした。札が0枚という意味ではありません。');
  if(view.incomplete&&rows.length&&!view.unowned)s.detailAlerts.push('見切れた札があります。少し重ねてスクロールした別の画像を追加してください。');
  if(rows.some(a=>a.role==null))s.detailAlerts.push('名前帯や「秘伝」の見出しが写らず、持ち主の分からない札があります。画像と見比べて持ち主を選んでください。');
  for(const a of rows){const r=Number.isInteger(a.role)&&a.role>=0&&a.role<3?a.role:null;
-  if(r!==null&&!m[r].missing&&putDetail(m[r],a)){const key=rgKey(a.k,a.n);(m[r].rvCardOrder??=[]).push(key);continue;}
+  if(r!==null&&!m[r].missing&&putDetail(m[r],a)){const key=rgKey(a.k,a.n);(m[r].rvCardOrder??=[]).push(key);if(a.print)(m[r].pk??={})[key]=printKeep(a.print);continue;}
   const carry=r===null&&s.carry&&rows.indexOf(a)<s.carry.total;
   const position=r==null?'':'pending-'+shotKey();
   if(position)(m[r].rvCardOrder??=[]).push(position);
-  s.pendingDetail.push({position,...(carry?{beforeBand:true,readTitle:text40(a.n)}:{}),role:r,k:detailKinds.includes(a.k)?a.k:'その他',guess:text40(a.n||a.guess),s:detailStar(a.s),options:a.options||[],cut:a.cut||''});
+  s.pendingDetail.push({position,...(carry?{beforeBand:true,readTitle:text40(a.n)}:{}),role:r,k:detailKinds.includes(a.k)?a.k:'その他',guess:text40(a.n||a.guess),s:detailStar(a.s),options:a.options||[],cut:a.cut||'',print:a.print||''});
   if(r!==null)m[r].hadUnread=true
  }
  return s
@@ -5445,6 +5485,9 @@ function openReadCard(si,i,key){
   const edits=s.cardEdits??={},source=JSON.stringify([i,key,c.s]);
   const origins=Object.keys(edits).filter(k=>edits[k]===source);
   for(const first of origins.length?origins:[source])edits[first]=JSON.stringify([j,next,stars]);
+  const look=printOf(s.m[i],key);
+  if(look&&next!==key){readsLearn(kind,n,look);(to.pk??={})[next]=s.m[i].pk[key]}
+  if(from.pk&&next!==key)delete from.pk[key];
   s.m[i]=from;s.m[j]=to;
   const gallery=galleryState(s);gallery.role=j;gallery.mode='result';
   cardDialog.close();match(RV.items);draft();renderRev();
@@ -5601,10 +5644,223 @@ async function confirmCarry(si){
   if(rv===RV){draft();renderRev();reviewPosition(document.querySelector('[data-rg="'+si+'"]'),true)}
  }
 }
+const PRINT_W=120,PRINT_H=20;
+// 全体の近さと、いちばん違う所の濃さの差。濁点1つの違いは全体の近さには出ないので、別に見る。
+const printCells=new Map();
+function printUnpack(v){
+ if(printCells.has(v))return printCells.get(v);
+ let r=null;
+ try{
+  const [rows,ratio,data]=String(v).split(':'),b=atob(data);
+  if(b.length===PRINT_W*PRINT_H/2){const a=new Float32Array(PRINT_W*PRINT_H);for(let i=0;i<b.length;i++){const n=b.charCodeAt(i);a[2*i]=n>>4;a[2*i+1]=n&15}r={rows:+rows,ratio:+ratio,a}}
+ }catch(e){}
+ if(printCells.size>400)printCells.clear();
+ printCells.set(v,r);return r
+}
+function printNear(x,y){
+ const a=printUnpack(x),b=printUnpack(y),none={all:0,diff:1};
+ if(!a||!b||a.rows!==b.rows||Math.abs(a.ratio-b.ratio)>.07*Math.max(a.ratio,b.ratio))return none;
+ const w=PRINT_W-4,h=PRINT_H-2,at=(q,u,v)=>u<0||v<0||u>=PRINT_W||v>=PRINT_H?0:q[v*PRINT_W+u]/15;
+ let best=none,keep=null;
+ for(const dy of [0,-1,1])for(const dx of [0,-1,1,-2,2]){
+  const d=new Float32Array(w*h);let e=0,m=0;
+  for(let v=0;v<h;v++)for(let u=0;u<w;u++){
+   const f=at(a.a,u+2,v+1),g=at(b.a,u+2+dx,v+1+dy),t=f-g;d[v*w+u]=t;m+=t*t;e+=f*f+g*g
+  }
+  const all=1-m/(e||1);if(all>best.all){best={all,diff:1};keep=d}
+ }
+ if(!keep)return none;
+ // 線の縁の1点だけの差は撮り方でも出る。縦横3点の平均で、まとまった差だけを残す。
+ const s=[];
+ for(let v=0;v<h;v++)for(let u=0;u<w;u++){
+  let t=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if(u+i>=0&&u+i<w&&v+j>=0&&v+j<h)t+=keep[(v+j)*w+u+i];
+  s.push(Math.abs(t/9))
+ }
+ best.diff=s.sort((p,q)=>q-p).slice(0,12).reduce((p,q)=>p+q,0)/12;return best
+}
+// 直した札の読み方を、この端末だけに覚える。手持ち（lmf_hiden_v1）とは別の名前で、
+// 入れるのは種類・名前と、題字や名前の字をそろえた小さな濃淡だけ。画像や数字は入れない。
+// 次に同じ見た目の札を見たら、その名前を使う。少しでも違えば、候補の先頭に出すだけにする。
+const READS_KEY='lmf_reads_v1',READS_MAX=90;
+const readsLoad=()=>{try{const v=JSON.parse(localStorage.getItem(READS_KEY)||'[]');return Array.isArray(v)?v.filter(e=>e&&typeof e.k==='string'&&typeof e.n==='string'&&e.n&&typeof e.p==='string'&&(e.k==='名前'?typeof e.r==='string'&&/^[A-Za-z0-9+/]{1024}$/.test(e.p):printUnpack(e.p))):[]}catch(e){return []}};
+function readsSave(list){
+ for(let keep=list.length;;keep=keep>>1){
+  try{if(keep)localStorage.setItem(READS_KEY,JSON.stringify(list.slice(0,keep)));else if(!list.length)localStorage.removeItem(READS_KEY);return keep>0||!list.length}
+  catch(e){if(keep<2)return false}
+ }
+}
+// 読めた札の見た目は、この画面を開いている間だけ持つ。下書きと手持ちには番号しか入れない。
+const printBox=new Map(),printRun=Math.random().toString(36).slice(2,8);
+function printKeep(v){const id=printRun+'-'+(printBox.size+1);printBox.set(id,v);return id}
+const printOf=(m,key)=>printBox.get(m?.pk?.[key])||'';
+const readsSame=(a,b)=>askKin(a).includes(b);
+function readsLearn(k,n,print){
+ n=text40(n);if(!print||!n||!printUnpack(print))return null;
+ const before=readsLoad(),kept=before.filter(e=>!(readsSame(e.k,k)&&readsAgree(printNear(e.p,print),e.n)));
+ const same=kept.filter(e=>readsSame(e.k,k)&&e.n===n),old=new Set(same.slice(3));
+ if(!readsSave([{k,n,p:print},...kept.filter(e=>!old.has(e))].slice(0,READS_MAX)))return null;
+ return ()=>readsSave(before)
+}
+// 濁点と半濁点（ブとプ）は、この大きさではほぼ同じに見える。そこを含む名前は、撮り直しでも変わらない近さの時だけ。
+const readsAgree=(v,n)=>v.all>=.965&&v.diff<=(/[バビブベボパピプペポばびぶべぼぱぴぷぺぽ]/.test(n)?.09:.18);
+function readsFind(k,print,list=readsLoad()){
+ if(!print)return null;
+ const hits=list.filter(e=>readsSame(e.k,k)).map(e=>({e,v:printNear(e.p,print)})).filter(h=>h.v.all>=.88&&h.v.diff<=.45).sort((a,b)=>a.v.diff-b.v.diff);
+ const top=hits[0];if(!top)return null;
+ // 別の名前で覚えた札とも近い時は、決めずに候補として出す。
+ const rival=hits.find(h=>h.e.n!==top.e.n);
+ return {k:top.e.k,n:top.e.n,sure:readsAgree(top.v,top.e.n)&&(!rival||rival.v.diff-top.v.diff>=.05)}
+}
+// モンスターの呼び名。読み違いを直した時だけ覚え、好きな名前への付け替えは覚えない。
+// 同じ読み方で、名前の字の形も同じ時だけ使う。
+function nameMiss(raw,n){
+ const a=[...raw],b=[...n];
+ if(!a.length)return b.length>0;
+ if(a.length===b.length)return a.filter((c,i)=>c===b[i]).length*2>=a.length;
+ return Math.abs(a.length-b.length)===1&&!raw.startsWith(n)&&!n.startsWith(raw)&&lev(raw,n)>=.7
+}
+function namesLearn(items){
+ let list=readsLoad(),found=false;
+ for(const x of items.flatMap(s=>s.m)){
+  const n=text40(x.n),raw=x.read??x.raw??'';
+  if(!x.nT||!n||!x.headKey||n===raw||!nameMiss(raw,n))continue;
+  found=true;list=[{k:'名前',n,r:raw,p:x.headKey},...list.filter(e=>e.k!=='名前'||e.r!==raw||!sameHeading(e.p,x.headKey))]
+ }
+ if(found)readsSave(list.slice(0,READS_MAX))
+}
+function nameLearned(x,list){
+ const e=x.headKey&&list.find(e=>e.k==='名前'&&e.r===x.raw&&sameHeading(e.p,x.headKey,e.r?.965:.98));
+ if(!e)return false;
+ x.read=x.raw;x.n=x.raw=e.n;x.sug='';x.snap='';x.guess=false;return true
+}
+// 今読んだ分にだけ使う。読めなかった札は、覚えた見た目とはっきり同じ時だけ入れる。
+// 読めた札でも、前に本人が同じ見た目を別の名前に直していれば、その名前を使う。
+function readsApply(items){
+ const list=readsLoad();if(!list.length)return;
+ for(const s of items){
+  const used=[];
+  s.pendingDetail=(s.pendingDetail||[]).filter(p=>{
+   const hit=readsFind(p.k,p.print,list);if(!hit)return true;
+   p.learned=hit.n;
+   if(!hit.sure||p.role==null||!p.s||!s.m[p.role]||s.m[p.role].missing)return true;
+   if(!putRead(s.m[p.role],hit.k,hit.n,p.s))return true;
+   orderRename(s.m[p.role],p.nameOnly?rgKey('ノーブル','ノーブル'):p.position,rgKey(hit.k,hit.n));
+   (s.m[p.role].pk??={})[rgKey(hit.k,hit.n)]=printKeep(p.print);used.push(hit.n);return false
+  });
+  for(const m of s.m)for(const key of Object.keys(m.pk||{})){
+   const [k,n]=[key.slice(0,key.indexOf('|')),key.slice(key.indexOf('|')+1)],hit=readsFind(k,printOf(m,key),list);
+   if(hit?.sure&&hit.n!==n&&swapRead(m,k,n,hit.k,hit.n))used.push(hit.n)
+  }
+  if(used.length)s.learned=[...new Set([...(s.learned||[]),...used])]
+ }
+}
+function putRead(m,k,n,star){
+ if(k!=='ボスモン'&&k!=='ロード')return putDetail(m,{k,n,s:star});
+ const rows=m[k==='ボスモン'?'bm':'ld']??=[],old=rows.find(e=>e.n===n);
+ if(old)return old.s===star;
+ if(rows.length>=12)return false;rows.push({n,s:star});return true
+}
+function swapRead(m,k,n,k2,n2){
+ const part=k==='ボスモン'?'bm':k==='ロード'?'ld':fxNames[k]?'fx':'',row=part?m[part]?.find(e=>e.n===n):(m.dc||[]).find(e=>e.k===k&&e.n===n);
+ const star=row?.s;if(!star||k==='ノーブル'!==(k2==='ノーブル'))return false;
+ const next=JSON.parse(JSON.stringify(m));
+ if(part)next[part]=next[part].filter(e=>e.n!==n);
+ next.dc=(next.dc||[]).filter(e=>!(e.k===k&&e.n===n));
+ if(k==='大会')next.t=next.t.filter(t=>t!==n);
+ if(k==='ノーブル')next.nb=0;
+ if(!putRead(next,k2,n2,star))return false;
+ orderRename(next,rgKey(k,n),rgKey(k2,n2));
+ next.pk={...next.pk,[rgKey(k2,n2)]:m.pk[rgKey(k,n)]};delete next.pk[rgKey(k,n)];
+ for(const key of Object.keys(m))delete m[key];Object.assign(m,next);return true
+}
+// 迷った札。元の切り抜きのすぐ下に候補を並べ、1回押せばその札が入る。
+// 持ち主や★も読めなかった時だけ、その段を足す。押し間違いは「元に戻す」で戻る。
+const askState=p=>({role:p.edit?p.edit.role:p.role,k:p.edit?.k||p.k,n:p.edit?.n||'',s:+(p.edit?.s||p.s)||0});
+const askKin=k=>['間合い','地形'].includes(k)?['間合い','地形']:[k];
+const askWords=k=>askKin(k).flatMap(v=>irKnownNames(v));
+function askNames(s,p){
+ const known=new Set(askWords(askState(p).k)),dup=legacyPendingDuplicate(s,p);
+ return [...new Set([p.learned,dup?'':legacyPendingAlias(s,p),...(p.options||[]),p.guess].map(text40).filter(n=>known.has(n)))].slice(0,4)
+}
+function askCard(s,si,j){
+ const p=s.pendingDetail[j],a=askState(p),id=si+'|'+j,names=askNames(s,p),dup=legacyPendingDuplicate(s,p),stamp=rgKind(a.k)[1];
+ const pick=n=>'<button type="button" class="rgHCard askPick'+(n===a.n?' on':'')+'" data-kind="'+rgKind(askKind(a.k,n))[0]+'" data-askname="'+esc(n)+'"'+(n===a.n?' aria-pressed="true"':'')+' style="--cardfont:'+(n.length>9?12:15)+'px"><span class="rgStamp">'+esc(stamp)+'</span><span class="rgCardName">'+esc(n)+'</span>'+(a.s?rgCardStars(a.s):'')+'</button>';
+ const rows=[];
+ if(a.role==null)rows.push('<div class="askRow" role="group" aria-label="だれの札か"><b>だれの札？</b><div class="askRoles">'+ROLE3.map((v,i)=>'<button type="button" class="tb" data-askrole="'+i+'">'+intakeFace(s.m[i]||{},i)+esc(rgRole(s,i))+'</button>').join('')+'</div></div>');
+ if(!a.s)rows.push('<div class="askRow" role="group" aria-label="★の数"><b>★の数は？</b><div class="askStars">'+[1,2,3,4,5,6].map(n=>'<button type="button" class="tb" data-askstar="'+n+'">★'+n+'</button>').join('')+'</div></div>');
+ const find=p.askFind!=null?askSearch(p,a):'';
+ return '<section class="askCard" data-ask="'+id+'" aria-label="読めなかった札">'+
+  '<div class="askHead">'+(a.role==null?'':intakeFace(s.m[a.role]||{},a.role)+'<b>'+ROLE3[a.role]+'の札</b>')+'<span>'+(find||!names.length?'名前を探して選ぶ':p.nameOnly?'名前はどれ？':'同じ札はどれ？')+'</span></div>'+
+  (p.cut?'<img class="askCut" src="'+esc(p.cut)+'" alt="読めなかった札の、元の画像">':'<p class="askNone">この札の画像が残っていません。元のスクショを見て選んでください。</p>')+
+  rows.join('')+
+  (dup?'<p class="askNone">「'+esc(dup.n)+' ★'+dup.s+'」はもう入っています。同じ札なら「使わない」を押してください。</p>':'')+
+  (find||!names.length?'':'<div class="askPicks">'+names.map(pick).join('')+'</div>')+
+  (find||!names.length?find||askSearch(p,a):'')+
+  '<div class="askTools">'+(names.length?'<button type="button" class="gb" data-askfind aria-expanded="'+!!find+'">'+(find?'候補に戻る':'この中に無い')+'</button>':'')+'<button type="button" class="gb" data-askskip>'+(p.nameOnly?'名前なしで進む':'使わない')+'</button></div></section>'
+}
+const askKind=(k,n)=>askKin(k).length>1?fxKind(n)==='地形'?'地形':'間合い':k;
+function askSearch(p,a){
+ return '<div class="askSearch"><label>種類<select data-askkind>'+correctionKinds.map(k=>'<option'+(k===a.k?' selected':'')+'>'+k+'</option>').join('')+'</select></label><label>名前<input data-askq enterkeyhint="search" autocomplete="off" maxlength="40" placeholder="名前の一部" value="'+esc(p.askFind||'')+'"></label><div class="askFound">'+askFound(p,a)+'</div></div>'
+}
+function askFound(p,a){
+ const q=text40(p.askFind||''),key=legacyKanaPlain(q),list=askWords(a.k).filter(n=>!q||legacyKanaPlain(n).includes(key)),fixed=a.k==='大会'||fxNames[a.k];
+ return list.slice(0,60).map(n=>'<button type="button" class="tb" data-askname="'+esc(n)+'">'+esc(n)+'</button>').join('')+
+  (q&&!fixed&&!list.includes(q)?'<button type="button" class="tb askNew" data-askname="'+esc(q)+'">「'+esc(q)+'」で入れる</button>':!list.length?'<p>同じ名前がありません。種類を変えてください。</p>':'')
+}
+function settleAsk(si,j){
+ const review=RV,s=review?.items[si],p=s?.pendingDetail?.[j];if(!p)return;
+ const a=askState(p),k=askKind(a.k,a.n);
+ if(!a.n||!a.s||a.role==null){draft();renderRev();if(a.n)flash(a.role==null?'だれの札かを選んでください':'★の数を選んでください');return}
+ const before={pending:s.pendingDetail.slice(),m:JSON.stringify(s.m[a.role])};
+ if(!putPending(s.m[a.role],k,a.n,a.s)){
+  p.edit={role:a.role,k,n:'',s:a.s};renderRev();flash('同じ名前の札が別の★で入っています。元の画像を見てください');return
+ }
+ orderRename(s.m[a.role],p.nameOnly?rgKey('ノーブル','ノーブル'):p.position,rgKey(k,a.n));
+ s.m[a.role].edited=true;s.pendingDetail=s.pendingDetail.filter(v=>v!==p);
+ const learned=readsLearn(k,a.n,p.print);
+ match(review.items);draft();renderRev();
+ flash(ROLE3[a.role]+'に「'+a.n+' ★'+a.s+'」を入れました',()=>{
+  if(RV!==review||!review.items.includes(s))return;
+  s.m[a.role]=JSON.parse(before.m);delete p.edit;s.pendingDetail=before.pending;learned?.();
+  match(review.items);draft();renderRev()
+ })
+}
+function skipAsk(si,list){
+ const review=RV,s=review?.items[si];if(!s||!list.length)return;
+ const before=s.pendingDetail.slice(),nameOnly=list.every(p=>p.nameOnly);
+ s.pendingDetail=before.filter(p=>!list.includes(p));match(review.items);draft();renderRev();
+ flash(list.length>1?list.length+'枚を使わずに進みます':nameOnly?'名前なしで進みます':'この札は使いません',()=>{
+  if(RV!==review||!review.items.includes(s))return;
+  s.pendingDetail=before;match(review.items);draft();renderRev()
+ })
+}
+function askTap(q){
+ const box=q('[data-ask]'),skipAll=q('[data-askskipall]');
+ if(skipAll){const si=+skipAll.dataset.askskipall;skipAsk(si,(RV?.items[si]?.pendingDetail||[]).slice());return true}
+ if(q('[data-askgo]')){reviewPosition(document.querySelector('[data-ask]'),true);return true}
+ if(!box)return false;
+ const [si,j]=box.dataset.ask.split('|').map(Number),s=RV?.items[si],p=s?.pendingDetail?.[j];if(!p)return false;
+ const a=askState(p),set=v=>{p.edit={role:a.role,k:a.k,n:a.n,s:a.s,...v}};let el;
+ if(el=q('[data-askname]')){set({n:el.dataset.askname});settleAsk(si,j);return true}
+ if(el=q('[data-askrole]')){set({role:+el.dataset.askrole});settleAsk(si,j);return true}
+ if(el=q('[data-askstar]')){set({s:+el.dataset.askstar});settleAsk(si,j);return true}
+ if(q('[data-askfind]')){p.askFind=p.askFind==null?'':undefined;renderRev();if(p.askFind!=null)document.querySelector('[data-ask="'+si+'|'+j+'"] [data-askq]')?.focus({preventScroll:true});return true}
+ if(q('[data-askskip]')){skipAsk(si,[p]);return true}
+ return false
+}
+document.addEventListener('input',e=>{
+ const el=e.target.closest?.('[data-askq],[data-askkind]'),box=el?.closest('[data-ask]');if(!box)return;
+ const [si,j]=box.dataset.ask.split('|').map(Number),p=RV?.items[si]?.pendingDetail?.[j];if(!p)return;
+ const a=askState(p);
+ if(el.matches('[data-askkind]'))p.edit={role:a.role,k:el.value,n:'',s:a.s};else p.askFind=el.value;
+ box.querySelector('.askFound').innerHTML=askFound(p,askState(p))
+});
 function detailPending(s,si){
  const a=s.pendingDetail||[],alerts=s.detailAlerts||[];if(!a.length&&!s.detailAmbiguous&&!alerts.length)return '';
  return alerts.map(t=>'<p class="wbox">'+esc(t)+'</p>').join('')+(s.detailAmbiguous?'<p class="wbox">名前と総合力だけでは同じ個体と決められませんでした。伝授元を見比べて、別セットかどうかを確認してください。</p>':'')+
-  carryPanel(s,si)+a.map((p,j)=>{const id=si+'|'+j,alias=legacyPendingAlias(s,p),dup=legacyPendingDuplicate(s,p);
+  carryPanel(s,si)+a.map((p,j)=>askCard(s,si,j)+'<details class="askForm"'+(p.formOpen?' open':'')+'><summary>持ち主・種類・★もまとめて直す</summary>'+askForm(s,si,p,j,a)+'</details>').join('')
+}
+function askForm(s,si,p,j,a){const id=si+'|'+j,alias=legacyPendingAlias(s,p),dup=legacyPendingDuplicate(s,p);
   const k=p.edit?.k||p.k,role=p.edit?p.edit.role:p.role,star=p.edit?p.edit.s:p.s;
   const names=[alias&&!dup?alias:'',...(p.options||[]),p.guess].filter(v=>v&&irKnownNames(k).includes(v));
   const value=p.edit?.n??(alias?'':p.guess||'');
@@ -5620,7 +5876,6 @@ function detailPending(s,si){
    '<label class="irStarInput"'+(p.nameOnly?' hidden':'')+'>★の数<input data-dstar inputmode="numeric" size="1" maxlength="1" value="'+esc(star||'')+'"></label>'+
    (p.nameOnly?'':'<div class="irStars" role="group" aria-label="札の★の数">'+[1,2,3,4,5,6].map(n=>'<button type="button" data-irstar="'+n+'" aria-pressed="'+(+star===n)+'">★'+n+'</button>').join('')+'</div>')+
    '<div class="irActions"><button type="button" class="mb" data-detailuse="'+id+'">確認して加える</button> <button type="button" class="gb" data-detailskip="'+id+'">使わない</button></div></div>'
- }).join('')
 }
 const powerBeforeEdit=new WeakMap();
 const powerValid=text=>/^(?:\d{1,7}|\d{1,3},\d{3}|\d,\d{3},\d{3})$/.test(text);
@@ -5746,6 +6001,29 @@ function shotTone(c,d,exposure){
  cx.putImageData(im,0,0);shotRaw.set(out,shotRaw.get(c)||c);return{c:out,d:p,W,H}
 }
 
+// 読めなかった画像だけ、紙面の色（赤254・青218）の差から明るさと白っぽさを量る。
+// 紙面が見つからない、白く飛んでいる、直しても変わらない時は何もしない。
+const shotLight=new WeakMap();
+function relit(c,d,{a,b}){
+ const W=c.width,H=c.height,out=document.createElement('canvas');out.width=W;out.height=H;
+ const cx=out.getContext('2d',{willReadFrequently:true}),im=cx.createImageData(W,H),p=im.data;
+ for(let i=0;i<d.length;i++)p[i]=i%4===3?d[i]:Math.max(0,Math.min(255,Math.round((d[i]-b)/a)));
+ cx.putImageData(im,0,0);shotRaw.set(out,c);return{c:out,d:p,W,H}
+}
+function relight(img){
+ if(shotLight.has(img)||!shotFrames.has(img))return false;
+ const f=shotFrames.get(img),raw=shotRaw.get(f.c)||f.c,W=raw.width,H=raw.height;if(!W||!H)return false;
+ const d=raw.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,seen=new Map(),st=Math.max(3,Math.round(W/160));let n=0;
+ for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st){
+  const i=4*(y*W+x),r=d[i],g=d[i+1],b=d[i+2];n++;
+  if(r>=253||r<60||Math.abs(r-g)>.05*r+2||r-b<4||r-b>42)continue;
+  const key=(r>>1)*16384+(g>>1)*128+(b>>1),v=seen.get(key)||{r:0,g:0,b:0,n:0};v.r+=r;v.g+=g;v.b+=b;v.n++;seen.set(key,v)
+ }
+ const top=[...seen.values()].sort((a,b)=>b.n-a.n)[0];if(!top||top.n<n*.03)return false;
+ const r=top.r/top.n,b=top.b/top.n,a=(r-b)/36,c=r-254*a;
+ if(!(a>.3&&a<1.02)||c<-14||c>120||Math.abs(1-a)<.04&&Math.abs(c)<8)return false;
+ shotFrames.delete(img);shotLight.set(img,{a,b:Math.abs(c)<5?0:c});return true
+}
 // 1枚の解析が終わったら、原寸のキャンバスは次の画像へ持ち越さない。
 function releaseFrame(img){
  const f=shotFrames.get(img);if(!f)return;
@@ -5758,7 +6036,7 @@ function releaseFrame(img){
 }
 function getData(img){if(shotFrames.has(img))return shotFrames.get(img);let c=document.createElement('canvas');c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);let d=x.getImageData(0,0,c.width,c.height).data;const [l,r]=sidePadding(d,c.width,c.height);
  if(l||r){const n=document.createElement('canvas');n.width=c.width-l-r;n.height=c.height;const nx=n.getContext('2d',{willReadFrequently:true});nx.drawImage(c,-l,0);c=n;d=nx.getImageData(0,0,c.width,c.height).data}
- const f=shotTone(c,d);shotFrames.set(img,f);return f}
+ const f=shotLight.has(img)?relit(c,d,shotLight.get(img)):shotTone(c,d);shotFrames.set(img,f);return f}
 function label(mask,w,h){const lab=new Int32Array(w*h),out=[];let id=0;const st=[];
  for(let i=0;i<w*h;i++){if(!mask[i]||lab[i])continue;id++;let x0=1e9,y0=1e9,x1=-1,y1=-1,n=0;st.push(i);lab[i]=id;
   while(st.length){const p=st.pop(),x=p%w,y=(p/w)|0;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
@@ -5858,7 +6136,7 @@ async function readTournaments(shots,progress){
    c.tournament=tournamentName(data,c.cls);guess=data.text
   }catch(e){} // 読めなければ切り抜きを「確かめる」に残す。
   if(c.print?.contradicted&&c.extraPending?.k!=='EXトレ')c.tournament='';
-  if(!c.tournament)c.options=printOptions(c.print?.hints,suggestedNames(TA,[guess,c.cls?.score>=.72?c.cls.label:'']));
+  if(!c.tournament)c.options=printOptions(c.print?.hints,suggestedNames(TA,[guess,c.cls?.score>=.72?c.cls.label:'']),c.ink?detailShapeRanks(tournamentCanvas(c.ink),TA).slice(0,4).map(v=>v[0]):[]);
   delete c.ink;delete c.print;if(c.tournament&&c.extraStar)c.cut=''
  }
 }
@@ -5991,7 +6269,7 @@ async function readTraits(shots,progress){
   }
   if(!a.n&&a.print?.weak&&a.print.check&&(!a.glyph||a.glyph===a.print.weak[0])&&evidence.some(v=>v.confidence>=30&&v.text.includes(a.print.check)&&v.text.includes(a.print.weak.at(-2))))a.n=a.print.weak;
   if(a.print?.contradicted||a.color&&a.n&&!a.n.endsWith('（'+a.color+'）'))a.n='';
-  if(!a.n||!a.s)a.options=printOptions(a.print?.hints,suggestedNames(names,[a.n,...evidence.map(e=>e.text)],a.glyph,a.color));
+  if(!a.n||!a.s)a.options=printOptions(a.print?.hints,suggestedNames(names,[a.n,...evidence.map(e=>e.text)],a.glyph,a.color),detailShapeRanks(a.cvs[0],names).slice(0,4).map(v=>v[0]));
   delete a.print;delete a.cvs;delete a.glyph;delete a.color
  }
 }
@@ -6453,6 +6731,21 @@ function readShot(img,needBand=false){const {c,d,W,H}=getData(img);let k=W/REF;
   const end=!part.some(b=>b.y0>=a&&b.y0<z)&&(i+1<heads.length||blank());
   segs.push({i,n:L.length,top:start,end,im:cutOut(c,80*k+dx,y0,1005*k,y1-y0,760)})}
  return{heads:Hh,cards:C,segs,frame:{c,d,W,H}}}
+// 札と札のあいだに通知などの帯が重なり、名前の帯が3本そろっていない時は、
+// 隠れた帯があるかもしれない。その下の札の持ち主は決められない。
+function listVeiled(r){
+ const {d,W,H}=r.frame||{};if(!d||r.heads.length>2||!r.cards.length)return false;
+ const top=Math.min(...r.cards.map(c=>c.box?.y0??H),...r.heads.map(h=>h.y)),last=Math.max(...r.cards.map(c=>c.box?.y0??0)),k=W/710;
+ let run=0;
+ for(let y=Math.max(0,Math.round(top));y<=last;y++){
+  const row=[];for(let x=.06*W;x<.94*W;x+=W/60){const i=4*(y*W+Math.round(x));row.push([d[i],d[i+1],d[i+2]])}
+  const m=[0,1,2].map(j=>row.map(q=>q[j]).sort((a,b)=>a-b)[row.length>>1]);
+  const near=(q,t,n)=>Math.abs(q[0]-t[0])+Math.abs(q[1]-t[1])+Math.abs(q[2]-t[2])<n;
+  const flat=row.filter(q=>near(q,m,30)).length/row.length>.58&&near(row[0],m,30)&&near(row.at(-1),m,30);
+  if(flat&&!near(m,[254,251,218],60)&&!near(m,[89,49,16],70))run++;else{if(run>=42*k)return true;run=0}
+ }
+ return run>=42*k
+}
 // 全部写っている切り抜きがあればその1枚、無ければ上から順に
 function pickSeg(L){if(!L)return[];const by=(a,b)=>b.n-a.n,f=L.filter(s=>s.top&&s.end).sort(by)[0];if(f)return[f.im];const t=L.filter(s=>s.top).sort(by)[0];return(t?[t]:[]).concat(L.filter(s=>!s.top)).slice(0,3).map(s=>s.im).filter(Boolean)}
 // 画像ごとに切り分けてから名前を読む。先頭の見出しより上の札も、前の画像へはまだ足さない。
@@ -6470,8 +6763,14 @@ function assemble(shots){const sets=[];
    const pending=(k,guess,s,options=[])=>{
     m.hadUnread=true;
     c.position='pending-'+shotKey();
-    (m.extraPending??=[]).push({position:c.position,role,k,guess:text40(guess),s:detailStar(s),options,cut:c.cut||'',legacy:true,cell,stamp:c.apt?.stamp})
+    (m.extraPending??=[]).push({position:c.position,role,k,guess:text40(guess),s:detailStar(s),options,cut:c.cut||'',legacy:true,cell,stamp:c.apt?.stamp,print:c.look})
    };
+   // 読めた札の見た目も控える。あとで名前を直した時に、直した内容と結び付ける。
+   const look=(k,n)=>{if(n&&c.look)(m.pk??={})[rgKey(k,n)]=printKeep(c.look)};
+   if(c.extra)look(c.extra.k,c.extra.n);
+   else if(c.bl)look(c.kind==='boss'?'ボスモン':'ロード',c.bl.cls.label);
+   else if(c.apt?.n)look(fxKind(c.apt.n),c.apt.n);
+   else if(c.kind==='silver')look('大会',c.tournament);
    // 札名だけ、または★だけが読めた場合は両方を元画像の横で確認する。
    if(c.apt&&(!c.apt.n||!c.apt.s)){
     const a=c.apt,guess=a.n||a.options?.[0]||'';
@@ -6488,7 +6787,7 @@ function assemble(shots){const sets=[];
    if(c.kind==='silver'&&c.extraStar&&TA.includes(c.tournament))(m.extra??=[]).push({k:'大会',n:c.tournament,s:c.extraStar});
    if(c.extraPending){m.hadUnread=true;
     if(!c.extraPending.nameOnly)c.position='pending-'+shotKey();
-    (m.extraPending??=[]).push({...c.extraPending,role,cell,position:c.position})
+    (m.extraPending??=[]).push({...c.extraPending,role,cell,position:c.position,print:c.look})
    }
    if(c.kind==='other'&&!c.extra||c.kind==='blue'&&!c.nb||c.bl&&(!c.bl.s||!c.bl.cls.label||c.bl.cls.score<0.8))m.hadUnread=true;
    if(c.kind==='silver'){
@@ -7291,10 +7590,17 @@ async function readDetail(img,straightened=false){
  const orange=(r,g,bv)=>r>207&&g>118&&g<196&&bv<89&&r-g>35;
  const brown=(r,g,bv)=>near(r,g,bv,[89,49,15],60);
  const nameBand=(r,g,bv)=>brown(r,g,bv)||r>=28&&r<=78&&g<=64&&bv<=55&&r>=g-6&&g>=bv-5;
+ // 画面の横いっぱいに近い、角の丸い1枚の帯（通知など）が重なった高さ。
+ // ゲームの画面には、左右の端まで同じ色が続く高い帯は無い。
+ const veils=(a,b)=>spans(a,b,y=>{
+  const v=[30,60,350,650,680].map(x=>rgb(x*k,y)),m=[0,1,2].map(j=>v.map(q=>q[j]).sort((p,q)=>p-q)[2]);
+  let same=0,n=0;for(let x=26;x<686;x+=12){const q=rgb(x*k,y);n++;if(near(...q,m,30))same++}
+  return same/n>.58&&v.filter(q=>near(...q,m,30)).length>=4&&!near(...m,[254,251,218],40)&&!near(...m,[105,91,68],50)
+ },Math.round(6*k)).filter(([y,z])=>z-y>=42*k&&z-y<=190*k);
  // 窓見出しの左右の灰茶色帯、直下の名前帯、離れた橙のタブと3つの未選択タブの組がすべて必要。
  const bars=spans(0,H,y=>frac(85,200,y,gray)>.91&&frac(510,636,y,gray)>.91,Math.round(3*k))
   .filter(([a,b])=>b-a>46*k&&b-a<70*k);
- let anchor=null,otherDetail=false,coveredTitle=false;
+ let anchor=null,otherDetail=false,coveredTitle=false,maskedName=false;
  for(const [,base] of bars){
   if(base+510*k>H)continue;
   // 長い名前でも左の行に白い文字、左右に暗色の地があれば名前帯。
@@ -7329,8 +7635,9 @@ async function readDetail(img,straightened=false){
     const wood=(r,g,b)=>nameBand(r,g,b)&&r>g+10&&g>b+6;
     const band=(dy,test)=>frac(44,241,edge+dy*k,test);
     if(band(31,wood)<.48||band(55,wood)<.38||band(17,nameBand)>.58||
-       band(73,nameBand)>.70||frac(370,630,edge+32*k,nameBand)>.73)return {kind:'partialDetail'};
+       band(73,nameBand)>.70||frac(370,630,edge+32*k,nameBand)>.73)maskedName=true;
     anchor=edge;coveredTitle=true
+   }else if(tabs.active===2&&edge>0&&edge+510*k<H&&veils(edge-80*k,edge+190*k).length){anchor=edge;coveredTitle=maskedName=true
    }
   }
  }
@@ -7912,9 +8219,9 @@ async function readDetail(img,straightened=false){
   return btoa(str)
  }
  const statusKey=anchor+155*k>=0?statusPrint():'';
- if(coveredTitle&&!statusKey)return {kind:'partialDetail'};
+ if(coveredTitle&&!statusKey&&!maskedName)return {kind:'partialDetail'};
  const root={statusKey:statusKey,
-  ...(anchor+27*k>=0?await codeName(42,anchor+29*k,246,anchor+61*k):{}),
+  ...(anchor+27*k>=0&&!maskedName?await codeName(42,anchor+29*k,246,anchor+61*k):{}),
   ...(anchor+333*k>=0?await power(111,anchor+333*k,233,anchor+371*k,true):{}),
   ic:anchor+111*k>=0?cutOut(c,Math.round(80*k),Math.round(anchor+111*k),Math.round(182*k),Math.round(182*k),128,true):'',role:0};
  const from=bodyOnly?0:Math.round(anchor+456*k),to=bodyOnly?H:Math.min(H,Math.round(anchor+1006*k));
@@ -8015,12 +8322,20 @@ async function readDetail(img,straightened=false){
   cards.push({...b,y1:b.y1+Math.round(6*k),role:last?last.role:started?0:null})
  });
  cards.sort((a,b)=>Math.abs(a.y0-b.y0)<12*k?a.x0-b.x0:a.y0-b.y0);
+  // 札の並びの途中に通知などが重なると、その下に隠れた名前の帯があるかもしれない。
+  // 次の帯が見えていればその1つ前の体、見えなければ持ち主を決めない。
+  const veiled=veils(from,to);
+  for(const [,z] of veiled)for(const b of cards){
+   if(b.y0<z||boundaries.some(h=>h.y>=z-2*k&&h.y<b.y0))continue;
+   const next=boundaries.find(h=>h.y>b.y0),before=boundaries.filter(h=>h.y<z).at(-1);
+   b.role=next?.role?next.role-1:before?.role===2?2:null
+  }
  // 正規の伝授画面で札の途中までしか写っていないときも区別するため、固定部は返す。
  if(bodyOnly&&(!heads.length||cards.length<2))return {kind:'partialDetail'};
  const unowned=cards.some(b=>b.role==null);
  const incomplete=!cards.length||unowned||started&&!cards.some(b=>b.role===0);
  const lead=!started&&boundaries[0]?.role?cards.filter(b=>b.role==null&&b.y1<=boundaries[0].y):[];
- return{kind:'detail',root,heads,cards,frame,trailing,started,incomplete,unowned,lead,bodyOnly,hiddenName:anchor+27*k<0};
+ return{kind:'detail',root,heads,cards,frame,trailing,started,incomplete,unowned,lead,bodyOnly,hiddenName:anchor+27*k<0||maskedName,veiled:!!veiled.length||maskedName};
 }
 
 // Detail / inheritance cards. Layout and ownership are supplied only by the
@@ -8208,6 +8523,27 @@ function printBadge(d,W,b,kind){
  }
  return n>0&&(kind==='gray'?dark/n>.30&&neutral/n>.65&&light/n>.03:colored/n>.36)
 }
+// 札の題字を、位置と大きさをそろえた小さな濃淡にする。直した内容を覚えて、
+// 同じ見た目の札を次に見た時に使う。画像そのもの・名前の帯・数字は含まない。
+function readPrint(d,W,b,kind){
+ const {p,w,lines}=paperInk(d,W,b,kind);if(!lines.length||lines.some(v=>!v.runs.length))return '';
+ const l=Math.min(...lines.map(v=>v.runs[0][0])),r=Math.max(...lines.map(v=>v.runs.at(-1)[1])),t=lines[0].t,z=lines.at(-1).z;
+ if(r-l<12||z-t<6)return '';
+ const at=(x,y)=>x<l||x>=r||y<t||y>=z?0:p[y*w+x],q=new Uint8Array(PRINT_W*PRINT_H);
+ const sx=(r-l)/PRINT_W,sy=(z-t)/PRINT_H,nx=Math.max(1,Math.ceil(sx)),ny=Math.max(1,Math.ceil(sy));
+ let top=0;
+ for(let y=0;y<PRINT_H;y++)for(let x=0;x<PRINT_W;x++){
+  let v=0;
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const u=l+(x+(i+.5)/nx)*sx-.5,e=t+(y+(j+.5)/ny)*sy-.5,a=Math.floor(u),c=Math.floor(e),f=u-a,g=e-c;
+   v+=(1-g)*((1-f)*at(a,c)+f*at(a+1,c))+g*((1-f)*at(a,c+1)+f*at(a+1,c+1))
+  }
+  v/=nx*ny;top=Math.max(top,v);q[y*PRINT_W+x]=Math.round(255*v)
+ }
+ if(top<.2)return '';
+ let out='';for(let i=0;i<q.length;i+=2)out+=String.fromCharCode(Math.min(15,q[i]/17/top|0)<<4|Math.min(15,q[i+1]/17/top|0));
+ return lines.length+':'+Math.round(100*(r-l)/(z-t))+':'+btoa(out)
+}
 // 濁点・半濁点と小書きの違いだけで別の名称になる。辞書にない字も対照に含める。
 const paperKana=['カガ','キギ','クグ','ケゲ','コゴ','サザ','シジ','スズ','セゼ','ソゾ','タダ','チヂ','ツヅッ','テデ','トド','ハバパ','ヒビピ','フブプ','ヘベペ','ホボポ','ヤャ','ユュ','ヨョ','ウゥヴ','アァ','イィ','エェ','オォ'];
 // 「ろ」と「る」の下の輪、数字の縦棒など、書体や圧縮で紛らわしい部分は
@@ -8276,6 +8612,21 @@ function printedVoiced(cell){
  }
  return left>1&&right>2&&extra>.50&&ly/left-ry/right>.12
 }
+// 右上の濁点・半濁点の墨の量。清音では、字の本体より濃い墨が右上に残らない。
+// 本体の右上がもともと濃い「ザ」「ゾ」と、本体の右が空く「ド」は別の基準で見る。
+// 「墨が無い」「ある」「どちらとも言えない」を分け、どちらとも言えない時は決めない。
+function printedDots(cell,kana){
+ const v=cell.tone();let right=0,extra=0;
+ for(let y=0;y<4;y++){
+  const i=y*12,line=(v[i+3]+v[i+4]+v[i+5]+v[i+6])/4;
+  for(let x=8;x<11;x++){const f=v[i+x];right+=f;if(y<2)extra+=Math.max(0,f-line)}
+ }
+ if('トド'.includes(kana))return right<.6?-1:right>1.2?1:0;
+ const [none,some]='サザ'.includes(kana)?[.8,1]:'ソゾ'.includes(kana)?[1.5,2.2]:[.2,.5];
+ return extra<none?-1:extra>some?1:0
+}
+// 小さい「ァゥャョ」は、字の上の端が空く。大きい字だと決める前に確かめる。
+function printedTall(cell){return cell.tone().slice(0,24).reduce((a,x)=>a+x,0)>.9}
 function printedVowel(cell){
  const v=cell.tone();let width=0;
  for(let x=0;x<12;x++){
@@ -8488,7 +8839,18 @@ function printedTitle(d,W,b,kind,visual=null){
    const kana=hira.includes(n[i])?String.fromCharCode(n.charCodeAt(i)+96):n[i];
    const pair=paperKana.find(a=>a.includes(kana));
    const near=pair&&hira.includes(n[i])?Array.from(pair,c=>String.fromCharCode(c.charCodeAt(0)-96)).join(''):pair;
-   if(kind==='ノラモン'&&q>=.87&&scores[i]>=.79&&'ズデゴ'.includes(kana)&&printedVoiced(cells[i])&&test(i,near,-.085)){
+   // 濁点だけが違う名前は、字全体の形ではほとんど差がつかない。右上の墨を直接見て、
+   // 札に無い濁点・半濁点のある名前や、札にある濁点の無い名前には決めない。
+   if(pair&&/[ア-ン]/.test(kana)){
+    // 右上に自分の線が来ない字だけ。「チ」「キ」「タ」などは墨の量では決められない。
+    const plain=kana.normalize('NFD')[0],dotted=kana!==plain,dots='カクケコサシスソテトヒフ'.includes(plain)?printedDots(cells[i],plain):null;
+    if(dots!=null&&(dotted?dots<0:dots>0))result.contradicted=true;
+    if(dots===0)result.diacritic=true;
+    // 右上に墨が無いと分かれば、濁点のある字との僅差は気にしなくてよい。
+    if(dots===-1&&'フカクコスト'.includes(kana)&&q>=.84&&scores[i]>=.76&&test(i,near,-.06))marks.add(i);
+    if('アウヤヨ'.includes(kana)&&!printedTall(cells[i]))result.contradicted=true
+   }
+   if(kind==='ノラモン'&&q>=.87&&scores[i]>=.79&&'ズデゴガグゲ'.includes(kana)&&printedVoiced(cells[i])&&test(i,near,-.085)){
     const letter=detailLetters(d,W,b,kind);
     if(letter.length===n.length&&detailLetter(letter[i],kana,near,.38,.045))marks.add(i)
    }
@@ -8548,7 +8910,7 @@ function printedVisual(d,W,b){
  return classify(feat(d,W,b.x0+6*ks,b.y0+5*ks,b.x1-6*ks,b.y1-20*ks,96,28),
   feat(d,W,b.x0+.685*w,b.y0+.32*h,b.x0+.80*w,b.y0+.59*h,24,24))
 }
-function printOptions(hints,other){return [...new Set([...(hints||[]),...other])].slice(0,3)}
+function printOptions(hints,other,near=[]){return [...new Set([...(hints||[]),...other,...near])].slice(0,4)}
 function exTitleOptions(proof){
  const names=specialTitles.EXトレ;
  return printOptions(proof?.hints?.filter(t=>names.includes(t)),names)
@@ -9012,14 +9374,15 @@ async function readDetailCardsNative(detail,progress=()=>true){
   if(kind==='適性')k=n&&fxNames.地形.includes(n)?'地形':'間合い';
   const rawTop=evidence.sort((a,b)=>b.confidence-a.confidence)[0]?.text||'';
   const conflict=n&&(glyph&&n[0]!==glyph||color&&!n.endsWith('（'+color+'）')&&!(checkColour&&printedColourAgrees(n,evidence))||visual?.score>=.85&&visual.label!==n&&tournamentGroup(visual.label)===tournamentGroup(n)&&!(proof?.hero&&proof.n===n)&&!detailHeroes(d,W,bb,n,evidence));
+  const nearest=()=>(ranks.length?ranks:detailShapeRanks(detailInk(d,W,bb,kind),detailWords[kind]||[])).slice(0,4).map(v=>v[0]);
   const options=k==='EXトレ'?exTitleOptions(proof):
-   printOptions(proof?.hints,suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color));
+   printOptions(proof?.hints,suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color),nearest());
   // 「なる」「幻」の一致だけで末尾を決めない。全文OCRによる補完にも同じ確認を行う。
   const missingStroke=(kind==='モン種'||kind==='ノーブル')&&n?.endsWith('霊')&&!proof?.spirit;
   const outside=!!proof?.contradicted||missingStroke||kind==='技'&&unsupportedTech(d,W,bb,evidence);
   const accepted=s&&n&&!conflict&&!outside?n:'';
   if(kind==='適性'&&!accepted&&fxNames.地形.includes(options[0]))k='地形';
-  out.push({role:b.role,k,n:accepted,s,options,outside,byParts:!!byParts&&byParts===accepted,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:accepted?'':outside?rawTop:n||rawTop})
+  out.push({role:b.role,k,n:accepted,s,options,outside,print:readPrint(d,W,bb,kind),byParts:!!byParts&&byParts===accepted,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:accepted?'':outside?rawTop:n||rawTop})
  }
  return out
 }
@@ -9108,6 +9471,7 @@ async function readLegacyExtras(shots,progress=()=>true){
   const reliableStar=b=>{const a=[traitStars(d,W,H,b),detailCardStars(d,W,H,b),stars(d,W,b,W/REF),stars3(d,W,b)];const seq=starSequence(d,W,H,b);return seq&&a.filter(x=>x===seq).length>=3?seq:0};
   for(const card of r.cards){
    if(card.bl){
+    card.look=readPrint(d,W,card.box,card.kind==='lord'?'lord':'ノラモン');
     const v=card.bl.cls;
     if(card.kind==='lord'&&card.bl.s&&v?.label&&v.score<.80)
      card.bl.cls=printedLord(d,W,card.box,v)||v;
@@ -9120,7 +9484,7 @@ async function readLegacyExtras(shots,progress=()=>true){
     card.kind='silver';card.apt=null;card.cls=printedVisual(d,W,b);
     card.ink=tournamentInk(d,W,b);card.cut ||= cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240)
    }
-   const k=card.kind==='silver'?'gray':card.apt?.family||kind,proof=printedTitle(d,W,b,k,card.cls);
+   const k=card.kind==='silver'?'gray':card.apt?.family||kind,proof=printedTitle(d,W,b,k,card.cls);card.look=readPrint(d,W,b,k);
    if(card.apt){
     card.apt.print=proof;
     if(k!=='能力')card.apt.letters=distanceLetters(d,W,b,k);
@@ -9180,17 +9544,17 @@ async function readLegacyExtras(shots,progress=()=>true){
    if(confirmed&&(card.kind!=='blue'||star===card.nb)){card.extra={k:votes[0].k,n:votes[0].n,s:star,stamp:textPrint(detailInk(d,W,b,rr[0]?.k||votes[0].k))};continue}
    if(card.kind==='blue'){
     // The noble count was already read. A title-only confirmation does not create another physical card or change its star.
-    if(card.nb>0)card.extraPending={k:'ノーブル',guess:same?votes[0].n:'',options:[...new Set(rr.flatMap(a=>a.options||[]))].slice(0,3),s:card.nb,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,nameOnly:true};
+    if(card.nb>0)card.extraPending={k:'ノーブル',guess:same?votes[0].n:'',options:[...new Set(rr.flatMap(a=>a.options||[]))].slice(0,4),s:card.nb,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,nameOnly:true};
     continue
    }
    const first=rr[0],kind=same?votes[0].k:possible.includes(first?.k)?first.k:'その他';
    // Do not present a new name as final; fill the candidate hint only. The user chooses category/name/star.
    const value=same?votes[0].n:rr.find(a=>a.guess)?.guess||'';
-   card.extraPending={k:kind,guess:text40(value),options:[...new Set(rr.flatMap(a=>a.options||[]))].slice(0,3),s:star,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,stamp:textPrint(detailInk(d,W,b,first?.k||'その他'))};
+   card.extraPending={k:kind,guess:text40(value),options:[...new Set(rr.flatMap(a=>a.options||[]))].slice(0,4),s:star,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),legacy:true,stamp:textPrint(detailInk(d,W,b,first?.k||'その他'))};
   }
  }
 }
-window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,relight,listVeiled,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
@@ -10693,6 +11057,26 @@ function faceLibrary(index){
  ${n?`<p>見本を押すと修正できます。メインを「未設定」に戻すと見本から外れます。</p>
  <input type="search" data-learnfilter aria-label="学習の見本を検索" placeholder="名前・メイン・サブで探す"><div data-learnlist></div>`:''}</details>`
 }
+// 直した札の読み方。見て、1件ずつでも全部でも消せる。
+function readsBox(open=false){
+ const list=readsLoad();if(!list.length)return '';
+ const picture=e=>{
+  const name=e.k==='名前',w=name?64:PRINT_W,h=name?12:PRINT_H,a=name?Array.from(atob(e.p),v=>15*(1-Math.min(1,v.charCodeAt(0)/200))):printUnpack(e.p).a;
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d'),im=g.createImageData(w,h);
+  for(let i=0;i<w*h;i++){const v=a[i]/15;[250-v*190,240-v*195,215-v*190,255].forEach((q,k)=>im.data[4*i+k]=q)}
+  g.putImageData(im,0,0);return c.toDataURL()
+ };
+ return `<details class="faceLibrary" id="readsBox"${open?' open':''}><summary>直した読み方 <b>${list.length}件</b></summary>
+ <p>同じ見た目の札や呼び名を次に読むと、直した名前で入ります。このブラウザの中だけに置き、消しても手持ちは変わりません。</p>
+ ${list.map((e,i)=>`<div class="readRow"><img src="${picture(e)}" alt=""><span><small>${esc(e.k==='名前'?'呼び名'+(e.r?'（読み違い「'+e.r+'」）':''):e.k)}</small><b>${esc(e.n)}</b></span><button type="button" class="gb" data-readsdel="${i}" aria-label="${esc(e.n)}の読み方を消す">消す</button></div>`).join('')}
+ <button type="button" class="gb wide" data-readsclear>全部消す</button></details>`
+}
+function readsRemove(i){
+ const before=readsLoad(),next=i==null?[]:before.filter((_,k)=>k!==i);if(!readsSave(next)){flash('消せませんでした');return}
+ const paint=()=>{const old=$('readsBox');if(old)old.outerHTML=readsBox(true);else $('faceList')?.insertAdjacentHTML('afterbegin',readsBox(true))};
+ paint();flash(i==null?'読み方を全部消しました':'「'+before[i].n+'」の読み方を消しました',()=>{readsSave(before);paint()})
+}
 function listExamples(append=false){
  const host=document.querySelector('[data-learnlist]');if(!host)return;
  const q=affNorm(document.querySelector('[data-learnfilter]').value);
@@ -10738,7 +11122,7 @@ async function groupFaces(){
  if(index.list!==HL){$('faceList').textContent='手持ちが変わりました。開き直してください。';return}
  batch.groups.sort((a,b)=>b.rows.length-a.rows.length);
  $('faceList').innerHTML=batch.groups.length?'<p class="note">メインが未設定でサブが「レア等」の顔を、体数の多い順に表示します。種類を選んだ行だけ登録します。</p>':'<p>一括設定する未設定の顔はありません。顔の画像がない場合は、セットの詳細から種類を選べます。</p>';
- $('faceList').insertAdjacentHTML('afterbegin',faceLibrary(index));
+ $('faceList').insertAdjacentHTML('afterbegin',faceLibrary(index)+readsBox());
  listExamples();moreGroups();
  $('faceList').scrollTop=0
 }
@@ -12074,8 +12458,9 @@ const alnum=t=>(t||'').normalize('NFKC').replace(/[^0-9A-Za-z]/g,'').toLowerCase
 // 読めた名前を書き換えるのは表記ゆれだけ。似た名前は本人が選んだ場合だけ採用する。
 const uncertainName='名前の読み取りがあいまいです。茶色の帯と見比べてください。';
 function snapNames(items){
- const known=HL.flatMap(u=>u.m).filter(x=>x.n);
- const all=items.flatMap(it=>it.m).filter(x=>x.raw);
+ const known=HL.flatMap(u=>u.m).filter(x=>x.n),fixed=readsLoad();
+ if(fixed.length)for(const it of items)for(const x of it.m)if(!x.nT&&x.read==null&&nameLearned(x,fixed))it.learned=[...new Set([...(it.learned||[]),x.n])];
+ const all=items.flatMap(it=>it.m).filter(x=>x.raw&&x.read==null);
  const norm=n=>n.normalize('NFKC');
  for(const x of all){
   if(x.nT)continue;
@@ -12540,6 +12925,7 @@ async function combineShot(a,b){
   const z={...(x.missing?y:x),missing:!!(x.missing&&y.missing),ic:x.ic||y.ic,hi:x.hi||y.hi,
    gk:x.gk||y.gk,pwi:y.mpw&&y.pwi?y.pwi:x.pwi||y.pwi,edited:!!(x.edited||y.edited)};
   const xo=x.rvCardOrder||[],yo=y.rvCardOrder||[];
+  if(x.pk||y.pk)z.pk={...y.pk,...x.pk};
   z.rvCardOrder=[...new Set([...xo,...yo])];z.rvCardOrderMixed=!!(x.rvCardOrderMixed||y.rvCardOrderMixed||(xo.length&&yo.some(k=>!xo.includes(k))));
   const named=x.nT?x:y.nT?y:y.n&&(!x.n||x.snap===uncertainName&&!y.snap&&x.n===y.n)?y:x;
   Object.assign(z,{n:named.n,raw:named.raw||z.raw,snap:named.snap||'',nT:named.nT,hi:named.hi||z.hi});
@@ -12882,21 +13268,34 @@ async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const r
   if(S.view==='hold'&&S.hv==='reg')renderRev()
  }
  const shots=[],slots=[],bad=[],details=[];
+ // 1枚を読む。読めたら空文字、読めなければ理由を返す。
+ const readOne=async(img,i,again)=>{
+  const detail=await SHOT.readDetail(img);if(run!==RUN)return '';
+  if(detail?.kind==='detail'){
+   const entries=await SHOT.readDetailCards(detail,(j,count)=>{step((i+(count?j/count:0))/files.length*.30,'詳細→伝授の札を読み取り中（'+(j+1)+'/'+count+'）');return run===RUN});
+   if(run!==RUN)return '';
+   const item=detailDraft(detail,entries,files[i].name);await keepDetailPages(detail,item);details.push(item);return ''
+  }
+  if(detail?.kind==='partialDetail')return '伝授の画面が途中で切れています。上部の名前と秘伝の札を一緒に写してください。';
+  if(detail?.kind==='unsupportedDetail')return 'モンスター詳細は「伝授」タブを開いた画面を選んでください。';
+  // 選択画面下部の装飾が名前帯に似ることがある。札のない帯より数字と家系を優先する。
+  const r=SHOT.readShot(img,true),numbers=!r.heads.length||!r.cards.length?SHOT.readSlot(img):[];
+  if(r.heads.length>0&&r.cards.some(c=>c.kind!=='other')&&!numbers.length){
+   // 明るさを直して読み直した一覧は、3体の名前の帯が全部見えた時だけ使う。
+   if(again&&r.heads.length<3)return '画像が暗いか白っぽく、だれの札か分かりません。元のスクショを選んでください。';
+   if(SHOT.listVeiled(r))return '通知などが札に重なって、だれの札か分かりません。通知を消して撮り直してください。';
+   r.src=files[i].name;
+   await SHOT.readLegacyExtras([r],()=>{step((i+.8)/files.length*.30,`一覧の星と追加札を確かめています（${i+1}/${files.length}枚）`);return run===RUN});
+   delete r.frame;if(run===RUN)shots.push(r);return ''
+  }
+  numbers.forEach(sl=>slots.push(sl));
+  return numbers.length?'':'秘伝一覧・伝授モンスター選択・モンスター詳細の伝授タブのどれかを選んでください'
+ };
  for(let i=0;i<files.length;i++){step(i/files.length*.3,`画像を読んでいます（${i+1}/${files.length}枚）`);await new Promise(r=>setTimeout(r,0));if(run!==RUN)return;let url='';const img=new Image();
   try{url=URL.createObjectURL(files[i]);img.src=url;await img.decode();
-   const detail=await SHOT.readDetail(img);if(run!==RUN){return}
-   if(detail?.kind==='detail'){
-    const entries=await SHOT.readDetailCards(detail,(j,count)=>{step((i+(count?j/count:0))/files.length*.30,'詳細→伝授の札を読み取り中（'+(j+1)+'/'+count+'）');return run===RUN});
-    if(run!==RUN){return}
-    const item=detailDraft(detail,entries,files[i].name);await keepDetailPages(detail,item);details.push(item);continue
-   }
-   if(detail?.kind==='partialDetail'){bad.push({why:'伝授の画面が途中で切れています。上部の名前と秘伝の札を一緒に写してください。',im:''});continue}
-   if(detail?.kind==='unsupportedDetail'){bad.push({why:'モンスター詳細は「伝授」タブを開いた画面を選んでください。',im:''});continue}
-   // 選択画面下部の装飾が名前帯に似ることがある。札のない帯より数字と家系を優先する。
-   const r=SHOT.readShot(img,true),numbers=!r.heads.length||!r.cards.length?SHOT.readSlot(img):[];
-   let ok=r.heads.length>0&&r.cards.some(c=>c.kind!=='other')&&!numbers.length;
-   if(ok){r.src=files[i].name;await SHOT.readLegacyExtras([r],()=>{step((i+.8)/files.length*.30,`一覧の星と追加札を確かめています（${i+1}/${files.length}枚）`);return run===RUN});delete r.frame;if(run!==RUN){return}shots.push(r)}else numbers.forEach(sl=>{slots.push(sl);ok=true});
-   if(!ok)bad.push({why:'秘伝一覧・伝授モンスター選択・モンスター詳細の伝授タブのどれかを選んでください',im:SHOT.cutOut(img,0,0,img.naturalWidth||img.width,img.naturalHeight||img.height,90)})}catch(e){bad.push({why:'開けませんでした',im:''})}
+   let why=await readOne(img,i);if(run!==RUN)return;
+   if(why&&SHOT.relight(img)){why=await readOne(img,i,true);if(run!==RUN)return}
+   if(why)bad.push({why,im:why.startsWith('秘伝一覧')?SHOT.cutOut(img,0,0,img.naturalWidth||img.width,img.naturalHeight||img.height,90):''})}catch(e){bad.push({why:'開けませんでした',im:''})}
   finally{if(url)URL.revokeObjectURL(url);SHOT.releaseFrame(img);img.removeAttribute('src')}
  }
  await SHOT.readTournaments(shots,(i,total)=>{
@@ -12914,9 +13313,10 @@ async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const r
    const whole=(x.segs||[]).some(a=>a.top&&a.end),hadUnread=!!(x.hadUnread||x.unk);
    m.push({complete:whole&&!hadUnread,hadUnread,gk,n:raw,raw,readNames:x.head?.canvas?.readNames||[],headKey:x.head&&!x.head.canvas.obscured?SHOT.headPrint(x.head.canvas):'',
     ...(raw&&x.head?.canvas.uncertain?{snap:uncertainName}:{}),
-    ...(x.nb===0?{nbT:false}:{}),rvCardOrder:legacyReviewOrder(s,shots,i),nb:x.nb||0,t:TA.filter(t=>x.t[t]!=null),ic:x.head?x.head.ic:'',unk:x.unk,cuts:x.cuts||[],whole,hi:x.head?SHOT.cutOut(x.head.canvas,0,0,x.head.canvas.width,x.head.canvas.height,420):'',bm:await bl(x.bm||[],'bm'),ld:await bl(x.ld||[],'ld'),fx:x.fx||[],fxUnknown:x.fxUnknown||[],dc:x.extra||[]})}
+    ...(x.nb===0?{nbT:false}:{}),rvCardOrder:legacyReviewOrder(s,shots,i),nb:x.nb||0,t:TA.filter(t=>x.t[t]!=null),ic:x.head?x.head.ic:'',unk:x.unk,cuts:x.cuts||[],whole,hi:x.head?SHOT.cutOut(x.head.canvas,0,0,x.head.canvas.width,x.head.canvas.height,420):'',bm:await bl(x.bm||[],'bm'),ld:await bl(x.ld||[],'ld'),fx:x.fx||[],fxUnknown:x.fxUnknown||[],dc:x.extra||[],...(x.pk?{pk:x.pk}:{})})}
   items.push({use:true,m,pendingDetail:Object.values(s.m).flatMap(x=>x.extraPending||[]),detailAlerts:['秘伝一覧で読めなかった札は、元画像と見比べて訂正できます。'],partial:!!s.partial,roleOpen:!!s.roleOpen,mayBeParent:!!s.mayBeParent,src:s.src,ed:-1,pw:'',vec:s.m[0]&&s.m[0].head?s.m[0].head.vec:null})}
  for(const sl of slots){step(.75+n++/tot*.25,'総合力を読んでいます');sl.pw=await SHOT.ocrNum(sl.canvas);if(run!==RUN)return}
+ readsApply(items);
  // 手動で割り当てる場合にも切り抜きと候補の顔を残す。
  const pi=sl=>sl.pwi||SHOT.cutOut(sl.canvas,0,0,sl.canvas.width,sl.canvas.height,160);
  const all=await joinShots(keep,items,tgt);if(run!==RUN)return;
@@ -13115,6 +13515,7 @@ function onlyLater(){
  return RV.photos&&!RV.noOcr&&!RV.bad.length&&!RV.slots.length&&RV.items.length>0&&
   RV.items.every(s=>s.joinPending&&!s.tgt)
 }
+const roleChosen=new WeakSet();
 function laterView(items){
  const parts=items.flatMap(s=>s.m.filter(x=>!x.missing&&(x.n||x.ic||detailCount(x))));
  return `<section class="qiBox qiSingle">
@@ -13122,7 +13523,7 @@ function laterView(items){
   <p class="qiLead">続きの札は読み取り済みです。親の名前から写した「秘伝一覧」を選んでください。</p>
   ${moreShot(true)}
   ${parts.map(x=>`<div class="qiLater">${x.ic?`<img class="qiFace" src="${esc(x.ic)}" alt="">`:''}<b>${esc(x.n||'名前を確認')}</b><span>${detailCount(x)}枚</span></div>`).join('')}
-  <details class="qiNew"><summary>この画像だけで進める</summary>${items.map((s,i)=>joinChoice(s,i,items)).join('')}</details>
+  <details class="qiNew"${items.some(s=>roleChosen.has(s))?' open':''}><summary>この画像だけで進める</summary>${items.map((s,i)=>joinChoice(s,i,items)).join('')}</details>
  </section><div class="qiLinks"><button class="lk" data-rvcancel="1">${RV.ask?'本当にやめる':'やめる'}</button></div>`
 }
 function selectionView(){
@@ -13203,11 +13604,13 @@ function intakeSummary(s){
  if(power&&s.pwi)shown.push('総合力の数字を確認');
  if(s.pwGuess&&!s.pw)shown.push('総合力が読めません');
  for(const r of noble)shown.push(r+'のノーブル★');
+ const asks=s.pendingDetail?.length||0;
+ if(asks)shown.push('持ち主・名前・★の確認待ち '+asks+'枚');
  const other=todo(s).filter(t=>!shown.includes(t));
  const wait=huxCritical(s)||other.length>0||s.carry||s.m.some(m=>uncertain(m)&&!m.hi);
- const heading=missing.length?'続きの画像を足す':nameless.length?'名前を確認してください':wait?'読めなかった所があります':
+ const heading=missing.length?'続きの画像を足す':nameless.length?'名前を確認してください':asks&&!other.length?(asks>1?'読めない札が'+asks+'枚あります':'読めない札が1枚あります'):wait?'読めなかった所があります':
   similar||sameParent?'手持ちと似ています':!s.pw&&s.pwi&&s.pwGuess?'総合力が空欄です':check&&power?'名前と総合力を確認':check?'名前を確認':power?'総合力を確認':'読み取りました';
- return {missing,nameless,counts,heading,check,uncertain,blank,power,other,similar,sameParent,edge,noble,can:!missing.length&&!nameless.length&&!wait}
+ return {missing,nameless,counts,heading,check,uncertain,blank,power,other,similar,sameParent,edge,noble,asks,can:!missing.length&&!nameless.length&&!wait&&!asks}
 }
 function intakeFace(x,role){
  return x.ic?`<img class="qiFace" src="${esc(x.ic)}" alt="">`:`<span class="qiFace">${ROLE3[role].slice(0,1)}</span>`
@@ -13245,10 +13648,13 @@ function intakeView(s){
  const button=existing?`<button type="button" class="mb gold" data-hopen="${esc(existing.id)}">手持ちの内容を見る</button>`:
   v.can?'<button type="button" class="mb gold" data-quick-save>この内容で登録</button>':
   left.length?moreShot(true):v.nameless.length?`<button class="mb gold" data-qi-name="${v.nameless[0]}">名前を直す</button>`:
+  v.asks&&!v.other.length?`<button class="gb askRest" data-askskipall="0">${v.asks>1?'残り'+v.asks+'枚を':'この札を'}使わずに進む</button>`:
   '<button class="mb gold" data-quick-full="check">要確認の所を見る</button>';
  return `<section class="qiBox" data-intake>
  <div class="qiTitle"><h2>${v.heading}</h2><strong>秘伝 ${total}枚</strong></div>
- <p class="qiLead">${esc(why)}</p>
+ ${v.asks&&!v.other.length&&!left.length&&!v.nameless.length?'':`<p class="qiLead">${esc(why)}</p>`}
+ ${v.asks?askCard(s,0,0):''}
+ ${s.learned?.length?`<p class="qiLearned">前に直した読み方で入れました　<b>${esc(s.learned.join('・'))}</b></p>`:''}
  ${quickPower(s,v)}
  <div class="qiRoster">${s.m.map(row).join('')}</div>
  ${existing?`<details class="qiNew"><summary>別の親だった場合</summary>
@@ -13373,7 +13779,9 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
   el.innerHTML=intakeSubView(simple,intakePane.get(simple));rgLoad();return
  }
  if(simple&&!handChecked.has(simple)){
-  el.innerHTML=intakeView(simple);return
+  el.innerHTML=intakeView(simple);
+  // 中身が短い時も、下の2つのボタンを同じ場所に置く。
+  el.style.setProperty('--pin',Math.round(el.getBoundingClientRect().top+scrollY)+'px');return
  }
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`${simple?'<button type="button" class="gb wide qiBack" data-quick-back>‹ 3体の確認に戻る</button>':'<h2>読み取り結果の確認</h2>'}${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}${RV.back&&RV.compact?'<p class="wbox">容量不足のため一部の確認画像を省いた下書きです。元のスクショも見ながら確認してください。</p>':''}
@@ -13506,8 +13914,9 @@ async function saveRev(intake=''){
  }
  const a=changes.filter(x=>!x.before).length,b=changes.length-a;
  if(!spreadTypes(changes,RV.items.filter(s=>s.use)))return;
- const review=reviewSnapshot();
+ const review=reviewSnapshot(),saved=RV.items.filter(s=>s.use);
  const bk=await hCommit(changes,{review:true,images,auto});if(!bk)return;
+ namesLearn(saved);
  changes.forEach(x=>{if(!x.before)NEWID.add(x.after.id)});
  const slots=RV.slots,rest=slots.length+held.length;
  RV=rest?{busy:false,items:held,slots,bad:[]}:null;
@@ -14430,6 +14839,8 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-typepick]')){openSpecies(el);return}
  if(q('[data-learnmore]')){listExamples(true);return}
  if(q('[data-facebulk]')){groupFaces();return}
+ if(el=q('[data-readsdel]')){readsRemove(+el.dataset.readsdel);return}
+ if(q('[data-readsclear]')){readsRemove(null);return}
  if(q('[data-faceapply]')){applyGroups();return}
  if(q('#faceMore')){moreGroups();return}
  if(el=q('[data-facealso]')){
@@ -14745,12 +15156,14 @@ document.addEventListener('click',async e=>{
    if(a.nameOnly&&(Number(r)!==a.role||k!=='ノーブル'||Number(ss)!==a.s)){flash('固有名だけを確認してください。★や持ち主は元の編集欄から直せます');return}
    if(r===''||!putPending(s.m[+r],k,n,+ss)){flash('持ち主・種類・札の正しい名前・★1〜6を確認してください');return}
    if(a.role===+r)orderRename(s.m[+r],a.nameOnly?rgKey('ノーブル','ノーブル'):a.position,rgKey(k,text40(n)));
+   readsLearn(k,n,a.print);
    s.m[+r].edited=true
   }
   s.pendingDetail.splice(j,1);match(RV.items);draft();renderRev();
   const next=s.pendingDetail.length?document.querySelector('[data-detailcheck="'+si+'|'+Math.min(j,s.pendingDetail.length-1)+'"]'):document.querySelector('[data-review-alert="'+si+'"]');
   next?.scrollIntoView({block:'nearest'});return
  }
+ if(askTap(q))return;
  if(el=q('[data-rvstop]')){RUN++;RV=RV.keep||null;render();flash('読み取りをやめました');return}
  if(el=q('[data-legacyrole]')){
   const [i,r]=el.dataset.legacyrole.split('|').map(Number),s=RV?.items[i];
@@ -14763,7 +15176,8 @@ document.addEventListener('click',async e=>{
    s.m=[s.m[1],s.m[2],blankDetailMember()];
    for(const p of s.pendingDetail||[])if(p.role===1||p.role===2)p.role--
   }
-  s.roleOpen=false;draft();renderRev();return
+  // 持ち主を選んだら、次の「登録する」まで開いたまま見せる。
+  s.roleOpen=false;roleChosen.add(s);draft();renderRev();return
  }
  if(el=q('[data-join]')){chooseJoin(+el.dataset.join,el.dataset.how,el.dataset.to);return}
  if(el=q('input[data-rvu]')){const s=RV.items[+el.dataset.rvu];s.use=el.checked;s.useT=true;draft();renderRev();return}
@@ -15000,8 +15414,8 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228b#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228b#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228c#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228c#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

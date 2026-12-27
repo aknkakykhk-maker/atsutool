@@ -24,6 +24,14 @@ VIEW = """()=>{
 }"""
 
 
+def choose(p, role):
+    """持ち主を選ぶボタンは「この画像だけで進める」の中。使う人と同じように、開いてから押す。"""
+    button=p.locator(f'[data-legacyrole="0|{role}"]')
+    if not button.is_visible():
+        p.locator('summary',has_text='この画像だけで進める').tap()
+    button.tap()
+
+
 def check(browser, root, prior):
     scores=Counter()
     with site(browser,root,mobile=True) as p:
@@ -39,7 +47,7 @@ def check(browser, root, prior):
             if prior:
                 continue
             assert scores['one_band']==scores['ask'], (top,row)
-            p.locator('[data-legacyrole="0|2"]').tap()
+            choose(p,2)
             p.locator('[data-join="0"][data-how=new]').tap()
             row=p.evaluate(VIEW)
             assert row['count']==1 and row['used'] and not row['hold'] and not row['redacted'], (top,row)
@@ -61,7 +69,7 @@ def check(browser, root, prior):
                 row=read('guide-game-legacy-first' if role==0 else 'guide-game-legacy-next',top,bottom)
                 if row['hold']:
                     assert role in row['roles'],row
-                    p.locator(f'[data-legacyrole="0|{role}"]').tap()
+                    choose(p,role)
                     if role:
                         p.locator('[data-join="0"][data-how=new]').tap()
                     row=p.evaluate(VIEW)

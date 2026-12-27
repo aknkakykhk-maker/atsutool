@@ -21,6 +21,8 @@
 | `lmf_hiden_groups_v1` | 空のグループを含むグループ名 |
 | `lmf_hiden_draft` | 読み取り結果の確認中に作成する下書き |
 | `lmf_aisho_v1` | 組み合わせと表示設定 |
+| `lmf_tiles_v1` | 手持ちの顔を横に並べる数（v10） |
+| `lmf_reads_v1` | 直した読み方。題字の形・種類・正しい名前を最大90件（v10）。無くても動き、バックアップには入れない |
 | `lmf_transfer_slot` | 復元直前の控えを指すキー |
 | sessionStorage の `lmf_manual_tab_v1` | 同じタブで手入力中の新規セット |
 | IndexedDB の `lmf_shots` | 端末内の確認用画像 |
