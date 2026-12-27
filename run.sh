@@ -11,6 +11,7 @@ m=$1; case $m in
  film2) python3 -u film2.py 2>&1 | tee out/film2.txt;;
  film3) python3 -u film3.py 2>&1 | tee out/film3.txt;;
  jitter:*) f="out/$(echo $m | tr :/ __).txt"; python3 -u jitter.py $(echo ${m#jitter:} | tr "," " ") 2>&1 | tail -80 | tee $f;;
+ upgrade) python3 -u upgrade.py 2>&1 | tail -30 | tee out/upgrade.txt;;
  measure2) python3 -u measure2.py 2>&1 | tee out/measure2.txt;;
  measure) python3 -u measure.py 2>&1 | tee out/measure.txt;;
  voice) python3 -u voice.py app > out/voice.txt 2>&1; grep -vc "^V" out/voice.txt; grep -v "^V" out/voice.txt | tail -15;;
