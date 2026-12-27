@@ -1,1 +1,1 @@
-claude/atsutool-v9-3-read-20261228
+claude/atsutool-v10-aisho-words-20261228
