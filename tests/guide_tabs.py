@@ -133,9 +133,10 @@ def verify(browser,w):
         p.wait_for_function("!history.state?.atsuZoom")
         expect(p.locator('#guideTabs')).to_be_visible()
         p.locator('#prev').tap()
-        expect(p.locator('#step')).to_have_text('21 / 22')
+        expect(p.locator('#step')).to_have_text('5 / 9')
         p.locator('#next').tap()
-        expect(p.locator('#step')).to_have_text('22 / 22')
+        expect(p.locator('#step')).to_have_text('6 / 9')
+        expect(p.locator('#title')).to_have_text('続きの名前や★が違ったら')
         # All guide pages, initial view and final scroll position.
         chapters=p.evaluate('Object.entries(topics).map(([k,t])=>[k,t.steps.length])')
         total=0
@@ -173,7 +174,8 @@ def verify(browser,w):
             p.wait_for_function("!document.querySelector('#film').paused && document.querySelector('#film').currentTime>0.1",timeout=12000)
             p.locator('#film').evaluate('v=>v.pause()')
         p.evaluate('location.hash="#detail/22"')
-        expect(p.locator('#step')).to_have_text('22 / 22')
+        expect(p.locator('#step')).to_have_text('6 / 9')
+        expect(p.locator('#title')).to_have_text('続きの名前や★が違ったら')
         assert not p.evaluate(HIT)
         snap(p,'detail-safe')
         # Manual draft is per tab. Simulate an interruption while the edit sheet is open.

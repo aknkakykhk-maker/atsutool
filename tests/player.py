@@ -23,7 +23,7 @@ ap.add_argument('--out',type=Path)
 ap.add_argument('--continuous',action='store_true',help='Also play the complete movie once at 390px')
 ap.add_argument('--repeat',action='store_true',help='Seek backwards and forwards between the second and last chapters')
 args=ap.parse_args()
-CHAPTERS=[0,32,81,126,149,188,224]
+CHAPTERS=[0,31,74,111,134,179,217]
 
 def check(browser,w,h,url):
     page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,locale='ja-JP',reduced_motion='reduce')
@@ -63,7 +63,7 @@ def check(browser,w,h,url):
     page.wait_for_timeout(300)
     shot('poster')
     v=loc('#film')
-    assert v.evaluate('v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-238)<.05'),v.evaluate('v=>[v.error?.message,v.videoWidth,v.duration]')
+    assert v.evaluate('v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-231)<.05'),v.evaluate('v=>[v.error?.message,v.videoWidth,v.duration]')
     expect(loc('.filmNotes button')).to_have_count(62)
     if args.continuous and w==390:
         v.evaluate("""v=>{
@@ -90,16 +90,16 @@ def check(browser,w,h,url):
     expect(loc('.filmNotes button[aria-current]')).to_be_visible()
     shot('jumpNotes')
     v.evaluate('v=>v.pause()')
-    tap('.filmNotes [data-time="230"]')
+    tap('.filmNotes [data-time="223"]')
     page.wait_for_function("""()=>{
         const v=document.querySelector('#film');
-        return !v.seeking && !v.paused && v.currentTime>230.1 && v.currentTime<233
+        return !v.seeking && !v.paused && v.currentTime>223.1 && v.currentTime<226
     }""")
     fit()
     tap('#tocLink')
     expect(loc('#menu')).to_be_visible()
     assert v.evaluate('v=>v.paused')
-    for target in ([23,63,108,178,203,234] if w==390 else [188]):
+    for target in ([15,63,108,163,196,227] if w==390 else [179]):
         page.goto(guide+'#watch/'+str(target),wait_until='domcontentloaded')
         page.wait_for_function('''t=>{
            const v=document.querySelector('#film');
@@ -107,13 +107,13 @@ def check(browser,w,h,url):
         }''',arg=target)
         expect(loc(f'.filmNotes button[data-time="{target}"]')).to_have_attribute('aria-current','time')
         fit(True)
-    page.goto(guide+'#watch/199',wait_until='domcontentloaded')
+    page.goto(guide+'#watch/192',wait_until='domcontentloaded')
     page.wait_for_function("""()=>{
         const v=document.querySelector('#film')
-        return v.paused && v.readyState>=2 && !v.seeking && Math.abs(v.currentTime-199.625)<.1
+        return v.paused && v.readyState>=2 && !v.seeking && Math.abs(v.currentTime-192.625)<.1
     }""")
     v.evaluate("v=>v.play()")
-    page.wait_for_function("document.querySelector('#film').currentTime>=200.75")
+    page.wait_for_function("document.querySelector('#film').currentTime>=193.75")
     shot('playing')
     tap('#guideTabs [data-tab=ref]')
     expect(loc('#kinGrid')).to_be_visible()

@@ -9,8 +9,8 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v8-20261227c'
-MOVIE = 'guide/v8/steps.mp4'
+V = '?v=v9-20261227d'
+MOVIE = 'guide/v9/steps.mp4'
 
 
 class Switch(Static):
@@ -94,7 +94,8 @@ def verify(browser, old, url, width):
         expect(p.locator('#menu h2')).to_have_text('何をしたいですか？')
         assert not p.locator('.fgAction').count()
     p.goto(url+V)
-    p.locator('#home [data-go=reg]').tap()
+    with p.expect_file_chooser():
+        p.locator('#home [data-photo-start]').tap()
     p.locator('.shootChoices a').first.tap()
     expect(p.locator('#topic')).to_be_visible()
     assert V in p.url
@@ -128,13 +129,13 @@ def verify(browser, old, url, width):
     assert p.url==url+'guide.html'+V+'#watch'
     p.wait_for_function("document.querySelector('#film').readyState >= 1", timeout=20000)
     assert p.locator('#film').evaluate(
-        "v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-238)<0.1")
+        "v=>v.paused && v.videoWidth===720 && v.videoHeight===1280 && Math.abs(v.duration-231)<0.1")
     assert '/'+MOVIE+V in Switch.requests
-    assert '/guide/v8/steps-cover.webp'+V in Switch.requests
-    assert not any('guide/v7/start' in req for req in Switch.requests)
+    assert '/guide/v9/steps-cover.webp'+V in Switch.requests
+    assert not any('guide/v7/start' in req or 'guide/v8/steps' in req for req in Switch.requests)
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     chapters=p.locator('.filmParts [data-time]').evaluate_all('bs=>bs.map(b=>+b.dataset.time)')
-    assert chapters==[0,32,81,126,149,188,224]
+    assert chapters==[0,31,74,111,134,179,217]
     for start in chapters+[0]:
         target = p.locator(f'.filmParts [data-time="{start}"]')
         target.tap()
@@ -147,9 +148,9 @@ def verify(browser, old, url, width):
     expect(p.locator('.filmNotes details[open]')).to_have_count(1)
     expect(p.locator('.filmNotes button:focus')).to_be_visible()
     times=p.locator('.filmNotes button').evaluate_all('buttons=>buttons.map(b=>+b.dataset.time)')
-    assert len(times)==62 and times==sorted(set(times)) and times[0]==0 and times[-1]==234
+    assert len(times)==62 and times==sorted(set(times)) and times[0]==0 and times[-1]==227
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-    for start in (times if width==390 else [23,75,108,133,178,203,234]):
+    for start in (times if width==390 else [12,63,88,118,163,196,227]):
         btn=p.locator(f'.filmNotes button[data-time="{start}"]')
         section=btn.locator('..')
         if not section.evaluate('e=>e.open'):
@@ -168,22 +169,23 @@ def verify(browser, old, url, width):
     expect(p.locator('#menu')).to_be_visible()
     assert p.locator('#film').evaluate("v=>v.paused")
     assert p.evaluate("localStorage.lmf_hiden_v1")==raw
-    p.goto(url+'guide.html'+V+'#watch/188')
+    p.goto(url+'guide.html'+V+'#watch/179')
     p.wait_for_function("""()=>{
         const v=document.querySelector('#film');
-        return !v.seeking && v.paused && Math.abs(v.currentTime-188.625)<0.08 && v.readyState>=2
+        return !v.seeking && v.paused && Math.abs(v.currentTime-179.625)<0.08 && v.readyState>=2
     }""",timeout=15000)
-    expect(p.locator('.filmParts [aria-current]')).to_have_text('3:08早引き表')
-    p.locator('.filmParts [data-time="188"]').tap()
+    expect(p.locator('.filmParts [aria-current]')).to_have_text('2:59早引き表')
+    p.locator('.filmParts [data-time="179"]').tap()
     p.wait_for_function('''()=>{
         const v=document.querySelector('#film');
-        return !v.seeking && !v.paused && v.currentTime>188.1 && v.currentTime<192
+        return !v.seeking && !v.paused && v.currentTime>179.1 && v.currentTime<183
     }''')
     p.locator('#tocLink').tap()
     expect(p.locator('#menu')).to_be_visible()
     assert p.locator('#film').evaluate("v=>v.paused")
     # The 780px example overflows on all three phones, even the widest one.
     p.goto(url+'guide.html'+V+'#detail/22')
+    expect(p.locator('#title')).to_have_text('続きの名前や★が違ったら')
     p.locator('figure img.capture').first.tap()
     expect(p.locator('#enlarge')).to_be_visible()
     p.locator('#enlarge img').evaluate('async e=>await e.decode()')
@@ -222,6 +224,13 @@ def verify(browser, old, url, width):
               try{await img.decode()}catch{issues.push(img.src)}
               if(img.classList.contains('capture')&&!img.src.includes(location.search))issues.push('mixed version')
              }));
+             for(const el of document.querySelectorAll('.guide-window')){
+              const img=el.querySelector('img'), r=el.getBoundingClientRect(), b=img.getBoundingClientRect();
+              if(b.y>r.y+1.1||b.bottom<r.bottom-1.1||Math.abs(b.width+2-r.width)>.8||
+                 Math.abs(b.height/b.width-844/390)>.004)issues.push('cropped wrong '+img.src);
+              if(!img.contains(document.elementFromPoint(b.left+b.width/2,r.top+10))&&
+                 r.top+10<document.querySelector('#prev').getBoundingClientRect().top-22)issues.push('not tappable');
+             }
              if(document.documentElement.scrollWidth>innerWidth+1)issues.push('overflow');
              for(const a of document.querySelectorAll('#topic a[href]')){
               const link=new URL(a.href);
@@ -257,8 +266,8 @@ def verify(browser, old, url, width):
     expect(p.locator('#res .agNowBadge strong')).to_have_text(score)
     assert p.evaluate("JSON.parse(localStorage.lmf_aisho_v1).c")=='ハム'
     assert '/index.html'+V in Switch.requests
-    assert '/guide/v8/home-reg.webp'+V in Switch.requests
-    assert '/guide/v8/dragon.webp'+V in Switch.requests
+    assert '/guide/v9/start.webp'+V in Switch.requests
+    assert '/guide/v9/kinDragon.webp'+V in Switch.requests
     assert not errors,errors
     assert raw==p.evaluate("localStorage.lmf_hiden_v1")
     print(width,len(steps),'topics',total,'steps, warm cache OK',flush=True)
@@ -270,6 +279,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        'aeb24f0386319b18538de1946d008e50cecccfa1a393328b3d35d2259a676353',  # 66770e7
         'cd51f51d55aed49d8dfb9a6b4e77ed6a5550c59994dd85a418275046e982c27b',  # 277064e
         '174c5e37cf421c2dc98371a08c5049939d74ff26a3929823832ca3bcefa2b41b',  # 9a72cd2
         'e7719b36419cf21578dc5382541d6707a1ac348f777bf6eb149d7f4823dc1b1d',  # 2735d00

@@ -1,5 +1,6 @@
 """Offline, synthetic title checks. Usage: python tests/title_ocr.py --site .
 
+Use --special --routes for the special-card near matches and EX correction checks.
 Requires the same Playwright + Chromium environment as tests/recognition.py. No uploads,
 training, screenshots, or application changes. Artwork is generated from scratch.
 The first check counts the new typography matcher only. --routes also exercises both
@@ -16,6 +17,7 @@ from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--site', type=Path, default=Path(__file__).resolve().parent.parent)
+parser.add_argument('--special', action='store_true', help='Check only special cards, including near matches.')
 parser.add_argument('--routes', action='store_true', help='Exercise both OCR paths as well.')
 args = parser.parse_args()
 source = args.site.resolve()
@@ -70,7 +72,7 @@ GROUP3 = {'ノラモン': ['スナイプ', 'スナイブ', 'スナイフ', 'ス�
        '遠距離技（蒼）', '雪距離技（黄）', '零距離技（黄）', '零距離技（赤）', '遠距離技（藍）', '零距離技（紫）', '零距離技（黒）', '遠距離技（紺）',
        '遠距離技（碧）', '遠距離技（緑）', '近距離技（黄）', '近距離技（灰）']}
 
-COLORS = {'技': '#ffbfc5',
+COLORS = {'陣営': '#b5ffdb', '技': '#ffbfc5',
  '適性': '#baee87',
  '能力': '#cde4ff',
  'モン種': '#cf99ff',
@@ -84,7 +86,7 @@ RENDER = r'''async ([cases,colors,[scale,jpeg,weight,size,stroke,dx=0,dy=0]])=>{
     const out=[];for(const [kind,labels] of Object.entries(cases))for(const name of labels){
      const c=document.createElement('canvas');c.width=198;c.height=84;
      const g=c.getContext('2d');g.fillStyle=colors[kind];g.fillRect(0,0,198,74);
-     g.fillStyle={'技':'#fe6154','適性':'#3aba35','能力':'#38a7ea','モン種':'#a551ee','ノーブル':'#1aa2db','ノラモン':'#ffa309','gray':'#aaaaaa'}[kind];
+     g.fillStyle={'陣営':'#12d488','技':'#fe6154','適性':'#3aba35','能力':'#38a7ea','モン種':'#a551ee','ノーブル':'#1aa2db','ノラモン':'#ffa309','gray':'#aaaaaa'}[kind];
      g.beginPath();g.moveTo(1,1);g.lineTo(59,1);g.lineTo(1,36);g.closePath();g.fill();
      g.save();g.translate(10,23);g.rotate(-.5);g.fillStyle='#ffffff';g.font='bold 10px sans-serif';g.fillText('秘伝',0,0);g.restore();
      g.font=weight+' '+size+'px "Noto Sans CJK JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle=g.strokeStyle=kind==='ノーブル'?'white':'#57320f';
@@ -121,7 +123,7 @@ ROUTES = r'''async ([rows,legacy])=>{
  const cards=boxes.map((box,j)=>window.prepareCard(d,W,H,box,rows[j].category));
  const s=[{cards,heads:[{}],frame}];
  await r.readLegacyExtras(s);await r.readTournaments(s,()=>true);await r.readTraits(s,()=>true);
- return cards.map((o,j)=>[rows[j].ref,o.extra?.n||o.apt?.n||o.tournament||'',o.extra?.s||o.apt?.s||o.extraStar||o.nb||o.extraPending?.s||0,o.kind,o.extraPending?.options||o.options||o.apt?.options])
+ return cards.map((o,j)=>[rows[j].ref,o.extra?.n||o.apt?.n||o.tournament||'',o.extra?.s||o.apt?.s||o.extraStar||o.nb||o.extraPending?.s||0,o.kind,o.extraPending?.options||o.options||o.apt?.options,o.extraPending?.k])
 }'''
 INJECT = r'''
 window.prepareCard=(d,W,H,b,k)=>{
@@ -129,6 +131,32 @@ window.prepareCard=(d,W,H,b,k)=>{
  const family=k,seq=starSequence(d,W,H,b);
  const apt=trait?{family,n:'',glyph:family==='能力'?'':firstGlyph(d,W,b)||stableGlyph(d,W,b),color:family==='技'?detailTechniqueColour(d,W,b):'',s:seq&&(seq===traitStars(d,W,H,b)||seq===detailCardStars(d,W,H,b))?seq:0,cvs:[traitCanvas(d,W,b),traitCanvas(d,W,b,1),detailInk(d,W,b,family)].filter(Boolean)}:null;
  return {box:b,kind:trait?'trait':k==='gray'?'silver':k==='ノーブル'?'blue':'other',nb:k==='ノーブル'?seq:null,apt,cls,ink:cls?tournamentInk(d,W,b):null}
+};
+
+window.testSpecialStorage = async (row) => {
+  const m=[{t:[]},{t:[]},{t:[]}];
+  const cases=[
+   ['陣営','交錯する運命・天',3],['陣営','トーブルの護り手モングラ',2],
+   ['EXトレ','天星翼',3],['ノラモン','グジラキング',3],['ノラモン','フェニックス',2]
+  ];
+  for(const [k,n,s] of cases){
+   if(!irKnownNames(k).includes(n)||!putPending(m[0],k,n,s))return false
+  }
+  const [unit]=hUnits(JSON.parse(JSON.stringify([{id:'demo',m}])),true);
+  const cards=rgCards(unit.m[0],ucnt(unit));
+  if(unit.m[0].t.length||cards.length!==cases.length||
+     !cases.every(([k,n,s])=>cards.some(e=>e.k===k&&e.n===n&&e.s===s)))return false;
+  // A strong category template alone cannot supply the EX title.
+  const im=new Image();im.src=row.data;await im.decode();
+  const c=document.createElement('canvas'),W=c.width=im.width,H=c.height=im.height;
+  const ctx=c.getContext('2d');ctx.drawImage(im,0,0);
+  const d=ctx.getImageData(0,0,W,H).data,b={x0:0,y0:0,x1:W,y1:row.h};
+  const card={...prepareCard(d,W,H,b,'gray'),x:0,y:0,cls:{label:'EX',score:.96},cut:'test'};
+  const shots=[{cards:[card],heads:[{parent:true,y:-1}],frame:{c,d,W,H}}];
+  await readLegacyExtras(shots);await readTournaments(shots,()=>true);
+  const first=assemble(shots)[0]?.m[0],hold=first?.extraPending;
+  return !first?.extra?.length&&hold?.length===1&&hold[0].k==='EXトレ'&&hold[0].s===2&&
+    hold[0].options.includes('天星翼')&&hold[0].cut==='test'
 };
 
 window.testTitles = async rows => {
@@ -186,7 +214,50 @@ def similar_endings(page):
         print(route,'held',len(result),'unlisted titles with the original two stars',flush=True)
 
 
+def special_titles(page):
+    # Public in-game vocabulary. Each negative is an invented spelling.
+    group = {
+        'ノラモン': ['カワズモー', 'カワスモー', 'カワズモ一', 'ディノ', 'ティノ', 'デイノ',
+                 'サンドゴーレム', 'サンドコーレム', 'サントゴーレム', 'サンドゴーレス',
+                 'フェニックス', 'フェ二ックス', 'フエニックス', 'フェニツクス',
+                 'グジラキング', 'クジラキング', 'グジラキンク', 'グシラキング'],
+        '陣営': ['交錯する運命・天', '交錯する運命・地', '交錯する運命・夫', '交錯すろ運命・天',
+               'トーブルの護り手\nモングラ', 'トーブルの語り手\nモングラ',
+               'トーフルの護り手\nモングラ', 'トーブルの護り手\nモンクラ'],
+        'gray': ['天星翼', '天星冀', '天星異', '天星翌', '天皇翼', '夫星翼',
+                 'ガブリエル記念', 'ガブリエル記忠', 'ガブリエル記忌'],
+        '適性': ['森林適性', '森材適性', '森村適性', '森林過性', '森林適正'],
+    }
+    # A list and a detail card use different readers. Share the generated sheet,
+    # dimensions and star pattern. Never treat an unresolved EX marker as a name.
+    params = [(1,1,700,18,0), (.74,.80,700,17,1), (.64,.84,900,18,1), *variations(928142)]
+    total = dict(known=0, unknown=0, accepted=0)
+    for i, style in enumerate(params):
+        rows = page.evaluate(RENDER, [group, COLORS, style])
+        answer = page.evaluate('rows=>testTitles(rows)', rows)
+        assert not answer['errors'], (i, answer['errors'])
+        for k in total:
+            total[k] += answer[k]
+        if i == 1:
+            sheet = rows
+    example = next(row for row in sheet if row['ref'] == '天皇翼')
+    assert page.evaluate('row=>testSpecialStorage(row)', example)
+    print('Special titles', total, 'including EX correction and import checks', flush=True)
+    assert all(total.values())
+    if not args.routes:
+        return
+    for legacy in (False, True):
+        actual = page.evaluate(ROUTES, [sheet, legacy])
+        assert len(actual) == len(sheet)
+        bad = [e[:3] for e in actual if e[2] != 2 or (e[1] and e[1] != e[0] and not (legacy and e[1]=='EX' and e[5]=='EXトレ'))]
+        print('Legacy' if legacy else 'Detail', 'special cards', len(actual),
+              'matched', sum(e[1] == e[0] for e in actual), 'incorrect', len(bad), flush=True)
+        assert not bad, bad
+
+
 def run(page):
+    if args.special:
+        return special_titles(page)
     print('Reference font metrics',page.evaluate('''()=>{
         const ctx=document.createElement('canvas').getContext('2d');
         ctx.font='900 64px "Noto Sans CJK JP","Hiragino Sans",sans-serif';

@@ -153,8 +153,8 @@ window.probe=(()=>{
      }
      writeDraft();renderRev();
      const before=JSON.stringify(a.pendingDetail||a.cardEdits);
-     const select=document.querySelector('[data-join-target="1"]');select.value='0';
-     await chooseJoin(1,'add');flushDraft();
+     const target=document.querySelector('[data-join="1"][data-how="add"][data-to="0"]');
+     await chooseJoin(1,'add',target.dataset.to);flushDraft();
      expected=RV.items.length===2&&draftConflict(a,b)&&!overlapsShot(a,b)&&!cardDialog.open&&
         JSON.stringify(a.pendingDetail||a.cardEdits)===before;
    }else if(name==='slot_link'){
@@ -192,8 +192,8 @@ window.probe=(()=>{
      if(name==='auto'||name==='full_auto'){
        RV.items=await joinShots(null,RV.items);writeDraft();renderRev()
      }else{
-       const select=document.querySelector('[data-join-target="1"]');select.value='0';
-       await chooseJoin(1,'add');flushDraft();
+       const target=document.querySelector('[data-join="1"][data-how="add"][data-to="0"]');
+       await chooseJoin(1,'add',target.dataset.to);flushDraft();
      }
      const saved=await gGet(RV.items[0].m[0].gk);
      expected=full?

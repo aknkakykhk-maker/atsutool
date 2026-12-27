@@ -107,6 +107,7 @@ def journey(page, url, out, old):
     if old:
         page.locator('#hq').fill('アカ')
     else:
+        page.locator('#hfb').tap()
         page.locator('#familyFind summary').tap()
         for i, text in enumerate(['ｱｶ', 'シロ', 'ドラゴン']):
             page.locator(f'[data-family="{i}"]').fill(text)
@@ -242,6 +243,7 @@ def search(page, url):
     page.goto(url)
     page.evaluate("r => localStorage.setItem('lmf_hiden_v1', JSON.stringify(r))", rows)
     page.goto(url + '?search=1#list')
+    page.locator('#hfb').tap()
     page.locator('#familyFind summary').tap()
     for i, q in enumerate(['はむ', '近距離', '砂漠']):
         page.locator(f'[data-family="{i}"]').fill(q)
@@ -266,7 +268,7 @@ def search(page, url):
     expect(page.locator('#hfs [data-hf="ウィナーズ杯"] small')).to_have_text('0')
     expect(page.locator('#hfs [data-hf="M-1グランプリ"] small')).to_have_text('1')
     page.locator('#hfs [data-hf="M-1グランプリ"]').tap()
-    expect(page.locator('#hfg')).to_contain_text('1セット')
+    expect(page.locator('#hfg')).to_have_text('1件を見る')
 
 
 def conflicting_pick(page, url, side):
@@ -353,6 +355,7 @@ def review(page, url, out):
     expected = [{'丈夫さ': 2, '中距離適性': 3, '零距離技（赤）': 1},
                 {'ライフ': 2, '遠距離適性': 2, '近距離技（白）': 1}, {}]
     assert [{e['n']: e['s'] for e in m.get('fx', [])} for m in row['m']] == expected
+    page.locator('#hfb').tap()
     page.locator('#familyFind summary').tap()
     for i, text in enumerate(['中距離', '遠距離', '雪']):
         page.locator(f'[data-family="{i}"]').fill(text)

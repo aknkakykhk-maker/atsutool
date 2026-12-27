@@ -6,6 +6,7 @@ import argparse
 import shutil
 from playwright.sync_api import sync_playwright, expect
 from compatibility import ROOT, URL, local_page
+from lineage_rank import CHILD, pick_face
 
 def exercise(browser, root, width, height, baseline=False, out=None):
     page, errors = local_page(browser,root,width,height,scale=2)
@@ -18,7 +19,8 @@ def exercise(browser, root, width, height, baseline=False, out=None):
         if option is None:
             el.tap()
         else:
-            el.select_option(option)
+            pick_face(page, css, option)
+            path.append((css, None))
         path.append((css, option))
         assert not errors, (css, errors)
 
@@ -31,7 +33,7 @@ def exercise(browser, root, width, height, baseline=False, out=None):
           const nav=rect(document.querySelector('#nav')).top;
           if(document.documentElement.scrollWidth>innerWidth)overflow.push('horizontal');
           if(document.documentElement.scrollHeight>innerHeight+1)overflow.push('vertical');
-          for (const e of document.querySelectorAll('#kinRank button,.kinName,.kinPoints,.kinTitle strong,#kinChildFace,.kinKid,#kinGrid,.kinLane,.kinFoot,.kinTools,#kinSum,.kinAlternates label,#kinHint')) {
+          for (const e of document.querySelectorAll('#kinRank button,.kinName,.kinPoints,.kinTitle strong,#kinChildFace,.kinKid,#kinGrid,.kinLane,.kinFoot,.kinTools,#kinSum,.kinAlternates .kinFace span,#kinHint')) {
             const b=rect(e);
             if(!b.width)continue;
             if(e.scrollWidth>e.clientWidth+1)overflow.push([e.className,e.textContent.trim().slice(0,24),e.scrollWidth,e.clientWidth]);
@@ -126,7 +128,7 @@ def pair_example(browser, root, width, height, out):
     page, errors = local_page(browser, root, width, height, scale=2)
     page.goto(URL+'#ref')
     loc = page.locator
-    loc('[data-kin-child]').select_option('ユグドラシル')
+    pick_face(page, CHILD, 'ユグドラシル')
     loc('[data-kin-slot=g1][data-kin-name=ガリ]').tap()
     expect(loc('[data-kin-link]')).to_have_attribute('aria-pressed', 'true')
     expect(loc('[data-kin-sync]')).to_have_attribute('aria-pressed', 'true')
@@ -174,7 +176,7 @@ def short_viewports(browser, root, out=None):
     page, errors = local_page(browser, root, 320, 436, scale=1)
     page.goto(URL+'#ref')
     loc = page.locator
-    loc('[data-kin-child]').select_option('ユグドラシル')
+    pick_face(page, CHILD, 'ユグドラシル')
     loc('[data-kin-slot=g1][data-kin-name=ガリ]').tap()
     loc('[data-kin-slot=p1][data-kin-name=デュラハン]').tap()
     expect(loc('#kinSum strong')).to_have_text('502')

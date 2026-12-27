@@ -29,12 +29,15 @@ def count_steps(browser, url):
     p.evaluate("localStorage.clear();sessionStorage.clear()")
     p.goto(url+'?steps=2#home')
     with p.expect_file_chooser():
-        perform('photo_picker',[register,tap('#hreg .hpFile')])
+        perform('photo_picker',[register] if p.locator('#home [data-photo-start]').count()
+                else [register,tap('#hreg .hpFile')])
     p.evaluate("data=>localStorage.setItem('lmf_hiden_v1',JSON.stringify(data))",sample(104))
     p.goto(url+'?steps=3#list')
     p.locator('#hl [data-hopen]').first.wait_for()
     entry=[tap('[data-hgr-multi]')] if p.locator('[data-hgr-multi]').count() else [
         tap('#hvl [data-hgr-manage]'),tap('[data-hgr-op=tab][data-name=records]')]
+    if p.locator('#groupToggle').count():
+        entry.insert(0,tap('#groupToggle'))
     perform('move_two',entry+[
         ('[data-hgr-check] >> nth=2','check',[]),
         ('[data-hgr-check] >> nth=3','check',[]),
@@ -79,11 +82,16 @@ def run(browser, url, output=None):
     shot('list')
     count=p.locator('#hl [data-hopen]').count()
     assert count==24, count
-    timing['filter104']=action('#hvl [data-uxfilter=min3]')
+    if p.locator('#sh_hflt #huxquick').count():
+        timing['filter104']=sum(action(s) for s in ('#hfb','#huxquick [data-uxfilter=min3]','#hfg'))
+    else:
+        timing['filter104']=action('#hvl [data-uxfilter=min3]')
     p.locator('#hl [data-hopen]').first.wait_for()
     timing['detail']=action('#hl [data-hopen]')
     p.locator('#sh_set .shx').tap()
     p.locator('#hcnt [data-hfc]').tap()
+    if p.locator('#groupToggle').count():
+        p.locator('#groupToggle').tap()
     if p.locator('[data-hgr-multi]').count():
         p.locator('[data-hgr-multi]').tap()
     else:

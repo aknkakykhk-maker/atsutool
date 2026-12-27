@@ -148,13 +148,15 @@ def mobile(browser, width, url, output):
         l('#hq').fill('はむ改')
         expect(l('#hl [data-hopen]')).to_have_count(1)
         tap('#hcnt [data-hfc]')
-        tap('#hvl [data-uxfilter=noble]')
+        tap('#hfb')
+        tap('#huxquick [data-uxfilter=noble]')
+        tap('#hfg')
         expect(l('#hl [data-hopen]')).to_have_count(1)
         check('registered')
         seed(page,url)
         check('list',True)
-        tap('#familyFind summary')
         tap('#hfb')
+        tap('#familyFind summary')
         tap('#hfs [role=switch][data-hfs]')
         tap('#hfg')
         expect(l('#hscope [data-hfs=any]')).to_have_attribute('aria-pressed','false')
@@ -167,14 +169,15 @@ def mobile(browser, width, url, output):
            return count.top>=document.querySelector('#top').getBoundingClientRect().bottom-1 &&
                   first.top+44<=document.querySelector('#nav').getBoundingClientRect().top
         }"""), (width, 'filters obscure first match')
+        tap('#hfb')
         tap('#familyFind summary')
         tap('#familyFx [data-fxfilter="近距離適性"]')
         expect(l('#hl [data-hopen]')).to_have_count(0)
         tap('#hscope [data-all-off]')
         expect(l('#hl [data-hopen]')).to_have_count(5)
+        tap('#hfg')
         tap('#hcnt [data-hfc]')
-        if l('#familyFind').evaluate('e=>e.open'):
-            tap('#familyFind summary')
+        tap('#hfb')
         tap('#familyFind summary')
         for i,q in enumerate(['はむ','近距離','砂漠']):
             l(f'[data-family="{i}"]').fill(q)
@@ -185,13 +188,15 @@ def mobile(browser, width, url, output):
         l('[data-family="1"]').fill('ライガー')
         tap('#familyFx [data-fxfilter="砂漠適性"]')
         tap('[data-family-done]')
-        tap('#hvl [data-uxfilter=min3]')
-        tap('#hvl [data-uxfilter=min2]')
-        tap('#hvl [data-uxfilter=noble]')
+        tap('#hfb')
+        tap('#huxquick [data-uxfilter=min3]')
+        tap('#huxquick [data-uxfilter=min2]')
+        tap('#huxquick [data-uxfilter=noble]')
+        tap('#hfg')
         expect(l('#hl [data-hopen]')).to_have_count(1)
         check('combo')
-        if l("#sortToggle").is_visible() and l("#sortToggle").get_attribute("aria-expanded") == "false":
-            tap("#sortToggle")
+        if not l('[data-hgr-multi]').is_visible():
+            tap('#groupToggle')
         tap('[data-hgr-multi]')
         expect(l('[data-hgr-check]')).to_have_count(1)
         tap('[data-hgr-op=close]')
@@ -199,14 +204,16 @@ def mobile(browser, width, url, output):
         tap('#hfb')
         check('filter',True)
         tap('#hfg')
-        tap('#hvl [data-hgr-manage]:visible')
+        if not l('#groupSelect [data-hgr-manage]').is_visible():
+            tap('#groupToggle')
+        tap('#groupSelect [data-hgr-manage]')
         l('#hgrNew').fill('対戦用')
         check('groups',True)
         tap('[data-hgr-op=create]')
         expect(l('[data-hgr-op=rename]')).to_have_count(2)
         tap('[data-hgr-op=close]')
-        if l("#sortToggle").is_visible() and l("#sortToggle").get_attribute("aria-expanded") == "false":
-            tap("#sortToggle")
+        if not l('[data-hgr-multi]').is_visible():
+            tap('#groupToggle')
         tap('[data-hgr-multi]')
         for i in range(2):
             l('[data-hgr-check]').nth(i).check()
@@ -247,6 +254,8 @@ def mobile(browser, width, url, output):
         expect(l('#hgrDialog')).to_be_hidden()
         expect(l('#hl')).to_be_visible()
         assert len(inventory(page)) == 9
+        if not l('[data-hgr-filter]').is_visible():
+            tap('#groupToggle')
         l('[data-hgr-filter]').select_option('none')
         check('group-list',True)
         tap('[data-hv=boss]')
