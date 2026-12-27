@@ -1,4 +1,4 @@
-"""Run against a separate checkout of commit 1919529, with an actual Chromium HTTP cache."""
+"""Run against a separate checkout of commit 1919529 or b24a279, with an actual Chromium HTTP cache."""
 import argparse
 import hashlib
 import re
@@ -60,14 +60,24 @@ def verify(browser, old, url, width):
     p.evaluate("data=>localStorage.setItem('lmf_hiden_v1',JSON.stringify(data))",sample())
     raw=p.evaluate("localStorage.lmf_hiden_v1")
     p.goto(url+'guide.html')
-    p.goto(url+'guide.html?v=v6-20261227a#shot/5')
-    p.goto(url+'index.html?v=v6-20261227a')
-    p.goto(url+'guide/guide-home-reg.png?v=v6-20261227a')
+    v6=(old/'guide/guide-home-reg.png').is_file()
+    if v6:
+        p.goto(url+'guide.html?v=v6-20261227a#shot/5')
+        p.goto(url+'index.html?v=v6-20261227a')
+        p.goto(url+'guide/guide-home-reg.png?v=v6-20261227a')
+    else:
+        p.goto(url+'guide.html#shot/5')
+        p.goto(url+'index.html')
+        p.goto(url+'guide/reg.webp')
     Switch.current = ROOT
     Switch.requests.clear()
     p.goto(url+'guide.html')
     assert '/guide.html' not in Switch.requests, ('old guide should still be cached',Switch.requests)
-    assert p.locator('.fgAction a').first.get_attribute('href')=='#shot'
+    if v6:
+        assert p.locator('.fgAction a').first.get_attribute('href')=='#shot'
+    else:
+        expect(p.locator('#menu h2')).to_have_text('何をしたいですか？')
+        assert not p.locator('.fgAction').count()
     p.goto(url+V)
     p.locator('#home [data-go=reg]').tap()
     p.locator('.shootChoices a').first.tap()
@@ -135,6 +145,20 @@ def verify(browser, old, url, width):
     expect(p.locator('#menu')).to_be_visible()
     assert p.locator('#film').evaluate("v=>v.paused")
     assert p.evaluate("localStorage.lmf_hiden_v1")==raw
+    # The 780px example overflows on all three phones, even the widest one.
+    p.goto(url+'guide.html'+V+'#detail/22')
+    p.locator('figure img.capture').first.tap()
+    expect(p.locator('#enlarge')).to_be_visible()
+    p.locator('#enlarge img').evaluate('async e=>await e.decode()')
+    p.locator('#enlarge').evaluate("e=>{e.scrollTop=e.scrollHeight;e.scrollLeft=e.scrollWidth}")
+    p.wait_for_function("""()=>{
+        const e=document.querySelector('#enlarge'),btn=e.querySelector('button').getBoundingClientRect();
+        return e.scrollLeft>0&&btn.left>=0&&btn.right<=innerWidth&&btn.top>=0&&btn.bottom<=innerHeight
+    }""")
+    p.locator('#enlarge button').tap()
+    expect(p.locator('#enlarge')).to_be_hidden()
+    p.wait_for_function("!history.state?.atsuZoom")
+    assert p.url.endswith('#detail/22')
     p.goto(url+'guide.html'+V+'#app/4')
     for device, topic in [('android','backup'), ('ios','move')]:
         p.locator(f'[data-os="{device}"]').tap()
@@ -204,7 +228,10 @@ if __name__ == '__main__':
     arg=argparse.ArgumentParser()
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
-    assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest()=='5d8021bb2a3bdcc568632068f240ade89e5df45fdac6fca4a904d2fe714731c3'
+    assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '05bfd1129cbcb0368283040c219ef3331e17cf2990ba6fd40b0eef3a32387a49',  # b24a279
+        '5d8021bb2a3bdcc568632068f240ade89e5df45fdac6fca4a904d2fe714731c3'  # 1919529
+    }
     server=ThreadingHTTPServer(('127.0.0.1',0),Switch)
     Thread(target=server.serve_forever,daemon=True).start()
     with sync_playwright() as pw:

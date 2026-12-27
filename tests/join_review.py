@@ -38,6 +38,14 @@ def begin(p, url, detail, edited=False):
         a['m'][1]['edited'] = True
     p.goto(url)
     p.evaluate("""items => {
+      // Two fictitious name bands to test the expanded source views, never used by OCR.
+      for (const row of items) {
+        const c = document.createElement('canvas'); c.width=360; c.height=48;
+        const g = c.getContext('2d');
+        g.fillStyle='#583012'; g.fillRect(0,0,360,48);g.fillStyle='white';
+        g.font='bold 28px sans-serif';g.fillText(row.m[1].n,16,35);
+        row.m[1].hi=c.toDataURL('image/jpeg',0.9);
+      }
       localStorage.lmf_hiden_draft=JSON.stringify({items,t: Date.now(),slots:[],bad:[]})
     }""", [a, b])
     p.goto(url+'?fixture#reg')
@@ -76,6 +84,11 @@ def test(p, url, width, detail, edited, out):
     contents = 'JSON.parse(localStorage.lmf_hiden_draft).items.map(x=>[x.n,x.pw,x.m,x.sp,x.pendingDetail])'
     draft = p.evaluate(contents)
     d.locator('label').first.tap()
+    for source in d.locator('details[data-join-image]').all():
+        source.locator('summary').tap()
+        expect(source.locator('img')).to_be_visible()
+        assert source.locator('img').evaluate('async e=>{await e.decode(); return e.naturalWidth===360}')
+        source.locator('summary').tap()
     d.locator('footer [data-join-close]').tap()
     expect(d).not_to_be_visible()
     assert p.evaluate(contents) == draft
@@ -98,6 +111,7 @@ def test(p, url, width, detail, edited, out):
     if out and detail:
         out.mkdir(parents=True, exist_ok=True)
         d.locator('.cardBody').evaluate('e=>e.scrollTop=0')
+        p.wait_for_timeout(400)  # Wait for touch feedback to fade on the guide still.
         p.screenshot(path=out / f'join-{width}.png')
     save.tap()
     p.wait_for_function('JSON.parse(localStorage.lmf_hiden_draft).items.length===1')
@@ -168,7 +182,7 @@ if __name__ == '__main__':
         try:
             for w,h in WIDTHS.items():
                 for detail in (True, False):
-                    p = b.new_page(viewport={'width':w,'height':h}, locale='ja-JP', is_mobile=True, has_touch=True)
+                    p = b.new_page(viewport={'width':w,'height':h}, locale='ja-JP', is_mobile=True, has_touch=True, device_scale_factor=2)
                     errors = []
                     p.on('pageerror', lambda e:errors.append(str(e)))
                     p.route('https://**', lambda route:route.abort())
