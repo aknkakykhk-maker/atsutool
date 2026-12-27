@@ -47,6 +47,8 @@ def run(page, width, out):
     def apply():
         dialog.locator('button[type=submit]').click()
     expect(cards).to_have_count(10)
+    expect(page.locator('.hpShared strong')).to_have_text(['1種','1種','★4'])
+    expect(page.locator('.hpCommonNote b')).to_have_text('片親の相性 ＋41')
     take('cards',panel)
     take('card-grid',panel.locator('.rgCardGrid').first)
     keys=cards.evaluate_all('a=>a.map(c=>c.dataset.rgkey)')
@@ -85,6 +87,7 @@ def run(page, width, out):
     apply()
     expect(cards.last.locator('.rgS.pink')).to_have_count(3)
     page.wait_for_function("JSON.parse(localStorage.getItem('lmf_hiden_draft')||'null')?.items[0].m[0].nb===6")
+    expect(page.locator('.hpCommonNote b')).to_have_text('片親の相性 ＋52.5')
     page.reload()
     start(page)
     expect(cards.first).to_have_attribute('data-rgkey','能力|回避')
