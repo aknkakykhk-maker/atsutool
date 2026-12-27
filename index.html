@@ -2080,6 +2080,30 @@ html:has(#readCard[open]){overflow:hidden}
 .bookMember{display:grid;gap:5px;margin:5px 0}
 .bookMember>strong,.bookMember>small{font-size:12px;line-height:1.4;color:#724522}
 .bookMember>strong{margin-top:4px}
+.autoTag{display:inline-block;flex:none;font:800 11px/1.5 inherit;font-family:inherit;padding:1px 7px;border-radius:99px;background:#1d6157;color:#fff;white-space:nowrap;vertical-align:middle}
+.autoLine{display:flex;align-items:center;gap:7px;margin:4px 0;font-size:13px;line-height:1.4;color:#5a3a18;font-weight:600}
+.autoLine em{flex:none;font-style:normal;font-weight:800;font-size:11.5px;padding:2px 8px;border-radius:99px;background:#1d6157;color:#fff}
+.autoLine.none{color:#7a4a1a}
+.bookMember .bookOption .hic{width:40px;height:40px;flex:none}
+#hed .editRoles strong{white-space:nowrap}
+#hed .editRoles small{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;opacity:.92}
+#hed .editRoles small .autoTag{font-size:10.5px;padding:0 5px}
+#hrev .uxTypeBanner{display:flex;align-items:center;gap:7px;min-height:44px}
+#hrev .uxTypeBanner>span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:700}
+.qiKind{display:flex;align-items:center;gap:7px;width:calc(100% - 18px);min-height:44px;margin:-4px 9px 8px;padding:4px 10px;border:1px solid #d7bd90;border-radius:10px;background:#fffdf5;color:#442a14;font-size:13.5px;text-align:left;line-height:1.35}
+.qiKind>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.qiKind b{font-weight:800;font-size:15px}
+.qiKind em{flex:none;font-style:normal;font-weight:800;font-size:13px;color:#865121}
+.typeEvidence{margin:8px 0;padding:8px;border:1px solid #d9b783;border-radius:10px;background:#fff7e6;text-align:left}
+.qiPerson>.typeEvidence{margin:2px 9px 8px}.typeEvidence>b{font-size:13px;color:#6b4618}.teGrid{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;margin-top:5px;align-items:start}
+.teSource{display:grid;justify-items:center;gap:4px}.teSource img{width:56px;height:56px;object-fit:contain;background:#f9ebd4;border:1px solid #d1af78;border-radius:7px}.teSource small{font-size:10px;color:#5b4730}
+.teList{display:grid;gap:5px}.tePick{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:4px 6px;text-align:left;background:#fffdf7;border:1px solid #ccba97;border-radius:8px;color:#3e2c1a}
+.tePick:first-child{border-color:#61a28a}.tePick .teFace,.tePick .bookFace{width:32px;height:32px;flex:none;border-radius:50%;object-fit:cover}.tePick>span{min-width:0;flex:1}.tePick small,.tePick b,.tePick strong{display:block;overflow-wrap:anywhere}.tePick small{color:#65543c;font-size:10px}.tePick strong{font-size:12px;line-height:1.3}.tePick b{font-size:13px}.tePick em{color:#365b4d;font-size:10px;font-style:normal}.tePick .auraLabel{display:none}
+@media(max-width:359px){.teGrid{grid-template-columns:50px minmax(0,1fr);gap:4px}.teSource img{width:44px;height:44px}.tePick{gap:4px}.tePick em{max-width:3.7em}.tePick .teFace,.tePick .bookFace{width:28px;height:28px}}
+.qiTypeEdit{margin:0 9px 10px;padding:10px;border-left:3px solid #b99763;background:#fffaf0;border-radius:6px}.qiTypeEdit .unitTypes{margin-top:6px}.qiKind small{font-size:12px;font-weight:400}
+.qiKind.none{border-style:dashed;color:#7a4a1a}
+.qiOther{align-items:center;margin:-2px 9px 9px;font-size:12.5px;font-weight:700}
+.qiSavedKind{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;text-align:center}
 .bookLine{flex-wrap:wrap;justify-content:space-between;gap:6px}
 .bookLine>span,.bookOption>span:not(.auraLabel),.bookChild summary>span:not(.auraLabel){flex:1;min-width:90px;display:grid;text-align:left;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .bookMember small,.bookOption small,.bookChild small{display:block;font-size:12px;color:#65472e;font-weight:600}
@@ -2998,7 +3022,7 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad t-home" id="top"><div class="wrap">
-<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html?v=v10-20261228d">ガイド</a></div></div>
+<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p></div><a class="gdc" data-guide href="guide.html?v=v10-20261228e">ガイド</a></div></div>
 <div id="plan" hidden></div>
 </div></header>
 
@@ -3070,9 +3094,9 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
    <button class="gb hand" data-hadd="1">画像なしで手入力する</button>
    <div class="shootChoices">
     <h3>どこを撮る？</h3>
-    <a data-guide href="guide.html?v=v10-20261228d#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
-    <a data-guide href="guide.html?v=v10-20261228d#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力を入れ、札の最後まで。</span></a>
-    <a class="helpReview" data-guide href="guide.html?v=v10-20261228d#detail/5">読み取りが違っていたら</a>
+    <a data-guide href="guide.html?v=v10-20261228e#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
+    <a data-guide href="guide.html?v=v10-20261228e#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力を入れ、札の最後まで。</span></a>
+    <a class="helpReview" data-guide href="guide.html?v=v10-20261228e#detail/5">読み取りが違っていたら</a>
    </div>
    <small class="hpPrivacy">画像はこの端末の中だけで読み取ります。</small>
    </section>
@@ -3173,7 +3197,7 @@ body:has(#hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--nav) + var(--sab) + 
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html?v=v10-20261228d#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v10-20261228e#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -4458,7 +4482,7 @@ function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A
  ${N?`<button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>この${N}セットの中から</span></span></button>`:
  '<button class="hcs2" data-direct-manual><span class="hct"><b>画像なしで手入力する</b></span></button>'}</div>`;
  $('home').innerHTML=`${!demo&&manualRead()?'<button class="resume" data-direct-manual><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>':''}${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
- ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v10-20261228d#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
+ ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v10-20261228e#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('組み合わせを探す','育てたい子から、親と祖父母を計算',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
@@ -10670,12 +10694,14 @@ const monsterBook=(()=>{
   const ic=u.ic?.[i],scene=i===0&&u.review?.sourceKind==='detail';
   const stored=byMember.get(m);
   const q=ic&&(stored?.ic===ic&&stored.scene===scene?stored.result:queryCache.get(key(ic,scene))),choices=[];
-  const add=(entry,why)=>{if(entry&&!choices.some(c=>c.entry===entry))choices.push({entry,why})};
+  const add=(entry,why,score,weak=false)=>{if(entry&&!choices.some(c=>c.entry===entry))choices.push({entry,why,score,weak})};
   const candidates=q?.candidates||[],first=candidates[0]?.score||0;
-  const good=first>=(scene ? .705 : .755);
+  const threshold=scene ? .705 : .755,good=first>=threshold;
+  // 絶対点だけでは色や構図が独特の顔も低く出る。受付の境界に近く、次点との差も小さな場合を要確認にする。
+  const weak=first<threshold+.035&&first-(candidates[1]?.score||0)<.104;
   if(good)for(const {entry,score} of candidates){
    if(score<first-.052||score<.680)continue;
-   add(entry,entry===named?'名前と顔':q.manual?'選択画面の顔':q.multiple?'複数の顔':scene?'姿が近い':'顔が近い')
+   add(entry,entry===named?'名前と顔':q.manual?'選択画面の顔':q.multiple?'複数の顔':scene?'姿が近い':'顔が近い',score,weak)
   }
   add(named,'正式名と一致');
   return {choices,failed:q?.failed}
@@ -10702,22 +10728,58 @@ function bookSymbol(x){
  return '<i class="bookFace" style="'+bookStyle(x)+'"><span class="auraLabel" data-aura="'+esc(x.aura)+
   '" aria-label="'+esc(x.aura)+'オーラ">'+esc(x.aura)+'</span></i>'
 }
+const bookOffer=(pos,x,why)=>'<button type="button" class="bookOption" data-book-suggest="'+pos+'" data-book-id="'+x.id+'">'+
+ bookSymbol(x)+'<span><b>'+esc(x.n)+'</b><small>'+bookPair(x)+bloodNote(x)+'</small></span><em>'+why+' ›</em></button>';
+// 一致が弱いときと複数候補のときだけ、実際に読んだ顔を見本と直接比べられるようにする。
+function typeEvidence(u,i){
+ if(autoMark(u,i)!==1||!u.ic?.[i])return null;
+ const options=typeChoices(u,i),main=options.find(c=>c.sp===u.sp[i]&&c.sub===unitSub(u,i)&&(!c.book||!u.book?.[i]||c.book===u.book[i]));
+ if(!main)return null;
+ const other=options.filter(c=>c!==main);
+ const weak=main.known?!main.auto:main.weak||main.why==='選択画面の顔';
+ if(!other.length&&!weak)return null;
+ const member=u.review?.m[i]||u.m?.[i];
+ return {main,other:other.slice(0,3),ic:main.why==='選択画面の顔'&&member?.altIc||u.ic[i]}
+}
+function evidenceBox(u,i,si,e){
+ if(!e)return '';
+ const label=si==null?'登録した顔':'スクショの顔',first=e.main;
+ const opts=[first,...e.other].map((c,j)=>{
+  const x=monsterBook.byId.get(c.book),picture=c.known&&c.ic?'<img class="teFace" src="'+esc(c.ic)+'" alt="手持ちの見本">':x?bookSymbol(x):'';
+  const action=j===0?'data-type-verified':'data-autopick';
+  return '<button type="button" class="tePick" '+action+'="'+esc(JSON.stringify([si,i,c.sp,c.sub,c.book||'']))+'">'+picture+
+   '<span><small>'+(j===0?'自動で選択中':'ほかの候補')+'</small>'+(x?'<b>'+esc(x.n)+'</b>':'')+
+   '<strong>'+esc(c.sp)+' ／ '+esc(x?.sub||c.sub)+'</strong></span><em>'+(j===0?'合っている':'これにする')+' ›</em></button>'
+ }).join('');
+ return '<section class="typeEvidence" aria-label="'+ROLE3[i]+'の顔と候補を見比べる"><b>顔を見比べて確認</b>'+
+  '<div class="teGrid"><div class="teSource"><img src="'+esc(e.ic)+'" alt="'+ROLE3[i]+'の'+label+'"><small>'+label+'</small></div>'+
+  '<div class="teList">'+opts+'</div></div></section>'
+}
+function autoLine(u,i,si){
+ const list=typeChoices(u,i),now=list.find(c=>c.sp===u.sp[i]&&c.sub===unitSub(u,i)&&(!c.book||!u.book?.[i]||c.book===u.book[i]));
+ const from=!now?'顔':now.known?now.auto||now.score<20?'前に選んだ同じ顔':'似ている手持ち':now.why==='名前と顔'?'図鑑の名前と顔':'図鑑の顔';
+ const unsaved=si==null&&editBase&&untyped(editBase,i)?'「保存する」で決まります。':'';
+ const evidence=typeEvidence(u,i),x=monsterBook.current(u,i),member=u.review?.m[i]||u.m?.[i];
+ return {head:'<p class="autoLine"><em>自動</em>'+from+'から入れました。'+unsaved+'</p>'+evidenceBox(u,i,si,evidence),
+  tail:(evidence?'':'<button type="button" class="gb" data-type-verified="'+esc(JSON.stringify([si,i,u.sp[i],unitSub(u,i),x?.id||'']))+'">この種類で合っている</button>')+
+   (x&&!String(member?.n||'').trim()?'<button type="button" class="gb wide" data-book-suggest="'+bookPosition(si,i)+'" data-book-id="'+x.id+'">名前も「'+esc(x.n)+'」にする</button>':'')}
+}
 function bookMember(u,i,si,edited){
  const pos=bookPosition(si,i),chosen=monsterBook.current(u,i),member=u.review?.m[i]||u.m?.[i];
+ const auto=autoMark(u,i)===1?autoLine(u,i,si):null;
  const suggest=!chosen&&!edited&&untyped(u,i);
  const {choices:all=[],failed}=suggest?monsterBook.suggestions(u,i):{};
  const learned=suggest?faceResults(u,i)?.choices?.slice(0,3)||[]:[];
  const choices=all.filter(c=>!learned.some(v=>v.book===c.entry.id));
- const offered=choices.map(({entry:x,why})=>
-  '<button type="button" class="bookOption" data-book-suggest="'+pos+'" data-book-id="'+x.id+'">'+
-  bookSymbol(x)+'<span><b>'+esc(x.n)+'</b><small>'+bookPair(x)+bloodNote(x)+'</small></span><em>'+why+' ›</em></button>').join('');
+ const offered=choices.map(({entry:x,why})=>bookOffer(pos,x,why)).join('');
  const intro=choices.length>1?'候補を確認して選択':choices.length?'図鑑の候補':'';
  return '<div class="bookMember" data-book-member="'+pos+'">'+
-  (intro?'<strong>'+intro+'</strong>'+offered:'')+
+  (auto?auto.head:'')+(intro?'<strong>'+intro+'</strong>'+offered:'')+
+  (suggest&&!choices.length&&!learned.length&&!failed&&u.ic?.[i]?'<p class="autoLine none">顔から決められませんでした。下で選べます（選ばなくても登録できます）。</p>':'')+
   (failed?'<small>図鑑の顔を照合できません。名前で探せます。</small>':'')+
   '<div class="bookLine">'+(chosen?bookSymbol(chosen)+'<span><b>'+esc(chosen.n)+'</b><small>'+bookPair(chosen)+bloodNote(chosen)+'</small></span>':'')+
-  '<button type="button" class="bookDoor" data-book-open="'+pos+'" aria-label="'+ROLE3[i]+'の正式名からメイン・サブを選ぶ">'+(chosen?'図鑑を変更':'正式名から選ぶ')+' ›</button></div>'+
-  (chosen&&chosen.n!==member?.n?'<small>呼び名はそのまま残ります。</small>':'')+'</div>'
+  '<button type="button" class="bookDoor" data-book-open="'+pos+'" aria-label="'+ROLE3[i]+'の正式名からメイン・サブを選ぶ">'+(auto?'ちがう時は選び直す':chosen?'図鑑を変更':'正式名から選ぶ')+' ›</button></div>'+
+  (auto?auto.tail:chosen&&chosen.n!==member?.n?'<small>呼び名はそのまま残ります。</small>':'')+'</div>'
 }
 function bookOwner(pos){
  const [k,j]=pos.split('|'),si=k==='e'?null:+k,i=+j;
@@ -10808,7 +10870,7 @@ bookDialog.onclick=e=>{
  if(t.group){
   const k=+t.pos.split('|')[1],g=faceBatch?.groups[k],row=document.querySelector('[data-facegroup="'+k+'"]');
   if(!row||!g||g!==t.group||faceBatch.list!==HL)return;
-  Object.assign(g,{sp:x.sp,sub:x.calc,book:x.id});
+  Object.assign(g,{sp:x.sp,sub:x.calc,book:x.id,mark:0});row.querySelector('.autoLine')?.remove();
   row.querySelector('.bookDoor').textContent=x.n+'　／　'+x.sub;
   for(const key of ['main','sub']){
    const button=row.querySelector('[data-group-'+key+']'),value=key==='main'?x.sp:x.calc;
@@ -10859,6 +10921,72 @@ function faceRows(list){
  return list.flatMap(u=>ROLE3.flatMap((_,i)=>u.ic?.[i]?[{u,i,ic:u.ic[i]}]:[]))
 }
 const untyped=(u,i)=>!u.sp?.[i]&&unitSub(u,i)===RARE;
+// 種類の自動入力。auto は 1＝顔から自動で入れたまま、2＝本人が未設定に戻した、0＝本人が選んだ。
+// 1 の顔は次の照合の見本に使わない。間違いが次の登録へ広がらず、本人の訂正が先に効く。
+const autoMark=(u,i)=>[1,2].includes(u?.auto?.[i])?u.auto[i]:0;
+const openType=(u,i)=>autoMark(u,i)===1||(untyped(u,i)&&!autoMark(u,i));
+function autoStored(u){
+ const auto=ROLE3.map((_,i)=>{const k=autoMark(u,i);return k===1&&!u.sp?.[i]||k===2&&u.sp?.[i]?0:k});
+ return auto.some(Boolean)?{auto}:{}
+}
+function bareType(u,i){
+ if(autoMark(u,i)!==1)return u;
+ const book=ROLE3.map((_,j)=>j===i?'':u.book?.[j]||'');
+ return {...u,sp:ROLE3.map((_,j)=>j===i?'':u.sp?.[j]||''),sub:ROLE3.map((_,j)=>j===i?RARE:unitSub(u,j)),book}
+}
+// 同じ顔で前に選んだ種類、図鑑の顔、似た手持ちの順。同じ種類は1つにまとめる。
+function typeChoices(u,i){
+ const v=bareType(u,i);
+ if(!untyped(v,i))return [];
+ const order=w=>w.known?w.auto||w.score<20?0:/照合$/.test(w.why)?2:4:w.why==='名前と顔'?1:w.why==='正式名と一致'?5:3;
+ const rows=(faceResults(v,i)?.choices||[]).map(c=>({...c,known:true})).concat(
+  monsterBook.suggestions(v,i).choices.filter(c=>c.why!=='正式名と一致').map(({entry:x,why,score,weak})=>({sp:x.sp,sub:x.calc,book:x.id,why,score,weak})));
+ const list=[];
+ for(const c of rows.map((c,j)=>({c,j,k:order(c)})).sort((a,b)=>a.k-b.k||a.j-b.j).map(x=>x.c))
+  if(!list.some(x=>x.sp===c.sp&&x.sub===c.sub&&(x.book===c.book||!x.book||!c.book)))list.push(c);
+ return list
+}
+function putType(u,i,c,mark){
+ const next={...u,sp:ROLE3.map((_,j)=>u.sp?.[j]||''),sub:unitSubs(u),auto:ROLE3.map((_,j)=>autoMark(u,j))};
+ next.sp[i]=c.sp;next.sub[i]=c.sub;next.auto[i]=mark;
+ if(c.book||u.book)next.book=ROLE3.map((_,j)=>j===i?c.book||'':u.book?.[j]||'');
+ return next
+}
+// 読み取った3体のうち、本人がまだ触っていない所だけに入れて返す。照合の途中なら入れない。
+function typedFaces(s,old=hby(s.dup)){
+ let v=scannedFaces(s,old);
+ if(!ROLE3.some((_,i)=>untyped(v,i))||prepareUnit(v))return v;
+ for(const i of [0,1,2]){
+  if(!untyped(v,i)||s.sp?.[i]!=null||s.sub?.[i]!=null||autoMark(v,i))continue;
+  const c=typeChoices(v,i)[0];
+  if(c)v=putType(v,i,c,1)
+ }
+ return v
+}
+// 保存済みのセットは、直す画面を開いた時だけ入れる。「保存する」を押すまで手持ちは変わらない。
+function fillEdit(){
+ const u=HE;if(!u||u.isNew)return;
+ const fill=()=>{
+  let n=0;
+  for(const i of [0,1,2]){
+   if(!untyped(u,i)||autoMark(u,i)||faceEdits.get(u)?.[i])continue;
+   const c=typeChoices(u,i)[0];if(!c)continue;
+   const v=putType(u,i,c,1);
+   for(const k of ['sp','sub','book','auto'])if(v[k])u[k]=v[k];
+   n++
+  }
+  return n
+ };
+ const wait=prepareUnit(u);
+ if(!wait){fill();return}
+ wait.then(()=>{
+  if(HE!==u||!fill())return;
+  // 名前などを入力している間は書き換えず、離れてから出す。
+  const box=$('hed'),show=()=>{if(HE===u){const y=box.closest('.shb')?.scrollTop;renderEdit();if(y!=null)box.closest('.shb').scrollTop=y}};
+  if(box.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea'))document.activeElement.addEventListener('blur',()=>setTimeout(show),{once:true});
+  else show()
+ })
+}
 function currentFaces(){
  if(faceIndex?.list!==HL){
   const all=faceRows(HL),known=all.filter(({u,i})=>u.sp?.[i]);
@@ -10866,13 +10994,13 @@ function currentFaces(){
   const previous=faceIndex?.known;
   const unchanged=known.length===previous?.length&&known.every(({ic,u,i},j)=>{
    const r=previous[j];
-   return ic===r.ic&&u.sp[i]===r.u.sp[r.i]&&unitSub(u,i)===unitSub(r.u,r.i)&&u.book?.[i]===r.u.book?.[r.i]
+   return ic===r.ic&&autoMark(u,i)===autoMark(r.u,r.i)&&u.sp[i]===r.u.sp[r.i]&&unitSub(u,i)===unitSub(r.u,r.i)&&u.book?.[i]===r.u.book?.[r.i]
   });
   const keep=new Set(all.map(r=>r.ic)),lookup=new Map();
   if(unchanged)for(const [ic,result] of faceIndex.lookup){
    if(keep.has(ic)&&result.done)lookup.set(ic,result)
   }
-  faceIndex={list:HL,all,known,pending:all.filter(({u,i})=>untyped(u,i)),lookup};
+  faceIndex={list:HL,all,known,pending:all.filter(({u,i})=>untyped(u,i)&&!autoMark(u,i)),lookup};
   for(const k of facePixels.keys())if(!keep.has(k))facePixels.delete(k)
  }
  return faceIndex
@@ -10906,7 +11034,7 @@ function faceQuery(ic,index=currentFaces()){
     moved<23&&shift>.52?25+moved:Infinity);
    if(score<50||shift>=.49)pairs.push({at,score,shift});
    // 顔だけの候補では遠い見本を出さない。弱い一致は名前・総合力・札の照合に残す。
-   if(strict.score<36||shift>=.8||moved<18&&shift>.63){
+   if(!autoMark(u,i)&&(strict.score<36||shift>=.8||moved<18&&shift>.63)){
     const sp=u.sp[i],sub=unitSub(u,i),book=monsterBook.current(u,i)?.id||'',key=sp+'|'+sub+'|'+book;
     const why=auto?'顔がほぼ一致':shift>=.78?'顔の位置と大きさを補正':'顔が似ています';
     if(!choices.has(key)||choices.get(key).score>score)choices.set(key,{sp,sub,book,score,auto,ic:image,why})
@@ -10942,7 +11070,7 @@ function learnedChoices(s,i){
   if(!name&&!number&&!traits||!Number.isFinite(score)&&!(name&&(number||traits)||number&&traits))continue;
   const reasons=['顔',name?'名前':'',number?'総合力':'',traits?'秘伝':''].filter(Boolean);
   if(!name&&!x.nT&&(number||traits)&&(score<40||number&&traits))names.set(b,{n:m.n,why:reasons.join('・')});
-  if(!number&&!traits||!name&&!number)continue;
+  if(!number&&!traits||!name&&!number||autoMark(u,j))continue;
   const sp=u.sp[j],sub=unitSub(u,j),book=monsterBook.current(u,j)?.id||'',key=sp+'|'+sub+'|'+book;
   const rank=Math.max(21,Math.min(score,shift>=.49?50:Infinity)-reasons.length*3);
   const prev=choices.get(key);
@@ -10991,8 +11119,8 @@ function learnedPair(v){
  return x?esc(x.n)+'　'+esc(x.sp)+'／'+esc(x.sub):esc(v.sp)+'／'+esc(v.sub)
 }
 function inferredLine(u,i){
- const results=faceResults(u,i)?.choices||[],candidate=results[0],official=monsterBook.current(u,i);
- return `${official?'<small class="faceTag">'+esc(official.n)+' ・ '+esc(official.aura)+'オーラ</small>':''}<span>メイン ${esc(u.sp[i]||'未設定')}</span><span>サブ ${esc(official?.sub||unitSub(u,i))}</span><b>${u.sp[i]?'変更':'種類を選ぶ'}</b>${candidate?`<small class="faceTag">${results.length>1?'候補が'+results.length+'種類・選んで確認':'候補　'+learnedPair(candidate)}</small>`:''}`
+ const official=monsterBook.current(u,i),auto=autoMark(u,i)===1,list=auto?[]:typeChoices(u,i),candidate=list[0];
+ return `${official?'<small class="faceTag">'+esc(official.n)+' ・ '+esc(official.aura)+'オーラ</small>':''}<span>メイン ${esc(u.sp[i]||'未設定')}</span><span>サブ ${esc(official?.sub||unitSub(u,i))}</span><b>${u.sp[i]?'変更':'種類を選ぶ'}</b>${auto?'<small class="autoTag">顔から自動</small>':''}${candidate?`<small class="faceTag">顔の候補　${learnedPair(candidate)}${list.length>1?'　ほか'+(list.length-1):''}　押すと入ります</small>`:''}`
 }
 function faceHint(u,i,si){
  const r=faceResults(u,i);if(!r?.choices?.length)return '';
@@ -11003,7 +11131,7 @@ function faceEditor(u,i,si){
  // 自分でどちらかを変更した後は、その選択を優先する。
  const edited=faceEdits.get(si==null?HE:RV.items[si])?.[i];
  const v=u;
- return (edited?'':faceHint(u,i,si))+bookMember(u,i,si,edited)+typeFields(v,i,si)+
+ return (edited||autoMark(u,i)===1?'':faceHint(u,i,si))+bookMember(u,i,si,edited)+typeFields(v,i,si)+
   `<div class="also" data-faceoffer="${si??'e'}-${i}">${offerButton(edited)}</div>`
 }
 const sameMembers=(a,b)=>faceEngine.compare(a,b).auto;
@@ -11014,9 +11142,9 @@ function spreadTargets(rec){
   if(draft){
    if(!RV?.items.includes(draft)||!draft.use||draft.joinPending||draft.sp?.[i]!=null||draft.sub?.[i]!=null)return false;
    const v=scannedFaces(draft);
-   return v.ic[i]===ic&&untyped(v,i)
+   return v.ic[i]===ic&&openType(v,i)
   }
-  if(HE&&u.id===HE.id)return !faceEdits.get(HE)?.[i]&&HE.ic[i]===ic&&untyped(HE,i);
+  if(HE&&u.id===HE.id)return !faceEdits.get(HE)?.[i]&&HE.ic[i]===ic&&openType(HE,i);
   if(!HE&&RV?.items.some(s=>s.use&&s.mode==='over'&&s.dup===u.id))return false;
   return true
  })
@@ -11038,12 +11166,14 @@ async function offerFaces(owner,i,si,types){
  const index=currentFaces();
  const drafts=si==null?[]:RV.items.filter(s=>s.use&&!s.joinPending);
  const updating=new Set(drafts.filter(s=>s.mode==='over').map(s=>s.dup));
- const possible=index.pending.filter(r=>!updating.has(r.u.id)&&(si!=null||r.u.id!==owner.id||r.i!==i));
+ // 顔から自動で入れたままの所も、別の種類なら直す対象にする。
+ const same=({u,i:j})=>u.sp[j]===sp&&unitSub(u,j)===sub&&(monsterBook.current(u,j)?.id||'')===(rec.book||'');
+ const possible=index.all.filter(r=>openType(r.u,r.i)&&!same(r)&&!updating.has(r.u.id)&&(si!=null||r.u.id!==owner.id||r.i!==i));
  // 同時に確認中の未設定の顔も対象。更新するセットを二重に数えない。
  for(const draft of drafts){
   const v=scannedFaces(draft);
   v.ic.forEach((image,j)=>{
-   if(image&&(draft!==owner||j!==i)&&untyped(v,j))possible.push({draft,i:j,ic:image})
+   if(image&&(draft!==owner||j!==i)&&openType(v,j))possible.push({draft,i:j,ic:image})
   })
  }
  if(!possible.length)return;
@@ -11060,17 +11190,16 @@ async function offerFaces(owner,i,si,types){
  rec.matches=matches;showOffer(owner,i,si)
 }
 // 同時に直す分をひとつにまとめ、通常の保存・競合確認・取り消しに渡す。
-function addTypeChange(changes,entry,sp,sub,owners,book){
+function addTypeChange(changes,entry,sp,sub,owners,book,mark=0){
  const {u,i,ic,draft}=entry;
  const changeIndex=draft?owners.indexOf(draft):-1;
  if(draft&&changeIndex<0)return;
  let change=draft?changes[changeIndex]:changes.find(c=>c.before?.id===u.id);
  if(!change){change={before:u,after:u};changes.push(change)}
  const v=change.after;
- if(!v||v.ic[i]!==ic||!untyped(v,i))return;
- const next={...v,sp:[...v.sp],sub:unitSubs(v)};
- next.sp[i]=sp;next.sub[i]=sub;
- if(book||v.book)next.book=ROLE3.map((_,j)=>i===j?book||'':v.book?.[j]||'');
+ if(!v||v.ic[i]!==ic||!openType(v,i))return;
+ const next=putType(v,i,{sp,sub,book},mark);
+ if(!next.auto.some(Boolean))delete next.auto;
  change.after=next
 }
 function spreadTypes(changes,owners){
@@ -11081,7 +11210,7 @@ function spreadTypes(changes,owners){
   for(const row of spreadTargets(rec)){
    const {u,i,ic,draft}=row;
    const v=draft?changes[owners.indexOf(draft)]?.after:changes.find(c=>c.before?.id===u.id)?.after||u;
-   if(!v||v.ic[i]!==ic||!untyped(v,i))continue;
+   if(!v||v.ic[i]!==ic||!openType(v,i))continue;
    const key=JSON.stringify([v.id,i]),prev=pending.get(key)?.rec;
    if(prev&&(prev.sp!==rec.sp||prev.sub!==rec.sub||prev.book!==rec.book)){
     hError('同じ顔に異なる候補を選んでいます。「同じ顔にも入れる」を片方だけにするか、両方外してください。');
@@ -11096,13 +11225,13 @@ function spreadTypes(changes,owners){
 function chooseType(si,i,sp,sub,book=''){
  const editing=si==null,owner=editing?HE:RV.items[si];
  if(!owner)return;
- const v=editing?owner:scannedFaces(owner);
- const main=sp??v.sp[i],second=sub??unitSub(v,i);
+ const v=editing?owner:typedFaces(owner),auto=autoMark(v,i)===1;
+ const main=sp??v.sp[i],second=sub??(auto&&!main?RARE:unitSub(v,i));
  const picked=monsterBook.current(v,i);
- if(book||picked&&(picked.sp!==main||picked.calc!==second))(owner.book??=[])[i]=book;
+ if(book||auto||picked&&(picked.sp!==main||picked.calc!==second))(owner.book??=[])[i]=book||(picked?.sp===main&&picked.calc===second?picked.id:'');
  (owner.sp??=[])[i]=main;
- if(editing)owner.sub=unitSubs(owner);
- if(editing||sub!=null)(owner.sub??=[])[i]=second;
+ if(editing){owner.sub=unitSubs(owner);owner.auto=ROLE3.map((_,j)=>j===i?(main?0:2):autoMark(owner,j))}
+ if(editing||auto||sub!=null)(owner.sub??=[])[i]=second;
  offerFaces(owner,i,si,editing?owner:scannedFaces(owner));
  if(editing){renderEdit();manualKeep();return}
  match(RV.items);draft();renderRev();
@@ -11111,11 +11240,11 @@ function chooseType(si,i,sp,sub,book=''){
 }
 // 見本を別に保存せず、登録済みの顔・種類をその場で確認、修正できるようにする。
 function faceLibrary(index){
- const n=index.known.length;
+ const n=index.known.filter(({u,i})=>!autoMark(u,i)).length;
  return `<details class="faceLibrary"${n&&!index.pending.length?' open':''}>
  <summary>学習の見本 <b>${n}体</b></summary>
  <p>顔とメインを保存すると、次のスクショで種類の候補が出ます。照合はこのブラウザ内で行います。</p>
- ${n?`<p>見本を押すと修正できます。メインを「未設定」に戻すと見本から外れます。</p>
+ ${n?`<p>見本を押すと修正できます。メインを「未設定」に戻すと見本から外れます。顔から自動で入れた種類は、間違いが広がらないよう見本にしません。</p>
  <input type="search" data-learnfilter aria-label="学習の見本を検索" placeholder="名前・メイン・サブで探す"><div data-learnlist></div>`:''}</details>`
 }
 // 直した札の読み方。見て、1件ずつでも全部でも消せる。
@@ -11141,7 +11270,7 @@ function readsRemove(i){
 function listExamples(append=false){
  const host=document.querySelector('[data-learnlist]');if(!host)return;
  const q=affNorm(document.querySelector('[data-learnfilter]').value);
- const rows=currentFaces().known.filter(({u,i})=>!q||[u.n,u.m[i].n,u.sp[i],unitSub(u,i),monsterBook.current(u,i)?.n].some(n=>affNorm(n).includes(q)));
+ const rows=currentFaces().known.filter(({u,i})=>!autoMark(u,i)&&(!q||[u.n,u.m[i].n,u.sp[i],unitSub(u,i),monsterBook.current(u,i)?.n].some(n=>affNorm(n).includes(q))));
  const start=append?host.querySelectorAll('button[data-hedit]').length:0,end=Math.min(start+12,rows.length);
  if(!append)host.replaceChildren();
  host.querySelector('[data-learnmore]')?.remove();
@@ -11187,26 +11316,38 @@ async function groupFaces(){
  listExamples();moreGroups();
  $('faceList').scrollTop=0
 }
-function moreGroups(){
- const {groups,shown}=faceBatch;
+async function moreGroups(){
+ const batch=faceBatch,{groups,shown}=batch;
  const end=Math.min(groups.length,shown+12);
  $('faceMore')?.remove();
+ // 表示する分だけ、顔から種類を入れておく。押すまで手持ちは変わらない。
+ for(let k=shown;k<end;k++){
+  const g=groups[k],{u,i}=g.rows[0];
+  if(g.sp||g.rows.some(r=>autoMark(r.u,r.i)))continue;
+  await Promise.all([faceQuery(u.ic[i])?.ready,monsterBook.prepare(u,i)?.ready]);
+  if(faceBatch!==batch||SHT!=='faces'||batch.shown!==shown)return;
+  const c=typeChoices(u,i)[0];
+  if(c)Object.assign(g,{sp:c.sp,sub:c.sub,book:c.book||'',mark:1})
+ }
  for(let k=shown;k<end;k++){
   const g=groups[k],{u,i}=g.rows[0];
   const names=g.rows.map(r=>esc(r.u.n)+'・'+ROLE3[r.i]).join('、');
   $('faceList').insertAdjacentHTML('beforeend',`<section data-facegroup="${k}"><div class="hmt">${mico(u,i)}
     <b>${esc(u.m[i].n||u.n)}　${g.rows.length}体</b></div>
     <details><summary>対象のセットを見る</summary><p class="note">${names}</p></details>
-    <button class="bookDoor" type="button" data-book-open="bulk|${k}">正式名から選ぶ ›</button>
+    ${g.mark?'<p class="autoLine"><em>自動</em>顔から入れました。ちがう時は変えてください。</p>':''}
+    <button class="bookDoor" type="button" data-book-open="bulk|${k}">${g.mark&&monsterBook.byId.get(g.book)?esc(monsterBook.byId.get(g.book).n)+'　選び直す':'正式名から選ぶ'} ›</button>
     <div class="unitTypes">${typeButton('data-group-main','メイン',g.sp||'',false,'group'+k)}
     ${typeButton('data-group-sub','サブ',g.sub||RARE,true,'group'+k)}</div></section>`)
  }
  faceBatch.shown=end;
- if(end<groups.length)$('faceList').insertAdjacentHTML('beforeend',`<button class="gb wide" id="faceMore">続きを見る（残り${groups.length-end}件）</button>`)
+ if(end<groups.length)$('faceList').insertAdjacentHTML('beforeend',`<button class="gb wide" id="faceMore">続きを見る（残り${groups.length-end}件）</button>`);
+ countGroupChanges()
 }
 function groupChanged(t){
  const group=faceBatch.groups[+t.closest('[data-facegroup]').dataset.facegroup];
  if(t.hasAttribute('data-group-main'))group.sp=t.value;else group.sub=t.value;
+ group.mark=0;t.closest('[data-facegroup]').querySelector('.autoLine')?.remove();
  const x=monsterBook.byId.get(group.book);
  if(x&&(group.sp!==x.sp||group.sub!==x.calc)){
   group.book='';t.closest('[data-facegroup]').querySelector('.bookDoor').textContent='正式名から選ぶ ›'
@@ -11222,7 +11363,7 @@ async function applyGroups(){
  if(!faceBatch||faceBatch.list!==HL){flash('手持ちが変わりました。開き直してください。');return}
  const changes=[];let n=0;
  for(const g of faceBatch.groups)if(g.sp){
-  for(const row of g.rows)addTypeChange(changes,row,g.sp,g.sub||RARE,null,g.book);
+  for(const row of g.rows)addTypeChange(changes,row,g.sp,g.sub||RARE,null,g.book,g.mark||0);
   n+=g.rows.length
  }
  const bk=await hCommit(changes);if(!bk)return;
@@ -11473,7 +11614,7 @@ async function hGroupManageChange(op,src,dst){
  finally{HGR.busy=hWriting=false;if(hPending)setTimeout(hSync,0);hGroupRenderDialog()}
 }
 
-const hnorm=u=>({id:String(u.id||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),n:String(u.n||'名前なし').slice(0,40),pw:powerDigits(u.pw),...(hGroup(u)?{grp:hGroup(u)}:{}),...(Array.isArray(u.sub)?{sub:unitSubs(u)}:{}),...monsterBook.stored(u),sp:[0,1,2].map(i=>{const v=(u.sp||[])[i];return M.includes(v)||v===RARE?v:''}),ic:[0,1,2].map(i=>{const v=(u.ic||[])[i];return typeof v==='string'&&v.startsWith('data:image/')?v:''}),m:[0,1,2].map(i=>{const x=(u.m||[])[i]||{};const bl=(a,max=12)=>(Array.isArray(a)?a:[]).map(e=>({n:String(e&&e.n||'').slice(0,30),s:Math.max(0,Math.min(6,+(e&&e.s)||0))})).slice(0,max);return{...detailFields(x,i),n:String(x.n||'').slice(0,40),nb:Math.max(0,Math.min(6,+x.nb||0)),t:(Array.isArray(x.t)?x.t:[]).filter(t=>TA.includes(t)),bm:bl(x.bm),ld:bl(x.ld),...(x.fx?.length?{fx:bl(x.fx,40).filter(e=>fxAll.includes(e.n))}:{})}})});
+const hnorm=u=>({id:String(u.id||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,6))),n:String(u.n||'名前なし').slice(0,40),pw:powerDigits(u.pw),...(hGroup(u)?{grp:hGroup(u)}:{}),...(Array.isArray(u.sub)?{sub:unitSubs(u)}:{}),...monsterBook.stored(u),...autoStored(u),sp:[0,1,2].map(i=>{const v=(u.sp||[])[i];return M.includes(v)||v===RARE?v:''}),ic:[0,1,2].map(i=>{const v=(u.ic||[])[i];return typeof v==='string'&&v.startsWith('data:image/')?v:''}),m:[0,1,2].map(i=>{const x=(u.m||[])[i]||{};const bl=(a,max=12)=>(Array.isArray(a)?a:[]).map(e=>({n:String(e&&e.n||'').slice(0,30),s:Math.max(0,Math.min(6,+(e&&e.s)||0))})).slice(0,max);return{...detailFields(x,i),n:String(x.n||'').slice(0,40),nb:Math.max(0,Math.min(6,+x.nb||0)),t:(Array.isArray(x.t)?x.t:[]).filter(t=>TA.includes(t)),bm:bl(x.bm),ld:bl(x.ld),...(x.fx?.length?{fx:bl(x.fx,40).filter(e=>fxAll.includes(e.n))}:{})}})});
 const ucnt=u=>{const c={};u.m.forEach(x=>new Set(x.t).forEach(t=>c[t]=(c[t]||0)+1));return{III:TA.filter(t=>c[t]===3),II:TA.filter(t=>c[t]===2),nb:u.m.reduce((a,x)=>a+x.nb,0)}};
 function mico(u,i){
  if(u.ic[i])return `<img class="hic" src="${u.ic[i]}" alt="">`;
@@ -12232,7 +12373,7 @@ function renderEdit(){const u=HE,op=u.op==null?0:u.op;
  <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="24" placeholder="ゲームに出ている数字"></label>
  ${hGroupEditor(u,'edit')}
  <div id="editRoleStart"></div><div class="editRoles" role="group" aria-label="編集するモンスター">
-  ${u.m.map((x,i)=>`<button type="button" data-heo="${i}" aria-pressed="${op===i}" aria-controls="editMember">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b></button>`).join('')}
+  ${u.m.map((x,i)=>`<button type="button" data-heo="${i}" aria-pressed="${op===i}" aria-controls="editMember">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b><small>${esc(u.sp[i]||'種類 未設定')}${autoMark(u,i)===1?'<i class="autoTag">自動</i>':''}</small></button>`).join('')}
  </div>
  <div id="editMember">${u.m.map((x,i)=>op===i?`<section class="acc op editMember"><div class="acb"><label class="hf">${i===0?'本人のモンスター名':ROLE3[i]+'のモンスター名'}<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label>${faceEditor(u,i)}
   <div class="hf">ノーブル★<span class="st"><button data-hnb="${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${x.nb}</b><button data-hnb="${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>
@@ -12576,10 +12717,12 @@ function reviewTypes(s,old){
  const sp=ROLE3.map((_,i)=>s.sp?.[i]??old?.sp?.[i]??'');
  const sub=old&&!old.sub&&!s.sub?undefined:ROLE3.map((_,i)=>s.sub?.[i]??old?.sub?.[i]??RARE);
  const book=ROLE3.map((_,i)=>s.book?.[i]??old?.book?.[i]??'');
- return {sp,sub,...(book.some(Boolean)?{book}:{})}
+ const auto=ROLE3.map((_,i)=>s.sp?.[i]==null&&s.sub?.[i]==null?autoMark(old,i):sp[i]?0:2);
+ return {sp,sub,...(book.some(Boolean)?{book}:{}),...(auto.some(Boolean)?{auto}:{})}
 }
 function buildReviewedUnit(s,old){
- return hnorm({id:old?.id,n:s.nTouched?(String(s.n||'').trim()||s.m[0].n||old?.m[0]?.n||old?.n||'名前なし'):(s.n||old?.n||s.m[0].n||'名前なし'),...reviewTypes(s,old),grp:s.grp??old?.grp,
+ const typed=typedFaces(s,old||null),types={sp:typed.sp,sub:typed.sub,book:typed.book,auto:typed.auto};
+ return hnorm({id:old?.id,n:s.nTouched?(String(s.n||'').trim()||s.m[0].n||old?.m[0]?.n||old?.n||'名前なし'):(s.n||old?.n||s.m[0].n||'名前なし'),...types,grp:s.grp??old?.grp,
   pw:powerDigits(s.pw)||old?.pw||'',ic:s.m.map((x,i)=>old?.sp[i]&&old.ic[i]&&!s.sp?.[i]?old.ic[i]:x.ic||old?.ic[i]||''),
   m:s.m.map((x,i)=>reviewedMember(x,old?.m[i]))})
 }
@@ -12765,15 +12908,15 @@ const todo=it=>{
 };
 // 未入力の任意項目をエラーと分ける。開かなくても登録前に何が入るかを確認できる。
 function reviewAlert(s,si){
- const old=hby(s.dup),base=scannedFaces(s,old),v=base;
+ const old=hby(s.dup),base=scannedFaces(s,old),v=typedFaces(s,old);
  const R=todo(s),optional=[];
  const roles=test=>{
   const list=ROLE3.filter((_,i)=>test(i));
   return list.length===3?'3体':list.join('・')
  };
  const missingMain=roles(i=>!v.sp[i]);
- const defaultSub=roles(i=>!s.sub?.[i]&&!old?.sub?.[i]);
- const candidate=roles(i=>!v.sp[i]&&(faceResults(base,i)?.choices?.length||monsterBook.suggestions(base,i).choices.length));
+ const defaultSub=roles(i=>!s.sub?.[i]&&!old?.sub?.[i]&&!autoMark(v,i));
+ const candidate=roles(i=>!v.sp[i]&&typeChoices(base,i).length);
  const partial=roles(i=>!s.m[i].missing&&s.m[i].whole===false&&!s.m[i].edited);
  const missingPower=!powerDigits(s.pw);
  if(missingPower&&!s.pwGuess)optional.push(old?.pw?'総合力は前の値を使用':'総合力なし');
@@ -13524,7 +13667,7 @@ function powerSlot(sl,i){
 // 写りの良い一覧は、そのまま手持ちへ。本人名に同名候補がある場合は
 // 祖父母が違っていても自動では追加しない。再読・追加・下書き再開は明示保存。
 let recentRead=null;
-const handChecked=new WeakSet(),intakePane=new WeakMap();
+const handChecked=new WeakSet(),intakePane=new WeakMap(),quickTypeRole=new WeakMap();
 function intakeItem(rv){
  const s=rv?.items?.length===1&&rv.items[0];
  if(!s||!rv.photos||rv.busy||rv.joinBusy||rv.compact||rv.bad.length||rv.slots.length||rv.noOcr||
@@ -13552,8 +13695,8 @@ function similarPhoto(s,list=HL){
  })
 }
 function safeIntake(rv,list=HL){
- const s=intakeItem(rv);
- return !!s&&!handChecked.has(s)&&!rv.back&&!rv.ask&&!s.partial&&!s.carry&&!s.slotLink&&
+ const s=intakeItem(rv),types=s&&typedFaces(s);
+ return !!s&&!ROLE3.some((_,i)=>typeEvidence(types,i))&&!handChecked.has(s)&&!rv.back&&!rv.ask&&!s.partial&&!s.carry&&!s.slotLink&&
   !s.pwGuess&&!s.pwT&&!s.nTouched&&!s.useT&&!alreadyNamed(s,list)&&!similarPhoto(s,list)&&
   !todo(s).length&&!huxCritical(s)&&!reviewBlocked(rv.items)&&!!fullFamilyKey(s)&&
   s.m.every(x=>x.gk&&x.whole&&x.complete&&!x.hadUnread&&!x.snap&&!x.sug&&x.n?.trim()&&x.n===x.raw)
@@ -13616,7 +13759,7 @@ function samePhotoView(u){
 }
 function savedTrio(u,counts){
  return `<button type="button" class="qiSaved" data-hopen="${esc(u.id)}" aria-label="登録した3体の秘伝を見る">
- ${u.m.map((x,i)=>`<span>${intakeFace({ic:u.ic[i]},i)}<small>${ROLE3[i]}　${counts[i]}枚</small><b>${esc(x.n||'名前なし')}</b></span>`).join('')}</button>`
+ ${u.m.map((x,i)=>`<span>${intakeFace({ic:u.ic[i]},i)}<small>${ROLE3[i]}　${counts[i]}枚</small><b>${esc(x.n||'名前なし')}</b><small class="qiSavedKind">${u.sp[i]?esc(u.sp[i])+' ／ '+esc(monsterBook.current(u,i)?.sub||unitSub(u,i)):'種類は未設定'}${autoMark(u,i)===1?'<i class="autoTag">自動</i>':''}</small></span>`).join('')}</button>`
 }
 function ancestorRead(x,i){
  if(!i||!x.pwi||x.mpw||x.mpwT)return '';
@@ -13680,7 +13823,17 @@ function moreShot(main=false){
  return `<label class="${main?'mb gold':'gb'} qiAdd">＋ スクショを足す<input type="file" id="hshot2" accept="image/*" multiple></label>`
 }
 function intakeView(s){
- const v=intakeSummary(s),total=v.counts.reduce((a,b)=>a+b,0),left=v.missing;
+ const v=intakeSummary(s),total=v.counts.reduce((a,b)=>a+b,0),left=v.missing,types=typedFaces(s);
+ // 種類は名前のすぐ下に出す。自動で決めた物には印を付け、押せばその場で選び直せる。
+ const kind=i=>{
+  const x=monsterBook.current(types,i),auto=autoMark(types,i)===1,sp=types.sp[i];
+  const active=quickTypeRole.get(s)===i;
+  const evidence=auto&&!active?typeEvidence(types,i):null;
+  return `<button type="button" class="qiKind${sp?'':' none'}" data-qtype="${i}" aria-expanded="${active}" aria-label="${ROLE3[i]}の種類　メイン ${esc(sp||'未設定')}　サブ ${esc(unitSub(types,i))}${auto?'　顔から自動':''}　変える">
+   <span>${sp?`<b>${esc(sp)}</b> ／ ${esc(x?.sub||unitSub(types,i))}`:'未設定 <small>顔から判別できず</small>'}</span>${auto?'<i class="autoTag">自動</i>':''}<em>${active?'閉じる':sp?'変える':'選ぶ'} ›</em></button>`+
+   (active?`<div class="qiTypeEdit" data-irrole="0|${i}">${faceEditor(types,i,0)}<div class="irSpecies" data-irbox hidden></div></div>`:'')+
+   evidenceBox(types,i,0,evidence)
+ };
  const missing=left.map(i=>ROLE3[i]).join('・'),place=left.includes(0)?'上まで戻って、親の最初の札から':left.includes(1)?'1体目の「伝授元」の名前と札を':'2体目の「伝授元」の名前と札を';
  const row=(x,i)=>{
   const ask=v.uncertain(x),role=ROLE3[i],who=x.n||'名前が空欄です';
@@ -13691,7 +13844,7 @@ function intakeView(s){
     <button type="button" class="qiCards" data-qcards="${i}" aria-label="${role}の秘伝${v.counts[i]}枚を確認">${v.counts[i]}枚 ›</button>
    </div>
    ${ask&&x.hi?`<div class="qiProof"><span>元の名前</span><img src="${esc(x.hi)}" alt="${role}の名前の帯"></div>`:''}
-   ${ancestorRead(x,i)}
+   ${kind(i)}${ancestorRead(x,i)}
    <div class="qiEdit" hidden>
     ${!ask&&x.hi?`<div class="qiProof"><span>元の名前</span><img src="${esc(x.hi)}" alt="${role}の名前の帯"></div>`:''}
     <label>${role}の名前<input type="text" data-qinput="${i}" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(x.n)}"></label>
@@ -13722,7 +13875,7 @@ function intakeView(s){
   <button class="gb wide" data-quick-save="another">手持ちにもう1件追加</button></details>`:''}
  ${!left.length&&v.edge.length?`<p class="qiMessage">${v.edge.join('・')}の札はここまでですか？　続きがあれば画像を足せます。</p>`:''}
  ${!left.length&&v.noble.length?`<p class="qiMessage">${v.noble.length===3?'3体':v.noble.join('・')}のノーブルは未確認です。読み取れなかった★の分は、相性に足していません。</p>`:''}
- <div class="qiTools"><button class="gb" data-qcards="0">秘伝・元画像</button><button class="gb" data-quick-full="types">メイン・サブ</button></div>
+ <div class="qiTools"><button class="gb" data-qcards="0">秘伝・元画像</button></div>
  <div class="qiLinks">${left.length?'<button class="lk" data-quick-all>手入力・詳細</button>':'<button class="lk" data-quick-full="all">グループ・その他</button>'}${left.length?'':moreShot()}</div>
  </section><div class="rvf qiActions"><button class="gb" data-rvcancel="1">${RV.ask?'本当にやめる':'やめる'}</button>${button}</div>`
 }
@@ -13806,7 +13959,7 @@ function showReadReceipt(){
  ${savedTrio(u,r.counts)}
  ${u.pw?`<button type="button" class="qiSavedNumber" data-hopen="${id}" data-read-pw><span>親の総合力</span><b>${esc(u.pw)} ${QI_PEN}</b></button>`:
  `<button type="button" class="qiSavedNumber" data-hopen="${id}" data-read-pw><span>総合力を追加する（任意）</span>${QI_PEN}</button>`}
- <div class="qiTools"><button class="gb" data-hedit="${id}" data-read-fix>名前・秘伝を直す</button><button type="button" class="gb" data-hedit="${id}" data-species="0" data-read-fix>メイン・サブ</button></div>
+ <div class="qiTools"><button class="gb" data-hedit="${id}" data-read-fix>名前・秘伝を直す</button><button type="button" class="gb" data-hedit="${id}" data-species="0" data-read-fix>種類を直す</button></div>
  <div class="qiLinks"><button type="button" class="lk" data-read-undo>登録を取り消す</button><button type="button" class="lk" data-next-photo>＋ 次の登録</button><button type="button" class="lk" data-read-close>閉じる</button></div>`
 }
 
@@ -13900,10 +14053,9 @@ function reviewUnseen(x,o,key){
  return parts.length?`<div class="wbox"><b>今回は写っていない物</b><p>そのままなら残ります。消したい物だけタップしてください。</p><div class="hrow">${parts.join('')}</div></div>`:''
 }
 function reviewTypeFields(s,si,old){
- const types=scannedFaces(s,old),count=types.sp.filter(Boolean).length;
- const knownSub=ROLE3.filter((_,i)=>s.sub?.[i]!=null||old?.sub?.[i]!=null).length;
- return `<section class="irTypes" data-types="${si}" aria-label="メインとサブの種類"><h3>メイン・サブをここで選ぶ<small class="${count===3?'done':''}">メイン ${count}/3</small></h3>
- <p class="irHelp">候補を選ぶと両方入ります。登録した顔は次回の見本になります。サブ ${knownSub}/3（初期値はレア等）</p>
+ const types=typedFaces(s,old),count=types.sp.filter(Boolean).length,autos=ROLE3.filter((_,i)=>autoMark(types,i)===1).length;
+ return `<section class="irTypes" data-types="${si}" aria-label="メインとサブの種類"><h3>メイン・サブ<small class="${count===3?'done':''}">${count}/3体${autos?'　自動 '+autos:''}</small></h3>
+ <p class="irHelp">${autos?'顔から自動で入れました。ちがう所だけ直してください。':count===3?'':'選ばなくても登録できます。サブは、選ばなければ「レア等」です。'}</p>
  ${s.m.map((x,i)=>`<div class="irRole" data-irrole="${si}|${i}"><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${esc(x.ic)}" alt="元スクショの顔">`:''}<b>${esc(x.n||old?.m[i].n||'名前なし')}</b></div>${faceEditor(types,i,si)}<div class="irSpecies" data-irbox hidden></div></div>`).join('')}
  </section>`
 }
@@ -13927,15 +14079,15 @@ function changeLine(s,si,old){
 }
 function revItem(s,si){const old=hby(s.dup),R=todo(s),C=ucnt(buildReviewedUnit(s,old)),st=s.mode==='pick'?'<span class="tgw">更新先を選ぶ</span>':s.same?'<span class="tg0">同じセットの重なり</span>':s.dup&&s.mode==='over'?(s.diff.length?'<span class="tg2x">登録済みを更新</span>':'<span class="tg0">登録済み（変わりなし）</span>'):s.asNew?'<span class="tg1">名前が同じ別のセット</span>':'<span class="tg1">新規登録</span>';
  const brief=s.sourceKind!=='selection'&&R.length&&!fullReview.has(s);
- const types=scannedFaces(s,old),fromFaces=ROLE3.map((_,i)=>faceResults(types,i));
- const label=fromFaces.some(q=>q?.auto)?'前に選んだ種類':fromFaces.some(q=>q?.choices?.length)?'種類の候補あり':'';
+ const types=typedFaces(s,old),autos=ROLE3.filter((_,i)=>autoMark(types,i)===1).length;
+ const label=autos?'種類は顔から自動':ROLE3.some((_,i)=>typeChoices(types,i).length)?'種類の候補あり':'';
  return`<section class="acc rv${s.op?' op':''}${s.use?'':' off'}"><div class="ach0"><label class="tk"><input type="checkbox" data-rvu="${si}"${s.use?' checked':''} aria-label="「${esc(s.n)}」を登録する"></label><button class="ach" data-rvop="${si}" aria-expanded="${!!s.op}">${s.m[0].ic?`<img class="hic" src="${s.m[0].ic}" alt="">`:'<span class="hic none">?</span>'}<span class="hrn"><b>${s.selectionSide?'選択 '+esc(s.selectionSide)+'体目　':RV.items.length===1?'':si+1+'. '}${esc(s.m[0].n||s.n||'名前なし')}</b>${s.n&&s.m[0].n&&s.n!==s.m[0].n?'<small class="aliasCaption">別名：'+esc(s.n)+'</small>':''}<span class="tgs">${st}${label?`<small class="faceTag">${label}</small>`:''}<span class="tgw" data-rvcount${R.length?'':' hidden'}>確かめる ${R.length}</span></span></span><span class="hpw">${s.pw?`<small>総合力</small>${esc(s.pw)}`:'<small>総合力</small><span class="lk">入力</span>'}</span><i>${s.op?'▲':'▼'}</i></button></div>
  <div class="hpShared" aria-label="保存予定の共通秘伝とノーブル">
   <span><b>共通Ⅲ</b><strong>${C.III.length}種</strong><small>3体で共通</small></span>
   <span><b>共通Ⅱ</b><strong>${C.II.length}種</strong><small>2体で共通</small></span>
   <span><b>ノーブル</b><strong>★${C.nb}</strong><small>3体の合計</small></span>
   <small class="hpCommonNote">保存する予定の札<b>片親の相性 ＋${f(unitBonus(C))}</b></small>
- </div>${s.op&&s.slotLink&&!s.agreedPower?`<button type="button" class="lk reassignPower" data-reassign="${si}">選択画面の総合力を外して選び直す</button>`:''}${s.op?s.sourceKind==='selection'?'<p class="note selectionHelp">選択画面から読み取った顔です。候補を選ぶと名前と種類が入ります。秘伝札は下の「★と秘伝を直す」から追加できます。</p>':reviewDetailStatus(s,si):''}${s.op?reviewTypeFields(s,si,old):`<button class="uxTypeBanner" data-check="${si}" data-focus="types">メイン・サブを確認　${types.sp.filter(Boolean).length}/3 ›</button>`}<div data-review-alert="${si}">${reviewAlert(s,si)}</div>${huxWarningPanel(s,si)}
+ </div>${s.op&&s.slotLink&&!s.agreedPower?`<button type="button" class="lk reassignPower" data-reassign="${si}">選択画面の総合力を外して選び直す</button>`:''}${s.op?s.sourceKind==='selection'?'<p class="note selectionHelp">選択画面から読み取った顔です。候補を選ぶと名前と種類が入ります。秘伝札は下の「★と秘伝を直す」から追加できます。</p>':reviewDetailStatus(s,si):''}${s.op?reviewTypeFields(s,si,old):`<button class="uxTypeBanner" data-check="${si}" data-focus="types"><span>メイン・サブ　${ROLE3.map((_,i)=>types.sp[i]?esc(types.sp[i]):'未設定').join('・')}</span>${autos?'<i class="autoTag">自動</i>':''}<em>変える ›</em></button>`}<div data-review-alert="${si}">${reviewAlert(s,si)}</div>${huxWarningPanel(s,si)}
  ${s.op?s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join(''):changeLine(s,si,old)}
  ${s.op?`<div class="acb">
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
@@ -14959,10 +15111,15 @@ document.addEventListener('click',async e=>{
  }
  if(el=q('[data-qdone]')){intakeRename(+el.dataset.qdone,el.closest('.qiEdit').querySelector('input').value);return}
  if(el=q('[data-qpick]')){intakeRename(+el.dataset.qpick,el.dataset.value);return}
+ if(el=q('[data-qtype]')){
+  const s=intakeItem(RV),i=+el.dataset.qtype;if(!s||i<0||i>2)return;
+  if(quickTypeRole.get(s)===i)quickTypeRole.delete(s);else quickTypeRole.set(s,i);
+  renderRev();document.querySelector('[data-qtype="'+i+'"]')?.focus({preventScroll:true});return
+ }
  if(el=q('[data-qcards],[data-quick-full]')){
   match(RV.items);const s=intakeItem(RV);
   if(s)intakeFull(s,el.dataset.quickFull||'cards',+el.dataset.qcards);
-  else{renderRev();top0()}return
+  renderRev();top0();return
  }
  if(q('[data-quick-back]')){
   const s=RV.items[0];intakePane.delete(s);handChecked.delete(s);match(RV.items);draft();renderRev();top0();return
@@ -15031,6 +15188,7 @@ document.addEventListener('click',async e=>{
   return
  }
  if(el=q('[data-book-filter]')){bookFilter(+el.dataset.bookFilter);return}
+ if(el=q('[data-autopick],[data-type-verified]')){const [si,i,sp,sub,book]=JSON.parse(el.dataset.autopick||el.dataset.typeVerified);chooseType(si,i,sp,sub,book);return}
  if(el=q('[data-facechoice]')){
   const [ss,k,j]=el.dataset.facechoice.split('-'),si=ss==='e'?null:+ss;
   const pick=faceResults(si==null?HE:scannedFaces(RV.items[si]),+k)?.choices?.[+j];
@@ -15240,13 +15398,13 @@ document.addEventListener('click',async e=>{
    SETID=el.dataset.hedit;SHT='set'
   }
   if(el.closest('[data-learnlist]')){
-   if(!$('faceSave').disabled){flash('選んだ種類を先に保存してください');return}
+   if(faceBatch?.groups.some(g=>g.sp&&!g.mark)){flash('選んだ種類を先に保存してください');return}
    if(!hby(el.dataset.hedit)){flash('手持ちが変わりました。開き直してください');return}
    faceBatch=null;SETID=el.dataset.hedit;SHT='set'
   }
   // 前の保存通知が編集欄を隠さないようにする。
   $('toast')?.classList.remove('on');
-  HUX.del=HUX.manual='';editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));
+  HUX.del=HUX.manual='';editBase=hby(el.dataset.hedit);HE=JSON.parse(JSON.stringify(editBase));fillEdit();
   HE.op=el.dataset.species==null?(el.hasAttribute('data-edit-group')?-1:0):+el.dataset.species;render();
   if(el.hasAttribute('data-edit-group')){
    const group=$('hed').querySelector('.hgrEdit');group.open=true;group.scrollIntoView({block:'center'})
@@ -15588,8 +15746,8 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228d#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228d#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228e#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v10-20261228e#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
