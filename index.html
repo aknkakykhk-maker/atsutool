@@ -923,6 +923,8 @@ main h2,.sheet h3{color:#4a2609}
 .roleBar{display:grid;grid-template-columns:auto 1.1fr 1fr 1fr 1fr 1.22fr;align-items:center;gap:2px;background:#efe1c0;border:1px solid #c8a367;border-radius:13px;padding:2px;box-shadow:inset 0 2px 3px #7d551222}
 .roleBar>span{font-size:12px;color:#614423;padding:0 6px;font-weight:bold}
 .roleBar button{min-height:44px;font-size:14px;font-weight:700;white-space:nowrap;letter-spacing:-.03em;border-radius:10px;color:#58351b;background:#fff9ee;border:1px solid #d6bd8d}
+.roleBar .allMembers{grid-column:1/-1;white-space:normal;padding:5px 7px}
+.roleBar .allMembers small{font-size:12px;margin-left:12px;color:#ffeba8}
 .roleBar button[aria-pressed=true]{background:linear-gradient(#784322,#4c250e);border-color:#4c250e;color:white;box-shadow:0 1px 3px #65370455}
 #hscope,#bscope{margin:0 0 9px}
 #hvl .hqr input::placeholder{color:#755e45;font-size:14px}
@@ -8570,11 +8572,11 @@ const hIndices={any:[0,1,2],p:[0],gf:[1],gm:[2],g:[1,2]};
 const holdScope=()=>Object.hasOwn(hScopes,S.hfs)?S.hfs:'any';
 const roleIndices=()=>hIndices[holdScope()];
 function scopeBar(current,boss=false){
- const name=boss?'bsc':'hfs';
+ const name=boss?'bsc':'hfs',allThree=!boss&&S.hfs==='3';
  return `<div class="roleBar" role="group" aria-label="${boss?'ボスモン・ロードを探す範囲':'検索と並び替えの対象'}"><span>対象</span>${Object.entries(hScopes).map(([k,v])=>{
   const key=boss&&k==='any'?'all':k;
-  return `<button data-${name}="${key}" aria-pressed="${current===key}">${v}</button>`
- }).join('')}</div>`
+  return `<button data-${name}="${key}" aria-pressed="${!allThree&&current===key}">${v}</button>`
+ }).join('')}${allThree?'<button class="allMembers" data-all-off aria-pressed="true">大会・適性は3体共通のみ<small>解除 ×</small></button>':''}</div>`
 }
 // 顔から指定した種類と入力中の文字は、この画面の検索中だけ使う。
 const hSpecies={sp:'',sub:''};
@@ -8737,7 +8739,7 @@ document.addEventListener('focusout',()=>setTimeout(uxKeyboard,70));
 window.addEventListener('resize',uxKeyboard,{passive:true});
 window.visualViewport?.addEventListener('resize',uxKeyboard,{passive:true});
 
-const hfN=()=>familyTerms.filter(Boolean).length+S.hf.length+Number(S.hfp)+Number(!!hSpecies.sp)+Number(!!hSpecies.sub)+(S.fxFilters||[]).length+huxN();
+const hfN=()=>Number(S.hfs==='3')+familyTerms.filter(Boolean).length+S.hf.length+Number(S.hfp)+Number(!!hSpecies.sp)+Number(!!hSpecies.sub)+(S.fxFilters||[]).length+huxN();
 const hhas=(u,t)=>S.hfs==='3'?u.m.every(x=>x.t.includes(t)):roleIndices().some(i=>u.m[i].t.includes(t));
 const nameAt=(u,i)=>u.m[i].n||(i===0?u.n:'');
 const hText=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s/g,'');
@@ -8773,6 +8775,12 @@ function matchingUnits(q=hText($('hq').value)){
  return HL.filter(u=>(!q&&!hSpecies.sp&&!hSpecies.sub||handHits(u,q).length)&&
   (S.fxFilters||[]).every(n=>S.hfs==='3'?u.m.every(x=>x.fx?.some(e=>e.n===n)):roleIndices().some(i=>u.m[i].fx?.some(e=>e.n===n)))&&
   S.hf.every(t=>hhas(u,t))&&(!S.hfp||!hasNumber(u.pw))&&huxFit(u))
+}
+function showHandResults(){
+ $('familyFind').open=false;
+ // 件数と候補の先頭を一緒に表示する。シートを閉じてから、上の入力欄の高さを再計算。
+ const target=$('hcnt').hidden?$('hl'):$('hcnt');
+ target.scrollIntoView({block:'start',behavior:'instant'})
 }
 function clearHandSearch(){
  resetFamily();$('hq').value='';hSpecies.sp=hSpecies.sub='';S.hf=[];S.fxFilters=[];S.hfp=false;S.hfs='any';huxReset()
@@ -8956,7 +8964,7 @@ function renderHold(){
  const focus=!!(n||q||sc!=='any'),ranks=inventoryActive()?inventoryRanks(L):null,sortRank=inventorySorted();
  inventoryControls(ranks,focus);
  const so=sortRank?['両親合算','高い順','低い順']:HSO[S.hsrt],G=S.hgv==='g'&&!S.pick;
- const tags=[...familyTerms.map((q,i)=>q&&['親','祖父','祖母'][i]+' '+document.querySelector('[data-family="'+i+'"]').value),hSpecies.sp&&'メイン '+hSpecies.sp,hSpecies.sub&&'サブ '+hSpecies.sub,...S.hf.map(t=>(S.hfs==='3'?'3体共通 ':'')+t),...(S.fxFilters||[]).map(n=>(S.hfs==='3'?'3体共通 ':'')+n),S.hfp&&'総合力なし',...huxTags()].filter(Boolean);
+ const tags=[S.hfs==='3'&&'大会・適性は3体共通のみ',...familyTerms.map((q,i)=>q&&['親','祖父','祖母'][i]+' '+document.querySelector('[data-family="'+i+'"]').value),hSpecies.sp&&'メイン '+hSpecies.sp,hSpecies.sub&&'サブ '+hSpecies.sub,...S.hf,...(S.fxFilters||[]),S.hfp&&'総合力なし',...huxTags()].filter(Boolean);
  $('hcnt').hidden=!focus;
  document.querySelector('#hvl .hbar').hidden=!focus;
  $('huxquick').hidden=!HL.length;
@@ -9157,7 +9165,7 @@ function renderEdit(){const u=HE,op=u.op==null?0:u.op;
  $('setf').innerHTML='<button class="gb" data-hcancel="1">やめる</button><button class="mb" data-hsave="1">保存する</button>'}
 // 手持ちの絞り込み
 function renderFamilyFx(){
- $('familyFx').innerHTML='<p>上の「対象」で絞る適性</p>'+['間合い','地形'].map(kind=>
+ $('familyFx').innerHTML=(S.hfs==='3'?'<p>親・祖父・祖母の全員が持つ適性</p>':'<p>上の「対象」で絞る適性</p>')+['間合い','地形'].map(kind=>
   '<div class="fxLine"><b>'+kind+'</b>'+fxNames[kind].map(n=>`<button data-fxfilter="${n}" aria-label="${n}" aria-pressed="${!!S.fxFilters?.includes(n)}">${n.replace('適性','')}</button>`).join('')+'</div>').join('')
 }
 $('familyFind').addEventListener('toggle',()=>{$('familyTotal').textContent=$('familyFind').open||familyTerms.some(Boolean)?matchingUnits().length+'件':'';if($('familyFind').open)renderFamilyFx()});
@@ -10988,7 +10996,7 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-hv]')){S.hv=el.dataset.hv;if(S.hv!=='list')S.pick='';render();top0();return}
  if(el=q('[data-rt]')){exitCompare();S.rt=el.dataset.rt;if(S.rt!=='mon'&&S.rt!=='all')PAIR=null;render();top0();return}
  if(el=q('[data-dcl]')){const d=el.closest('details');d.open=false;d.scrollIntoView({block:'nearest'});return}
- if(el=q('[data-sheet]')){if(!el.dataset.sheet){closeSheet();return}SHT=el.dataset.sheet;S.ed='';render();const b=document.querySelector('#sh_'+SHT+' .shb');if(b)b.scrollTop=0;return}
+ if(el=q('[data-sheet]')){if(!el.dataset.sheet){closeSheet();if(el.id==='hfg')showHandResults();return}SHT=el.dataset.sheet;S.ed='';render();const b=document.querySelector('#sh_'+SHT+' .shb');if(b)b.scrollTop=0;return}
  if(el=q('[data-subkey]')){openSub(el.dataset.subkey);return}
  if(el=q('[data-subval]')){chooseSub(el.dataset.subval);return}
  if(q('[data-subreset]')){S.sub={};S.subMode=RARE;delete S.bookChild;render();flash('サブを全部レアに戻しました');return}
@@ -11114,10 +11122,10 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-bclr]')){S.bsel=[];$('bq').value='';$('bmin').value='0';save();renderBL();return}
  if(el=q('#sortToggle')){el.setAttribute('aria-expanded',el.getAttribute('aria-expanded')!=='true');return}
  if(q('[data-family-clear]')){resetFamily();S.fxFilters=[];save();renderHold();return}
- if(q('[data-family-done]')){$('familyFind').open=false;$('hl').scrollIntoView({block:'start'});return}
+ if(q('[data-family-done]')){showHandResults();return}
  if(el=q('[data-fxfilter]')){const n=el.dataset.fxfilter,a=new Set(S.fxFilters||[]);if(a.has(n))a.delete(n);else a.add(n);S.fxFilters=[...a];save();renderHold();if(SHT==='hflt')renderHF();return}
- if(el=q('[data-hfs]')){
-  S.hfs=el.dataset.hfs;save();renderHold();
+ if(el=q('[data-hfs],[data-all-off]')){
+  S.hfs=el.dataset.hfs||'any';save();renderHold();
   if(SHT==='hsort')renderSort();if(SHT==='hflt')renderHF();
   return
  }

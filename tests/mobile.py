@@ -141,6 +141,28 @@ def mobile(browser, width, url, output):
         seed(page,url)
         check('list',True)
         tap('#familyFind summary')
+        tap('#hfb')
+        tap('#hfs [role=switch][data-hfs]')
+        tap('#hfg')
+        expect(l('#hscope [data-hfs=any]')).to_have_attribute('aria-pressed','false')
+        expect(l('#activeFilters')).to_contain_text('3体共通')
+        expect(l('#hfb b')).to_have_text('1')
+        assert not l('#familyFind').evaluate('e=>e.open')
+        assert page.evaluate("""() => {
+           const first=document.querySelector('#hl [data-hopen]').getBoundingClientRect();
+           const count=document.querySelector('#hcnt').getBoundingClientRect();
+           return count.top>=document.querySelector('#top').getBoundingClientRect().bottom-1 &&
+                  first.top+44<=document.querySelector('#nav').getBoundingClientRect().top
+        }"""), (width, 'filters obscure first match')
+        tap('#familyFind summary')
+        tap('#familyFx [data-fxfilter="近距離適性"]')
+        expect(l('#hl [data-hopen]')).to_have_count(0)
+        tap('#hscope [data-all-off]')
+        expect(l('#hl [data-hopen]')).to_have_count(5)
+        tap('#hcnt [data-hfc]')
+        if l('#familyFind').evaluate('e=>e.open'):
+            tap('#familyFind summary')
+        tap('#familyFind summary')
         for i,q in enumerate(['はむ','近距離','砂漠']):
             l(f'[data-family="{i}"]').fill(q)
         expect(l('#hl [data-hopen]')).to_have_count(1)
