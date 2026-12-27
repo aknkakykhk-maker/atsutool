@@ -949,6 +949,11 @@ main h2,.sheet h3{color:#4a2609}
 #hfs .typePick span:last-child{font-size:14px;overflow-wrap:anywhere}
 #hfs .typePick[value=""] span:last-child{justify-self:start}
 #hfs .sw{min-height:44px}
+.effectPick,.tourEffect{margin:7px 0 9px;padding:9px 10px;border:1px solid #d5b474;background:#fff9e9;border-radius:10px;font-size:14px;line-height:1.5}
+.effectPick label{display:grid;grid-template-columns:1fr minmax(0,46%);align-items:center;gap:6px;font-weight:750}
+.effectPick label select{font:inherit;font-size:16px;min-height:44px;padding:4px;border-radius:8px;border:1px solid #a17f4a;min-width:0;max-width:100%;background:#fff;color:#4a311c}
+.effectPick p,.tourEffect small{display:block;color:#6b5031;font-size:12px;margin:8px 0 0}
+.effectPick a,.tourEffect a{display:inline-block;padding:8px 0;color:#673f13;font-size:13px;text-decoration:underline}
 #hfs [data-go=boss]{margin-top:12px}
 #hl.hitGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:9px;align-items:stretch}
 .found{background:var(--bg);border:1.5px solid #d2ae73;border-radius:15px;box-shadow:var(--card);overflow:hidden;width:100%;display:flex;align-items:stretch}
@@ -2371,6 +2376,44 @@ const TA=['ウィナーズ杯','四大大会完全制覇','グレイテスト4',
 const tournamentYomi={"四大大会制覇":"しだいたいかいせいは","モンスターダービー":"もんすたーだーびー","IMa会長賞制覇":"いまかいちょうしょうせいは","サファイア記念":"さふぁいあきねん","エメラルド記念":"えめらるどきねん","プラチナ記念":"ぷらちなきねん","ルビー記念":"るびーきねん","アンバー記念":"あんばーきねん","スピネル記念":"すぴねるきねん","毎育新聞杯制覇":"まいいくしんぶんはいせいは","キュマイラ記念":"きゅまいらきねん","アルテミス記念":"あるてみすきねん","アトロポス記念":"あとろぽすきねん","アトランタ記念":"あとらんたきねん","桔梗賞制覇":"ききょうしょうせいは","雪月花賞制覇":"せつげつかしょうせいは","花水木賞制覇":"はなみずきしょうせいは","六英雄杯・蒼":"ろくえいゆうはいあお","六英雄杯・煌":"ろくえいゆうはいきら","六英雄杯・紅":"ろくえいゆうはいくれない","六英雄杯・冥":"ろくえいゆうはいめい","六英雄杯・翠":"ろくえいゆうはいみどり","六英雄杯・琥":"ろくえいゆうはいこ","トーブル豪海杯":"とーぶるごうかいはい","マンディー熱砂杯":"まんでぃーねっさはい","パパス雪華杯":"ぱぱすゆきはなはい","バレバレ風樹杯":"ばればれふうじゅはい","カウレア火群杯":"かうれあひぐれはい","ベルロス記念":"べるろすきねん","ポリトカ記念":"ぽりとかきねん","スーパーニュートラル杯":"すーぱーにゅーとらるはい","ニアライト・チャンピオンズ":"にあらいとちゃんぴおんず","ウィナーズ杯":"うぃなーずはい","スーパーヒールズ杯":"すーぱーひーるずはい","M-1グランプリ":"えむわんぐらんぷり","グレイテスト4":"ぐれいてすとふぉー","インファイト・チャンピオンズ":"いんふぁいとちゃんぴおんず","ミドルレンジ・チャンピオンズ":"みどるれんじちゃんぴおんず","ロングレイル・チャンピオンズ":"ろんぐれいるちゃんぴおんず","スーパーヒーローズ杯":"すーぱーひーろーずはい","ワールドモンスターズ杯":"わーるどもんすたーずはい","雪月花賞（夏）":"せつげつかしょうなつ","雪月花賞（冬）":"せつげつかしょうふゆ","桔梗賞（夏）":"ききょうしょうなつ","桔梗賞（冬）":"ききょうしょうふゆ","花水木賞（夏）":"はなみずきしょうなつ","花水木賞（冬）":"はなみずきしょうふゆ","毎育新聞杯（春）":"まいいくしんぶんはいはる","毎育新聞杯（秋）":"まいいくしんぶんはいあき","IMa会長賞（春）":"いまかいちょうしょうはる","IMa会長賞（秋）":"いまかいちょうしょうあき","四大大会完全制覇":"しだいたいかいかんぜんせいは","マンディーの力":"まんでぃーのちから","パレパレの力":"ぱれぱれのちから","パパスの力":"ぱぱすのちから","トーブルの力":"とーぶるのちから","カウレアの力":"かうれあのちから","ミカエル記念":"みかえるきねん","ガブリエル記念":"がぶりえるきねん","マンディーの星":"まんでぃーのほし","マンディーの速さ":"まんでぃーのはやさ","パレパレの星":"ぱれぱれのほし","パレパレの速さ":"ぱれぱれのはやさ","パパスの星":"ぱぱすのほし","パパスの速さ":"ぱぱすのはやさ","トーブルの星":"とーぶるのほし","トーブルの速さ":"とーぶるのはやさ","カウレアの星":"かうれあのほし","カウレアの速さ":"かうれあのはやさ"};
 // 画面を描き直しても同じ欄の検索語は残す。端末の保存データには加えない。
 const tourQuery=new Map();
+// 攻略サイトの大会秘伝69件。手持ちで探すための効果で、相性点の加算とは別。
+// tools/build_tournament_effects.py で大会名を照合。数値は各組の★1〜3、空配列はひらめき。
+const tournamentEffects={"ウィナーズ杯":[[["丈夫さ"],3,5,8]],"四大大会完全制覇":[[["全ステータス"],9,12,18]],"グレイテスト4":[[["命中"],3,5,8]],"ワールドモンスターズ杯":[[["ライフ"],3,5,8]],"M-1グランプリ":[[["回避"],3,5,8]],"桔梗賞制覇":[[["ライフ","命中","丈夫さ"],2,4,6]],"モンスターダービー":[[["ライフ","回避","丈夫さ"],4,8,12]],"ガブリエル記念":[],"毎育新聞杯制覇":[[["ライフ","命中","丈夫さ"],1,2,3],[["ちから","かしこさ","回避"],2,3,4]],"六英雄杯・冥":[[["命中","回避"],4,5,6]],"六英雄杯・煌":[[["命中","丈夫さ"],4,5,6]],"六英雄杯・蒼":[[["ライフ","命中"],4,5,6]],"六英雄杯・紅":[[["ちから","かしこさ"],4,5,6]],"六英雄杯・琥":[[["ちから","かしこさ"],4,5,6]],"六英雄杯・翠":[[["回避","丈夫さ"],4,5,6]],"インファイト・チャンピオンズ":[],"ニアライト・チャンピオンズ":[],"四大大会制覇":[[["全ステータス"],7,10,15]],"雪月花賞制覇":[[["全ステータス"],1,2,3]],"IMa会長賞制覇":[[["ライフ","命中","回避"],1,2,3],[["ちから","かしこさ","丈夫さ"],2,3,4]],"サファイア記念":[],"エメラルド記念":[],"プラチナ記念":[],"ルビー記念":[],"アンバー記念":[],"スピネル記念":[],"キュマイラ記念":[],"アルテミス記念":[],"アトロポス記念":[],"アトランタ記念":[],"花水木賞制覇":[[["全ステータス"],1,2,3]],"トーブル豪海杯":[],"マンディー熱砂杯":[],"パパス雪華杯":[],"バレバレ風樹杯":[],"カウレア火群杯":[],"ベルロス記念":[[["ちから"],5,10,15]],"ポリトカ記念":[[["かしこさ"],5,10,15]],"スーパーニュートラル杯":[[["回避"],3,5,8]],"スーパーヒールズ杯":[[["命中"],3,5,8]],"ミドルレンジ・チャンピオンズ":[],"ロングレイル・チャンピオンズ":[],"スーパーヒーローズ杯":[[["ライフ"],3,5,8]],"雪月花賞（夏）":[[["命中"],3,5,8]],"雪月花賞（冬）":[[["命中"],3,5,8]],"桔梗賞（夏）":[[["丈夫さ"],3,5,8]],"桔梗賞（冬）":[[["丈夫さ"],3,5,8]],"花水木賞（夏）":[[["回避"],3,5,8]],"花水木賞（冬）":[[["回避"],3,5,8]],"毎育新聞杯（春）":[[["命中"],3,5,8]],"毎育新聞杯（秋）":[[["命中"],3,5,8]],"IMa会長賞（春）":[[["ライフ"],3,5,8]],"IMa会長賞（秋）":[[["ライフ"],3,5,8]],"マンディーの力":[],"パレパレの力":[],"パパスの力":[],"トーブルの力":[],"カウレアの力":[],"ミカエル記念":[],"マンディーの星":[],"マンディーの速さ":[],"パレパレの星":[],"パレパレの速さ":[],"パパスの星":[],"パパスの速さ":[],"トーブルの星":[],"トーブルの速さ":[],"カウレアの星":[],"カウレアの速さ":[]};
+const effectTypes=['ライフ','ちから','かしこさ','命中','回避','丈夫さ','全ステータス','ひらめき'];
+const hasEffect=(name,effect)=>{
+ const groups=tournamentEffects[name];
+ if(!Array.isArray(groups))return false;
+ if(!groups.length)return effect==='ひらめき';
+ return groups.some(([stats])=>stats.includes(effect)||stats.includes('全ステータス')&&effect!=='ひらめき')
+};
+function tourEffectText(name,star,effect){
+ const groups=tournamentEffects[name];
+ if(!Array.isArray(groups))return '';
+ if(!groups.length)return 'ひらめきLv上昇';
+ return groups.filter(([stats])=>!effect||stats.includes(effect)||stats.includes('全ステータス')).map(([stats,...amounts])=>{
+  const title=effect&&stats.includes(effect)?effect:stats.join('・');
+  return title+(Number.isInteger(star)&&star>=1&&star<=3?'＋'+amounts[star-1]:'　★1〜3で＋'+amounts.join(' / ＋'))
+ }).join('、')
+}
+function effectNote(name){
+ if(!Object.hasOwn(tournamentEffects,name))return '';
+ return '<div class="tourEffect"><b>大会の効果</b>　'+esc(tourEffectText(name))+
+  '<small>相性の加点は、3体のうち何体が同じ大会を持つかで決まります。</small>'+effectSource+'</div>'
+}
+const effectSource='<a href="https://line-monster-farm-tetteikouryaku.com/ikusei/hiden-kouka.html" referrerpolicy="no-referrer" rel="noopener noreferrer" target="_blank">攻略サイトの秘伝効果一覧 ↗</a>';
+function effectFilter(){
+ return '<div class="effectPick"><label>大会の効果から探す<select data-uxselect="effect" aria-label="大会の効果から探す"><option value="">指定なし</option>'+
+  effectTypes.map(n=>'<option'+(HUX.effect===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+  (HUX.effect?'<p>対象の中で、この効果を持つ大会が1つ以上。'+
+    (!['全ステータス','ひらめき'].includes(HUX.effect)?'全ステータス上昇を含みます。':'')+
+    '共通区分の指定も反映します。</p>'+effectSource:'')+'</div>'
+}
+function effectMatches(u){
+ if(!HUX.effect)return [];
+ const scope=HUX.shared?ucnt(u)[HUX.shared]:new Set(roleIndices().flatMap(i=>u.m[i].t));
+ return [...scope].filter(t=>hasEffect(t,HUX.effect)&&hhas(u,t))
+}
+
 const tourKana=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s・()‐-]/g,'');
 const tourKeys=TA.map(n=>[tourKana(n),tourKana(tournamentYomi[n])]);
 const showTour=(i,selected,all,q)=>q?tourKeys[i].some(k=>k.includes(q)):all||i<19||selected;
@@ -7900,22 +7943,23 @@ function familyMatch(u){
  return familyTerms.every((q,i)=>!q||hitText(u,i,q))
 }
 // AT-SUPER-INVENTORY-V4: ephemeral UI filters and confirmation only; existing storage/rules remain authoritative.
-const HUX={min3:0,min2:0,noble:0,shared:'',types:false,limit:24,key:'',rv:null,ack:new Set(),warn:new WeakMap(),skipCrit:new WeakMap(),del:'',manual:''};
+const HUX={min3:0,min2:0,noble:0,shared:'',effect:'',types:false,limit:24,key:'',rv:null,ack:new Set(),warn:new WeakMap(),skipCrit:new WeakMap(),del:'',manual:''};
 const HUX_PAGE=24;
-const huxN=()=>Number(HUX.min3>0)+Number(HUX.min2>0)+Number(HUX.noble>0)+Number(!!HUX.shared)+Number(HUX.types)+Number(HGR.filter!=='all');
-function huxReset(){HGR.filter='all';Object.assign(HUX,{min3:0,min2:0,noble:0,shared:'',types:false,limit:HUX_PAGE,key:''})}
+const huxN=()=>Number(HUX.min3>0)+Number(HUX.min2>0)+Number(HUX.noble>0)+Number(!!HUX.shared)+Number(HUX.types)+Number(!!HUX.effect)+Number(HGR.filter!=='all');
+function huxReset(){HGR.filter='all';Object.assign(HUX,{min3:0,min2:0,noble:0,shared:'',effect:'',types:false,limit:HUX_PAGE,key:''})}
 const huxNb=u=>roleIndices().reduce((a,i)=>a+Number(u.m[i].nb||0),0);
 function huxFit(u){
  if(!hGroupFit(u)||!familyMatch(u))return false;
  if(HUX.types&&!roleIndices().some(i=>!u.sp[i]))return false;
  if(HUX.noble&&huxNb(u)<HUX.noble)return false;
+ if(HUX.effect&&!effectMatches(u).length)return false;
  if(!HUX.min3&&!HUX.min2&&!HUX.shared)return true;
  const c=ucnt(u);
  if(c.III.length<HUX.min3||c.II.length<HUX.min2)return false;
  if(HUX.shared){const L=c[HUX.shared];if(!L.length||S.hf.some(t=>!L.includes(t)))return false}
  return true
 }
-function huxTags(){return [HUX.min3&&'共通Ⅲ '+HUX.min3+'以上',HUX.min2&&'共通Ⅱ '+HUX.min2+'以上',HUX.noble&&'対象ノーブル合計★'+HUX.noble+'以上',HUX.shared&&'大会は共通'+(HUX.shared==='III'?'Ⅲ':'Ⅱ'),HUX.types&&'メイン未設定あり',hGroupTag()].filter(Boolean)}
+function huxTags(){return [HUX.min3&&'共通Ⅲ '+HUX.min3+'以上',HUX.min2&&'共通Ⅱ '+HUX.min2+'以上',HUX.noble&&'対象ノーブル合計★'+HUX.noble+'以上',HUX.shared&&'大会は共通'+(HUX.shared==='III'?'Ⅲ':'Ⅱ'),HUX.types&&'メイン未設定あり',HUX.effect&&'大会の効果 '+HUX.effect,hGroupTag()].filter(Boolean)}
 function huxQuick(){
  const b=(k,v,label,on)=>`<button type="button" data-uxfilter="${k}" data-v="${v}" aria-pressed="${on}" class="${on?'on':''}">${label}</button>`;
  return `<div class="uxQuickBtns" role="group" aria-label="よく使う条件">${b('min3',1,'共通Ⅲ',HUX.min3>0)}${b('min2',1,'共通Ⅱ',HUX.min2>0)}${b('noble',1,'ノーブル',HUX.noble>0)}${b('types',1,'種類未設定',HUX.types)}</div>`
@@ -7931,6 +7975,7 @@ function huxSharedDetails(u){const c=ucnt(u);return `<div class="uxRule"><b>3体
 function huxSetFilter(k,v,toggle=true){
  if(['min3','min2','noble'].includes(k)){v=Math.max(0,Math.min(k==='noble'?18:TA.length,+v||0));HUX[k]=toggle&&HUX[k]>0?0:v}
  else if(k==='types')HUX.types=!HUX.types;
+ else if(k==='effect'&&(!v||effectTypes.includes(v)))HUX.effect=v;
  else if(k==='shared'&&['','III','II'].includes(v))HUX.shared=toggle&&HUX.shared===v?'':v;
  HUX.limit=HUX_PAGE;HUX.key='';renderHold();if(SHT==='hflt')renderHF()
 }
@@ -8140,10 +8185,13 @@ function renderSort(){
 function familyResult(u,q,includeAction=true){
  const k=inventorySorted()?'':S.hsrt,so=HSO[k],tours=S.hf,fxs=S.fxFilters||[];
  let hits=handHits(u,q);
- if(tours.length||fxs.length){
-  const shown=hits.filter(({i})=>tours.some(t=>u.m[i].t.includes(t))||u.m[i].fx?.some(e=>fxs.includes(e.n)));
+ const effects=effectMatches(u),hasBonus=i=>effects.some(t=>u.m[i].t.includes(t));
+ if(tours.length||fxs.length||effects.length){
+  const shown=hits.filter(({i})=>hasBonus(i)||tours.some(t=>u.m[i].t.includes(t))||u.m[i].fx?.some(e=>fxs.includes(e.n)));
   if(shown.length&&!q&&!hSpecies.sp&&!hSpecies.sub&&!byMember(k))hits=shown
  }
+ // 名前の一致とは別の体が大会を持つ場合も、持ち主を明示する。
+ if(effects.length)for(const i of roleIndices())if(hasBonus(i)&&!hits.some(x=>x.i===i))hits.push({i});
  // 別の役割を対象に絞った場合も、組み合わせ欄で指定した人を見せる。
  familyTerms.forEach((q,i)=>{if(q&&!hits.some(h=>h.i===i))hits.push({i})});
  const members=hits.sort((a,b)=>a.i-b.i).map(({i,match})=>{
@@ -8160,6 +8208,11 @@ function familyResult(u,q,includeAction=true){
    lines.add(lead?(lead.n||BLN[k])+' ★'+lead.s:BLN[k]+'なし')
   }
   for(const t of tours)if(x.t.includes(t))lines.add(t);
+  if(effects.length&&roleIndices().includes(i))for(const t of effects)if(x.t.includes(t)){
+   const star=x.dc?.find(v=>v.k==='大会'&&v.n===t)?.s;
+   lines.delete(t);
+   lines.add(t+(star?' ★'+star:'')+'（'+tourEffectText(t,star,HUX.effect)+'）')
+  }
   for(const e of x.fx||[])if(fxs.includes(e.n))lines.add(e.n+' ★'+e.s);
   if(i&&x.mpw)lines.add('総合力 '+x.mpw);
   if(!lines.size&&u.sp[i])lines.add(u.sp[i]+' ／ '+subName(unitSub(u,i)));
@@ -8339,6 +8392,7 @@ function renderSet(){if(HGR.resume?.id!==SETID)HGR.resume=null;const u=HE||hby(S
  ${hGroupDetail(u)}${huxSharedDetails(u)}<div class="dtool"><div class="sg hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
  <button class="gb trioOpen" data-trio="${sv}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg><span>3体を<br>まとめて見る</span></button></div>
  ${focusMenu(u,C,sv==='g'&&gn)}
+ ${cardFocus.startsWith('t:')?effectNote(cardFocus.slice(2)):''}
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
  :u.m.map((x,i)=>`<section class="hmx${sv==='g'?' gamePart':''}">${sv==='g'?`<div class="trioLabel">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b></div>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${i&&x.mpw?`<small>伝授元の総合力 ${esc(x.mpw)}</small>`:''}${sv==='g'?`<div class="gim" data-gi="${i}"><p class="note">画像を準備中…</p></div>`:`<div class="kcs">${showCards(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">共通の枠は登録した大会が対象です。画像で特定できない札は文字で表示します。画像はこの端末だけに残ります。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
  :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${u.sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u,C);
@@ -8465,7 +8519,7 @@ function renderHF(){const results=matchingUnits(),n=results.length;
  }
  const choose=(k,label)=>`<button type="button" class="typePick" id="species-filter-${k}" data-hspecies="${k}" data-typepick="${+(k==='sub')}" data-title="${label}の種類を選ぶ" aria-haspopup="dialog" value="${esc(hSpecies[k])}"><small>${label}</small>${speciesIcon(hSpecies[k])}<span>${esc(hSpecies[k]||'指定なし')}</span></button>`;
  $('hfs').innerHTML=scopeBar(holdScope())+`<h3>種類で探す</h3><div class="unitTypes">${choose('sp','メイン')}${choose('sub','サブ')}</div>
- ${huxFiltersUI()}<h3>大会秘伝</h3><button class="sw${S.hfs==='3'?' on':''}" data-hfs="${S.hfs==='3'?'any':'3'}" role="switch" aria-checked="${S.hfs==='3'}"><span>3体とも持っている秘伝だけ</span><i></i></button>
+ ${huxFiltersUI()}<h3>大会秘伝</h3>${effectFilter()}<button class="sw${S.hfs==='3'?' on':''}" data-hfs="${S.hfs==='3'?'any':'3'}" role="switch" aria-checked="${S.hfs==='3'}"><span>3体とも持っている秘伝だけ</span><i></i></button>
  ${tourList('hf',n=>S.hf.includes(n),t=>{const c=counts.get(t)||0;return`<button class="${S.hf.includes(t)?'on':''}${c?'':' z'}" aria-pressed="${S.hf.includes(t)}" data-hf="${esc(t)}">${esc(t)} <small>${c}</small></button>`})}
  <h3>間合い・地形秘伝</h3><p class="note">選んだ札をすべて持つセット。対象の「親」「祖父」「祖母」などで探す範囲を選べます。</p><div class="htg">${[...fxNames.間合い,...fxNames.地形].map(n=>`<button data-fxfilter="${n}" aria-pressed="${(S.fxFilters||[]).includes(n)}" class="${(S.fxFilters||[]).includes(n)?'on':''}">${n}</button>`).join('')}</div>
  <h3>総合力</h3><button class="sw${S.hfp?' on':''}" data-hfp="1" role="switch" aria-checked="${S.hfp}"><span>総合力が未入力のセットだけ</span><i></i></button><button class="gb wide hfl" data-go="boss">ボスモン・ロードで探す</button>`;
