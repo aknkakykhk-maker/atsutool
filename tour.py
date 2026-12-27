@@ -25,6 +25,7 @@ def job(a):
             if y is not None:p.evaluate('y=>scrollTo(0,y)',y)
             shot(p,n+k)
         def t(css,i=0):
+            if which=='base' and ('pickset' in css or 'faceSize' in css):return
             q=p.locator(css).nth(i);q.scroll_into_view_if_needed();q.tap();p.wait_for_timeout(120)
         def close():p.locator('.sheet:not([hidden]) .shx, .sheet.on .shx').first.tap()
         def part(name,f):
