@@ -1879,6 +1879,7 @@ html.uxKeyboard #hgrDialog :is(input,select){scroll-margin-block:12px}
 
 <main class="pad" id="vhold" hidden><div class="wrap">
  <p class="pickb" id="hpick" hidden></p>
+ <button class="resume" data-direct-manual id="manualResume" hidden><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>
  <div id="moveHint" hidden></div>
  <section id="hvl">
   <div id="hscope"></div>
@@ -2320,15 +2321,19 @@ function prep(){
  const c=S.c,P=pool(),Gs=G(),W=scoreTable(),key=JSON.stringify([c,P,Gs,S.sub,S.subMode]);
  if(PRC&&PRC.W===W&&PRC.key===key)return PRC;
  const cs=subOf('c',c),mode=k=>S.sub[k]??S.subMode;
+ const childMain=Gs.map(g=>W[c][g]);
  // 同じ設定の枠だけ、候補ごとの計算結果を共用する。
  function family(pk,gk,hk){
   const parents=P.map(p=>subOf(pk,p));
   const direct=P.map((p,i)=>W[c][p]+W[cs][parents[i]]);
   function grand(slot){
    const names=Gs.map(g=>subOf(slot,g));
-   const pref=Gs.map((g,j)=>W[c][g]+W[cs][names[j]]);
-   const points=P.map((p,i)=>Gs.map((g,j)=>Math.min(W[c][g],W[p][g])+
-    Math.min(W[cs][names[j]],W[parents[i]][names[j]])));
+   const childSub=names.map(n=>W[cs][n]);
+   const pref=Gs.map((g,j)=>childMain[j]+childSub[j]);
+   const points=P.map((p,i)=>{
+    const main=W[p],sub=W[parents[i]];
+    return Gs.map((g,j)=>Math.min(childMain[j],main[g])+Math.min(childSub[j],sub[names[j]]))
+   });
    return {pref,points}
   }
   const father=grand(gk);
@@ -2336,8 +2341,11 @@ function prep(){
  }
  const A=family('p1','g1','g2');
  const B=mode('p1')===mode('p2')&&mode('g1')===mode('g3')&&mode('g2')===mode('g4')?A:family('p2','g3','g4');
- const pair=P.map((p,i)=>P.map((q,j)=>W[p][q]+W[A.parents[i]][B.parents[j]]));
- return PRC={key,W,P,Gs,A,B,pair}
+ // 子を替えても、表・親の順序・両側のサブがすべて同じなら親同士の値は変わらない。
+ const pairKey=JSON.stringify([P,A.parents,B.parents]);
+ const pair=PRC?.W===W&&PRC.pairKey===pairKey?PRC.pair:
+  P.map((p,i)=>P.map((q,j)=>W[p][q]+W[A.parents[i]][B.parents[j]]));
+ return PRC={key,W,P,Gs,A,B,pair,pairKey}
 }
 // 祖父母のメインをそろえる場合もサブはそれぞれの枠で計算する。
 // 親②側のメインも同じ設定なら、両側の合計が高い候補を選ぶ。
@@ -2431,12 +2439,12 @@ function openTab(t,go){
  render();window.scrollTo(0,0)}
 function goHold(v){S.hv=v;if(v!=='list')S.pick='';openTab('hold',1)}
 function setKid(c){const was=S.c,any=SK.some(k=>S.lk[k]);S.rev=false;S.ed='';S.exp={};S.opt=false;
- if(c!==was){const back=was&&any?snapS():null;S.c=c;S.lastC=c;if(was)S.lk={};keepLk();S.act='p1';if(back)undoS(back,`${c}に変えて、枠を空にしました`)}
+ if(c!==was){const back=was&&any?snapS():null;S.c=c;S.lastC=c;if(was)S.lk={};keepLk();S.act='p1';if(back)undoS(back,`${c}に変えて、枠を空にしました${S.unit.a||S.unit.b?'。秘伝と★は残しています':''}`)}
  S.step=SK.every(filled)&&!was?3:2;if(c!==was)S.act=SK.find(k=>!filled(k))||'p1'}
 // 取り消し用の写し（組み合わせ）
 const snapS=()=>JSON.stringify({S,n:NUMS.map(i=>$(i).value)});
 function undoS(j,msg){
- const restore=()=>{const o=JSON.parse(j);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o.S);S.ed='';NUMS.forEach((i,k)=>$(i).value=o.n[k]);PAIR=null;render()};
+ const restore=()=>{const o=JSON.parse(j);Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,o.S);$('gm2').value=S.gm2;S.ed='';NUMS.forEach((i,k)=>$(i).value=o.n[k]);PAIR=null;render()};
  if(S.view!=='plan'||S.rev||S.step!==3){flash(msg,restore);return}
  const box=$('affResultUndo');
  box.hidden=false;box.innerHTML='<span>'+esc(msg)+'</span><button class="gb">元に戻す</button>';
@@ -2601,7 +2609,8 @@ function affFindBar(){
   <button class="gb compareToggle" data-aff-mode aria-pressed="${affCompareMode}">${affCompareMode?'比較を終了':'2候補を比較'}</button>
   <div class="affFindStatus" role="status"></div></div>`
 }
-function runAffFind(){
+const affSearchNames=new Map(M.map(n=>[n,affNorm(n)]));
+function runAffFind(textOnly=false){
  const kid=S.view==='plan'&&!S.rev&&S.step===1,rank=S.view==='plan'&&S.rev&&S.step===2,root=$(kid?'pkid':'pick');
  if(S.view!=='plan'||root.hidden)return;
  const input=root.querySelector('[data-aff-find]'),status=root.querySelector('.affFindStatus');
@@ -2619,9 +2628,9 @@ function runAffFind(){
   let n=0;
   for(const [i,row] of rows.entries()){
    const label=row.dataset.c||row.dataset.rvc||row.dataset.n||row.dataset.g||row.querySelector('.nm')?.textContent;
-   const match=!query.length||query.some(q=>affNorm(label).includes(q));
-   if(!kid)row.dataset.affRank=String(i+1);
-   if(!row.classList.contains('info')){
+   const match=!query.length||query.some(q=>(affSearchNames.get(label)??affNorm(label)).includes(q));
+   if(!textOnly&&!kid)row.dataset.affRank=String(i+1);
+   if(!textOnly&&!row.classList.contains('info')){
     const key=row.dataset.p||row.dataset.gk||'c',index=comparing.findIndex(x=>x.label===NMK[key]+'：'+label);
     row.setAttribute('aria-pressed',String(affCompareMode?index>=0:row.classList.contains('on')));
     if(index<0)delete row.dataset.affChoice;else row.dataset.affChoice='AB'[index]
@@ -2760,7 +2769,7 @@ function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=
   else B=clr+(!S.cols&&sel&&nk?`<button class="mb g" data-act="${nk}">次は${NMK[nk]}</button>`:'')+`<button class="mb gold" data-opt="1">${any?'残りを最適化':'全部おまかせ'}</button>`}
  if(PAIR&&S.view==='ref')B=pairBar();
  $('actb').hidden=!B;$('actb').innerHTML=B?`<div class="wrap">${B}</div>`:'';document.body.classList.toggle('hasact',!!B);document.body.classList.toggle('hasact2',!!(PAIR&&B));
- if(S.view==='home')home(o);runAffFind();
+ if(S.view==='home')home(o);
 }
 let LASTO=null;
 
@@ -2881,46 +2890,65 @@ const rankIcons=document.createElement('style');
 rankIcons.textContent=M.map((n,i)=>IC[n]?`.rankIcon.rk${i}{background:center/cover no-repeat url("${IC[n]}")}`:'').join('');
 document.head.appendChild(rankIcons);
 const rankIcon=n=>IC[n]?`<span class="ic rankIcon rk${ix(n)}${n==='ザン'?' zan':''}" aria-hidden="true"></span>`:'';
-let RVN={},reverseCache=null;
-function renderRV(P){
- const c13=num('a3'),c12=num('a2'),n1=num('an'),c23=num('b3'),c22=num('b2'),n2=num('bn'),nb6=nv(n1+n2);
- const KK=c13*12.5+c12*5+c23*12.5+c22*5+nb6+num('x1')+num('x2')+num('xt');
- const GO={g1:'g2',g2:'g1',g3:'g4',g4:'g3'},KS=['p1','p2','g1','g2','g3','g4'],COL={g1:0,g2:1,p1:2,p2:4,g3:5,g4:6};
- KS.forEach(k=>{if(k[0]==='g'&&!S.lk[k]&&!S.diff&&S.lk[GO[k]])S[k]=S[GO[k]]});
- const SH=k=>!!S.lk[k]||(!S.diff&&k[0]==='g'&&!!S.lk[GO[k]]),base={};KS.forEach(k=>{if(SH(k)&&S[k])base[k]=S[k]});
+// 1枠ずつ表示する時は選んだ列だけ作る。3列表示では横に送れる全列を用意する。
+const showColumn=k=>S.view==='plan'&&S.step===(S.rev?1:2)&&(S.cols||S.act===k);
+let reverseCache=null;
+function renderRV(P,SH,base,{c13,c12,n1,c23,c22,n2}){
+ const KK=c13*12.5+c12*5+c23*12.5+c22*5+nv(n1+n2)+num('x1')+num('x2')+num('xt');
  const nsel=Object.keys(base).length,KIDS=M.filter(x=>x!==RARE);
  const part=partialScores();
  // 子の順位：選んだ枠はそのまま、残りは最適に埋めた合算
  const fixed=lockF(),key=JSON.stringify([fixed,base,P,G(),S.diff,S.gm2,S.ov,S.sub,S.subMode,KK,c13,c12,n1,c23,c22,n2,num('x1'),num('x2')]);
- if(reverseCache?.key!==key){
-  const rows=KIDS.map(x=>{S.c=x;const b=solve(fixed);if(!b)return{x,t:0,p:part(x,base),valid:false};
-   const a=side(x,b.p1,b.g1,b.g2,c13,c12,'p1'),z=side(x,b.p2,b.g3,b.g4,c23,c22,'p2');
-   const minGP=Math.min(...[['g1','p1'],['g2','p1'],['g3','p2'],['g4','p2']].map(([g,p])=>Math.min(w(x,b[g]),w(b[p],b[g]))));
-   return{x,t:b.t+KK,p:part(x,base),valid:true,left:a.base+nv(n1)+num('x1'),right:z.base+nv(n2)+num('x2'),minGP}});
-  S.c='';PRC=null;rows.sort((a,b)=>b.t-a.t||b.p-a.p);
-  reverseCache={key,rows,columns:{}}
+ if(reverseCache?.key!==key)reverseCache={key,rows:null,columns:{}};
+ let ranked=[];
+ if(S.step!==1){
+  if(!reverseCache.rows){
+   const rows=KIDS.map(x=>{S.c=x;const b=solve(fixed);if(!b)return{x,t:0,p:part(x,base),valid:false};
+    const a=side(x,b.p1,b.g1,b.g2,c13,c12,'p1'),z=side(x,b.p2,b.g3,b.g4,c23,c22,'p2');
+    const minGP=Math.min(...[['g1','p1'],['g2','p1'],['g3','p2'],['g4','p2']].map(([g,p])=>Math.min(w(x,b[g]),w(b[p],b[g]))));
+    return{x,t:b.t+KK,p:part(x,base),valid:true,left:a.base+nv(n1)+num('x1'),right:z.base+nv(n2)+num('x2'),minGP}});
+   S.c='';PRC=null;rows.sort((a,b)=>b.t-a.t||b.p-a.p);
+   reverseCache.rows=rows
+  }
+  const {rows}=reverseCache;
+  ranked=rows.filter(r=>r.valid&&(!S.mk2||RK[j2(r.t)]>=RK[S.mk2])&&(!S.mk1||Math.min(RK[j1(r.left)],RK[j1(r.right)])>=RK[S.mk1])&&r.minGP>=+S.gmin);
+  $('rvkw').innerHTML=lim('rvk',ranked.map((r,i)=>`<button class="r st2" data-rvc="${esc(r.x)}"><span class="n">${rankIcon(r.x)}<span class="nm">${esc(r.x)}</span></span><span class="s">${nsel?`選択分 <b class="tn">${f(r.p)}</b>（未加点）`:''}</span>${affValue(r.t)}</button>`),ranked.map(()=>false))+(S.cols&&!ranked.length?'<div class="empty">条件を満たす子が見つかりません。</div>':'')+(ranked.length<rows.length?`<div class="hidn">条件で${rows.length-ranked.length}件を非表示</div>`:'');
+ }else{
+  const {columns}=reverseCache;
+  // 列：選んだ枠＋その候補で、いちばん相性がいい子との相性
+  const cand=(k,x)=>affWithChoice({...base},k,x);
+  const col=(k,id,L0,attr)=>{if(!showColumn(k))return;const L=columns[k]??=L0.map(x=>{const m=cand(k,x);let bv=-1,bk='';KIDS.forEach(y=>{const v=part(y,m);if(v>bv){bv=v;bk=y}});return[x,bv,bk]}).sort((a,b)=>b[1]-a[1]);const on=L.map(x=>SH(k)&&S[k]===x[0]);
+   $(id).innerHTML=lim(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" ${attr(x[0])}><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">子 <b class="tn">${esc(x[2])}</b></span><span class="v">${f(x[1])}</span></button>`),on)};
+  col('p1','l1',P,x=>`data-p="p1" data-n="${esc(x)}"`);col('p2','l2',P,x=>`data-p="p2" data-n="${esc(x)}"`);
+  [['g1','lg'],['g2','lgb'],['g3','lg2'],['g4','lg2b']].forEach(([k,id])=>col(k,id,G(),x=>`data-g="${esc(x)}" data-gk="${k}"`));
+  ['k0','k1','k2','k4','k5','k6'].forEach(id=>{const e=document.querySelector('#'+id+' .ch2 small');if(e)e.textContent='最高の子との選択分'});
+  ['k3','k7','k8'].forEach(id=>$(id).hidden=true);
  }
- const {rows,columns}=reverseCache;
- const ranked=rows.filter(r=>r.valid&&(!S.mk2||RK[j2(r.t)]>=RK[S.mk2])&&(!S.mk1||Math.min(RK[j1(r.left)],RK[j1(r.right)])>=RK[S.mk1])&&r.minGP>=+S.gmin);
- $('rvkw').innerHTML=lim('rvk',ranked.map((r,i)=>`<button class="r st2" data-rvc="${esc(r.x)}"><span class="n">${rankIcon(r.x)}<span class="nm">${esc(r.x)}</span></span><span class="s">${nsel?`選択分 <b class="tn">${f(r.p)}</b>（未加点）`:''}</span>${affValue(r.t)}</button>`),ranked.map(()=>false))+(S.cols&&!ranked.length?'<div class="empty">条件を満たす子が見つかりません。</div>':'')+(ranked.length<rows.length?`<div class="hidn">条件で${rows.length-ranked.length}件を非表示</div>`:'');
- // 列：選んだ枠＋その候補で、いちばん相性がいい子との相性
- const cand=(k,x)=>affWithChoice({...base},k,x);
- const col=(k,id,L0,attr)=>{const L=columns[k]??=L0.map(x=>{const m=cand(k,x);let bv=-1,bk='';KIDS.forEach(y=>{const v=part(y,m);if(v>bv){bv=v;bk=y}});return[x,bv,bk]}).sort((a,b)=>b[1]-a[1]);const on=L.map(x=>SH(k)&&S[k]===x[0]);
-  $(id).innerHTML=lim(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" ${attr(x[0])}><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">子 <b class="tn">${esc(x[2])}</b></span><span class="v">${f(x[1])}</span></button>`),on)};
- col('p1','l1',P,x=>`data-p="p1" data-n="${esc(x)}"`);col('p2','l2',P,x=>`data-p="p2" data-n="${esc(x)}"`);
- [['g1','lg'],['g2','lgb'],['g3','lg2'],['g4','lg2b']].forEach(([k,id])=>col(k,id,G(),x=>`data-g="${esc(x)}" data-gk="${k}"`));
- ['k0','k1','k2','k4','k5','k6'].forEach(id=>{const e=document.querySelector('#'+id+' .ch2 small');if(e)e.textContent='最高の子との選択分'});
- ['k3','k7','k8'].forEach(id=>$(id).hidden=true);
- exSum(c13,c12,n1,c23,c22,n2);nbLab(k=>SH(k)?S[k]:'');RVN={c13,c12,c23,c22,n1,n2};
- shell({c:'',P,SH,n:k=>S[k],sub:()=>'',star:()=>'',tot:ranked[0]?ranked[0].t:null,top:ranked[0]&&ranked[0].x,ALL:false,pp:''});
+ return ranked[0]
+}
+function renderNoKid(P){
+ const counts={c13:num('a3'),c12:num('a2'),n1:num('an'),c23:num('b3'),c22:num('b2'),n2:num('bn')};
+ const {c13,c12,n1,c23,c22,n2}=counts;
+ const KS=['p1','p2','g1','g2','g3','g4'];
+ KS.forEach(k=>{if(MATE[k]&&!S.lk[k]&&!S.diff&&S.lk[MATE[k]])S[k]=S[MATE[k]]});
+ const SH=k=>!!S.lk[k]||(!S.diff&&k[0]==='g'&&!!S.lk[MATE[k]]),base={};
+ KS.forEach(k=>{if(SH(k)&&S[k])base[k]=S[k]});
+ // 子を選ぶだけの画面と早引き表では逆引きの順位も候補列も不要。
+ const top=S.view==='plan'&&S.rev?renderRV(P,SH,base,counts):null;
+ exSum(c13,c12,n1,c23,c22,n2);nbLab(k=>SH(k)?S[k]:'');
+ shell({c:'',P,SH,n:k=>S[k],sub:()=>'',star:()=>'',tot:top?top.t:null,top:top?.x,ALL:false,pp:''});
  S.ed='';$('edp').innerHTML='';$('calc').innerHTML='';
+ return counts
 }
 function tailUI(c){
  // 子が未定の逆引きでは、組み合わせ専用の条件は使わない。
  $('fltTitle').textContent=S.rev?'絞り込み':'並び・絞り込み';
  $('sortRow').hidden=$('infoOn').closest('label').hidden=S.rev;$('fs1').closest('details').hidden=S.rev&&S.step!==2;$('affSideFilterText').textContent=S.rev?'両側の片親（それぞれ以上）':'片親（これ以上）';$('affFilterNote').textContent=S.rev?'今の枠を残して最適に組んだ結果で絞ります。祖父母の値はメインの低い方です。':'今選んでいるものは、条件から外れても残して表示します。';
  $('ownOn').checked=S.ownOn;
- $('lc').innerHTML=M.map(n=>`<button class="chip${n===c?' on':''}" data-c="${esc(n)}">${ico(n,'ci')}<span>${esc(n)}</span></button>`).join('');
+ if(!$('pkid').hidden){
+  if(!$('lc').firstElementChild)$('lc').innerHTML=M.map(n=>`<button class="chip${n===c?' on':''}" data-c="${esc(n)}">${ico(n,'ci')}<span>${esc(n)}</span></button>`).join('');
+  else $('lc').querySelectorAll('[data-c]').forEach(row=>row.classList.toggle('on',row.dataset.c===c))
+ }
  
  [['mk1',S.mk1],['mk2',S.mk2],['gmin',S.gmin],['exs',S.exs]].forEach(([k,v])=>document.querySelectorAll(`[data-${k}]`).forEach(b=>b.classList.toggle('on',b.dataset[k]===v)));
  
@@ -2932,7 +2960,8 @@ function tailUI(c){
   const chosen=b.dataset.srt===(canPreview&&affGrandBest?'best':S.srt);
   b.classList.toggle('on',chosen);b.setAttribute('aria-pressed',String(chosen))
  });
- $('fx').innerHTML=M.map(n=>`<button class="xc${S.ex.includes(n)?' on':''}" data-ex="${esc(n)}">${ico(n,'pi')}<span>${esc(n)}</span></button>`).join('')+(S.ex.length?`<button class="xc clr" data-exc="1">除外を解除（${S.ex.length}）</button>`:'');runAffFind()
+ if(SHT==='flt')$('fx').innerHTML=M.map(n=>`<button class="xc${S.ex.includes(n)?' on':''}" data-ex="${esc(n)}">${ico(n,'pi')}<span>${esc(n)}</span></button>`).join('')+(S.ex.length?`<button class="xc clr" data-exc="1">除外を解除（${S.ex.length}）</button>`:'');
+ if(!$('pkid').hidden||!$('pick').hidden)runAffFind()
 }
 function render(){
  showCounts();
@@ -2957,7 +2986,7 @@ function render(){
   document.querySelectorAll('[data-opt]').forEach(x=>x.disabled=true);
   $('edp').innerHTML='';$('calc').innerHTML='';tailUI(c);views({c:'',...v});syncSheet();save();return
  }
- if(!c){renderRV(P);tailUI(c);views({c:'',...RVN});syncSheet();save();return}
+ if(!c){const counts=renderNoKid(P);tailUI(c);views({c:'',...counts});syncSheet();save();return}
  applyOpt();
  const GO={g1:'g2',g2:'g1',g3:'g4',g4:'g3'},SH=k=>S.opt||!!S.lk[k]||(!S.diff&&k[0]==='g'&&!!S.lk[GO[k]]),ALL=['p1','p2','g1','g2','g3','g4'].every(SH),sv=k=>SH(k)?S[k]:'';if(S.ed&&!SH(S.ed))S.ed='';
  if(!S.p1||!P.includes(S.p1)){let bp='',bv=-1;P.forEach(p=>{const v=w(c,p)+pairV(c,p);if(v>bv){bv=v;bp=p}});S.p1=bp;if(!S.g1){[S.g1,S.g2]=bestPair(c,bp)}}
@@ -2966,17 +2995,19 @@ function render(){
  // 祖父母
  const KK=c13*12.5+c12*5+c23*12.5+c22*5+nb6+num('x1')+num('x2')+num('xt');
  // 片親①
- const l1=P.map(p=>{const F=Object.assign(lockF(),{p1:p}),b=solve(F),s=side(c,p,b.g1,b.g2,c13,c12);return[p,s,s.base+nv(n1)+num('x1'),b.t+KK,parentPair(p,b.p2)]}).sort((a,b)=>b[3]-a[3]||b[2]-a[2]);
+ const l1=(showColumn('p1')?P:[]).map(p=>{const F=Object.assign(lockF(),{p1:p}),b=solve(F),s=side(c,p,b.g1,b.g2,c13,c12);return[p,s,s.base+nv(n1)+num('x1'),b.t+KK,parentPair(p,b.p2)]}).sort((a,b)=>b[3]-a[3]||b[2]-a[2]);
 
  // 片親②
  const s1=side(c,S.p1,S.g1,S.g2,c13,c12);
- const l2=P.map(q=>{const b=solve(Object.assign(lockF(),{p2:q})),hs=side(c,q,b.g3,b.g4,c23,c22,'p2'),own=hs.base+nv(n2)+num('x2'),pp=parentPair(b.p1,q);return[q,hs,own,pp,b.t+KK,b.g3,b.g4,b.t+KK,own,pp]}).sort((a,b)=>b[7]-a[7]||b[4]-a[4]);
+ // 非表示の親②も現在の1件は合算と内訳で使う。
+ const parentOptions=showColumn('p2')||!P.includes(S.p2)?P:[S.p2];
+ const l2=parentOptions.map(q=>{const b=solve(Object.assign(lockF(),{p2:q})),hs=side(c,q,b.g3,b.g4,c23,c22,'p2'),own=hs.base+nv(n2)+num('x2'),pp=parentPair(b.p1,q);return[q,hs,own,pp,b.t+KK,b.g3,b.g4,b.t+KK,own,pp]}).sort((a,b)=>b[7]-a[7]||b[4]-a[4]);
  if(!S.p2||!P.includes(S.p2))S.p2=l2[0][0];
  const R2=l2.find(x=>x[0]===S.p2),G3=R2[5],G4=R2[6];R2cache=[G3,G4];
  // 未選択モード：選んだ枠だけで相性を足して並べる
  {const subs={k0:'合算順（子/親）',k1:'合算順（子/親）',k2:'合算順',k4:'合算順',k5:'合算順（子/親）',k6:'合算順（子/親）'};
   Object.keys(subs).forEach(id=>{const e=document.querySelector('#'+id+' .ch2 small');if(e)e.textContent=ALL?'入れ替えた合算':id==='k2'||id==='k4'?'最適合算':'増分（部分値）'});
-  if(!S.opt){const base={};['p1','p2','g1','g2','g3','g4'].forEach(k=>{if(SH(k))base[k]=S[k]});
+  if(!S.opt&&S.view==='plan'&&S.step===2){const base={};['p1','p2','g1','g2','g3','g4'].forEach(k=>{if(SH(k))base[k]=S[k]});
    const partial=partialScores(),part=m=>partial(c,m);
    const activeSubs=usingSub(),cScore=(k,x)=>w(c,x)+(activeSubs?subW(subOf('c',c),subOf(k,x)):0);
    const ppScore=(a,b)=>w(a,b)+(activeSubs?pairSub(a,b):0);
@@ -2988,9 +3019,9 @@ function render(){
     return '<span class="pred">片親 <b>'+rankScore(side)+'</b>'+affMark(j1(side))+'</span>'
    };
    const okP=(k,p)=>{const x=(k==='p1'?T1:T2).get(p),t=k==='p1'?x[3]:x[7],o=k==='p1'?x[2]:x[8];return(!S.mk2||RK[j2(t)]>=RK[S.mk2])&&(!S.mk1||RK[j1(o)]>=RK[S.mk1])};
-   const parCol=(k,id)=>{const bk=part((m=>{(k==='p1'?['p1','g1','g2']:['p2','g3','g4']).forEach(q=>delete m[q]);return m})(Object.assign({},base)));const L=P.map(x=>[x,ALL?part(cand(k,x))+CT:part(cand(k,x))-bk]).sort((a,b)=>S.srt==='kid'?cScore(k,b[0])-cScore(k,a[0])||b[1]-a[1]:(ALL?b[1]-a[1]:bestTotal(k,b[0])-bestTotal(k,a[0]))||cScore(k,b[0])-cScore(k,a[0]));const on=L.map(x=>sv(k)===x[0]);
+   const parCol=(k,id)=>{if(!showColumn(k))return;const bk=part((m=>{(k==='p1'?['p1','g1','g2']:['p2','g3','g4']).forEach(q=>delete m[q]);return m})(Object.assign({},base)));const L=P.map(x=>[x,ALL?part(cand(k,x))+CT:part(cand(k,x))-bk]).sort((a,b)=>S.srt==='kid'?cScore(k,b[0])-cScore(k,a[0])||b[1]-a[1]:(ALL?b[1]-a[1]:bestTotal(k,b[0])-bestTotal(k,a[0]))||cScore(k,b[0])-cScore(k,a[0]));const on=L.map(x=>sv(k)===x[0]);
     $(id).innerHTML=lim2(id,L.map((x,i)=>`<button class="r st2${on[i]?' on':''}" data-p="${k}" data-n="${esc(x[0])}"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s">${(o=>o&&S.cols?`${f(cScore(k,x[0]))}＋${f(k==='p1'?ppScore(x[0],o):ppScore(o,x[0]))}`:o?`子 <b class="tn">${f(cScore(k,x[0]))}</b>＋${k==='p1'?'親②':'親①'} <b class="tn">${f(k==='p1'?ppScore(x[0],o):ppScore(o,x[0]))}</b>`:`子との相性 <b class="tn">${f(cScore(k,x[0]))}</b>`)(k==='p1'?base.p2:base.p1)}${!ALL||!S.cols?bestPred(k,x[0]):''}</span>${affValue(ALL?x[1]:bestTotal(k,x[0]),ALL?'':'最適合算')}</button>`),on,L.map(x=>okP(k,x[0])))};
-   const gCol=(k,id)=>{const pk=k<'g3'?'p1':'p2',pp=base[pk];
+   const gCol=(k,id)=>{if(!showColumn(k))return;const pk=k<'g3'?'p1':'p2',pp=base[pk];
     const score=x=>Math.min(w(c,x),pp?w(pp,x):Infinity)+(activeSubs?Math.min(subW(subOf('c',c),subOf(k,x)),pp?subW(subOf(pk,pp),subOf(k,x)):Infinity):0);
     // 1枠分と空き枠を最適化した合算は区別する。表示する列だけ予測する。
     const preview=!ALL&&!S.cols&&k===S.act&&S.view==='plan'&&S.step===2;
@@ -3026,10 +3057,12 @@ function render(){
  const info=(a)=>G().filter(x=>x!==a).map(x=>[x,w(a,x)]).sort((p,q)=>q[1]-p[1]);
 
  ['k3','k7','k8'].forEach(id=>$(id).hidden=!S.infoOn);$('infoOn').checked=!!S.infoOn;
- $('hc').textContent=c;$('hp').textContent=SH('p1')?S.p1:'親①を選ぶと出ます';$('hParent2').textContent=SH('p2')?S.p2:'親②を選ぶと出ます';
- $('lk').innerHTML=lim('lk',info(c).map(x=>`<div class="r info st2"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s"></span><span class="v${x[1]>=35?' hi':''}">${f(x[1])}</span></div>`),[]);
- $('lq').innerHTML=lim('lq',(SH('p2')?info(S.p2):[]).map(x=>`<div class="r info st2"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s"></span><span class="v${x[1]>=35?' hi':''}">${f(x[1])}</span></div>`),[]);
- $('lp').innerHTML=lim('lp',(SH('p1')?info(S.p1):[]).map(x=>`<div class="r info st2"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s"></span><span class="v${x[1]>=35?' hi':''}">${f(x[1])}</span></div>`),[]);
+ if(S.view==='plan'&&S.step===2&&S.cols&&S.infoOn){
+  $('hc').textContent=c;$('hp').textContent=SH('p1')?S.p1:'親①を選ぶと出ます';$('hParent2').textContent=SH('p2')?S.p2:'親②を選ぶと出ます';
+  $('lk').innerHTML=lim('lk',info(c).map(x=>`<div class="r info st2"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s"></span><span class="v${x[1]>=35?' hi':''}">${f(x[1])}</span></div>`),[]);
+  $('lq').innerHTML=lim('lq',(SH('p2')?info(S.p2):[]).map(x=>`<div class="r info st2"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s"></span><span class="v${x[1]>=35?' hi':''}">${f(x[1])}</span></div>`),[]);
+  $('lp').innerHTML=lim('lp',(SH('p1')?info(S.p1):[]).map(x=>`<div class="r info st2"><span class="n">${rankIcon(x[0])}<span class="nm">${esc(x[0])}</span></span><span class="s"></span><span class="v${x[1]>=35?' hi':''}">${f(x[1])}</span></div>`),[]);
+ }
  // plan
  const t1=s1.base+nv(n1)+num('x1'),r2=l2.find(x=>x[0]===S.p2);
  const R2b=r2[1];
@@ -3125,18 +3158,36 @@ function detailDraft(view,rows,file){
  const m=Array.from({length:3},blankDetailMember);
  for(const [i,p] of [[0,view.root],...view.heads.map(p=>[p.role,p])]){
   if(!p||!m[i])continue;const n=text40(p.n),mpw=powerDigits(p.pw);
-  Object.assign(m[i],{missing:false,n,raw:n,mpw,ic:p.ic||'',hi:p.hi||'',pwi:p.pwi||'',powerOptions:p.powerOptions||[],headKey:p.headKey||'',readNames:Array.isArray(p.readNames)?p.readNames.slice(0,12).map(text40):[],
+  Object.assign(m[i],{missing:false,n,raw:n,mpw,ic:p.ic||'',hi:p.hi||'',pwi:p.pwi||'',powerOptions:p.powerOptions||[],headKey:p.headKey||'',faceKey:p.faceKey||'',readNames:Array.isArray(p.readNames)?p.readNames.slice(0,12).map(text40):[],
    ...(p.uncertain&&n?{snap:uncertainName}:{})});
  }
  const s={sourceKind:'detail',use:true,m,n:m[0].n,src:file,ed:-1,pw:m[0].mpw||'',pwi:m[0].pwi||'',pwGuess:!m[0].mpw,partial:false,pendingDetail:[]};
  s.detailAlerts=[];
+ s.statusKey=view.root?.statusKey||'';
+ const lead=view.lead||[];
+ const rowKey=e=>e?.n&&e.s?JSON.stringify([e.k,e.n,e.s]):'';
+ const fullRow=(arr,j)=>arr.length>=j+3&&arr[j].x0<arr[j+1].x0&&arr[j+1].x0<arr[j+2].x0&&
+  Math.max(...arr.slice(j,j+3).map(b=>Math.abs(b.y0-arr[j].y0)))<view.frame.W*.018;
+ if(view.frame&&view.cards?.length===rows.length){
+  for(const i of [0,1,2]){
+   const boxes=view.cards.filter(b=>b.role===i);
+   if(boxes.length<3||!fullRow(boxes,boxes.length-3))continue;
+   const tail=rows.filter(e=>e.role===i).slice(-3);
+   if(tail.every(rowKey))m[i].detailTail=tail.map(rowKey)
+  }
+  if(lead.length>=3&&fullRow(lead,0)&&lead.every((b,i)=>b===view.cards[i])){
+   s.carry={role:view.heads[0].role-1,total:lead.length};
+   if(rows.slice(0,3).every(rowKey))s.carry.first=rows.slice(0,3).map(rowKey)
+  }
+ }
  if(view.frame?.W>0&&view.frame.W<670)s.detailAlerts.push('画像の幅が小さく、細かな名前や★を読み落とすことがあります。元の大きさの画像がおすすめです。');
  if(!rows.length)s.detailAlerts.push('この画像から札を読み取れませんでした。札が0枚という意味ではありません。');
  if(view.incomplete&&rows.length&&!view.unowned)s.detailAlerts.push('見切れた札があります。少し重ねてスクロールした別の画像を追加してください。');
  if(rows.some(a=>a.role==null))s.detailAlerts.push('名前帯や「秘伝」の見出しが写らず、持ち主の分からない札があります。画像と見比べて持ち主を選んでください。');
  for(const a of rows){const r=Number.isInteger(a.role)&&a.role>=0&&a.role<3?a.role:null;
   if(r!==null&&!m[r].missing&&putDetail(m[r],a)){const key=rgKey(a.k,a.n);(m[r].rvCardOrder??=[]).push(key);continue;}
-  s.pendingDetail.push({role:r,k:detailKinds.includes(a.k)?a.k:'その他',guess:text40(a.n||a.guess),s:detailStar(a.s),options:a.options||[],cut:a.cut||''});
+  const carry=r===null&&s.carry&&rows.indexOf(a)<s.carry.total;
+  s.pendingDetail.push({...(carry?{beforeBand:true,readTitle:text40(a.n)}:{}),role:r,k:detailKinds.includes(a.k)?a.k:'その他',guess:text40(a.n||a.guess),s:detailStar(a.s),options:a.options||[],cut:a.cut||''});
   if(r!==null)m[r].hadUnread=true
  }
  return s
@@ -3144,13 +3195,13 @@ function detailDraft(view,rows,file){
 
 async function keepDetailPages(view,set){
  const {c,W,H}=view.frame;
- for(const role of [0,1,2]){
-  const cards=view.cards.filter(v=>v.role===role);if(!cards.length)continue;
+ for(const role of (set.carry?.first?[0,1,2,null]:[0,1,2])){
+  const cards=role===null?view.lead:view.cards.filter(v=>v.role===role);if(!cards.length)continue;
   const margin=Math.max(1,Math.round(W*.007)),first=Math.max(0,Math.min(...cards.map(v=>v.y0))-margin),last=Math.min(H,Math.max(...cards.map(v=>v.y1))+margin);
   if(last<=first)continue;
   // 持ち主の分かった札だけを端末に保管。別の人の名前や上部ステータスはこの切り抜きには含めない。
   const jpg=SHOT.cutOut(c,0,first,W,last-first,Math.min(760,W)),gk=shotKey();
-  if(jpg&&await gPut(gk,[jpg]))set.m[role].gk=gk
+  if(jpg&&await gPut(gk,[jpg])){if(role===null)set.carry.gk=gk;else set.m[role].gk=gk}
  }
 }
 function mixDetail(o,x){
@@ -3178,13 +3229,66 @@ function detailConflict(a,b){
   if(x.mpw&&y.mpw&&x.mpw!==y.mpw||x.n&&y.n&&x.n!==y.n&&!sameReread(x,y))return true}
  return false
 }
+function detailScreen(a,b){
+ const x=a.m[0],y=b.m[0];
+ if(!sameHeading(a.statusKey,b.statusKey))return false;
+ const p=atob(a.statusKey),q=atob(b.statusKey);
+ for(let j=0;j<6;j++){
+  let err=0;
+  for(let i=128*j;i<128*(j+1);i++)err+=Math.abs(p.charCodeAt(i)-q.charCodeAt(i));
+  if(err>128*8)return false
+ }
+ return !a.pwT&&!b.pwT&&a.pw&&a.pw===b.pw&&x.raw&&x.raw===y.raw&&
+  !x.nT&&!y.nT&&sameHeading(x.headKey,y.headKey)
+}
+function detailContinuation(a,b){
+ const c=b.carry;if(!c?.first||!detailScreen(a,b)||![0,1].includes(c.role))return null;
+ const x=a.m[c.role],next=b.m[c.role+1],cards=(b.pendingDetail||[]).filter(e=>e.beforeBand);
+ if(x.missing||x.edited||!x.n||x.nT||next.missing||!next.n||next.nT||!x.detailTail||
+    cards.length!==c.total||cards.some(e=>e.edit||e.role!=null)||c.first.length!==3)return null;
+ const same=m=>c.first.every((key,j)=>key===m.detailTail?.[j]);
+ // 他の役にも同じ並びがある、一部だけ合う、大会のありふれた一行だけなら保留。
+ if(!same(x)||a.m.filter(same).length!==1||!cards.slice(0,3).some(e=>e.k!=='大会')||
+    new Set(c.first).size!==3||!cards.slice(0,3).every((e,i)=>c.first[i]===JSON.stringify([e.k,e.readTitle,e.s])))return null;
+ const known=rgCards(x,{II:[],III:[]});
+ if(!cards.slice(0,3).every(e=>known.some(y=>y.k===e.k&&y.n===e.readTitle&&y.s===e.s)))return null;
+ if(cards.some(e=>e.readTitle&&e.s&&known.some(y=>y.k===e.k&&(y.n===e.readTitle&&y.s!==e.s||y.k==='ノーブル'&&y.n!==e.readTitle))))return null;
+ return {c,cards}
+}
+async function attachDetailContinuation(s,{c,cards}){
+ // 先に表示していた下書きの配列を結合途中で変更しない。
+ const x={...s.m[c.role]},remove=new Set();s.m[c.role]=x;
+ for(const field of ['t','fx','dc','rvCardOrder'])x[field]=[...(x[field]||[])];
+ for(const e of cards){
+  if(e.readTitle&&putDetail(x,{k:e.k,n:e.readTitle,s:e.s})){
+   const key=rgKey(e.k,e.readTitle);
+   if(!(x.rvCardOrder??=[]).includes(key))x.rvCardOrder.push(key);
+   remove.add(e)
+  }
+ }
+ s.pendingDetail=s.pendingDetail.filter(e=>!remove.has(e)).map(e=>cards.includes(e)?{...e,role:c.role}:e);
+ if(!s.pendingDetail.some(e=>e.role==null))s.detailAlerts=s.detailAlerts.filter(t=>!t.includes('持ち主の分からない札'));
+ if(c.gk){
+  if(!x.gk)x.gk=c.gk;
+  else{
+   const [u,v]=await Promise.all([gGet(x.gk),gGet(c.gk)]),key=shotKey();
+   if(u&&v&&await gPut(key,[...new Set(u.concat(v))]))x.gk=key
+  }
+ }
+ x.detailTail=null;
+ delete s.carry
+}
 function detailPair(a,b){
  if(a.sourceKind!=='detail'||b.sourceKind!=='detail'||a.pwT||b.pwT)return false;
  const rootInk=sameHeading(a.m[0].headKey,b.m[0].headKey);
  if(!a.m[0].raw||a.m[0].raw!==b.m[0].raw||!a.pw||a.pw!==b.pw||((a.m[0].snap||b.m[0].snap)&&!rootInk)||detailConflict(a,b))return false;
+ if(a.statusKey&&b.statusKey&&!detailScreen(a,b))return false;
+ if(detailContinuation(a,b)||detailContinuation(b,a))return true;
  for(const i of [1,2]){const x=a.m[i],y=b.m[i];if(x.missing||y.missing)continue;
   if(sameReread(x,y))return rootInk;
   if(!x.n||x.n!==y.n)continue;
+  // 画面下端で黒い数字札だけが切れていても、本人の各能力値と伝授元の名前・顔が揃う場合。
+  if(detailScreen(a,b)&&sameHeading(x.headKey,y.headKey)&&sameHeading(x.faceKey,y.faceKey))return true;
   if(x.mpw&&y.mpw&&x.mpw===y.mpw&&(!x.snap&&!y.snap||sameHeading(x.headKey,y.headKey)))return true;
   // 祖先帯の末端で総合力だけが切れた時。本人欄も祖先欄も文字形まで一致した場合のみ。
   if(rootInk&&!x.snap&&!y.snap&&(x.mpw||y.mpw)&&sameHeading(x.headKey,y.headKey))return true
@@ -3201,17 +3305,24 @@ async function foldDetails(items){
   if(ambiguous){g.forEach(u=>u.detailAmbiguous=true);continue}
   let again;do{again=false;outer:for(let i=0;i<g.length;i++)for(let j=i+1;j<g.length;j++){
    const a=g[i],b=g[j];if(!detailPair(a,b))continue;
+   const extension=detailContinuation(a,b)||detailContinuation(b,a);
    const merged=await combineShot(a,b);
+   merged.joined=(a.joined||0)+(b.joined||0)+1;
+   if(!merged.carry&&b.carry)merged.carry=b.carry;
    for(const r of [0,1,2]){const x=a.m[r],y=b.m[r],z=merged.m[r];
+    if(!x.missing&&!y.missing&&!x.edited&&!y.edited){
+     if(!z.detailTail&&y.detailTail)z.detailTail=y.detailTail;
+     z.powerOptions=[...new Set([...(x.powerOptions||[]),...(y.powerOptions||[])])];
+     if(!x.mpw&&!x.mpwT&&y.pwi&&y.powerOptions?.length)z.pwi=y.pwi
+    }
     if(x.missing||y.missing||x.nT||y.nT)continue;
     if(sameReread(x,y)){const q=detailCount(y)>detailCount(x)?y:x;
      Object.assign(z,{n:q.n,raw:q.raw,hi:q.hi,headKey:q.headKey,snap:uncertainName});}
     else if(x.n&&x.n===y.n&&x.snap&&!y.snap){Object.assign(z,{n:y.n,raw:y.raw,hi:y.hi,headKey:y.headKey,snap:''});}
    }
    merged.detailAlerts=[...new Set([...(a.detailAlerts||[]),...(b.detailAlerts||[])])];
+   if(extension)await attachDetailContinuation(merged,extension);
    Object.assign(a,merged);
-   const reports=[...(a.pendingDetail||[]),...(b.pendingDetail||[])];
-   a.pendingDetail=reports.filter((v,i,all)=>!v.cut||all.findIndex(w=>v.cut===w.cut&&v.role===w.role)===i);
    drop.add(b);g.splice(j,1);again=true;break outer
   }}while(again);
   if(g.length>1)g.forEach(u=>u.detailAmbiguous=true)
@@ -3368,7 +3479,7 @@ function putPending(x,k,n,s){
 }
 function irKnownNames(k,guess){
  // 正式な詳細OCR辞書にある既知名だけを候補へ表示。未確定なら手入力。
- const extra={ノラモン:[...M,'スナイプ','マグマハート','スピナー','サンドゴーレム','ムネンド'],モン種:['魔族'],EXトレ:['育成論'],その他:['EX'],ノーブル:['高貴なる魔族','高貴なる幻霊'],ソロモン:['ソロモンの鍵（如月）']};
+ const extra={ノラモン:[...M,'スナイプ','マグマハート','スピナー','サンドゴーレム','ムネンド'],モン種:['魔族','幻霊'],EXトレ:['育成論'],その他:['EX'],ノーブル:['高貴なる魔族','高貴なる幻霊'],ソロモン:['ソロモンの鍵（如月）']};
  const nums=k==='ボスモン'?BMK:k==='ロード'?LDK.map(([n])=>n+'の先導者'):k==='大会'?TA:fxNames[k]||extra[k]||[];
  const saved=HL.flatMap(u=>u.m.flatMap(x=>(x.dc||[]).filter(a=>a.k===k).map(a=>a.n)));
  return [...new Set([...nums,...saved].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'))
@@ -3420,12 +3531,28 @@ function detailPending(s,si){
  }).join('')
 }
 const powerBeforeEdit=new WeakMap();
+const powerValid=text=>/^(?:\d{1,7}|\d{1,3},\d{3}|\d,\d{3},\d{3})$/.test(text);
+const powerIncomplete=text=>/^(?:\d{1,3}|\d,\d{3}),\d{0,2}$/.test(text);
+// 不正な文字列から数字だけを拾い、既存の総合力を書き換えない。
+function validatePower(t,finish){
+ const text=t.value.normalize('NFKC').trim();
+ if(!finish&&powerIncomplete(text))return false;
+ if(text&&!powerValid(text)){
+  t.value=powerBeforeEdit.get(t)??t.defaultValue;
+  flash('総合力は7桁以内の数字で入力してください。元の値に戻しました');
+  return false
+ }
+ const value=text.replace(/,/g,'');
+ powerBeforeEdit.set(t,value);
+ if(finish)t.value=value;
+ return true
+}
 function setAncestorValue(t,finish){
  const key=t.dataset.mpw,m=blTarget(key);if(!m)return;
  if(!powerBeforeEdit.has(t))powerBeforeEdit.set(t,{value:t.defaultValue,mpw:m.mpw,typed:m.mpwT});
  const before=powerBeforeEdit.get(t),text=t.value.normalize('NFKC').trim();
- const valid=/^(?:\d{1,7}|\d{1,3},\d{3}|\d,\d{3},\d{3})$/.test(text);
- if(!finish&&/^\d{1,3},\d{0,2}$/.test(text))return;
+ const valid=powerValid(text);
+ if(!finish&&powerIncomplete(text))return;
  if(text&&!valid){
   t.value=before.value;m.mpw=before.mpw;m.mpwT=before.typed;
   flash('総合力は7桁以内の数字で入力してください。元の値に戻しました')
@@ -3708,6 +3835,21 @@ function suggestedNames(words,raws,lead='',color=''){
  return ranked.filter(x=>x.score>=.46).sort((a,b)=>b.score-a.score).slice(0,3).map(v=>v.n)
 }
 const fxText=t=>String(t||'').normalize('NFKC').replace(/[\s()（）]/g,'');
+// 一覧では縮小により「遠」が「中」になりやすい。緑・赤の文字を一字ずつ分け、
+// 字形が安定し、OCRでも「距…性」「距…技」が見える場合だけ取り込む。
+function distanceLetters(d,W,b,kind){
+ const tech=kind==='技',letters=detailLetters(d,W,b,kind);
+ if(letters.length!==(tech?7:5)||letters.slice(0,4).some(x=>x.width<.11||x.width>.34))return '';
+ const lead=detailAdaptiveLead(d,W,b).map(r=>r[0][1]>=.36&&r[0][1]-r[1][1]>=.018?r[0][0]:'').filter(Boolean);
+ const [top,second]=letters[0].rank('零近中遠');
+ if(!top||top[1]<.43||top[1]-second[1]<.065||lead.filter(v=>v===top[0]).length<3||
+    lead.some(v=>'零近中遠'.includes(v)&&v!==top[0]))return '';
+ if(!detailPrinted(letters[1],'距','巨練路跳起超',.40,.05)||!detailPrinted(letters[2],'離','部雑和散龍雪',.38,.07))return '';
+ if(!tech)return detailPrinted(letters[3],'適','過連遠通運退',.43,.07)&&detailLetter(letters[4],'性','生技術種',.46,.04)?top[0]+'距離適性':'';
+ if(letters[4].width>.15||letters[6].width>.15||!detailPrinted(letters[3],'技','枝抜攻性',.45,.07))return '';
+ const color=detailTechniqueColour(d,W,b);
+ return color&&detailLetter(letters[5],color,'赤青黄緑白黒桃',.46,.07)?top[0]+'距離技（'+color+'）':''
+}
 async function readTraits(shots,progress){
  const cards=shots.flatMap(s=>s.cards.filter(c=>c.apt));if(!cards.length)return;
  const worker=await ocrInit();for(const [i,c] of cards.entries()){
@@ -3727,6 +3869,10 @@ async function readTraits(shots,progress){
     return ''
    };
    if(good.length>=2&&good.some(r=>r.text.length>=4||a.family==='適性'&&r.text===a.glyph+'距性'&&r.confidence>=35)&&option(good[0])&&good.every(r=>option(r)===option(good[0])))a.n=option(good[0])
+  }
+  if(!a.n&&a.letters&&(!a.glyph||a.glyph===a.letters[0])){
+   const ok=evidence.filter(e=>e.text.includes('距')&&(a.family==='技'?e.text.includes('技')&&e.text.endsWith(a.color):e.text.endsWith('性')));
+   if(ok.length>=2&&!ok.some(e=>e.confidence>=56&&/^[零近中遠]/.test(e.text)&&e.text[0]!==a.letters[0]))a.n=a.letters
   }
   if(a.color&&a.n&&!a.n.endsWith('（'+a.color+'）'))a.n='';
   if(!a.n||!a.s)a.options=suggestedNames(names,[a.n,...evidence.map(e=>e.text)],a.glyph,a.color);
@@ -3841,7 +3987,24 @@ function framedPower(d,W,H){
 function readSlot(img){
  const {c,d,W,H}=getData(img),framed=framedPower(d,W,H);
  const boxes=framed?[framed]:blackPower(d,W,H);
- return boxes.slice(0,1).map(b=>{
+ // 総合力は黒札の内側に収まる白い数字。他の見出しを途中で切っただけなら対象外。
+ const fits=b=>{
+  const w=b.x1-b.x0,h=b.y1-b.y0;
+  if(w<26||h<6||b.x0<0||b.x1>W||b.y0<0||b.y1>H)return false;
+  let left=w,right=-1,runs=0,prev=false;
+  for(let x=0;x<w;x++){
+   let n=0;
+   for(let y=1;y<h-1;y++){
+    const i=4*((b.y0+y)*W+b.x0+x);
+    if(Math.min(d[i],d[i+1],d[i+2])>145)n++
+   }
+   const mark=n>=h*.12;
+   if(mark){left=Math.min(left,x);right=x;if(!prev)runs++}
+   prev=mark
+  }
+  return left>=w*.035&&right<w*.965&&right-left>w*.24&&runs>=2&&runs<=10
+ };
+ return boxes.filter(fits).slice(0,1).map(b=>{
   const w=b.x1-b.x0;
   const by=Math.max(b.y0,Math.round(b.y1-0.225*w)),ph=b.y1-by,sz=w*0.95,cx=(b.x0+b.x1)/2,cy=by-0.5*w;
   const cw=216,chh=Math.round(216*ph*.8/(w-ph*.5)),cv=document.createElement('canvas');
@@ -3854,7 +4017,11 @@ function readSlot(img){
    const v=255-(.299*dd[i]+.587*dd[i+1]+.114*dd[i+2]);dd[i]=dd[i+1]=dd[i+2]=v
   }
   x.putImageData(im,0,0);
-  return {y:by,x:b.x0,w,canvas:cv,pwi:cutOut(c,b.x0,by,w,ph,240),vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:cutOut(c,cx-sz/2,cy-sz/2,sz,sz,64)}
+  // 数値枠の中心と顔の中心は同じとは限らない。帯の高さに対する数種類の円内だけを候補にする。
+  const views=[];
+  for(const side of [w,w*1.1,w*1.2])for(const oy of [-.04,.035,.11])for(const ox of [-.07,0,.07])
+   views.push(pvec(c,cx+ox*w-side/2,cy+oy*w-side/2,side,side));
+  return {y:by,x:b.x0,w,canvas:cv,views,pwi:cutOut(c,b.x0,by,w,ph,240),vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic:cutOut(c,cx-sz/2,cy-sz/2,sz,sz,64)}
  })
 }
 // 旧レイアウトで下辺が写っていない場合は、左の黄色い線と独立した黒い札を探す。
@@ -4030,9 +4197,11 @@ function assemble(shots){const sets=[];
   for(const c of r.cards){let i=-1;for(let j=0;j<H.length;j++)if(H[j].y<c.y)i=j;const role=i>=0?roles[i]:first-1;
    if(i<0&&partial&&!cur.m[role])cur.m[role]=body(null);
    const m=cur.m[role];if(!m)continue;
+   // 既に同一セットと確認したページ間で、同じ行と列に重なった未読札を照合する。
+   const w=c.box?.x1-c.box?.x0,cell=i>=0&&w>0?[c.x/w,(c.y-H[i].y)/w]:null;
    const pending=(k,guess,s,options=[])=>{
     m.hadUnread=true;
-    (m.extraPending??=[]).push({role,k,guess:text40(guess),s:detailStar(s),options,cut:c.cut||'',legacy:true})
+    (m.extraPending??=[]).push({role,k,guess:text40(guess),s:detailStar(s),options,cut:c.cut||'',legacy:true,cell,stamp:c.apt?.stamp})
    };
    // 札名だけ、または★だけが読めた場合は両方を元画像の横で確認する。
    if(c.apt&&(!c.apt.n||!c.apt.s)){
@@ -4046,9 +4215,9 @@ function assemble(shots){const sets=[];
    if(c.bl&&(!c.bl.s||!c.bl.cls.label||c.bl.cls.score<.80)){
     pending(c.kind==='boss'?'ボスモン':'ロード',c.bl.cls.score>.56?c.bl.cls.label:'',c.bl.s);continue
    }
-   if(c.extra)(m.extra??=[]).push(c.extra);
+   if(c.extra)(m.extra??=[]).push({...c.extra,cell});
    if(c.kind==='silver'&&c.extraStar&&TA.includes(c.tournament))(m.extra??=[]).push({k:'大会',n:c.tournament,s:c.extraStar});
-   if(c.extraPending)(m.extraPending??=[]).push({...c.extraPending,role});
+   if(c.extraPending){m.hadUnread=true;(m.extraPending??=[]).push({...c.extraPending,role,cell})}
    if(c.kind==='other'&&!c.extra||c.kind==='blue'&&!c.nb||c.bl&&(!c.bl.s||!c.bl.cls.label||c.bl.cls.score<0.8))m.hadUnread=true;
    if(c.kind==='silver'){
     if(c.tournament==='EX')continue;
@@ -4056,7 +4225,7 @@ function assemble(shots){const sets=[];
     else{m.hadUnread=true;m.unk++;(m.cuts??=[]).push(c.cut||'')}
    }
    else if(c.apt){const a=c.apt;
-    if(a.n){m.fx.push({n:a.n,s:a.s,stamp:a.stamp});if(!a.s)m.hadUnread=true}
+    if(a.n){m.fx.push({n:a.n,s:a.s,stamp:a.stamp,cell});if(!a.s)m.hadUnread=true}
     else{m.hadUnread=true;m.fxUnknown.push({family:a.family,s:a.s,cut:c.cut||'',stamp:a.stamp})}
    }
    else if(c.kind==='blue'&&m.nb==null)m.nb=c.nb;
@@ -4092,6 +4261,23 @@ function printedSuffix(ink,name){
  }
  return [74,106,138].filter(scores).length>=2?name.slice(0,match.index)+'秘伝'+match[2]:name
 }
+// 白い字の塊数。細かな濁点や線のかすれを別の字に数えない。読みに矛盾がある時だけ再照合に使う。
+function bandCharacters(ink){
+ const w=ink.width,h=ink.height,p=ink.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data;
+ const runs=[];
+ for(const threshold of [95,128,158]){
+  let n=0,end=-w;
+  for(let x=0;x<w;x++){
+   let pixels=0;
+   for(let y=0;y<h;y++)if(p[(y*w+x)*4]<threshold)pixels++;
+   if(pixels<Math.max(2,h*.04))continue;
+   if(x-end>Math.max(2,h*.071))n++;
+   end=x
+  }
+  runs.push(n)
+ }
+ return runs.find(n=>runs.filter(m=>m===n).length>=2)||0
+}
 async function ocrName(cv){
  const ink=nameBands.get(cv);if(ink===null)return '';
  const w=await ocrInit();if(!w)return '';
@@ -4118,10 +4304,12 @@ async function ocrName(cv){
    best=other.data
   }
   // 文字が重なったように読めた名前や「ー／一」は、別倍率2通りで一致した候補だけ優先。
-  const named=text(best);
-  if(best.confidence<80||/(.)\1|[ァ-ヶ][ー一]*一/.test(named)){
+  const named=text(best),count=bandCharacters(ink),mismatch=count>=2&&count!==[...named].length;
+  let checkLength=mismatch;
+  if(best.confidence<80||mismatch||/(.)\1|[ァ-ヶ][ー一]*一/.test(named)){
    const readings=[data,best];
-   for(const [scale,lo,hi] of [[2,40,155],[3,35,150],[2,0,210],[1.5,0,180]]){
+   const variants=mismatch?[[.7,0,255],[.7,10,175],[1,100,101],[1.5,70,120]]:[[2,40,155],[3,35,150],[2,0,210],[1.5,0,180]];
+   for(const [scale,lo,hi] of variants){
     const a=document.createElement('canvas');a.width=Math.round(ink.width*scale);a.height=Math.round(ink.height*scale);const cx=a.getContext('2d',{willReadFrequently:true});
     cx.imageSmoothingQuality='high';cx.drawImage(ink,0,0,a.width,a.height);const im=cx.getImageData(0,0,a.width,a.height);
     for(let i=0;i<im.data.length;i+=4)im.data[i]=im.data[i+1]=im.data[i+2]=(im.data[i]-lo)*255/(hi-lo);
@@ -4131,13 +4319,21 @@ async function ocrName(cv){
    for(const [value,v] of votes)if(v.n>=2||v.hi.confidence>=72)alternatives.add(value);
    const cand=[...votes.values()].filter(v=>v.n>=2).sort((a,b)=>b.n-a.n||b.hi.confidence-a.hi.confidence)[0];
    if(cand&&cand.hi.confidence>=76&&cand.hi.confidence+4>=best.confidence)best=cand.hi;
+   if(mismatch){
+    // 数字と仮名を二文字に誤分割する場合がある。別処理でも一致した、実際に読めた候補に絞る。
+    const agree=[...votes].filter(([k,v])=>[...k].length===count&&v.n>=2&&v.hi.confidence>=79);
+    if(agree.length===1&&agree[0][1].hi.confidence+3>=best.confidence){
+     best=agree[0][1].hi;
+     checkLength=agree[0][1].n<3||best.confidence<85
+    }
+   }
    // 一と長音はどちらも横線。片仮名直後で他の実読みも長音なら、そちらを候補にする。
    if(/[ァ-ヶ]一/.test(text(best))){
     const k=text(best).replace(/([ァ-ヶ])一/g,'$1ー');
     const alt=readings.filter(r=>text(r)===k&&r.confidence>=70).sort((a,b)=>b.confidence-a.confidence)[0];if(alt)best=alt
    }
   }
-  cv.uncertain=best.confidence<76;
+  cv.uncertain=best.confidence<76||checkLength;
   if(best.confidence<50)return '';
   const selected=printedSuffix(ink,text(best));
   // 公開用に伏せられた表示は見出しの照合にも保存にも使わない。
@@ -4162,6 +4358,20 @@ async function ocrNum(cv){
    const check=await w.recognize(cv,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'10'});
    if(printed.replace(/[,.]/,'')===check.data.text.trim())return check.data.text.trim()
   }
+  // ふちのにじみや字間のつぶれを倍率とコントラストを変えて再確認。
+  const votes=new Map();
+  for(const [scale,lo,hi] of [[.7,0,255],[1,10,175],[.7,115,116]]){
+   const v=document.createElement('canvas');v.width=Math.round(cv.width*scale);v.height=Math.round(cv.height*scale);
+   const x=v.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(cv,0,0,v.width,v.height);
+   if(lo){const im=x.getImageData(0,0,v.width,v.height),p=im.data;
+    for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=(p[i]-lo)*255/(hi-lo);
+    x.putImageData(im,0,0)
+   }
+   const digits=await read(v);if(digits)votes.set(digits,(votes.get(digits)||0)+1)
+  }
+  cv.options=[...votes.keys()];
+  if(votes.size===1&&[...votes.values()][0]>=2)return cv.options[0];
+  if(votes.size>1)return '';
   // 薄い縁を白黒にして読み直す。明るさの境目を変えても一致した数字だけ使う。
   const alt=document.createElement('canvas');alt.width=cv.width;alt.height=cv.height;
   const g=alt.getContext('2d',{willReadFrequently:true});
@@ -4297,6 +4507,39 @@ async function readDetail(img){
   }
   return out
  };
+ function nameFromLetters(src,names){
+  const runs=charRuns(src),count=runs.length;
+  if(count<3||count>15||runs.some(([a,b])=>b-a<5*k||b-a>21*k))return '';
+  const distinct=[...new Set(names.filter(x=>[...x].length===count+1))];
+  if(distinct.length<2)return '';
+  const {width:w,height:h}=src,dd=src.getContext('2d').getImageData(0,0,w,h).data;
+  const possible=new Map();
+  for(const n of distinct){
+   const chars=[...n];
+   for(let j=1;j<count;j++){
+    // 数字と英字は個体の区別になるので消さない。
+    if(!/[ぁ-んァ-ヶー一-龯]/.test(chars[j]))continue;
+    const text=chars.filter((c,i)=>i!==j).join('');
+    if(!possible.has(text))possible.set(text,new Set());
+    possible.get(text).add(n)
+   }
+  }
+  const choices=[...possible].filter(([,set])=>set.size>=2);
+  if(choices.length!==1)return '';
+  const [word]=choices[0],chars=[...word];
+  for(const [j,[a,z]] of runs.entries()){
+   const ink=new Float32Array(w*h);
+   for(let y=0;y<h;y++)for(let x=a;x<=z;x++){
+    const p=4*(y*w+x);
+    if(Math.min(dd[p],dd[p+1],dd[p+2])>=175)ink[y*w+x]=1
+   }
+   const vec=glyphVector(ink,w,h);if(!vec)return '';
+   const options=[...new Set([...chars,...distinct.flatMap(x=>[...x]),...'0123456789'])].join('');
+   const rank=glyphRanking(vec,options);
+   if(rank[0]?.[0]!==chars[j]||rank[0][1]<.49||rank[0][1]-rank[1][1]<.03)return ''
+  }
+  return word
+ }
  const codeName=async(x0,y0,x1,y1)=>{
   const cv=headCanvas(c,Math.round(x0*k),Math.round(y0),Math.round((x1-x0)*k),Math.round(y1-y0));
   let n=await ocrName(cv),uncertain=!n||!!cv.uncertain;
@@ -4311,6 +4554,10 @@ async function readDetail(img){
   }
   const exact=[...new Set(names.filter(x=>[...x].length===count))];
   if(n&&[...n].length!==count&&exact.length===1){n=exact[0];uncertain=true}
+  if(n&&[...n].length>count&&!exact.length){
+   const short=nameFromLetters(crop(x0,y0,x1,y1),names);
+   if(short){n=short;uncertain=true}
+  }
   const unvoice=x=>x.normalize('NFD').replace(/[\u3099\u309a]/g,'');
   if(/[バビブベボパピプペポ]/.test(n)||names.some(x=>x!==n&&unvoice(x)===unvoice(n)))uncertain=true;
   return {n,hi:cutOut(cv,0,0,cv.width,cv.height,400),uncertain,readNames:[...new Set([n,...names])].filter(Boolean),headKey:headPrint(cv)}
@@ -4323,7 +4570,8 @@ async function readDetail(img){
   for(const [sc,t,m] of modes){const {text,confidence}=await recognize(x0,y0,x1,y1,sc,t,m,'0123456789,');const number=text.replace(/,/g,'');
    if(!/^\d{3,7}$/.test(number))continue;
    if(large?count!==number.length&&count!==number.length+1:inkWidth/number.length<4.6*k||inkWidth/number.length>8.4*k)continue;
-   const old=votes.get(number)||{n:0,confidence:0};old.n++;old.confidence=Math.max(old.confidence,confidence);votes.set(number,old);
+   const old=votes.get(number)||{n:0,confidence:0,marked:0,clear:0};
+   old.n++;if(/^\d{1,3},\d{3}$/.test(text))old.marked++;if(confidence>=55)old.clear++;old.confidence=Math.max(old.confidence,confidence);votes.set(number,old);
    if(old.n>=3&&old.confidence>=75&&[...votes.values()].filter(v=>v.n>=2).length===1)break;
   }
   // 数字制限時の信頼度が低い場合、制限なしでも同じ桁数と区切りが読めたかを確認。
@@ -4338,14 +4586,101 @@ async function readDetail(img){
   }
   const top=[...votes].sort((a,b)=>b[1].n-a[1].n||b[1].confidence-a[1].confidence),ok=top[0]?.[1].n>=3&&(!top[1]||top[1][1].n===1);
   // 確信度0の読みが同じ前処理で繰り返されても、数値として結合や登録に使わない。
-  const confident=ok&&top[0][1].confidence>=75;
+  // 千区切りが安定し、輪郭数と桁数が合い、別の読みがない場合も独立した2つの濃度で確認。
+  const grouped=large&&top.length===1&&top[0][1].marked>=4&&top[0][1].clear>=2;
+  const confident=ok&&(top[0][1].confidence>=75||grouped);
   return {pw:confident?top[0][0]:'',pwi:cutOut(original,0,0,original.width,original.height,240),
    uncertainPower:!confident,powerOptions:top.filter(([,v])=>v.n>=2&&v.confidence>=20||v.confidence>=55).slice(0,3).map(([n])=>n)}
+ }
+ // 祖先の顔の下にある小さい数字。画像の値・桁数・名前の組を記憶しない。
+ // 線を見分ける 4 × 5 の汎用数字。中央の横線・斜線・丸い端も別の書体として試す。
+ function tinyDigits(src){
+  const w=src.width,h=src.height;if(w<27||w>56||h<6||h>16)return null;
+  const d=src.getContext('2d').getImageData(0,0,w,h).data;
+  const lum=(x,y)=>{const i=4*(y*w+x);return .30*d[i]+.59*d[i+1]+.11*d[i+2]};
+  let left=w,right=-1,top=h,bottom=-1,rows=0;
+  for(let y=0;y<h;y++){
+   let points=0,l=w,r=-1;
+   if(lum(1,y)>119||lum(w-2,y)>119)continue;
+   for(let x=2;x<w-2;x++)if(lum(x,y)>170){points++;l=Math.min(l,x);r=x}
+   if(points<w*.10)continue;
+   left=Math.min(left,l);right=Math.max(right,r);top=Math.min(top,y);bottom=y;rows++
+  }
+  const stableColumn=x=>{
+   let n=0;for(let y=top;y<=bottom;y++)if(lum(x,y)>170)n++;
+   return n>=2
+  };
+  if(!stableColumn(left))left++;
+  if(!stableColumn(right))right--;
+  const hh=bottom-top+1,ww=right-left+1;
+  if(hh<5||hh>8||hh!==rows||ww<w*.34||left<2||right>w-3||Math.abs(left+right-w+1)>w*.09)return null;
+  const count=Math.round((ww+k)/(6.6*k)),pitch=(ww+Math.round(k))/count;
+  if(count<3||count>7||pitch/hh<.81||pitch/hh>1.32)return null;
+  const base=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+  const standard=base.map(z=>{
+   const [a,b,c,d,e,f,g]=[...'abcdefg'].map(v=>Number(z.includes(v)));
+   return [a,a,a,a, f,0,0,b, e||f||g,g,g,b||c||g, e,0,0,c, d,d,d,d]
+  });
+  const round=standard.map(row=>row.slice());
+  round[1]=[0,1,1,0, 1,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0];
+  round[4]=[0,0,1,0, 0,1,1,0, 1,0,1,0, 1,1,1,1, 0,0,1,0];
+  round[7]=[1,1,1,1, 0,0,1,1, 0,0,1,0, 0,1,0,0, 1,1,0,0];
+  for(const j of [2,3,5,6]){
+   round[j][5]=round[j][6]=.2;
+   if(j===2||j===3){round[j][8]=0;round[j][4]=.45}
+   else round[j][7]=.45
+  }
+  round[2][13]=.65;round[2][14]=.4;
+  for(const j of [3,5,9])round[j][12]=.45;
+  round[9][13]=round[9][14]=.35;
+  const corr=(a,b)=>{
+   const mean=x=>x.reduce((s,v)=>s+v,0)/x.length,u=mean(a),v=mean(b);
+   let xx=0,yy=0,xy=0;
+   for(let j=0;j<a.length;j++){const x=a[j]-u,y=b[j]-v;xx+=x*x;yy+=y*y;xy+=x*y}
+   return xy/(Math.sqrt(xx*yy)||1)
+  };
+  const alternatives=[];
+  const sample=(x,y)=>{
+   const a=Math.floor(x),b=Math.floor(y),p=x-a,q=y-b;
+   return (1-q)*(lum(a,b)*(1-p)+lum(a+1,b)*p)+(q?(lum(a,b+1)*(1-p)+lum(a+1,b+1)*p)*q:0)
+  };
+  for(let i=0;i<count;i++){
+   const cx=(left+right)/2+(i-(count-1)/2)*pitch;
+   const ranks=new Float32Array(10);
+   for(const shift of [-.14,0,.14]){
+    const values=[];
+    for(let y=0;y<5;y++)for(let x=0;x<4;x++)values.push(sample(cx+(x-1.5)*(hh-1)/4+shift,top+y*(hh-1)/4));
+    if(Math.max(...values)-Math.min(...values)<62)return null;
+    for(let j=0;j<10;j++)ranks[j]+=Math.max(corr(values,standard[j]),corr(values,round[j]))/3
+   }
+   alternatives.push(Array.from(ranks,(q,j)=>[String(j),q]).sort((a,b)=>b[1]-a[1]))
+  }
+  const score=alternatives.reduce((s,a)=>s+a[0][1],0)/count;
+  if(score<.73||alternatives.some(a=>a[0][1]<.40||a[0][1]<.67&&a[0][1]-a[1][1]<.21))return null;
+  const primary=alternatives.map(a=>a[0][0]).join('');
+  const second=alternatives.map((a,i)=>[i,a[0][1]-a[1][1]]).sort((a,b)=>a[1]-b[1]);
+  const options=[primary,...second.filter(([,gap])=>gap<.07).slice(0,2).map(([i])=>primary.slice(0,i)+alternatives[i][1][0]+primary.slice(i+1))];
+  return {options,top,bottom}
  }
  async function ancestorPower(base){
   const dark=(r,g,b)=>Math.max(r,g,b)<75&&Math.max(r,g,b)-Math.min(r,g,b)<30;
   const spansBelow=spans(base-4*k,Math.min(H,base+18*k),y=>frac(34,75,y,dark)>.30,Math.round(k));
   const box=spansBelow.find(([a,b])=>b-a>=8*k&&b-a<=17*k&&b<H-1);
+  if(W>=490&&W<=860){
+   const end=Math.min(H,base+Math.round(13*k));
+   const src=crop(33,base,76,end),shape=tinyDigits(src);
+   if(box||base+10*k<=to){
+    const val=box?await power(33,box[0],76,box[1]):await power(34,base+k,75,base+10*k);
+    if(!shape||val.pw)return val;
+    shape.options=[...new Set([...shape.options.slice(0,2),...(val.powerOptions||[]),...shape.options])].slice(0,3)
+   }
+   if(shape){
+    const {options,top,bottom}=shape;
+    // 切れた数字の候補も画像を必ず添え、入力欄には確定値として置かない。
+    const pwi=cutOut(src,0,Math.max(0,top-2),src.width,Math.min(src.height-top+2,bottom-top+5),240);
+    return {pw:'',pwi,uncertainPower:true,powerOptions:options}
+   }
+  }
   if(box)return power(33,box[0],76,box[1]);
   // 画面の下で見切れた数字は切り抜きだけを残す。
   if(base+10*k<=to)return power(34,base+k,75,base+10*k);
@@ -4370,7 +4705,43 @@ async function readDetail(img){
   if(ww/hh>.67&&ww/hh<1.1&&bw/ww>.72)return 2;
   return null
  }
- const root={...await codeName(42,anchor+29*k,246,anchor+61*k),...await power(111,anchor+333*k,233,anchor+371*k,true),
+ // 右側の6行の数値だけを照合用に縮小。空白・帯・隠し文字では一致させない。
+ function facePrint(src){
+  if(!src)return '';
+  const cv=document.createElement('canvas');cv.width=cv.height=16;
+  const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,16,16);
+  const data=g.getImageData(0,0,16,16).data;
+  let str='',sum=0,sum2=0;
+  for(let i=0;i<data.length;i++)if(i%4!==3){const v=data[i];str+=String.fromCharCode(v);sum+=v;sum2+=v*v}
+  return sum2/str.length-(sum/str.length)**2>=600?btoa(str):''
+ }
+ function statusPrint(){
+  const src=crop(536,anchor+155*k,620,anchor+356*k),g=src.getContext('2d',{willReadFrequently:true});
+  const w=src.width,h=src.height,im=g.getImageData(0,0,w,h),data=im.data;
+  const bands=[];let start=-1;
+  for(let y=0;y<h;y++){
+   let ink=0;
+   for(let x=0;x<w;x++){
+    const i=4*(y*w+x),dark=data[i]<175&&data[i+1]<139&&data[i+2]<121;
+    if(dark)ink++;
+    data[i]=data[i+1]=data[i+2]=dark?0:255
+   }
+   if(ink>w*.085&&ink<w*.72){if(start<0)start=y}
+   else if(start>=0){
+    if(y-start>8*k&&y-start<21*k)bands.push([start,y]);
+    start=-1
+   }
+  }
+  if(bands.length!==6)return '';
+  g.putImageData(im,0,0);
+  const cv=document.createElement('canvas');cv.width=32;cv.height=24;
+  const ctx=cv.getContext('2d');ctx.imageSmoothingQuality='high';
+  bands.forEach(([from,to],i)=>ctx.drawImage(src,0,from,w,to-from,0,4*i,32,4));
+  const px=ctx.getImageData(0,0,32,24).data;
+  let str='';for(let i=0;i<px.length;i+=4)str+=String.fromCharCode(px[i]);
+  return btoa(str)
+ }
+ const root={statusKey:statusPrint(),...await codeName(42,anchor+29*k,246,anchor+61*k),...await power(111,anchor+333*k,233,anchor+371*k,true),
   ic:cutOut(c,Math.round(80*k),Math.round(anchor+111*k),Math.round(182*k),Math.round(182*k),128),role:0};
  const from=Math.round(anchor+456*k),to=Math.min(H,Math.round(anchor+1006*k));
  // 1体目・2体目の茶色帯。名前の先頭から役割を読み、番号を推測で付けない。
@@ -4402,7 +4773,8 @@ async function readDetail(img){
   }
   boundaries.push({y:a,role});
   if(!role)continue;
-  const head={role,y:a,...await codeName(155,a+1*k,640,b-1*k),...await ancestorPower(b),
+  const face=a-15*k>=from?crop(30,a-15*k,79,a+28*k):null;
+  const head={role,y:a,faceKey:facePrint(face),...await codeName(155,a+1*k,640,b-1*k),...await ancestorPower(b),
    ic:a-15*k>=from?cutOut(c,Math.round(30*k),Math.round(a-15*k),Math.round(49*k),Math.round(46*k),64):''};
   heads.push(head);
  }
@@ -4421,22 +4793,22 @@ async function readDetail(img){
   }
   return center/n>.16&&left/n<.20&&right/n<.20
  });
- const cards=[],boxW=198;
+ const cards=[],boxW=198,edge=Math.min(H,to+Math.round(8*k));
  for(const x of [35,242,448]){
   const col=[2,3,4,5,6,8,10,boxW-3,boxW-5,boxW-7,boxW-8,boxW-9,boxW-10];
-  const bands=spans(from,to,y=>col.filter(dx=>!near(...rgb((x+dx)*k,y),[254,251,218],45)).length/col.length>.67,Math.round(4*k));
+  const bands=spans(from,edge,y=>col.filter(dx=>!near(...rgb((x+dx)*k,y),[254,251,218],45)).length/col.length>.67,Math.round(4*k));
   for(const [a,b] of bands){
-   if(b-a<69*k||b-a>80*k||a<from+4*k||b+6*k>to)continue;
+   if(b-a<69*k||b-a>80*k||a<from+4*k||b+3*k>edge)continue;
    if(boundaries.some(h=>Math.abs(h.y-a)<4*k||a<h.y&&b>h.y))continue;
    // 札本体の下側に突き出る星も含めるが、次の行・茶帯まで伸ばさない。
-   const end=Math.min(b+Math.round(6*k),to,...boundaries.filter(h=>h.y>b).map(h=>h.y-1));
+   const end=Math.min(b+Math.round(6*k),H,...boundaries.filter(h=>h.y>b).map(h=>h.y-1));
    const key=boundaries.filter(h=>h.y<a).at(-1);
    const role=key?key.role:started?0:null;
    cards.push({x0:Math.round(x*k),y0:a,x1:Math.round((x+boxW)*k),y1:end,role})
   }
  }
- for(const x of [35,242,448])recoverColumn(d,W,H,x*k,boxW*k,from,to,cards,b=>{
-  if(boundaries.some(h=>b.y0<h.y&&b.y1>h.y)||b.y1+6*k>to)return;
+ for(const x of [35,242,448])recoverColumn(d,W,H,x*k,boxW*k,from,edge,cards,b=>{
+  if(boundaries.some(h=>b.y0<h.y&&b.y1>h.y)||b.y1+3*k>edge||b.y1+6*k>H)return;
   const last=boundaries.filter(h=>h.y<b.y0).at(-1);
   cards.push({...b,y1:b.y1+Math.round(6*k),role:last?last.role:started?0:null})
  });
@@ -4444,7 +4816,8 @@ async function readDetail(img){
  // 正規の伝授画面で札の途中までしか写っていないときも区別するため、固定部は返す。
  const unowned=cards.some(b=>b.role==null);
  const incomplete=!cards.length||unowned||started&&!cards.some(b=>b.role===0);
- return{kind:'detail',root,heads,cards,frame,started,incomplete,unowned};
+ const lead=!started&&boundaries[0]?.role?cards.filter(b=>b.role==null&&b.y1<=boundaries[0].y):[];
+ return{kind:'detail',root,heads,cards,frame,started,incomplete,unowned,lead};
 }
 
 // Detail / inheritance cards. Layout and ownership are supplied only by the
@@ -4587,9 +4960,91 @@ const detailNorm=t=>String(t||'').normalize('NFKC').replace(/[\s・･]/g,'').re
 const detailWords={
  能力:fxNames.能力,適性:[...fxNames.間合い,...fxNames.地形],技:fxNames.技,
  gray:[...TA,'育成論','EX'],ノラモン:[...M,'スナイプ','マグマハート','スピナー','サンドゴーレム','ムネンド'],
- モン種:['魔族'],
+ モン種:['魔族','幻霊'],
  ノーブル:['高貴なる魔族','高貴なる幻霊'],ソロモン:['ソロモンの鍵（如月）']
 };
+// 小さな札では全文OCRのほか、空白列で区切った文字そのものを比べる。
+// 文字間がつぶれた札、改行された札、未知の文字は無理に固定文字数に切り分けない。
+function detailLetters(d,W,b,kind){
+ const w=b.x1-b.x0,h=b.y1-b.y0,white=kind==='ノーブル',ink=new Float32Array(w*h),cols=new Uint16Array(w);
+ for(let y=Math.ceil(h*(white?.34:.29));y<h*(white?.68:.70);y++)for(let x=Math.ceil(w*(white?.18:.08));x<w*(white?.82:.92);x++){
+  const i=4*((y+b.y0)*W+x+b.x0),r=d[i],g=d[i+1],v=d[i+2];
+  if(white?r>200&&g>203&&v>208&&v-r<31&&g-r<26:r<170&&g<133&&v<118&&r-g>=8&&g>=v-5){
+   ink[y*w+x]=1;cols[x]++
+  }
+ }
+ const out=[];let l=-1;
+ for(let x=0;x<=w;x++)if(cols[x]){if(l<0)l=x}else if(l>=0){
+  const a=new Float32Array(w*h);
+  for(let y=0;y<h;y++)a.set(ink.subarray(y*w+l,y*w+x),y*w+l);
+  const vec=glyphVector(a,w,h);
+  out.push({width:(x-l)/h,rank:chars=>vec?glyphRanking(vec,[...new Set(chars)].join('')):[]});
+  l=-1
+ }
+ return out
+}
+function detailLetter(g,char,others,min,margin=0){
+ const a=g?.rank(char+others);
+ return !!(a?.[0]&&a[0][0]===char&&a[0][1]>=min&&a[0][1]-(a[1]?.[1]||0)>=margin)
+}
+// OCRが既にこの文字を読んだときだけ、似た字の僅差を許容する。
+function detailPrinted(g,char,others,min,near){
+ const ranks=g?.rank(char+others);
+ return !!ranks?.some(([n,q])=>n===char&&q>=min&&q>=ranks[0][1]-near)
+}
+function detailSpeciesTitle(d,W,b,kind,evidence){
+ if(kind!=='モン種'&&kind!=='ノーブル')return '';
+ const noble=kind==='ノーブル',words=detailWords[kind]||[],letter=detailLetters(d,W,b,kind);
+ if(letter.length!==(noble?6:2)||letter.some(x=>x.width<.11||x.width>.34))return '';
+ const ranks=detailShapeRanks(detailInk(d,W,b,kind),words),[word,q]=ranks[0]||[];
+ if(!word||q<(noble?.45:.60)||word.length!==letter.length)return '';
+ const [first,last]=[word.at(-2),word.at(-1)];
+ const lead=words.map(w=>w.at(-2)).join('')+'魔幻麻刻遍鬼磨神精獣竜妖',tails=words.map(w=>w.at(-1)).join('')+'霊族旅遊神';
+ const a=detailLetter(letter.at(-2),first,lead,noble?.42:.53,.055),z=detailLetter(letter.at(-1),last,tails,noble?.36:.40,.04);
+ if(!a||!z)return '';
+ const parts=evidence.filter(e=>e.confidence>=20&&e.text);
+ if(!noble){
+  if(q-(ranks[1]?.[1]||0)<.16)return '';
+  // OCR確信度が低い場合も、2文字の完全一致に限って両方の字形と照合する。
+  if(evidence.some(e=>e.text===word)||parts.filter(e=>e.text.length===2&&(e.text[0]===first||e.text[1]===last)).length>=2)return word;
+  return ''
+ }
+ if(!detailLetter(letter[2],word[2],'なはちもまに',.48,.06)||!detailPrinted(letter[3],word[3],'るろうをと',.5,.13))return '';
+ const prefix=parts.some(e=>e.text.includes('なる')),suffix=parts.some(e=>e.text.includes(first)||e.text.endsWith(last));
+ if(prefix&&(suffix||parts.filter(e=>e.text.startsWith('高')&&e.text.includes('なる')).length>=2))return word;
+ return ''
+}
+function detailDistanceTitle(d,W,b,kind,evidence){
+ if(kind!=='技'&&kind!=='適性')return '';
+ const tech=kind==='技',letter=detailLetters(d,W,b,kind);
+ if(letter.length!==(tech?7:5)||letter.slice(0,4).some(x=>x.width<.11||x.width>.34))return '';
+ const lead=detailAdaptiveLead(d,W,b).filter(v=>v[0][1]>=.43&&v[0][1]-v[1][1]>.04);
+ const first=lead[0]?.[0][0];
+ if(lead.length<3||!first||!'零近中遠'.includes(first)||lead.some(v=>v[0][0]!==first))return '';
+ const raw=evidence.filter(e=>e.confidence>=20&&e.text);
+ if(!raw.some(e=>e.text.includes('距')&&e.text.includes(tech?'技':'性')))return '';
+ if(!detailPrinted(letter[1],'距','巨練路跳起超',.39,.05)||!detailLetter(letter[2],'離','部雑和散龍雪',.36))return '';
+ if(!tech){
+  if(detailLetter(letter[3],'適','過連遠通運退',.38)&&detailLetter(letter[4],'性','生技術種',.44)&&
+     raw.some(e=>e.text.startsWith(first+'距')&&e.text.endsWith('性')))return first+'距離適性';
+  return ''
+ }
+ if(letter[4].width>.15||letter[6].width>.15||!detailPrinted(letter[3],'技','枝抜攻性',.45,.06))return '';
+ const colors=raw.map(e=>(e.text.match(/技[〔【(]*([赤青黄緑白黒桃])[）)】〕」]?$/)||[])[1]).filter(Boolean),color=colors[0];
+ if(!color||colors.length<2||!colors.every(v=>v===color))return '';
+ const tones=letter[5].rank('赤青黄緑白黒桃');
+ // 青と黄など上下の線が似た文字は、複数OCRで同じ色が読め、形も近い場合だけ採る。
+ if(!tones.some(([c,q])=>c===color&&q>=.46&&q>=tones[0][1]-.025))return '';
+ const byInk=detailTechniqueColour(d,W,b);
+ return !byInk||byInk===color?first+'距離技（'+color+'）':''
+}
+function detailHeroes(d,W,b,n,evidence){
+ if(!n?.startsWith('六英雄杯・'))return false;
+ // 類似度が高いのは杯の共通部分。末尾の異なる大会は、末尾の字そのものを確認する。
+ const letter=detailLetters(d,W,b,'gray'),tail=n.at(-1),chars=TA.filter(t=>t.startsWith('六英雄杯・')).map(t=>t.at(-1)).join('');
+ return letter.length===6&&letter[4].width<.11&&detailLetter(letter[3],'杯','松材林',.43)&&
+  detailLetter(letter[5],tail,chars,.45,.08)&&evidence.filter(e=>e.confidence>=35&&e.text.startsWith('六')&&e.text.endsWith('杯・'+tail)).length>=2
+}
 function detailReadText(kind,evidence){
  const words=detailWords[kind]||[],nrm=detailNorm,strong=evidence.filter(e=>e.text&&e.confidence>=55);
  // Exact dictionary title plus confidence. Ambiguous names remain manual.
@@ -4650,6 +5105,8 @@ async function detailRecoverEntries(detail,entries,progress){
     votes=[],lead=(kind==='適性'||kind==='技')?detailAdaptiveLead(d,W,bb):[],
     first=lead.filter(v=>v[0][1]>=.43&&v[0][1]-v[1][1]>.04),
     lr=first[0]?.[0][0]||'',agree=first.filter(v=>v[0][0]===lr).length;
+  // 先頭に距離を表す字が見えない札では、文字を制限した再読み取りは行わない。
+  if(agree<3||agree!==first.length||!'零近中遠'.includes(lr))continue;
   for(const [variant,psm] of [[3,7],[4,7],[0,6],[1,7],[2,7]]){
    const cv=variant>=3?detailInk(d,W,bb,kind,variant-3):detailCardCanvas(d,W,bb,kind,variant);if(!cv)continue;
    try{
@@ -4659,8 +5116,7 @@ async function detailRecoverEntries(detail,entries,progress){
    }catch{}
   }
   if(kind==='適性'||kind==='技'){
-   const glyph=lr,full=agree>=3&&agree===first.length&&'零近中遠'.includes(glyph);
-   if(!full)continue;
+   const glyph=lr;
    const strong=votes.filter(v=>v.q>=35),partial=strong.filter(v=>v.n.includes('距')&&(kind==='適性'?v.n.endsWith('性'):v.n.includes('技')));
    if(!a.guess.includes('距')||!(kind==='適性'?a.guess.endsWith('性'):a.guess.includes('技')))continue;
    const expected=glyph+'距離適性';
@@ -4687,7 +5143,7 @@ async function readDetailCards(detail,progress=()=>true){return detailRecoverEnt
 async function readDetailCardsBase(detail,progress=()=>true){
  const first=await readDetailCardsNative(detail,progress),meta=detail.frame,{W,H}=meta;
  if(W<420||W>=670||first.length!==detail.cards.length)return first;
- const remainder=first.map((r,i)=>({r,i})).filter(({r})=>!r.n||r.k==='技'||r.k==='間合い');
+ const remainder=first.map((r,i)=>({r,i})).filter(({r})=>!r.n||(!r.byParts&&(r.k==='技'||r.k==='間合い')));
  if(!remainder.length)return first;
  // 同じ札の画素だけを別倍率でもう一度読む。既に確定した結果・持ち主・元画像は変更しない。
  const cv=document.createElement('canvas');cv.width=710;cv.height=Math.round(H*710/W);
@@ -4751,28 +5207,70 @@ async function readDetailCardsNative(detail,progress=()=>true){
   if(!n&&kind==='モン種'&&top?.[0]==='魔族'&&top[1]>=.62&&raw.some(e=>e.text.endsWith('族'))&&pairStrong(charRanks[0],'魔')&&pairStrong(charRanks[1],'族',.10))n=top[0];
   if(!n&&kind==='ソロモン'&&top?.[0]==='ソロモンの鍵（如月）'&&top[1]>=.50&&raw.filter(e=>e.text.startsWith('ソロモンの鍵')&&e.text.endsWith('月)')).length>=2&&pairStrong(charRanks[0],'如',.12)&&pairStrong(charRanks[1],'月',.12))n=top[0];
   if(!n&&kind==='ノーブル'&&top&&top[1]>=.55&&margin>=.10&&raw.filter(e=>e.text.includes('なる')).length>=2&&raw.some(e=>e.text.includes(top[0].slice(-2,-1))||e.text.endsWith(top[0].at(-1))))n=top[0];
+  const byParts=kind==='技'||kind==='適性'?detailDistanceTitle(d,W,bb,kind,evidence):'';
+  if(!n)n=byParts||detailSpeciesTitle(d,W,bb,kind,evidence);
   if(kind==='gray'){if(n==='育成論')k='EXトレ';else if(n==='EX')k='その他';else k='大会'}
   if(kind==='適性')k=n&&fxNames.地形.includes(n)?'地形':'間合い';
   const rawTop=evidence.sort((a,b)=>b.confidence-a.confidence)[0]?.text||'';
-  const conflict=n&&(glyph&&n[0]!==glyph||color&&!n.endsWith('（'+color+'）')||visual?.score>=.85&&visual.label!==n&&tournamentGroup(visual.label)===tournamentGroup(n));
+  const conflict=n&&(glyph&&n[0]!==glyph||color&&!n.endsWith('（'+color+'）')||visual?.score>=.85&&visual.label!==n&&tournamentGroup(visual.label)===tournamentGroup(n)&&!detailHeroes(d,W,bb,n,evidence));
   const options=suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color);
   const accepted=s&&n&&!conflict?n:'';
   if(kind==='適性'&&!accepted&&fxNames.地形.includes(options[0]))k='地形';
-  out.push({role:b.role,k,n:accepted,s,options,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:accepted?'':n||rawTop})
+  out.push({role:b.role,k,n:accepted,s,options,byParts:!!byParts&&byParts===accepted,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:accepted?'':n||rawTop})
  }
  return out
 }
 
+// 紫札と青札は文字色が逆。全文の印字と各文字の輪郭を両方比較し、辞書外なら確認に残す。
+function legacyTitle(d,W,b,kind){
+ const noble=kind==='ノーブル',letters=detailLetters(d,W,b,kind);
+ if(letters.length!==(noble?6:2)||letters.some(x=>x.width<.11||x.width>.34))return '';
+ const ink=detailInk(d,W,b,kind);
+ if(!ink)return '';
+ if(noble){
+  // 白い光点で文字の外枠が広がらないよう、孤立した短い行・列を外す。
+  const w=ink.width,h=ink.height,g=ink.getContext('2d'),im=g.getImageData(0,0,w,h),p=im.data;
+  const row=new Uint16Array(h),col=new Uint16Array(w);
+  for(let i=0;i<w*h;i++)if(p[4*i]<175){row[i/w|0]++;col[i%w]++}
+  for(let i=0;i<w*h;i++)if(row[i/w|0]<w*.024||col[i%w]<h*.058)p[4*i]=p[4*i+1]=p[4*i+2]=255;
+  g.putImageData(im,0,0)
+ }
+ const [[n,q]=[],second]=detailShapeRanks(ink,detailWords[kind]);
+ if(!n||!second||q<(noble?.40:.51)||q-second[1]<(noble?.025:.19))return '';
+ // 語頭の4字を共有する候補の僅差は、色や末尾だけで決めず、語頭の形も確認。
+ if(noble&&q-second[1]<.08&&(!detailPrinted(letters[0],'高','髙古百鳥',.42,.05)||
+    !detailPrinted(letters[1],'貴','黄真宝',.18,.09)))return '';
+ if(noble&&(!detailLetter(letters[2],'な','にからはもをみ',.44,.11)||!detailPrinted(letters[3],'る','ろうもをとし',.48,.14)))return '';
+ const first=detailLetter(letters.at(-2),n.at(-2),'魔幻麻刻遍鬼磨神精獣竜妖',noble?.42:.52,.06);
+ const last=detailLetter(letters.at(-1),n.at(-1),'霊族旅遊神',noble?.37:.33,noble?.06:.041);
+ return first&&last?n:''
+}
 async function readLegacyExtras(shots,progress=()=>true){
  for(const [j,r] of shots.entries()){
   if(!progress(j,shots.length))return;
   if(!r.heads.length||!r.frame)continue;const f=r.frame,{c,d,W,H}=f;
   const reliableStar=b=>{const a=[traitStars(d,W,H,b),detailCardStars(d,W,H,b),stars(d,W,b,W/REF),stars3(d,W,b)];const seq=starSequence(d,W,H,b);return seq&&a.filter(x=>x===seq).length>=3?seq:0};
   for(const card of r.cards){
+   if(card.apt&&card.apt.family!=='能力')card.apt.letters=distanceLetters(d,W,card.box,card.apt.family);
+   if(card.kind==='other'||card.kind==='blue'&&card.nb>0){
+    const b=card.box,k=detailCardColour(d,W,b);
+    if(k==='モン種'&&card.kind==='other'||k==='ノーブル'&&card.kind==='blue'){
+     const n=legacyTitle(d,W,b,k),s=reliableStar(b);
+     if(n&&s&&(k!=='ノーブル'||s===card.nb))card.extra={k,n,s,stamp:textPrint(detailInk(d,W,b,k))}
+    }
+   }
    if(card.kind!=='silver')continue;
    card.extraStar=reliableStar(card.box);
+   // 銀色のEX札も大会と別に記録。見本の種類、本文の字形、星の読みがそろう場合のみ。
+   if(card.cls?.label==='EX'&&strongSample(card.cls)){
+    const ink=detailInk(d,W,card.box,'gray'),[first,second]=detailShapeRanks(ink,detailWords.gray);
+    const name=first?.[0];
+    if(card.extraStar&&name==='育成論'&&first[1]>=.51&&first[1]-(second?.[1]||0)>.25)
+     card.extra={k:'EXトレ',n:name,s:card.extraStar,stamp:textPrint(ink)};
+    else card.extraPending={k:'EXトレ',guess:'',options:['育成論'],s:card.extraStar,cut:card.cut,legacy:true}
+   }
   }
-  const left=r.cards.filter(x=>x.kind==='other'||x.kind==='blue'&&x.nb>0);
+  const left=r.cards.filter(x=>!x.extra&&(x.kind==='other'||x.kind==='blue'&&x.nb>0));
   if(!left.length)continue;
   const permitted=x=>x.kind==='blue'?['ノーブル']:['ノラモン','モン種','ソロモン','EXトレ','その他'];
   const readings=left.map(()=>[]);
@@ -5981,6 +6479,7 @@ function putButton(u,detail=false){
  return `<button class="${here?'gb':'mb'}" data-hput="${k}" data-id="${esc(u.id)}" aria-label="${esc(u.n)}を親${num}側に${other?'移す':here?'入れ直す':'入れる'}">${verb}</button>`
 }
 function renderHold(){
+ $('manualResume').hidden=!!(demo||HE||RV||S.hv==='boss'||!manualRead());
  $('hpick').hidden=!S.pick;
  if(S.pick){
   const side=S.pick==='a'?'親①側':'親②側';
@@ -6086,7 +6585,7 @@ function renderSet(){if(HGR.resume?.id!==SETID)HGR.resume=null;const u=HE||hby(S
  const sv=detailView||(gn?'g':'d');
  if(cardFocus==='cards'?sv!=='g'||!gn:cardFocus&&!u.m.some(x=>visibleCards(x,C).length))cardFocus='';
  const inA=S.unit.a===u.id,inB=S.unit.b===u.id,v=C.III.length*12.5+C.II.length*5;
- $('hsd').innerHTML=`<div class="dsum"><div class="ds1"><label class="hqpw"><small>総合力</small><input id="hqpw" data-hqpw="${esc(u.id)}" value="${esc(u.pw)}" inputmode="numeric" placeholder="未入力" maxlength="7"></label><div><small>相性に足す分</small><b>＋${f(xval(u))}</b></div></div>
+ $('hsd').innerHTML=`<div class="dsum"><div class="ds1"><label class="hqpw"><small>総合力</small><input id="hqpw" data-hqpw="${esc(u.id)}" value="${esc(u.pw)}" inputmode="numeric" placeholder="未入力" maxlength="24"></label><div><small>相性に足す分</small><b>＋${f(xval(u))}</b></div></div>
  <div class="ds2"><span>共通秘伝<b><i class="r3">Ⅲ${C.III.length}</i>・<i class="r2">Ⅱ${C.II.length}</i></b>＋${f(v)}</span><span>ノーブル<b>★${C.nb}</b>＋${f(nv(C.nb))}</span></div></div>
  ${hGroupDetail(u)}${huxSharedDetails(u)}<div class="dtool"><div class="sg hsvb" role="group" aria-label="見る物"><button data-hsv="d" class="${sv==='d'?'on':''}" aria-pressed="${sv==='d'}">秘伝のまとめ</button><button data-hsv="g" class="${sv==='g'?'on':''}" aria-pressed="${sv==='g'}">ゲームの画面</button></div>
  <button class="gb trioOpen" data-trio="${sv}" aria-haspopup="dialog"><svg ${SV} aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15M7 8H17M7 12H17M7 16H17"/></svg><span>3体を<br>まとめて見る</span></button></div>
@@ -6190,7 +6689,7 @@ function typeFields(u,i,si){
 function renderEdit(){const u=HE,op=u.op==null?0:u.op;
  $('hed').innerHTML=`<p class="aliasExplain">${u.isNew?'同じタブで再開できます。「やめる」で下書きを消します。':'親と祖父母をタップして、名前や秘伝を編集します。'}</p>
  <details class="optionalAlias"><summary>セットの別名（任意）${u.n&&u.n!==u.m[0].n?'<small>'+esc(u.n)+'</small>':''}</summary><p>通常は本人のモンスター名で登録します。別の呼び名を付けたいときだけ入力してください。</p><label class="hf">管理用の別名<input id="he_n" data-hn="1" value="${esc(u.n===u.m[0].n?'':u.n)}" maxlength="40" placeholder="任意（本人名でOK）"></label></details>
- <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="7" placeholder="ゲームに出ている数字"></label>
+ <label class="hf">総合力<input id="he_pw" data-hpw="1" value="${esc(u.pw)}" inputmode="numeric" maxlength="24" placeholder="ゲームに出ている数字"></label>
  ${hGroupEditor(u,'edit')}
  ${[0,1,2].map(i=>{const x=u.m[i],o=op===i;return`<section class="acc${o?' op':''}"><button class="ach" data-heo="${i}" aria-expanded="${o}"><span class="hrl">${ROLE3[i]}</span>${mico(u,i)}<b>${esc(x.n||'名前なし')}</b><small>★${x.nb}・秘伝${x.t.length}</small><i>${o?'▲':'▼'}</i></button>${o?`<div class="acb"><label class="hf">${i===0?'本人のモンスター名':ROLE3[i]+'のモンスター名'}<input id="he_m${i}" data-hmn="${i}" value="${esc(x.n)}" maxlength="40"></label>${faceEditor(u,i)}
   <div class="hf">ノーブル★<span class="st"><button data-hnb="${i}" data-d="-1" aria-label="★を減らす">−</button><b class="hnbv">★${x.nb}</b><button data-hnb="${i}" data-d="1" aria-label="★を増やす">＋</button></span></div>
@@ -6756,7 +7255,9 @@ function writeDraft(){
  try{
   if(!draftCurrent())return;
   // 更新先は再開時にも照合する。画像自体は大きいので既存の画像照合用の短い表現で残す。
-  const o={t:Date.now(),items:RV.items.map(({vec,...a})=>a),slots:RV.slots,bad:RV.bad,
+  // 対象外の写真を選んだ場合、サムネイルはこの画面だけに表示。下書きには含めない。
+  if(!RV.items.length&&!RV.slots.length)return;
+  const o={t:Date.now(),items:RV.items.map(({vec,...a})=>a),slots:RV.slots,bad:[],
    targets:RV.items.map(s=>s.mode==='over'&&s.dup?huxTiny(hby(s.dup)):null)};
   let json=JSON.stringify(o);
   try{localStorage.setItem(RVK,json)}catch(e){
@@ -6804,16 +7305,16 @@ if(!demo)try{
     it.external=true;it.op=true
    }
   });
-  if(o.items.length||o.slots?.length)RV={busy:false,items:o.items,slots:o.slots||[],bad:o.bad||[],back:true,compact:!!o.compact}
+  if(o.items.length||o.slots?.length||o.bad?.length)RV={busy:false,items:o.items,slots:o.slots||[],bad:(o.bad||[]).map(b=>({why:b.why,im:''})),back:true,compact:!!o.compact}
  }
 }catch(e){draftBroken=true;hReadError(RVK,'下書き')}
 
 const shotKey=()=>`rv-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-function sameHeading(a,b){
+function sameHeading(a,b,minimum=.965){
  if(!a||!b)return false;if(typeof a!=='string'||typeof b!=='string'||a.length!==1024||b.length!==1024||!/^[A-Za-z0-9+/]+$/.test(a)||!/^[A-Za-z0-9+/]+$/.test(b))return false;const x=atob(a),y=atob(b);
  let ax=0,ay=0;for(let i=0;i<x.length;i++){ax+=x.charCodeAt(i);ay+=y.charCodeAt(i)}ax/=x.length;ay/=y.length;
  let p=0,q=0,r=0;for(let i=0;i<x.length;i++){const m=x.charCodeAt(i)-ax,n=y.charCodeAt(i)-ay;p+=m*n;q+=m*m;r+=n*n}
- return p/(Math.sqrt(q*r)||1)>=.965
+ return p/(Math.sqrt(q*r)||1)>=minimum
 }
 function overlapsShot(a,b){
  let names=0,shared=0,distinctive=false,visualPairs=0,conflict=false,scoredFamily=false;
@@ -6883,7 +7384,13 @@ async function combineShot(a,b){
   return z
  }));
  const pending=[...(a.pendingDetail||[]),...(b.pendingDetail||[])].filter((x,i,L)=>!x.nameOnly||(!m[x.role]?.dc?.some(y=>y.k==='ノーブル'&&y.n&&y.s===x.s)&&!L.slice(0,i).some(y=>y.nameOnly&&x.role===y.role&&x.s===y.s)));
- const pendingDetail=pending.filter((x,i)=>!pending.slice(0,i).some(y=>x.role===y.role&&x.k===y.k&&x.s===y.s&&x.guess&&x.guess===y.guess&&(x.cut&&x.cut===y.cut||x.stamp&&y.stamp&&sameHeading(x.stamp,y.stamp)))&&!(x.legacy&&x.role!=null&&x.guess&&x.stamp&&m[x.role]?.dc?.some(y=>y.k===x.k&&y.s===x.s&&y.stamp&&sameHeading(x.stamp,y.stamp)&&String(x.guess).normalize('NFD').replace(/[\u3099\u309a]/g,'')===String(y.n).normalize('NFD').replace(/[\u3099\u309a]/g,''))));
+ const covered=x=>{
+  if(!x.legacy||x.role==null||!x.cell||!x.s||!x.stamp)return false;
+  const member=m[x.role],known=[...(member?.dc||[]),...(member?.fx||[]).map(a=>({...a,k:fxKind(a.n)}))];
+  return known.some(y=>y.cell&&x.k===y.k&&x.s===y.s&&Math.abs(x.cell[0]-y.cell[0])<.17&&
+   Math.abs(x.cell[1]-y.cell[1])<.12&&sameHeading(x.stamp,y.stamp,alike(a.m[x.role],b.m[x.role])?.65:.85))
+ };
+ const pendingDetail=pending.filter((x,i)=>!covered(x)&&!pending.slice(0,i).some(y=>x.role===y.role&&x.k===y.k&&x.s===y.s&&x.guess&&x.guess===y.guess&&(x.cut&&x.cut===y.cut||x.stamp&&y.stamp&&sameHeading(x.stamp,y.stamp)))&&!(x.legacy&&x.role!=null&&x.guess&&x.stamp&&m[x.role]?.dc?.some(y=>y.k===x.k&&y.s===x.s&&y.stamp&&sameHeading(x.stamp,y.stamp)&&String(x.guess).normalize('NFD').replace(/[\u3099\u309a]/g,'')===String(y.n).normalize('NFD').replace(/[\u3099\u309a]/g,''))));
  return {...a,m,pendingDetail,joined:(a.joined||0)+1}
 }
 async function joinShots(keep,items,tgt){
@@ -6985,12 +7492,13 @@ async function runShots(files,tgt){if(RV&&RV.joinBusy)return;flushDraft();const 
  const cand=all.filter(it=>!it.joinPending),assignable=cand.filter(it=>it.sourceKind!=='detail');
  // 同一の顔に複数の候補がある場合も、一覧が1枚だけでも、総合力の割り当ては保留。
  // 顔中央の相関が高く、双方の相手を一つに絞れる場合だけ数字を仮置きする。
+ const slotScore=(sl,vec)=>Math.max(SHOT.vsim(sl.vec,vec),...(sl.views||[]).map(v=>SHOT.vsim(v,vec)));
  if(!joinBlocked(all))for(const sl of slots){
   if(!sl.pw||!sl.vec)continue;
-  const [best,next]=assignable.map(it=>({it,score:SHOT.vsim(sl.vec,it.vec)})).sort((a,b)=>b.score-a.score);
+  const [best,next]=assignable.map(it=>({it,score:slotScore(sl,it.vec)})).sort((a,b)=>b.score-a.score);
   if(!best||best.score<.75||next&&best.score-next.score<.13)continue;
   const it=best.it;
-  if(it.pw||it.pwT||slots.some(o=>o!==sl&&SHOT.vsim(o.vec,it.vec)>best.score-.13))continue;
+  if(it.pw||it.pwT||slots.some(o=>o!==sl&&slotScore(o,it.vec)>best.score-.13))continue;
   it.pw=sl.pw;it.pwi=pi(sl);it.pwGuess=true;sl.put=1
  }
  const left=slots.filter(sl=>!sl.put),HV={};
@@ -7039,7 +7547,7 @@ function powerSlot(sl,i){
  return `<section class="slot">
  <div class="hmt">${sl.ic?`<img class="hic" src="${sl.ic}" alt="">`:''}<b>総合力</b>${sl.pwi?`<img class="cut" src="${sl.pwi}" alt="スクショの数字">`:''}</div>
  <label class="hf">${sl.pw?'画面と違うときは直してください':sl.pwi?'数字を読み取れませんでした。手入力できます':'数字を手入力'}
- <input data-slotpw="${i}" inputmode="numeric" maxlength="7" aria-label="総合力を手入力" value="${esc(powerDigits(sl.pw))}" placeholder="親の顔の下にある数字"></label>
+ <input data-slotpw="${i}" inputmode="numeric" maxlength="24" aria-label="総合力を手入力" value="${esc(powerDigits(sl.pw))}" placeholder="親の顔の下にある数字"></label>
  <p class="note">どのセットの総合力ですか？${choices.length?'顔が近い順です。':''}</p>
  <div class="hrow">
  ${RV.items.map((s,k)=>s.pw||s.joinPending?'':`<button class="tb" data-rvslot="${i}" data-id="rv:${k}">${s.m[0].ic?`<img class="hic" src="${esc(s.m[0].ic)}" alt="本人の顔">`:''}${esc(s.n||'名前なし')}（確認中）</button>`).join('')}
@@ -7147,7 +7655,7 @@ function revItem(s,si){const old=hby(s.dup),R=todo(s),C=ucnt(buildReviewedUnit(s
   ${reviewTarget(s,si)}${detailPending(s,si)}${detailJoinOption(s,si)}
   ${hGroupEditor(s,si,old)}
   <details class="optionalAlias"><summary>管理用の別名（任意）${s.n&&s.n!==s.m[0].n?'<small>'+esc(s.n)+'</small>':''}</summary><p>通常は本人名で登録します。別名を付ける必要がある場合だけ入力してください。</p><label class="hf">管理用の別名<input id="rvn${si}" data-rvn="${si}" value="${esc(s.n===s.m[0].n?'':s.n)}" maxlength="40" placeholder="任意（本人名でOK）"></label></details>
-  ${s.pwi?irCrop(s.pwi,'総合力の元画像'):''}${s.pwGuess?readChoices(s.m[0].powerOptions,'data-irread="'+si+'|0|p"','総合力の候補'):''}<label class="hf"><span>総合力（手入力可）${s.pwGuess?`<span class="tgw">${s.pw?'数字を確認':'数字を読み取れませんでした'}</span>`:''}</span><input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="7" placeholder="親の顔の下の数字（任意）"></label>
+  ${s.pwi?irCrop(s.pwi,'総合力の元画像'):''}${s.pwGuess?readChoices(s.m[0].powerOptions,'data-irread="'+si+'|0|p"','総合力の候補'):''}<label class="hf"><span>総合力（手入力可）${s.pwGuess?`<span class="tgw">${s.pw?'数字を確認':'数字を読み取れませんでした'}</span>`:''}</span><input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="24" placeholder="親の顔の下の数字（任意）"></label>
   ${s.m.map((x,i)=>{const e=s.ed===i,o=old?.m[i],m=reviewedMember(x,o);return`<section class="rvm" data-rvsrc="${si}|${i}"${brief&&!e&&!memberChecks(s,x,i).length?' hidden':''}><div class="hmt"><span class="hrl">${ROLE3[i]}</span>${x.ic?`<img class="hic" src="${x.ic}" alt="">`:'<span class="hic none">?</span>'}</div>${x.hi?irCrop(x.hi,ROLE3[i]+'の名前の元画像'):''}${i>0&&x.pwi?irCrop(x.pwi,ROLE3[i]+'の総合力の元画像'):''}
    ${x.missing?`<p class="wbox" data-rvmissing${x.n.trim()?' hidden':''}>${s.dup?'写っていないので、手で直した所以外はそのまま残します。':'写っていませんでした。下の「スクショを足す」で足すか、手で入れてください。'}</p>`:''}
    <label class="aliasMemberName">${i===0?'本人のモンスター名':ROLE3[i]+'のモンスター名'}<input id="rvm${si}_${i}" data-rvmn="${si}-${i}" value="${esc(m.n)}" placeholder="モンスター名" maxlength="40"></label>
@@ -7782,18 +8290,20 @@ document.addEventListener('click',async e=>{
   if(pending.length)await Promise.all(pending);
   if(!el.isConnected)return;
   const u=inferred(hby(id));
-  if(went){
-   if(!u||k!==S.pick){flash('一覧からもう一度選んでください');return}
+  if(!u||went&&k!==S.pick){flash('一覧からもう一度選んでください');return}
+  // 詳細から直接入れる場合も、固定できない血統に別個体の加点だけを残さない。
+  const removing=!went&&S.unit[k]===id;
+  if(!removing){
    const blocked=u.sp.find((n,i)=>M.includes(n)&&!(i?G():pool()).includes(n));
    if(blocked){flash(`「${blocked}」は絞り込みの対象外です。条件を外してから選んでください。`);return}
    if(S.gm2==='same'&&(k==='b'?u.sp[1]||u.sp[2]:S.lk.g3||S.lk.g4)){
     flash('「並び・絞り込み」で親②の祖父母を「自由に選ぶ」にしてください。');return
    }
   }
-  applyUnit(k,!went&&S.unit[k]===id?'':id);
+  applyUnit(k,removing?'':id);
   if(S.unit[k]&&S.unit[o]===id)applyUnit(o,'');
   if(went){countMode(k,'auto');endPick()}else render();
-  if(u)flash(S.unit[k]===id?`「${u.n}」を${k==='a'?'①':'②'}に入れました${went&&!S.diff&&u.sp[1]&&u.sp[2]&&u.sp[1]!==u.sp[2]?'。祖父母は手持ちの指定を優先します。':''}`:`「${u.n}」を外しました`,!went&&S.unit[k]===id?()=>{openTab('plan');if(S.c){S.step=3;render()}}:null,'結果を見る');return}
+  if(u)flash(S.unit[k]===id?`「${u.n}」を${k==='a'?'①':'②'}に入れました${!S.diff&&u.sp[1]&&u.sp[2]&&u.sp[1]!==u.sp[2]?'。祖父母は手持ちの指定を優先します。':''}`:`「${u.n}」を外しました`,!went&&S.unit[k]===id?()=>{openTab('plan');if(S.c){S.step=3;render()}}:null,'結果を見る');return}
  if(el=q('[data-bsc]')){S.bsc=el.dataset.bsc;save();renderBL();return}
  if(el=q('[data-bsel]')){const n=el.dataset.bsel,a=new Set(S.bsel||[]);a.has(n)?a.delete(n):a.add(n);S.bsel=[...a];save();renderBL();return}
  if(el=q('[data-bclr]')){S.bsel=[];$('bq').value='';$('bmin').value='0';save();renderBL();return}
@@ -7836,9 +8346,10 @@ document.addEventListener('click',async e=>{
   const id=el.dataset.hopen,view=S.view,toLoad=prepareUnit(hby(id));
   if(toLoad)await toLoad;
   if(S.view!==view||!el.isConnected||!hby(id))return;
+  if(FA){$('toast')?.classList.remove('on');FA=null;clearTimeout(flash.t)}
   cardFocus=detailView='';SETID=id;SHT='set';render();document.querySelector('#sh_set .shb').scrollTop=0;return}
  if(el=q('[data-hadd],[data-direct-manual]')){
-  if(el.hasAttribute('data-direct-manual'))goHold('list');
+  if(el.hasAttribute('data-direct-manual')&&S.view!=='hold')goHold('list');
   HUX.del=HUX.manual='';editBase=undefined;
   HE=manualRead();
   if(!HE){HE=hnorm({n:' ',sub:[]});HE.n='';HE.isNew=true;HE.op=0}
@@ -7978,6 +8489,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHT&&!trio.open&&!s
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
  if(d.hgrInput!=null){hGroupInput(t,t.value,true);return}
  if(t.matches('[data-dname],[data-dstar]')){rememberPending(t.closest('[data-detailcheck]'));return}
+ if((d.hpw||d.hqpw||d.slotpw!=null||d.rvpw!=null)&&(e.isComposing||!validatePower(t,false)))return;
  if(HE&&t.closest('#hed')){if(d.hn){HE.n=t.value;HE.aliasTouched=true}if(d.hpw)HE.pw=powerDigits(t.value)||editBase?.pw||'';if(d.hmn!=null){const i=+d.hmn,inherit=i===0&&!HE.aliasTouched&&(!HE.n.trim()||HE.n===HE.m[0].n);HE.m[i].n=t.value;if(inherit)HE.n=t.value}}
  if(d.mpw){if(!e.isComposing)setAncestorValue(t,false);return}
  if(d.dcn||d.dcs){const id=d.dcn||d.dcs,[ctx,,k,j]=id.split('|'),m=blTarget(id),v=m?.[k]?.[+j];
@@ -8003,6 +8515,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d)return;
    const missing=t.closest('.rvm').querySelector('[data-rvmissing]');if(missing)missing.hidden=!!x.n.trim();
    refreshChecks(t,it);if(b===0&&!it.nTouched){const old=hby(it.dup);it.n=old&&old.n!==old.m[0].n?old.n:t.value;const g=document.querySelector(`[data-rvn="${a}"]`);if(g)g.value=it.n!==t.value?it.n:''}}draft()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset||{};
+ if((d.hpw||d.hqpw||d.slotpw!=null||d.rvpw!=null)&&!validatePower(t,true))return;
  if(d.mpw){setAncestorValue(t,true);return}
  if(d.hgrFilter!=null){hGroupFilter(t.value);return}if(d.hgrPick!=null){hGroupInput(t,t.value);return}
  if(t.closest('[data-detailcheck]')){
@@ -8040,7 +8553,10 @@ if(t.closest('#hfs')&&d.uxselect){huxSetFilter(d.uxselect,t.value,false);return}
  if(t.id==='hshot'||t.id==='hshot2'||t.id==='hshot3'){const fl=[...(t.files||[])],tg=t.dataset.tgt||'';t.value='';if(fl.length){if(tg){SHT='';SETID=''}runShots(fl,tg)}return}
  if(RV&&!RV.busy&&(d.rvmn||d.rvpw!=null||d.rvn!=null||(d.bln||'').startsWith('rv'))){match(RV.items);draft();
   // 次に押した物が消えないよう、少し待ってから描き直す
-  setTimeout(()=>{if(RV&&!RV.busy&&!(document.activeElement&&document.activeElement.closest('#hrev')&&document.activeElement.matches('input')))renderRev()},150)}});
+  setTimeout(()=>{
+   if(!t.isConnected||!RV||RV.busy||$('hrev').querySelector('[data-irbox]:not([hidden])'))return;
+   if(!document.activeElement?.matches('#hrev input,#hrev select,#hrev textarea'))renderRev()
+  },150)}});
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.fxn){const k=t.dataset.fxn,[ctx,i,,j]=k.split('|'),m=blTarget(k);if(!m?.fx?.[j])return;
@@ -8064,7 +8580,25 @@ $('hfile').addEventListener('change',async e=>{
 });
 document.querySelectorAll('[name="restoreMode"]').forEach(el=>el.addEventListener('change',updateRestoreMode));
 
-$('gm2').addEventListener('change',()=>{S.gm2=$('gm2').value;S.p2=S.lk.p2?S.p2:'';render()});
+$('gm2').addEventListener('change',()=>{
+ const before=snapS(),link=$('gm2').value==='same';
+ let replaced=false;
+ if(link){
+  // 左側に指定がないとき、右側だけで選んだ祖父母も最適化の固定枠として残す。
+  const pairs=S.diff?[['g1','g3'],['g2','g4']]:[['g1','g2','g3','g4']];
+  for(const slots of pairs){
+   const fixed=slots.find(k=>S.lk[k]&&S[k]);if(!fixed)continue;
+   const value=S[fixed];
+   for(const k of slots){
+    if(S.lk[k]&&S[k]!==value)replaced=true;
+    S[k]=value
+   }
+   S.lk[slots[0]]=S.lk[slots[slots.length/2]]=true
+  }
+ }
+ S.gm2=$('gm2').value;S.p2=S.lk.p2?S.p2:'';render();
+ if(replaced)undoS(before,'親②の祖父母を親①に合わせました')
+});
 $('ownOn').addEventListener('change',()=>{S.ownOn=$('ownOn').checked;clrU();render()});
 $('infoOn').addEventListener('change',()=>{S.infoOn=$('infoOn').checked;render()});
 $('ownScope').addEventListener('change',()=>{S.ownScope=$('ownScope').value;clrU();render()});
@@ -8076,8 +8610,14 @@ $('res').addEventListener('change',e=>{
  field.value=t.value;field.dispatchEvent(new Event('input',{bubbles:true}));
  $('res').querySelector('[data-affnum="'+id+'"]')?.focus({preventScroll:true})
 });
-document.addEventListener('input',e=>{const el=e.target.closest('[data-aff-find]');if(!el||e.isComposing)return;affQueries[affKey()]=el.value;runAffFind()});
-document.addEventListener('compositionend',e=>{const el=e.target.closest('[data-aff-find]');if(!el)return;affQueries[affKey()]=el.value;runAffFind()});
+// 入力だけなら各行の順位・選択状態はそのまま。変換確定後の同じ入力も一度でよい。
+function updateAffSearch(e){
+ const el=e.target.closest('[data-aff-find]');if(!el||e.type==='input'&&e.isComposing)return;
+ const key=affKey();if(affQueries[key]===el.value)return;
+ affQueries[key]=el.value;runAffFind(true)
+}
+document.addEventListener('input',updateAffSearch);
+document.addEventListener('compositionend',updateAffSearch);
 NUMS.forEach(id=>{
  const field=$(id);if(field.type==='hidden')return;
  function update(e){

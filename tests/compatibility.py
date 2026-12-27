@@ -329,6 +329,18 @@ def picker(browser, root, width, height):
     ranked.first.click()
     assert read('#res .agNowBadge strong') == best
     check_layout()
+    for separate in (True,False):
+        # Only the right side is set before the user requests shared grandparents.
+        value=page.evaluate('''separate=>{
+         const {S,render,solve,lockF}=testAffinity;
+         Object.assign(S,{step:2,gm2:'auto',diff:separate,lk:{g3:true},g3:'ガリ'});
+         const menu=document.getElementById('gm2');
+         menu.value='same';menu.dispatchEvent(new Event('change'));
+         const result=solve(lockF());
+         return [S.g1,S.g3,result.g1,result.g3]
+        }''',separate)
+        assert value==['ガリ']*4,value
+    check_layout()
     print(f"PASS {width}×{height}: search, compare, undo, 18 gauges, all links, reverse")
     page.close()
 
