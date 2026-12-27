@@ -5068,7 +5068,7 @@ async function ocrName(cv){
 }
 // 横長の総合力を桁の形が崩れにくい縦横比でも読む。一致しない数字は選択肢に留める。
 function slotInk(cv){
- // readSlot の余白を除き、紙と数字それぞれの明るさを求める。元画像は変更しない。
+ // 20pxの余白を除き、紙と数字それぞれの明るさを求める。元画像は変更しない。
  const W=cv.width,H=cv.height,m=20,h=H-2*m;
  if(W!==256||h<15)return {source:cv};
  const source=document.createElement('canvas');source.width=W;source.height=H;
@@ -5449,6 +5449,38 @@ async function readDetail(img){
     if(vote&&vote.n>=2){vote.n++;vote.confidence=Math.max(vote.confidence,alt.confidence)}
    }
   }
+  // 縮小で千区切りと数字が接近したら点だけを取り除いて再検査する。
+  // 桁の幅・高さ、元の区切りありの読み、縦横比を変えた2通りの結果が一致した場合に限る。
+  if(places&&worker&&!strong()){
+   const leaders=[...votes].filter(([,v])=>v.n>=2);
+   if(leaders.length===1&&leaders[0][1].marked>=3){
+    const [digits,vote]=leaders[0];
+    const src=prep(x0,y0,x1,y1,3,0),frame=document.createElement('canvas');
+    frame.width=256;frame.height=100;
+    const g=frame.getContext('2d',{willReadFrequently:true});
+    g.fillStyle='white';g.fillRect(0,0,256,100);
+    g.drawImage(src,15,15,src.width-30,src.height-30,20,20,216,60);
+    const {ungrouped,fits}=slotInk(frame);
+    if(ungrouped&&fits(digits)){
+     let confirmations=0;
+     for(const [scale,limit] of [[.7,90],[.65,112]]){
+      const dst=document.createElement('canvas');
+      dst.width=Math.round(frame.width*scale);dst.height=frame.height;
+      const ctx=dst.getContext('2d',{willReadFrequently:true});
+      ctx.imageSmoothingQuality='high';ctx.drawImage(ungrouped,0,0,dst.width,dst.height);
+      const im=ctx.getImageData(0,0,dst.width,dst.height),pixels=im.data;
+      for(let i=0;i<pixels.length;i+=4)pixels[i]=pixels[i+1]=pixels[i+2]=pixels[i]<limit?0:255;
+      ctx.putImageData(im,0,0);
+      try{
+       const {data}=await worker.recognize(dst,{tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});
+       if(data.text.trim()!==digits||data.confidence<80)break;
+       confirmations++
+      }catch{break}
+     }
+     if(confirmations===2)vote.confidence=Math.max(vote.confidence,80)
+    }
+   }
+  }
   const top=[...votes].sort((a,b)=>b[1].n-a[1].n||b[1].confidence-a[1].confidence),ok=top[0]?.[1].n>=3&&(!top[1]||top[1][1].n===1);
   // 確信度0の読みが同じ前処理で繰り返されても、数値として結合や登録に使わない。
   // 千区切りが安定し、輪郭数と桁数が合い、別の読みがない場合も独立した2つの濃度で確認。
@@ -5756,12 +5788,20 @@ function paperGlyph(ch){
  if(paperFontCache.has(ch))return paperFontCache.get(ch);
  const size=72;
  const big=document.createElement('canvas');big.width=big.height=size;
- const c=big.getContext('2d',{willReadFrequently:true});c.font='900 64px "Hiragino Sans","Noto Sans CJK JP",sans-serif';
+ const c=big.getContext('2d',{willReadFrequently:true});c.font='900 64px "Noto Sans CJK JP","Hiragino Sans",sans-serif';
  c.textAlign='center';c.textBaseline='alphabetic';c.lineJoin='round';c.lineWidth=2.1;
  const m=c.measureText('国'),h=(size+m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
  c.fillText(ch,size*.5,h);c.strokeText(ch,size*.5,h);
+ // いきなり1/6に縮めると、一部の描画エンジンでは中央の2画素しか拾わない。
+ // まず縦横を半分ずつにして全画素を取り込み、最後に見本の大きさにそろえる。
+ let src=big;
+ for(let edge=size/2;edge>=paperN;edge/=2){
+  const half=document.createElement('canvas');half.width=half.height=edge;
+  const g=half.getContext('2d',{willReadFrequently:true});
+  g.imageSmoothingQuality='low';g.drawImage(src,0,0,edge,edge);src=half
+ }
  const cv=document.createElement('canvas'),N=paperN;cv.width=cv.height=N;
- const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(big,0,0,N,N);
+ const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='low';cx.drawImage(src,0,0,N,N);
  const p=cx.getImageData(0,0,N,N).data,a=new Float32Array(N*N);let sum=0,pow=0;
  for(let k=0;k<a.length;k++){const v=p[k*4+3]/255;a[k]=v;sum+=v;pow+=v*v}
  const mean=sum/a.length,dev=Math.sqrt(Math.max(0,pow-sum*mean))||1;
@@ -5911,7 +5951,8 @@ function printedMark(cell){
  if(mass<.22)return -1;
  const cx=x1/mass,spread=Math.sqrt(Math.max(0,x2/mass-cx*cx));
  if(mass>.4&&mass<2.25&&peak<.73&&spread<.92&&cx>8.4&&mid-y1/mass>1.1)return 1;
- return spread>.92&&peak>.74&&cell.score('ブ')>=cell.score('プ')? -1:0
+ // 右上の印が横に広く、密度の高い二点が見える場合は「プ」と断定しない。
+ return spread>.92&&(peak>.74||mass>=2.25)&&cell.score('ブ')>=cell.score('プ')? -1:0
 }
 function printedVowel(cell){
  const v=cell.tone();let width=0;
@@ -5997,6 +6038,9 @@ function printedTitle(d,W,b,kind,visual=null){
   agreed=test(-1,'霊族旅遊神像法王楽山血竜海龍魔泡影想空主武妖零犬魂',.012)&&agreed;
   if(n.at(-1)==='霊'){
    if(!printedFoot(cells.at(-1)))result.contradicted=true;
+   // 雨冠に「田」が続く字の方がどの候補よりも近ければ、下の横画だけで補えない。
+   const last=cells.at(-1);
+   if(last.score('雷')>Math.max(last.score('霊'),last.score('雲')))result.contradicted=true;
    agreed=test(-1,'雪',.016)&&test(-1,'雲雷',-.070)&&test(-1,'露',-.012)&&agreed
   }
   if(kind==='ノーブル'){
