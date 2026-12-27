@@ -2245,7 +2245,8 @@ html.uxKeyboard #sh_set .shb:has(.editRoles){scroll-padding-top:0}
     <button data-tmode="export" class="on" aria-pressed="true">バックアップ</button>
     <button data-tmode="import" aria-pressed="false">復元</button>
    </div>
-   <p class="lead">別の端末やホーム画面版に移せます。スクショの絵と、登録途中の下書きは移りません。</p>
+   <p class="lead">登録済みの手持ちとグループを移せます。秘伝欄の画像や下書きは移りません。</p>
+   <p class="note">控えには名前や顔の画像が含まれます。ファイルやコードは自分だけで保管してください。</p>
    <div id="bk1">
     <p class="note" id="hbk"></p>
     <section class="rd"><h3>ファイルで保存</h3>
@@ -9430,7 +9431,7 @@ function updateRestoreMode(){
  const removedGroups=v.incomingGroups==null?0:v.currentGroups.filter(n=>!v.readGroups.includes(n)).length;
  $('replaceInfo').textContent=`現在の${v.current.length}セットを${v.units.length}セットに置き換えます。追加 ${v.add.length}件、変更 ${v.changed.length}件、一覧から消えるセット ${v.removed.length}件。`+
   (removedGroups?`グループも${removedGroups}件なくなります。`:'')+
-  (v.before?'その時のスクショの絵も戻します。':'スクショの絵や下書きは読み込みません。');
+  (v.before?'その時のスクショの絵も戻します。':'秘伝欄の画像や下書きは読み込みません。');
  const btn=document.querySelector('[data-happly]');
  btn.disabled=!replace&&!v.add.length&&!v.groupAdd.length;
  btn.textContent=v.before?'復元前の状態に戻す':replace?v.units.length+'セットに置き換える':btn.disabled?'追加できるセット・グループがありません':'今の登録に足す'
