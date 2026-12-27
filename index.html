@@ -4743,7 +4743,15 @@ function readSlot(img){
   // 系図の右端が切れていても選択中の枠と数字札の直上に顔があれば、本人だけ照合する。
   const ic=cutOut(c,cx-sz/2,cy-sz/2,sz,sz,64,true);
   const family=selectionFamily(c,d,W,H,b)||(framed&&cy>=sz/2&&faceContrast(d,W,cx,cy,sz)?[ic,'','']:null);
-  return {y:by,x:b.x0,w,canvas:cv,views,family,side:b.x0>.53*W?2:1,pwi:cutOut(c,b.x0,by,w,ph,240),vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic}
+  // 系図の3つの顔が見えるときだけ、既存の顔の検索範囲の中間点も用意する。
+  const fineViews=[];
+  if(family?.every(Boolean))for(const side of [w,w*1.1,w*1.2]){
+   for(let row=-2;row<=2;row++)for(let col=-2;col<=2;col++){
+    if(row%2===0&&col%2===0)continue;
+    fineViews.push(pvec(c,cx+col*.035*w-side/2,cy+(.035+row*.0375)*w-side/2,side,side))
+   }
+  }
+  return {y:by,x:b.x0,w,canvas:cv,views,fineViews,family,side:b.x0>.53*W?2:1,pwi:cutOut(c,b.x0,by,w,ph,240),vec:pvec(c,cx-sz/2,cy-sz/2,sz,sz),ic}
  })
 }
 // 旧レイアウトで下辺が写っていない場合は、左の黄色い線と独立した黒い札を探す。
@@ -5104,6 +5112,16 @@ async function ocrName(cv){
  }catch(e){return ''}
 }
 // 横長の総合力を桁の形が崩れにくい縦横比でも読む。一致しない数字は選択肢に留める。
+// 比較する1桁だけを切り出す。濃淡のまま、または指定の濃さで二値化して字形を照合。
+function slotGlyph(d,W,H,{left,width},level=0){
+ const ink=new Float32Array(width*H);
+ for(let y=20;y<H-20;y++)for(let x=0;x<width;x++){
+  const v=d[4*(y*W+left+x)];
+  ink[y*width+x]=level?Number(v<level):1-v/255
+ }
+ const vec=glyphVector(ink,width,H);
+ return vec?glyphRanking(vec,'0123456789'):[]
+}
 function slotInk(cv){
  // 20pxの余白を除き、紙と数字それぞれの明るさを求める。元画像は変更しない。
  const W=cv.width,H=cv.height,m=20,h=H-2*m;
@@ -5145,8 +5163,16 @@ function slotInk(cv){
  const tallest=Math.max(...cells.map(a=>a.height)),widest=Math.max(...cells.map(a=>a.width));
  // 「1」以外の細すぎる桁や、文字の上端・下端が欠けた桁はOCRが同じ答えを返しても仮入力しない。
  const low=cells.some(a=>a.height<tallest*.78);
+ // 左右端は文字の一部が消えても高さだけは残る。複数の濃さで一貫して
+ // 幅が狭い場合、輪郭でも明確に読めなければその桁を空けておく。
+ const edge=[];
+ for(const i of [0,cells.length-1]){
+  if(readings.some(r=>r.length===cells.length&&r[i].width>=.75*Math.max(...r.map(c=>c.width))))continue;
+  const [a,b]=slotGlyph(v,W,H,cells[i]);
+  edge[i]=a&&a[1]>=.30&&a[1]-b[1]>=.10?a[0]:'？'
+ }
  const mask=digits=>digits.length===cells.length?cells.map((a,j)=>
-  a.height<tallest*.78||digits[j]!=='1'&&a.width<widest*.63?'？':digits[j]).join(''):'';
+  a.height<tallest*.78||digits[j]!=='1'&&(a.width<widest*.63||edge[j]&&edge[j]!==digits[j])?'？':digits[j]).join(''):'';
  const fits=digits=>digits===mask(digits);
  const place=cells.length-3;
  let ungrouped;
@@ -5166,12 +5192,28 @@ function slotInk(cv){
    g.drawImage(source,x1,0,W-x1,H,x1-Math.ceil(gap/2),0,W-x1,H)
   }
  }
- return {source,ungrouped,fits,mask,low}
+ return {source,ungrouped,fits,mask,low,cells}
+}
+// 1桁だけでOCRの候補が割れたとき、分離できた全桁を印字の見本と比べる。
+// 上下や左右が欠けた候補、位置が不揃いな候補は補完しない。
+function slotDigitsAgree(source,cells,word,other){
+ if(!cells||cells.length!==word.length||other.length!==word.length||
+    [...word].filter((c,i)=>c!==other[i]).length!==1)return false;
+ const tallest=Math.max(...cells.map(c=>c.height)),widest=Math.max(...cells.map(c=>c.width));
+ if(cells.some(c=>c.height<tallest*.86||c.width<widest*.75))return false;
+ const center=c=>(c.left+c.right)/2,step=(center(cells.at(-1))-center(cells[0]))/(cells.length-1);
+ if(cells.slice(1).some((c,i)=>Math.abs(center(c)-center(cells[i])-step)>.15*step))return false;
+ const W=source.width,H=source.height,d=source.getContext('2d').getImageData(0,0,W,H).data;
+ for(const [i,cell] of cells.entries())for(const level of [0,110]){
+  const [best,next]=slotGlyph(d,W,H,cell,level);
+  if(!best||best[0]!==word[i]||best[1]<.60||best[1]-next[1]<(word[i]===other[i] ? .04 : .15))return false
+ }
+ return true
 }
 async function ocrNum(cv){
  const w=await ocrInit();if(!w)return '';
  try{
-  const {source,ungrouped,faint,fits=()=>true,mask,low}=slotInk(cv);
+  const {source,ungrouped,faint,fits=()=>true,mask,low,cells}=slotInk(cv);
   const votes=new Map(),parts=new Map();
   cv.options=[];cv.partial='';
   if(faint)return '';
@@ -5236,6 +5278,13 @@ async function ocrNum(cv){
   }
   if(partial())return '';
   const sorted=rank();
+  // 自由な読み取りと複数の高確信の結果に対し、1回だけ別の数字が出た場合。
+  // 多数決だけで選ばず、濃淡・二値のどちらで比べても全桁が一致することを求める。
+  if(!parts.size&&!ungrouped&&sorted.length===2&&raw.data.confidence>=70){
+   const [[word,a],[other,b]]=sorted;
+   if(word===printed&&a.strong>=3&&a.hits>=4&&b.hits===1&&a.best>b.best&&
+      slotDigitsAgree(source,cells,word,other))return word
+  }
   cv.options=sorted.filter(([,v])=>v.strong||v.hits>=2&&v.best>=65).slice(0,3).map(([n])=>n);
   return ''
  }catch(e){return ''}
@@ -10350,7 +10399,13 @@ async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const r
  if(!joinBlocked(all))for(const sl of slots){
   if(!sl.pw||!sl.vec)continue;
   const [best,next]=assignable.map(it=>({it,score:slotScore(sl,it.vec)})).sort((a,b)=>b.score-a.score);
-  if(!best||best.score<.75||next&&best.score-next.score<.13)continue;
+  if(!best||next&&best.score-next.score<.13)continue;
+  if(best.score<.75){
+   // 元の順位も、次の候補や他の数字札との点差も変えず、僅差のときだけ位置を再確認。
+   if(best.score<.70||!sl.fineViews?.length||!best.it.m.every(m=>m.ic))continue;
+   const scores=sl.fineViews.map(v=>SHOT.vsim(v,best.it.vec)).filter(q=>q>=.75);
+   if(scores.length<2||Math.max(...scores)<.78)continue
+  }
   const it=best.it;
   if(it.pw||it.pwT||slots.some(o=>o!==sl&&slotScore(o,it.vec)>best.score-.13))continue;
   attachSelection(it,sl);it.pw=sl.pw;it.pwi=pi(sl);it.pwGuess=true;sl.put=1

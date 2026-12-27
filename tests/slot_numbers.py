@@ -4,6 +4,7 @@ Python Playwright and Chromium are required. No screenshots or remote servers ar
 Run python tests/slot_numbers.py [--root PATH] [--baseline OTHER_CHECKOUT].
 A nonempty SHOT.ocrNum return counts as automatic. Suggestions alone count as deferred.
 Use --matrix for paired comparisons of each distinct number across all five modes.
+Repeat --seed to keep the last set disjoint from earlier sets as well as the default values.
 Font rendering differs between systems. Compare both checkouts in a single invocation.
 """
 import argparse
@@ -11,6 +12,7 @@ from collections import Counter
 import json
 from math import ceil
 from pathlib import Path
+import random
 import shutil
 from statistics import median
 from urllib.parse import urlsplit
@@ -53,6 +55,23 @@ def cases():
     assert len({v for row in rows for v in row}) == len(rows) * len(CONDITIONS)
     return [dict(index=i, mode=mode, value=rows[i][j])
             for i in ORDER for j, mode in enumerate(CONDITIONS)]
+
+
+def seeded_cases(seeds):
+    fixed = cases()
+    samples = fixed
+    used = {row['value'] for row in fixed}
+    for seed in seeds:
+        rng = random.Random(seed)
+        samples = []
+        for spec in fixed:
+            scale = 10 ** (len(spec['value']) - 1)
+            value = str(rng.randrange(scale, scale * 10))
+            while value in used:
+                value = str(rng.randrange(scale, scale * 10))
+            used.add(value)
+            samples.append(dict(spec, value=value))
+    return samples
 
 
 # Generate the original white digits on a dark tag, then reproduce readSlot's crop,
@@ -252,6 +271,8 @@ def main():
     parser.add_argument('--chromium', default=shutil.which('chromium'))
     parser.add_argument('--limit', type=int, default=100, help='Number of unique values, 1 to 100')
     parser.add_argument('--matrix', action='store_true', help='Read every value under all five conditions')
+    parser.add_argument('--seed', type=int, action='append', default=[],
+                        help='Test new numbers, excluding those from previous --seed options')
     parser.add_argument('--json', type=Path, help='Save per-case numeric observations')
     parser.add_argument('--fail-on-regression', action='store_true', help='Fail on a new or changed wrong value')
     args = parser.parse_args()
@@ -259,7 +280,9 @@ def main():
         parser.error('--limit must be between 1 and 100')
     if args.fail_on_regression and not args.baseline:
         parser.error('--fail-on-regression requires --baseline')
-    samples = cases()[:args.limit]
+    if len(args.seed) > 44:  # 900 possible three-digit numbers, 20 per set
+        parser.error('Too many seeds for disjoint three-digit values')
+    samples = seeded_cases(args.seed)[:args.limit]
     if args.matrix:
         samples = [dict(s, mode=mode) for s in samples for mode in CONDITIONS]
     results = {}
