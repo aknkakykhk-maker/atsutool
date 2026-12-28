@@ -137,11 +137,14 @@ def demo():
     tap('[data-card-cancel]')
     tap('[data-quick-back]')
     tap('[data-quick-full=types]')
-    offer='[data-book-suggest="0|0"]'
+    offer='[data-book-member="0|0"]'
     position('[data-types]',143)
     expect(el(offer)).to_contain_text('グレイスウィッチ')
     frame('face',offer)
-    tap(offer)
+    expect(el(offer+' .autoLine')).to_be_visible()
+    tap(offer+' [data-type-verified]')
+    expect(page.locator(offer+' .autoLine')).to_have_count(0)
+    expect(el(offer)).to_contain_text('グレイスウィッチ')
     position('[data-types]',142)
     frame('both','[data-irrole="0|0"] [data-irpick]','[data-irrole="0|0"] [data-irpick="0|0|sub"]',
           '[data-book-open="0|1"]')
@@ -166,6 +169,7 @@ def demo():
     page.wait_for_function("JSON.parse(localStorage.lmf_hiden_v1||'[]').length===1")
     u=page.evaluate('JSON.parse(localStorage.lmf_hiden_v1)[0]')
     assert u['n']=='さくら' and u['grp']=='育成用' and u['sp'][1:]==['ライガー','モッチー'],u['sp']
+    assert u['sp'][0]=='ピクシー' and u['book'][0] and not any(u.get('auto', []))
     print('Stored',u['n'],u['sp'],flush=True)
     expect(page.locator('#hl [data-hopen]')).to_have_count(1)
     assert u['m'][2]['nb']==5 and u['pw']=='12345'
@@ -328,9 +332,17 @@ def demo():
     tap('#setf [data-hedit]')
     tap('#hed [data-heo="1"]')
     frame('edit','.editRoles','#he_m1')
+    def show_bulk(i):
+        button = f'#hed [data-edit-bulk="{i}"]'
+        expect(el(button)).to_have_attribute('aria-expanded', 'false')
+        tap(button)
+        expect(el(button)).to_have_attribute('aria-expanded', 'true')
+    show_bulk(1)
     tap('#hed [data-hnb="1"][data-d="1"]')
     for i in [1,0,2]:
-        if i!=1:tap(f'[data-heo="{i}"]')
+        if i!=1:
+            tap(f'[data-heo="{i}"]')
+            show_bulk(i)
         t=f'[data-ht="{i}"][data-tn="ウィナーズ杯"]'
         tap(t)
         if i!=0:tap(f'[data-ht="{i}"][data-tn="M-1グランプリ"]')

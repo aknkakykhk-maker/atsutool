@@ -46,6 +46,10 @@ def check(page, url, width, out):
         }""")
         assert not bad, (name, bad)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        assert page.evaluate('''() => {
+          const rev=document.getElementById('hrev');
+          return !rev.getClientRects().length || rev.scrollWidth<=rev.clientWidth+1;
+        }'''), name
         if out:
             page.screenshot(path=out / f'{tag}-{name}.png', animations='disabled')
 
@@ -75,6 +79,7 @@ def check(page, url, width, out):
     upload(seq)
     loc('[data-intake]').wait_for(timeout=120000)
     expect(loc('.qiTitle strong')).to_have_text('秘伝数 39')
+    capture('initial')
     tap('[data-qcards="2"]')
     tap('[data-rgkey="ノラモン|スナイプ"]')
     expect(loc('#readCard .cardSample img')).to_be_visible()
@@ -83,12 +88,26 @@ def check(page, url, width, out):
     order = loc('[data-rgcard]').evaluate_all('els=>els.map(e=>e.dataset.rgkey)')
     assert len(order) == 12
     capture('proof')
+    # The picture, name and all six star choices fit above the action bar at 320×568 too.
+    for q in ('.cardSample img', '[name=pick]', 'fieldset label:first-of-type',
+              'fieldset label:last-of-type', '[type=submit]'):
+        reachable(loc('#readCard ' + q))
+    expect(loc('#readCard [name=typed]')).to_be_hidden()
+    tap('[data-name-mode]')
+    manual = loc('#readCard [name=typed]')
+    expect(manual).to_have_value('スナイプ')
+    manual.fill('手入力の名前')
+    tap('[data-name-mode]')
+    expect(loc('#readCard [name=pick]')).to_have_value('手入力の名前')
+    tap('[data-name-mode]')
+    expect(manual).to_have_value('手入力の名前')
     tap('[data-card-cancel]')
     tap('[data-quick-save]')
     loc('#recentRead').wait_for()
     ref = one_row(page)
     images = page.evaluate(READ)
     assert all(images['images'])
+    capture('receipt')
     tap('[data-read-album]')
     expect(loc('#trio .trioPart')).to_have_count(3)
     capture('trio')

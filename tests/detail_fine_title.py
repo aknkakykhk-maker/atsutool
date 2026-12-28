@@ -21,7 +21,9 @@ CASES = {
     },
     '陣営': {
         '交錯する運命・天': ['交鎖する運命・天', '交措する運命・天', '交惜する運命・天',
-                        '交錯する連命・天', '交錯すろ運命・天', '交錯する運命・地', '交錯する運命・夫'],
+                        '交錯する連命・天', '交錯すろ運命・天', '交錯する運命・地', '交錯する運命・夫',
+                        '交銀する運命・天', '交銷する運命・天', '交錯するる運命・天', '交錯ずる運命・天',
+                        '交錯すゞ運命・天', '交錯する運命ー天', '交錯する運命・央', '交錯する運命・大'],
     },
     '適性': {
         '森林適性': ['森村適性', '森材適性', '森枝適性', '霜林適性', '森木適性'],
@@ -36,6 +38,19 @@ for key, variants in CASES['適性'].items():
 
 
 PROBE = r"""
+// One narrow stroke can detach inside the kana already confirmed by full OCR.
+window.segmentProbe = () => {
+ const n='交錯する運命・天',runs=Array.from(n,(_,i)=>[i*16,i*16+12]);
+ const ink={pitch:16,lines:[{runs}]}, match={n,scores:Array(n.length).fill(.9)};
+ const check=(i,dx=1,tiny=1,other=match)=>{
+  const s=runs.map(([left,right])=>({left,right})),{right}=s[i];
+  s[i].right=right-tiny-dx;
+  s.splice(i+1,0,{left:right-tiny,right});
+  return factionSegments(s,ink,other,1)
+ };
+ return check(2)&&!check(1)&&!check(4)&&!check(6)&&!check(7)&&!check(2,4)&&
+   !check(2,1,5)&&!check(2,1,1,{n,scores:Array(n.length).fill(.76)})
+};
 window.fineProbe = async (rows, keys) => {
  const out=[];
  for(const [i,row] of rows.entries()){
@@ -84,6 +99,7 @@ def main():
         browser = pw.webkit.launch() if args.engine == 'webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
         try:
             with lib['site'](browser, root) as page:
+                assert page.evaluate("segmentProbe()")
                 styles = [(1, 1, 700, 18, 0), (.74, .80, 700, 17, 1), (.64, .84, 900, 18, 1),
                           *list(lib['variations'](50761))[::2]]
                 for i, style in enumerate(styles):
