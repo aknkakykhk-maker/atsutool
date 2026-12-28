@@ -424,9 +424,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--case', choices=[case.__name__ for case in cases])
+    parser.add_argument('--engine', choices=['chromium', 'webkit'], default='chromium')
     args = parser.parse_args()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        browser = (pw.chromium.launch(executable_path=shutil.which('chromium'))
+                   if args.engine == 'chromium' else pw.webkit.launch())
         for case in cases:
             if not args.case or args.case == case.__name__:
                 run(case, browser, args.root.resolve())
