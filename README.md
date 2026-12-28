@@ -2,7 +2,11 @@
 
 LINEモンスターファームで育てたい子に合う親・祖父母を探し、手持ちの秘伝を管理するブラウザー用ツールです。インストールや会員登録は不要です。
 
-[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261229f) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229f)
+[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261229g) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229g)
+
+[更新のお知らせと3体の秘伝を1画面に収める表示（V12g）](docs/review-v12g.md)
+
+公開時は `python tools/release.py 新しい版 "変更点の短い説明"` で更新日時と版をそろえます。生成された `version.json` も本体・ガイドと一緒にコミットすると、すでに開いているあつ～るにもお知らせが届きます。
 
 [手持ちで3体の秘伝を先に表示・元画像との比較・色なしの技（V12f）](docs/review-v12f.md)
 
@@ -16,7 +20,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 ## スクショを登録して探す
 
-[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229f#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229f#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
+[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229g#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229g#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
 
 1. ゲームの「秘伝一覧」か「モンスター詳細 → 伝授」で、一番上の親の名前が見える状態で撮ります。下にスクロールし、前の写真と少し重ねて残りの秘伝を撮ります。
 2. ホームの **スクショを選んで登録** から、同じ親の写真をまとめて選びます。「秘伝一覧」で総合力も読み取るなら、親を選んだ「伝授モンスター選択」の写真も加えます。
@@ -26,7 +30,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 相性を調べるだけなら、ホームの **組み合わせを探す** から始められます。親が決まっているときは **親から逆引き** で逆引きできます。
 
-**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。列ごとに上下に動かせます。親②の祖父母を変えるには「詳細」から「親①と同じ」を外します。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229f#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229f#watch/179) ・ [点数と検査結果](docs/lineage.md)
+**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。列ごとに上下に動かせます。親②の祖父母を変えるには「詳細」から「親①と同じ」を外します。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229g#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229g#watch/179) ・ [点数と検査結果](docs/lineage.md)
 
 ## 保存と相性値
 

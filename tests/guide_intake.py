@@ -92,6 +92,7 @@ def record(browser, url, out, mode):
         expect(loc('#hsd [data-hlight="III"]').first).to_be_enabled()
         picture('shared')
         tap('#hsd [data-hlight="all"]')
+        tap('#hsd [data-hsv=p]')
         expect(loc('#hsd .hmx').first.locator('.albumImage').first).to_be_visible()
     saved = json.loads(page.evaluate('localStorage.lmf_hiden_v1'))
     assert len(saved) == 1 and saved[0]['n'] == 'さくら'
