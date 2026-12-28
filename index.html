@@ -10566,6 +10566,11 @@ async function detailRecoverEntries(detail,entries,progress){
   const bb={...b,y1:b.y1-Math.round(W/710*6)};
   const kind=detailCardColour(d,W,bb);
   if(!['適性','技'].includes(kind))continue;
+  // 距離と色が読み取れない場合は、文字を制限した再読を5回しても採用できない。
+  if(!a.guess.includes('距')||!(kind==='適性'?a.guess.endsWith('性'):a.guess.includes('技')))continue;
+  if(kind==='適性'&&a.k!=='間合い')continue;
+  const color=kind==='技'?detailTechniqueColour(d,W,bb):'';
+  if(kind==='技'&&!color)continue;
   const words=detailWords[kind]||[],allowed=[...new Set(words.join('').replace(/[（）]/g,'()'))].join(''),
     votes=[],lead=(kind==='適性'||kind==='技')?detailAdaptiveLead(d,W,bb):[],
     first=lead.filter(v=>v[0][1]>=.43&&v[0][1]-v[1][1]>.04),
@@ -10583,17 +10588,14 @@ async function detailRecoverEntries(detail,entries,progress){
   if(kind==='適性'||kind==='技'){
    const glyph=lr;
    const strong=votes.filter(v=>v.q>=35),partial=strong.filter(v=>v.n.includes('距')&&(kind==='適性'?v.n.endsWith('性'):v.n.includes('技')));
-   if(!a.guess.includes('距')||!(kind==='適性'?a.guess.endsWith('性'):a.guess.includes('技')))continue;
    const expected=glyph+'距離適性';
    if(partial.length<2&&!(kind==='適性'&&a.guess.startsWith(glyph)&&strong.some(v=>detailNorm(v.n)===detailNorm(expected)&&v.q>=65)))continue;
    if(kind==='適性'){
-    if(a.k!=='間合い')continue;
     const n=glyph+'距離適性',rank=detailShapeRanks(detailInk(d,W,bb,kind),words)[0];
     if(strong.some(v=>detailNorm(v.n)===detailNorm(n)&&v.q>=60)||rank?.[0]===n&&rank[1]>=.49&&lead.length===4&&agree===4){
      a.n=n; a.guess=''
     }
    }else{
-    const color=detailTechniqueColour(d,W,bb);if(!color)continue;
     const c=partial.map(v=>(v.n.match(/技[〔【(]*([赤青黄緑白黒桃])[）)】〕]?$/)||[])[1]).filter(Boolean);
     if(c.length>=2&&c.every(x=>x===color)&&strong.some(v=>v.q>=55&&v.n.includes('距')&&v.n.includes('技'))){
      a.n=glyph+'距離技（'+color+'）';a.guess=''
@@ -10604,7 +10606,9 @@ async function detailRecoverEntries(detail,entries,progress){
  return entries
 }
 
-async function readDetailCards(detail,progress=()=>true){return detailRecoverEntries(detail,await readDetailCardsBase(detail,progress),progress)}
+async function readDetailCards(detail,progress=()=>true,mode='full'){
+ return detailRecoverEntries(detail,await readDetailCardsBase(detail,progress,mode),progress)
+}
 // 原寸・拡大の双方で初字を4種類の明暗で比較。どれかが他の字に見えれば保留。
 function scaleDistance(d,W,b){
  const lead=detailAdaptiveLead(d,W,b),first=lead[0]?.[0]?.[0];
@@ -10618,8 +10622,8 @@ function scaleTechnique(d,W,b,letter,color){
  return row.length===7&&detailLetter(row[4],'（','）',.46)&&detailLetter(row[6],'）','（',.46)&&
         detailLetter(row[5],color,'赤青黄緑白黒桃',.46,.025)&&detailPrinted(row[3],'技','抜枝攻',.5,.07)
 }
-async function readDetailCardsBase(detail,progress=()=>true){
- const first=await readDetailCardsNative(detail,progress,true),meta=detail.frame,{W,H}=meta;
+async function readDetailCardsBase(detail,progress=()=>true,mode='full'){
+ const first=await readDetailCardsNative(detail,progress,true,mode),meta=detail.frame,{W,H}=meta;
  if(W<370||W>=670||first.length!==detail.cards.length)return first;
  const remainder=first.map((r,i)=>({r,i})).filter(({r})=>!r.outside&&(!r.n||(!r.byParts&&(r.k==='技'||r.k==='間合い'))));
  if(!remainder.length)return first;
@@ -10628,7 +10632,7 @@ async function readDetailCardsBase(detail,progress=()=>true){
  const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(meta.c,0,0,cv.width,cv.height);
  const sz=710/W,rect=n=>Math.round(n*sz),cards=remainder.map(({i})=>{const b=detail.cards[i];return {...b,x0:rect(b.x0),x1:rect(b.x1),y0:rect(b.y0),y1:rect(b.y1)}});
  const enlarged=cx.getImageData(0,0,cv.width,cv.height).data;
- const next=await readDetailCardsNative({frame:{c:cv,d:enlarged,W:cv.width,H:cv.height},cards},progress,true);
+ const next=await readDetailCardsNative({frame:{c:cv,d:enlarged,W:cv.width,H:cv.height},cards},progress,true,'compare');
  for(const [i,b] of next.entries()){const a=remainder[i]?.r;
   if(!a)continue;
   if(a.outside||b.outside){a.outside=true;a.guess=a.guess||a.n;a.n='';continue}
@@ -10898,7 +10902,7 @@ async function detailKanaTitle(worker,d,W,b,proof,evidence){
  return n
 }
 
-async function readDetailCardsNative(detail,progress=()=>true,refine=false){
+async function readDetailCardsNative(detail,progress=()=>true,refine=false,mode='full'){
  const {c,d,W,H}=detail.frame,worker=await ocrInit(),out=[];
  for(const [i,b] of detail.cards.entries()){
   if(b.x1<=b.x0||b.y1<=b.y0||b.x0<0||b.y0<0||b.x1>W||b.y1>H)continue;
@@ -10954,7 +10958,7 @@ async function readDetailCardsNative(detail,progress=()=>true,refine=false){
   // Never auto-save partials/unknowns; show the cropped card for manual reading.
   const glyph=(kind==='適性'||kind==='技')?firstGlyph(d,W,bb)||stableGlyph(d,W,bb):'';
   const ranks=n?[]:detailShapeRanks(detailInk(d,W,bb,kind),detailWords[kind]||[]);
-  const charRanks=kind==='ソロモン'||kind==='モン種'?detailTitleGlyphs(d,W,bb,kind):[];
+  const charRanks=!n&&(kind==='ソロモン'||kind==='モン種')?detailTitleGlyphs(d,W,bb,kind):[];
   const raw=evidence.filter(e=>e.confidence>=35),top=ranks[0],margin=top?top[1]-(ranks[1]?.[1]??0):0;
   // 短い能力名は全文字の形と、複数回読めた同じ末尾がそろった場合だけ補う。
   if(!n&&kind==='能力'&&top?.[1]>=.75&&margin>.22&&evidence.filter(v=>v.text.length===top[0].length&&v.text.endsWith(top[0].slice(-1))&&v.confidence>=20).length>=2)n=top[0];
@@ -10979,14 +10983,26 @@ async function readDetailCardsNative(detail,progress=()=>true,refine=false){
   const rawTop=evidence.sort((a,b)=>b.confidence-a.confidence)[0]?.text||'';
   const conflict=n&&(glyph&&n[0]!==glyph||color&&!n.endsWith('（'+color+'）')&&!(checkColour&&printedColourAgrees(n,evidence))||visual?.score>=.85&&visual.label!==n&&tournamentGroup(visual.label)===tournamentGroup(n)&&!(proof?.hero&&proof.n===n)&&!detailHeroes(d,W,bb,n,evidence));
   const nearest=()=>(ranks.length?ranks:detailShapeRanks(detailInk(d,W,bb,kind),detailWords[kind]||[])).slice(0,4).map(v=>v[0]);
-  const options=k==='EXトレ'?exTitleOptions(proof):
-   printOptions(proof?.hints,suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color),nearest());
+  // 登録時の候補は detailDraft が保留・重複として扱うものだけ計算する。
+  // 元の画素を解放する前に候補名を取り出し、保存用データには画像の参照を残さない。
+  let options;
+  const choices=()=>options??=(k==='EXトレ'?exTitleOptions(proof):
+   printOptions(proof?.hints,suggestedNames(detailWords[kind]||[],[n,...evidence.map(x=>x.text),visual?.score>=.70?visual.label:''],glyph,color),nearest()));
   // 「なる」「幻」の一致だけで末尾を決めない。全文OCRによる補完にも同じ確認を行う。
   const missingStroke=(kind==='モン種'||kind==='ノーブル')&&n?.endsWith('霊')&&!proof?.spirit;
   const outside=(!!proof?.contradicted&&!fine)||missingStroke||kind==='技'&&unsupportedTech(d,W,bb,evidence);
   const accepted=s&&n&&!conflict&&!outside?n:'';
-  if(kind==='適性'&&!accepted&&fxNames.地形.includes(options[0]))k='地形';
-  out.push({role:b.role,k,n:accepted,s,options,outside,cropRatio:(b.y1-b.y0)/(b.x1-b.x0),print:readPrint(d,W,bb,kind),byParts:!!byParts&&byParts===accepted,cut:cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),guess:accepted?'':outside?rawTop:n||rawTop})
+  if(kind==='適性'&&!accepted&&fxNames.地形.includes(choices()[0]))k='地形';
+  const item={role:b.role,k,n:accepted,s,outside,guess:accepted?'':outside?rawTop:n||rawTop};
+  // 拡大しての照合は文字と★だけ。元の縮尺で取得済みの画像や学習用の特徴を作り直さない。
+  if(mode!=='compare'){
+   item.cropRatio=(b.y1-b.y0)/(b.x1-b.x0);
+   item.print=readPrint(d,W,bb,kind);item.byParts=!!byParts&&byParts===accepted;
+   item.cut=cutOut(c,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240);
+   if(mode==='draft')Object.defineProperty(item,'options',{get:choices,enumerable:true});
+   else item.options=choices()
+  }
+  out.push(item)
  }
  return out
 }
@@ -15326,7 +15342,7 @@ async function readShotBatch(files,tgt){monsterBook.retry();flushDraft();const r
  const readOne=async(img,i,again)=>{
   const detail=await SHOT.readDetail(img);if(run!==RUN)return '';
   if(detail?.kind==='detail'){
-   const entries=await SHOT.readDetailCards(detail,(j,count)=>{step((i+(count?j/count:0))/files.length*.30,'詳細→伝授の秘伝を読み取り中（'+(j+1)+'/'+count+'）');return run===RUN});
+   const entries=await SHOT.readDetailCards(detail,(j,count)=>{step((i+(count?j/count:0))/files.length*.30,'詳細→伝授の秘伝を読み取り中（'+(j+1)+'/'+count+'）');return run===RUN},'draft');
    if(run!==RUN)return '';
    const item=detailDraft(detail,entries,files[i].name);await keepDetailPages(detail,item);details.push(item);return ''
   }
