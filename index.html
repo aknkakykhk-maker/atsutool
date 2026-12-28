@@ -14576,9 +14576,34 @@ function albumSourceHeading(page){
 }
 // 強い輝度差が、小さくても同じ方向にまとまるなら濁点などの絵の違い。
 // 整列済みの生の画素で確認。平滑化・平均・2px間引きは使わない。
-function albumInkConflict(p,q,dx,dy,x0,x1,y0,y1){
+function albumInkConflict(p,q,dx,dy,x0,x1,y0,y1,softEdges=false){
  const lum=(v,i)=>(v[i]+2*v[i+1]+v[i+2])/4;
  const rawDiff=(y,x)=>lum(p.rgba,4*(y*p.w+x))-lum(q.rgba,4*((y+dy)*q.w+x+dx));
+ if(softEdges){
+  // 名前帯・終端・候補一意性を確認済みの切れ端救済だけ、原寸1pxの輪郭差を許す。
+  // 文字が存在しない側には近傍にも同じ明暗が無い。平滑化せずその差を必ず否決する。
+  const points=[],rows=new Set(),cols=new Set();
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+   const ai=4*(y*p.w+x),bi=4*((y+dy)*q.w+x+dx),a=lum(p.rgba,ai),b=lum(q.rgba,bi);
+   if(Math.abs(a-b)<70)continue;
+   const sign=Math.sign(a-b);let count=0,total=0;
+   for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){const d=sign*rawDiff(y+j,x+k);if(d>38){count++;total+=d}}
+   if(count>=3&&total>=166){rows.add(Math.floor(y/(p.w*.05)));cols.add(Math.floor(x/(p.w*.08)))}
+   if(Math.abs(a-b)<85)continue;
+   let amin=Infinity,amax=-Infinity,bmin=Infinity,bmax=-Infinity;
+   for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+    const u=lum(p.rgba,ai+4*(j*p.w+k)),v=lum(q.rgba,bi+4*(j*q.w+k));
+    amin=Math.min(amin,u);amax=Math.max(amax,u);bmin=Math.min(bmin,v);bmax=Math.max(bmax,v)
+   }
+   if(Math.max(a-bmax,bmin-a,b-amax,amin-b)>85){
+    if(points.some(v=>Math.abs(v.x-x)<=5&&Math.abs(v.y-y)<=5))return true;
+    points.push({x,y})
+   }
+  }
+  // 同じ場所一か所だけの強い差は1文字の違いかもしれない。撮影の輪郭ずれが
+  // 複数の離れた行・列に出ている根拠がある場合に限り、上の近傍照合で許容する。
+  return rows.size>0&&(rows.size<3||cols.size<3)
+ }
  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
   const d=rawDiff(y,x);if(Math.abs(d)<70)continue;
   const sign=Math.sign(d);let count=0,total=0;
@@ -14637,7 +14662,7 @@ function albumMatch(a,b,sharedHeading=false){
   // 小さい濁点・星などは12px区画の平均や2px間引きでは消えてしまうことがある。
   // 一致候補の座標を、平滑化前の原画でも全画素確認。強い差が数画素連続する箇所は
   // JPEGの孤立したノイズとして扱わない。判断できない写真は両方残す。
-  if(albumInkConflict(p,q,0,-yOff,2,w-2,l+2,l+h-2))return Infinity;
+  if(albumInkConflict(p,q,0,-yOff,2,w-2,l+2,l+h-2,!!(tailA||tailB)))return Infinity;
   return sum/n
  };
  const tried=new Set(),votes=[];
