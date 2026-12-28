@@ -22,6 +22,10 @@ def data(case):
  const father=[a[0],a[1],a[2],a[3],[['深翠の先導者','ロード'],['森林適性','適性'],['命中','能力']]];
  const fatherFull=father.map(row=>row.map(x=>[...x]));
  """
+ if case in ('short-dakuten','join-smalltext'):
+  s=s.replace("g.font='bold 20px sans-serif'","g.font='bold 20px Noto Sans CJK JP'")
+  replacement=replacement.replace("深翠の先導者','ロード','pyy'", "勇きさきがけ','ロード','pyy'")
+ if case=='short-dakuten': replacement+="parentTail[0][0]='勇きざきがけ';"
  if case=='short-star': replacement+="parentTail[0][2]='pyg';"
  if case=='short-text': replacement+="parentTail[0][0]='深翠の導者';"
  if case=='short-unique': replacement+="parentTail.push(['丈夫さ','能力']);"
@@ -62,26 +66,38 @@ def test(b,case):
  finally:page.close()
 def exact_geometry(browser):
  # The fallback must not override the stricter matcher when no actual position/scale difference exists.
- for mode in ('same-star','same-text','same-clipped'):
+ for mode,font,shift in [('same-star','bold 20px sans-serif',0),('same-text','bold 20px sans-serif',0),('same-clipped','bold 20px sans-serif',0),
+                   ('same-text','bold 20px "Noto Sans CJK JP", sans-serif',0),
+                   ('same-text','14px "Noto Sans CJK JP", sans-serif',0),
+                   ('same-clipped','bold 20px "Noto Serif CJK JP", sans-serif',0),
+                   ('same-text','bold 20px "Noto Sans CJK JP", sans-serif',3),
+                   ('same-clipped','bold 20px "Noto Sans CJK JP", sans-serif',3)]:
   page,errors=local_page(browser,root,a.width,a.height or 844)
   try:
    fixture=SETUP.replace("([name,kind],j)=>","([name,kind,stars],j)=>").replace("g.fillText('★★★',x+w/2,y+70)","g.fillText(stars||'★★★',x+w/2,y+70)")
+   fixture=fixture.replace("g.font='bold 20px sans-serif'","g.font='"+font+"'")
    fn="""const jpg=(rows,q)=>page(rows).toDataURL('image/jpeg',q);
-    const headed=(rows,q,cut=0)=>{const src=page(rows),cv=canvas(src.width,src.height+50-cut),g=cv.getContext('2d');
-      g.fillStyle='#fefbda';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#593110';g.fillRect(90,6,590,31);
-      g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='left';g.fillText('架空の名前',120,29);g.drawImage(src,0,44);
+    const headed=(rows,q,cut=0,shift=0)=>{const src=page(rows),cv=canvas(src.width,src.height+50-cut+shift),g=cv.getContext('2d');
+      g.fillStyle='#fefbda';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#593110';g.fillRect(90,6+shift,590,31);
+      g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='left';g.fillText('架空の名前',120,29+shift);g.drawImage(src,0,44+shift);
       g.fillStyle='#fefbda';g.fillRect(0,cv.height-7,cv.width,7);return cv.toDataURL('image/jpeg',q)};
    """
    fixture=fixture.replace("const jpg=(rows,q)=>page(rows).toDataURL('image/jpeg',q);",fn)
    change="long[1][1][2]='★★☆';" if mode=='same-star' else "long[0][0][0]='丈夫ざ';" if mode=='same-text' else ''
-   fixture=fixture.replace("const im=[[jpg(a.slice(0,3),.96),jpg(a.slice(2),.96)],","const long=a.map(r=>r.map(c=>[...c]));"+change+"const im=[[headed(a.slice(0,3),.85,16),headed(long,.75)],")
+   # Verify the raw glyph pixels really differ, not just the input strings (font fallback may vary).
+   proof="" if mode=='same-clipped' else """
+     const p0=page(a),p1=page(long),d0=p0.getContext('2d').getImageData(0,0,p0.width,p0.height).data,
+       d1=p1.getContext('2d').getImageData(0,0,p1.width,p1.height).data;
+     if(!d0.some((v,i)=>v!==d1[i]))throw Error('regression glyphs must differ on the source canvas');
+   """
+   fixture=fixture.replace("const im=[[jpg(a.slice(0,3),.96),jpg(a.slice(2),.96)],","const long=a.map(r=>r.map(c=>[...c]));"+change+proof+f"const im=[[headed(a.slice(0,3),.85,16),headed(long,.75,0,{shift})],")
    page.goto(URL+'#home');before=page.evaluate(fixture);page.goto(URL+'?exact-geometry='+mode+'#list')
    page.locator('#hl [data-hopen="sample-three"]').click();page.locator('#hsd button.trioOpen').click()
    expect(page.locator('#trio .trioPart')).to_have_count(3)
    expect(page.locator('#trio .trioPart').first.locator('.albumImage')).to_have_count(1 if mode=='same-clipped' else 2)
    assert page.evaluate("localStorage.getItem('lmf_hiden_v1')")==before
    assert not errors,errors
-   print('PASS',mode,flush=True)
+   print('PASS',mode,font,'shift',shift,flush=True)
   finally:page.close()
 
 def check_labels(browser):
@@ -108,7 +124,7 @@ def check_labels(browser):
 
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=a.chromium or shutil.which('chromium'));errors=[]
- cases=['join','short-star','short-text','short-unique','short-ambiguous','long-star','long-text','long-unique'] if a.case=='all' else [a.case]
+ cases=['join','short-star','short-text','short-unique','short-ambiguous','long-star','long-text','long-unique','short-dakuten','join-smalltext'] if a.case=='all' else [a.case]
  for c in cases:
   try:test(b,c)
   except Exception as e:print('FAIL',c,e,flush=True);errors.append(c)

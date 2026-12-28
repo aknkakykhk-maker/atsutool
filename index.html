@@ -14574,6 +14574,22 @@ function albumSourceHeading(page){
  const detail=page.cards.some(c=>{const x=c.x/page.img.naturalWidth;return [.049,.341,.631].some(v=>Math.abs(x-v)<.015)});
  return {name,narrow:name&&wide<3,numbered:name&&detail&&wide>=3&&samples>0&&letters/samples>.08}
 }
+// 強い輝度差が、小さくても同じ方向にまとまるなら濁点などの絵の違い。
+// 整列済みの生の画素で確認。平滑化・平均・2px間引きは使わない。
+function albumInkConflict(p,q,dx,dy,x0,x1,y0,y1){
+ const lum=(v,i)=>(v[i]+2*v[i+1]+v[i+2])/4;
+ const rawDiff=(y,x)=>lum(p.rgba,4*(y*p.w+x))-lum(q.rgba,4*((y+dy)*q.w+x+dx));
+ for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){
+  const d=rawDiff(y,x);if(Math.abs(d)<70)continue;
+  const sign=Math.sign(d);let count=0,total=0;
+  for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){
+   const d=sign*rawDiff(y+j,x+k);
+   if(d>38){count++;total+=d}
+  }
+  if(count>=3&&total>=166)return true
+ }
+ return false
+}
 // y は「1枚目の上端から見た2枚目の上端」。候補探しの後、原寸に近い画素で
 // 3列をすべて検査。濃淡・文字・星の違いを全体平均で薄めないよう、小区画でも比較。
 function albumMatch(a,b,sharedHeading=false){
@@ -14617,7 +14633,12 @@ function albumMatch(a,b,sharedHeading=false){
    if(pd>ct*((tailA||tailB)&&ry+12>=h?20:16)||bad>Math.max(1,ct*.17))return Infinity;
    n+=ct;sum+=pd
   }
-  return ink>n*.009&&detail>Math.max(8,n*.006)&&sum/n<5?sum/n:Infinity
+  if(!(ink>n*.009&&detail>Math.max(8,n*.006)&&sum/n<5))return Infinity;
+  // 小さい濁点・星などは12px区画の平均や2px間引きでは消えてしまうことがある。
+  // 一致候補の座標を、平滑化前の原画でも全画素確認。強い差が数画素連続する箇所は
+  // JPEGの孤立したノイズとして扱わない。判断できない写真は両方残す。
+  if(albumInkConflict(p,q,0,-yOff,2,w-2,l+2,l+h-2))return Infinity;
+  return sum/n
  };
  const tried=new Set(),votes=[];
  for(const [dy] of seeds){
@@ -14704,12 +14725,59 @@ function albumContained(A,B){
  // 同じ切り出し位置・大きさの写真を、緩い補助照合で上書きしない。
  // 名前・星が1字/1つ違うだけで最初の厳格な照合が落ちた場合があるため。
  if(head&&fine.evaluate(0,0,1,3)-m.v<.65)return null;
-
  const {S,L,c,d,delta}=fine;
  // 両方の認識された位置を使い、片方で形を拾えなかった札も画像の照合から逃さない。
  const other=long.cards.map(v=>({x:(v.x*W/long.img.naturalWidth-dx),y:(v.y*W/long.img.naturalWidth-dy)/sy,w:v.w*W/long.img.naturalWidth,h:v.h*W/long.img.naturalWidth/sy}));
  const tiles=c.slice();
  for(const t of other)if(t.y>-3&&t.y<S.h-4&&!tiles.some(v=>Math.abs(v.y-t.y)<W*.035&&Math.min(v.x+v.w,t.x+t.w)-Math.max(v.x,t.x)>Math.min(v.w,t.w)*.55))tiles.push(t);
+ // 低解像度の相関だけでは濁点一つの違いが残り得る。原寸に近い題字も局所的に
+ // 位置合わせし、周囲1pxのどこにも対応する明暗が無い強い差が複数隣接すれば別の札。
+ // 1pxの近傍は再圧縮・微小な縮尺差の輪郭のずれを許すため。元写真は変更しない。
+ const nativeW=Math.min(760,short.img.naturalWidth,long.img.naturalWidth),ratio=nativeW/W;
+ const nativeGray=img=>{const {w,h,rgba}=albumPixels(img,nativeW),gray=new Float32Array(w*h);for(let i=0;i<gray.length;i++)gray[i]=(rgba[4*i]+2*rgba[4*i+1]+rgba[4*i+2])/4;return {w,h,gray}};
+ const np=nativeGray(short.img),nq=nativeGray(long.img);
+ const lumAt=(p,x,y)=>{
+  if(x<0||y<0||x>=p.w-1||y>=p.h-1)return NaN;
+  const ix=Math.floor(x),iy=Math.floor(y),u=x-ix,v=y-iy,i=iy*p.w+ix,d=p.gray;
+  return (1-v)*((1-u)*d[i]+u*d[i+1])+v*((1-u)*d[i+p.w]+u*d[i+p.w+1])
+ };
+ function titleConflict(t,bb,best){
+  const left=Math.max(2,Math.ceil((t.x+t.w*.13)*ratio)),right=Math.min(np.w-2,Math.floor((t.x+t.w*.92)*ratio)),
+   top=Math.max(2,Math.ceil((t.y+t.h*.18)*ratio)),bottom=Math.min(np.h-2,Math.floor((t.y+t.h*bb)*ratio));
+  if(right-left<20||bottom-top<9)return false;
+  const cx=(left+right)/2,cy=(top+bottom)/2,px=(dx+best.ox)*ratio,py=(dy+best.oy)*ratio;
+  const cost=(xoff,yoff,kx=1,ky=sy)=>{
+   let sum=0,n=0;for(let y=top;y<bottom;y+=2)for(let x=left;x<right;x+=2){
+    const v=lumAt(nq,x+px+xoff+(x-cx)*(kx-1),y*sy+py+yoff+(y-cy)*(ky-sy));
+    if(!Number.isFinite(v))continue;sum+=Math.min(65,Math.abs(v-np.gray[y*np.w+x]));n++
+   }
+   return n>(right-left)*(bottom-top)*.22?sum/n:Infinity
+  };
+  let found={v:Infinity,x:0,y:0,kx:1,ky:sy};
+  for(let y=-3;y<=3;y+=.5)for(let x=-3;x<=3;x+=.5){const v=cost(x,y);if(v<found.v)found={v,x,y,kx:1,ky:sy}}
+  const init=found;
+  for(const kx of [.99,1,1.01])for(const ky of [sy-.01,sy,sy+.01])for(const oy of [-.5,0,.5])for(const ox of [-.5,0,.5]){
+   const x=init.x+ox,y=init.y+oy,v=cost(x,y,kx,ky);if(v<found.v)found={v,x,y,kx,ky}
+  }
+  if(!Number.isFinite(found.v))return true;
+  const points=[];
+  for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+   const xx=x+px+found.x+(x-cx)*(found.kx-1),yy=y*sy+py+found.y+(y-cy)*(found.ky-sy);
+   const a=np.gray[y*np.w+x],b=lumAt(nq,xx,yy);if(!Number.isFinite(b)||Math.abs(a-b)<85)continue;
+   let amin=Infinity,amax=-Infinity,bmin=Infinity,bmax=-Infinity;
+   for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+    const va=np.gray[(y+j)*np.w+x+k],vb=lumAt(nq,xx+k,yy+j);
+    if(Number.isFinite(vb)){bmin=Math.min(bmin,vb);bmax=Math.max(bmax,vb)}
+    amin=Math.min(amin,va);amax=Math.max(amax,va)
+   }
+   const diff=Math.max(a-bmax,bmin-a,b-amax,amin-b);
+   if(diff>85){
+    if(points.some(v=>Math.abs(v.x-x)<=5&&Math.abs(v.y-y)<=5))return true;
+    points.push({x,y})
+   }
+  }
+  return false
+ }
  function proof(t){
   const bottom=Math.min(.69,(S.h-3-t.y)/t.h);
   if(bottom<.40)return true; // 端で名前まで写っていない領域は下の実画素検査だけで判断。
@@ -14735,7 +14803,7 @@ function albumContained(A,B){
    }
    if(valid)vals.push({quality,ox,oy})
   }
-  vals.sort((a,b)=>b.quality-a.quality);const best=vals[0];if(!best||best.quality<.88)return false;
+  vals.sort((a,b)=>b.quality-a.quality);const best=vals[0];if(!best||best.quality<.88||titleConflict(t,bottom,best))return false;
   t.titleProof=true;
   if(t.y+t.h>S.h+1)return true;
   // 星は面積差より、中央の色（灰/金/桃）を比較する。撮影時の圧縮・1pxずれで
