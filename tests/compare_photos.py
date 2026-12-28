@@ -46,6 +46,21 @@ def check(page, url):
     expect(loc('.rgCompare [data-rgcard]')).to_have_count(12)
     choose = loc('.rgChoose')
     checks = loc('#pickerPhotos input')
+    # Incompatible photos must stay individually accessible, without stacking
+    # a second name strip under the first. Both tabs open the same photo.
+    def current():
+        visible = loc('[data-dpics] .albumImage:visible')
+        expect(visible).to_have_count(1)
+        return visible.locator('img').evaluate_all('imgs=>imgs.map(i=>i.src)')
+
+    first = current()
+    loc('.rgOriginal .albumPager button').last.tap()
+    second = current()
+    assert first != second and sorted(first+second) == sorted(original)
+    loc('.rgModeTabs [data-rgmode="0|source"]').tap()
+    assert current() == second
+    loc('.rgModeTabs [data-rgmode="0|compare"]').tap()
+    assert current() == second
     choose.tap()
     expect(checks).to_have_count(len(original))
     checks.last.tap()
@@ -57,6 +72,15 @@ def check(page, url):
     expect(choose).to_have_text('写真を戻す')
     expect(loc('.rgCompare [data-rgcard]')).to_have_count(12)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    loc('.rgModeTabs [data-rgmode="0|source"]').tap()
+    expect(loc('[data-dpics] > figure:visible')).to_have_count(1)
+    active = loc('[data-dpics] > figure:visible img').evaluate_all('imgs=>imgs.map(i=>i.src)')
+    assert original[-1] not in active and sorted(active)==sorted(original[:-1])
+    loc('.rgPane .albumSources summary').tap()
+    expect(loc('.rgPane .albumSources figure:visible')).to_have_count(1)
+    loc('.rgPane .albumSources .albumPager button').last.tap()
+    expect(loc('.rgPane .albumSources figure:visible')).to_have_count(1)
+    expect(loc('.rgPane .albumSources figure:visible img')).to_have_attribute('src',original[1])
     page.reload()
     loc('[data-intake]').wait_for()
     grandfather.tap()
@@ -73,6 +97,11 @@ def check(page, url):
     loc('#pickerApply').tap()
     expect(shown).to_have_count(len(original))
     assert page.evaluate(READ)['images'][1] == original
+    row=loc('#trioPage .trioPart').nth(1)
+    expect(row.locator('.albumImage:visible')).to_have_count(1)
+    row.locator('.albumPager button').last.tap()
+    expect(row.locator('.albumImage:visible')).to_have_count(1)
+    assert row.locator('.albumImage:visible img').evaluate_all('imgs=>imgs.map(i=>i.src)')==second
     assert not errors, errors
     print(page.context.browser.browser_type.name, 'ok: cancel, pick, reload, save, restore, all originals intact')
 
