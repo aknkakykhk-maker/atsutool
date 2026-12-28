@@ -122,6 +122,8 @@ def flow(page, width, shot):
     # 5) 登録した手持ちに、覚えるための値は混ざらない。
     page.locator('[data-quick-save]').first.tap()
     page.wait_for_function('recHarness.library().length===1')
+    expect(page.locator('[data-read-undo]')).to_be_visible()
+    assert not page.evaluate('recHarness.review()||localStorage.getItem("lmf_hiden_draft")'), '登録の完了後も下書きが残っています'
     saved = page.evaluate("localStorage.getItem('lmf_hiden_v1')")
     reads = json.loads(page.evaluate("localStorage.getItem('lmf_reads_v1')"))
     assert 'スナイプ' in saved and '"pk"' not in saved and '"print"' not in saved and '"p":' not in saved
@@ -164,6 +166,8 @@ def flow(page, width, shot):
             other.tap()
         page.locator('[data-quick-save]').first.tap()
         page.wait_for_function('n=>recHarness.library().some(u=>u.m[0].n===n)', arg=name)
+        expect(page.locator('[data-read-undo]')).to_be_visible()
+        assert not page.evaluate('recHarness.review()||localStorage.getItem("lmf_hiden_draft")'), '登録の完了後も下書きが残っています'
         upload(page, name=sheet, power='72,230', cards=cards(), jpeg=.9)
         return page.evaluate('()=>recHarness.review().items[0].m[0].n')
     assert rename('ドラゴン', 'ドラコン') == 'ドラコン'
@@ -200,6 +204,66 @@ def broken(page):
     assert [0, 'ノラモン', 'スナイプ', 2] in row['cards'] and page.evaluate("localStorage.getItem('lmf_reads_v1')") is None
 
 
+def late_review(page, width, _shot):
+    """画像保存・ロック待ちを意図的に止め、古い確認画面の完了が新しい下書きに及ばないことを確認。"""
+    # 実際のスクショ登録ボタンから、IndexedDBの画像移動を保留する。
+    row = upload(page, cards=cards())
+    assert not row['left'] and len(row['cards']) == 9
+    page.evaluate('recHarness.holdReviewImages()')
+    page.locator('[data-quick-save]').first.tap()
+    page.wait_for_function('!!window.resumeReviewWrite && recHarness.library().length===1')
+    # 手持ちの配列だけではまだ完了していない。取消操作も受付けない。
+    assert page.evaluate('recHarness.review()!==null && recHarness.reviewWriting()')
+    expect(page.locator('[data-read-undo]')).to_be_hidden()
+    page.locator('[data-rvcancel]').first.tap()
+    assert page.evaluate('recHarness.review()!==null')
+    saved = page.evaluate("localStorage.getItem('lmf_hiden_v1')")
+    # 旧画面の破棄と次の画面を疑似的に発生させる。実ユーザーのデータは使わない。
+    fresh = page.evaluate('recHarness.replaceReview(true)')
+    page.evaluate('resumeReviewWrite()')
+    page.wait_for_function('!recHarness.reviewWriting()')
+    assert page.evaluate("localStorage.getItem('lmf_hiden_v1')") == saved
+    assert page.evaluate("localStorage.getItem('lmf_hiden_draft')") == fresh
+    assert page.evaluate("recHarness.review().slots.map(s=>s.pw)") == ['87654']
+    assert page.evaluate('recHarness.reviewImagesSaved()')
+    # 新しい総合力を登録したいとき、ロック待ちの間に確認が変わったら旧操作は適用しない。
+    page.evaluate("recHarness.holdReviewLock(false)")
+    uid = page.evaluate("recHarness.library()[0].id")
+    page.locator('[data-rvslotsel]').select_option(uid)
+    page.wait_for_function('!!window.resumeReviewWrite')
+    fresh = page.evaluate('recHarness.replaceReview(true, "98765")')
+    page.evaluate('resumeReviewWrite()')
+    page.wait_for_function('!recHarness.reviewWriting()')
+    assert page.evaluate("localStorage.getItem('lmf_hiden_v1')") == saved
+    assert page.evaluate("localStorage.getItem('lmf_hiden_draft')") == fresh
+    # 今度はすでに総合力を保存したあとで古いレビューが消える。最新の確認欄は消さない。
+    page.evaluate("recHarness.holdReviewLock(true)")
+    page.locator('[data-rvslotsel]').select_option(uid)
+    page.wait_for_function('!!window.resumeReviewWrite')
+    fresh = page.evaluate('recHarness.replaceReview(true, "12345")')
+    page.evaluate('resumeReviewWrite()')
+    page.wait_for_function('!recHarness.reviewWriting()')
+    assert page.evaluate("recHarness.library()[0].pw") == '98765'
+    assert page.evaluate("localStorage.getItem('lmf_hiden_draft')") == fresh
+    assert page.evaluate("recHarness.review().slots.map(s=>s.pw)") == ['12345']
+
+
+def null_review(page, width, _shot):
+    """登録済み・画像保存中にRVがnullになっても、登録は維持しJSエラーを出さない。"""
+    upload(page, cards=cards())
+    page.evaluate('recHarness.holdReviewImages()')
+    page.locator('[data-quick-save]').first.tap()
+    page.wait_for_function('!!window.resumeReviewWrite && recHarness.library().length===1')
+    saved = page.evaluate("localStorage.getItem('lmf_hiden_v1')")
+    draft = page.evaluate('recHarness.replaceReview(false)')
+    page.evaluate('resumeReviewWrite()')
+    page.wait_for_function('!recHarness.reviewWriting()')
+    assert page.evaluate('recHarness.review()===null')
+    assert page.evaluate("localStorage.getItem('lmf_hiden_v1')") == saved
+    assert page.evaluate("localStorage.getItem('lmf_hiden_draft')") == draft
+    assert page.evaluate('recHarness.reviewImagesSaved()')
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--site', type=Path, default=ROOT)
@@ -208,9 +272,45 @@ def main():
     p.add_argument('--screens', type=Path)
     a = p.parse_args()
     high = {320: 568, 390: 844, 430: 932}.get(a.width, 844)
+    import recognition
+    recognition.HARNESS += r'''
+Object.assign(recHarness,{
+  reviewWriting:()=>hWriting,
+  holdReviewImages:()=>{
+    const original=saveImages;
+    saveImages=async (...a)=>{
+      saveImages=original;
+      await new Promise(ok=>{window.resumeReviewWrite=()=>{delete window.resumeReviewWrite;ok()}});
+      return original(...a)
+    }
+  },
+  holdReviewLock:after=>{
+    const original=hLock;
+    hLock=async (...a)=>{
+      hLock=original;
+      const pause=()=>new Promise(ok=>{window.resumeReviewWrite=()=>{delete window.resumeReviewWrite;ok()}});
+      if(!after)await pause();
+      const result=await original(...a);
+      if(after)await pause();
+      return result
+    }
+  },
+  replaceReview:(open,pw='87654')=>{
+    clearTimeout(dT);dT=0;
+    RV=open?{busy:false,items:[],slots:[{pw,ic:'',pwi:'',c:[]}],bad:[]}:null;
+    if(open)writeDraft();render();
+    return localStorage.getItem(RVK)
+  },
+  reviewImagesSaved:async()=>{
+    const row=HL[0];
+    const values=await Promise.all([0,1,2].map(i=>gGet(row.id+':'+i)));
+    return values.every(v=>v?.length)
+  }
+});
+'''
     with sync_playwright() as pw:
         b = pw.webkit.launch() if a.engine == 'webkit' else pw.chromium.launch(executable_path=shutil.which('chromium'))
-        for part in (flow, broken):
+        for part in (flow, broken, late_review, null_review):
             with site(b, a.site.resolve(), mobile=True) as page:
                 page.set_viewport_size(dict(width=a.width, height=high))
 
@@ -218,7 +318,7 @@ def main():
                     if a.screens:
                         a.screens.mkdir(parents=True, exist_ok=True)
                         page.screenshot(path=a.screens / f'{name}_{a.engine[:2]}{a.width}.png', animations='disabled')
-                part(page, a.width, shot) if part is flow else part(page)
+                part(page) if part is broken else part(page, a.width, shot)
         b.close()
     print('OK 迷った札', a.engine, a.width)
 
