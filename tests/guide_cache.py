@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v11-20261228f'
+V = '?v=v12-20261228a'
 MOVIE = 'guide/v9/steps.mp4'
 
 
@@ -61,17 +61,17 @@ def verify(browser, old, url, width):
     p.evaluate("data=>localStorage.setItem('lmf_hiden_v1',JSON.stringify(data))",sample())
     raw=p.evaluate("localStorage.lmf_hiden_v1")
     p.goto(url+'guide.html')
-    old_video=re.search(r'(guide/(?:v7/start|v8/steps))\.mp4(\?v=[\w-]+)',(old/'guide.html').read_text())
+    old_video=re.search(r'(guide/(?:v7/start|v8/steps|v9/steps))\.mp4(\?v=[\w-]+)',(old/'guide.html').read_text())
     v6=not old_video and (old/'guide/guide-home-reg.png').is_file()
     if old_video:
         stem,prev=old_video.groups()
         assert prev != V
-        home = 'guide/v8/home-reg.webp' if (old/'guide/v8/home-reg.webp').exists() else 'guide/v7/guide-home-reg.webp'
+        home = 'guide/v9/start.webp' if stem=='guide/v9/steps' else 'guide/v8/home-reg.webp' if (old/'guide/v8/home-reg.webp').exists() else 'guide/v7/guide-home-reg.webp'
         for path in ('','guide.html','index.html',home):
             p.goto(url+path+prev)
         p.goto(url+'guide.html'+prev+'#watch')
         p.wait_for_function("document.querySelector('#film').readyState >= 1",timeout=20000)
-        duration=238 if stem=='guide/v8/steps' else 223
+        duration=231 if stem=='guide/v9/steps' else 238 if stem=='guide/v8/steps' else 223
         assert p.locator('#film').evaluate("(v,t)=>Math.abs(v.duration-t)<.1",duration)
         assert '/'+stem+'-cover.webp'+prev in Switch.requests
     elif v6:
@@ -279,6 +279,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        'b2aed877e81068b18be3fd31dd9f9c0994fb287416088708828cfbbd3b7edd5a',  # c7a100b
         'aeb24f0386319b18538de1946d008e50cecccfa1a393328b3d35d2259a676353',  # 66770e7
         'cd51f51d55aed49d8dfb9a6b4e77ed6a5550c59994dd85a418275046e982c27b',  # 277064e
         '174c5e37cf421c2dc98371a08c5049939d74ff26a3929823832ca3bcefa2b41b',  # 9a72cd2
