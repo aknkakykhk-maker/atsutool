@@ -84,7 +84,7 @@ def flow(page, width, shot):
     assert [x[:3] for x in first['left']] == [[0, 'ノラモン', 2], [1, '間合い', 3], [2, 'ノラモン', 1]] or \
            [x[:3] for x in first['left']] == [[0, 'ノラモン', 2], [1, '地形', 3], [2, 'ノラモン', 1]], first
     assert not any(n in ('スナイプ', 'サンドゴーレム') for _, _, n, _ in first['cards']), first
-    expect(page.locator('.qiTitle h2')).to_have_text('読めない札が3枚あります')
+    expect(page.locator('.qiTitle h2')).to_have_text('未確認の秘伝が3件あります')
     page.evaluate('scrollTo(0,0)')
     shot('ask-1')
     picks = fits(page, width)

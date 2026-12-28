@@ -56,7 +56,7 @@ def check(page, url, width, out):
     tap('[data-rgkey="陣営|交錯する運命・天"]')
     tap('#readCard label:has([name=star][value="2"])')
     tap('#readCard [type=submit]')
-    expect(loc('.qiTitle')).to_contain_text('40枚')
+    expect(loc('.qiTitle')).to_contain_text('秘伝数 40')
     # No panel exit required. Changes must persist even if a panel is open.
     tap('[data-quick-save]')
     loc('#recentRead').wait_for()

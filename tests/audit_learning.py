@@ -200,7 +200,7 @@ def manual_merge(page, url, source):
     dialog.locator('[name=pick]').select_option('キジン')
     apply.tap()
     expect(dialog).to_be_hidden()
-    expect(page.locator('.dqRead')).to_contain_text('3枚')
+    expect(page.locator('.dqRead')).to_contain_text('秘伝数 3')
     in_review(page, '[data-rgkey="能力|かしこさ"]')
     dialog.locator('[name=who]').select_option('2')
     dialog.locator('[name=pick]').select_option('ちから')
@@ -231,7 +231,7 @@ def manual_merge(page, url, source):
     ]:
         actual = member['fx']
         assert len(actual) == len(expected) and {e['n']: e['s'] for e in actual} == expected
-    expect(page.locator('.dqRead')).to_contain_text('9枚')
+    expect(page.locator('.dqRead')).to_contain_text('秘伝数 9')
     assert not value(page)
 
 

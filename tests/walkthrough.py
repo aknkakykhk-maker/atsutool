@@ -77,7 +77,7 @@ def demo():
         frame('scanning','.pbar',delay=0)
         expect(el('#recentRead')).to_be_visible(timeout=120000)
         expect(el('#recentRead')).to_contain_text('自動で登録しました')
-        expect(el('#recentRead')).to_contain_text('39枚')
+        expect(el('#recentRead')).to_contain_text('秘伝数 39')
         assert page.evaluate("JSON.parse(localStorage.lmf_hiden_v1)[0].n==='さくら'&&!localStorage.lmf_hiden_draft")
         frame('auto','#recentRead','.qiSaved','[data-read-fix]','[data-read-undo]','[data-next-photo]')
         step('auto','#recentRead')
@@ -99,7 +99,7 @@ def demo():
     frame('scanning2','.pbar',delay=0)
     expect(el('[data-intake]')).to_be_visible(timeout=120000)
     expect(el('[data-quick-save]')).to_be_enabled()
-    expect(el('[data-intake]')).to_contain_text('39枚')
+    expect(el('[data-intake]')).to_contain_text('秘伝数 39')
     expect(el('[data-intake] .qiPower')).to_contain_text('12345')
     assert page.evaluate('!(JSON.parse(localStorage.lmf_hiden_v1||"[]")).length')
     frame('check','.qiPower','.qiRoster','[data-quick-save]','[data-qcards="0"]','[data-quick-full=types]','[data-quick-full=all]')
@@ -115,7 +115,7 @@ def demo():
     src='.rgModeTabs [data-rgmode="0|source"]'
     res='.rgModeTabs [data-rgmode="0|result"]'
     position('.rvGallery',145)
-    assert el('.dqRead').inner_text().startswith('39枚'),el('.dqRead').inner_text()
+    assert el('.dqRead').inner_text().startswith('秘伝数 39'),el('.dqRead').inner_text()
     frame('gallery','.rgRoleTabs',src,res,'.rgCardGrid','[data-detailjump="0|1"]','[data-detailjump="0|2"]')
     tap('[data-detailjump="0|1"]')
     frame('father','.rgRoleTabs','.rgCardGrid','[data-detailjump="0|2"]')

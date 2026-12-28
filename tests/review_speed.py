@@ -53,7 +53,7 @@ def trial(browser, root, url):
         fc.value.set_files(files)
         p.locator('[data-intake]').wait_for(timeout=120000)
         read = now() - start
-        assert '39枚' in p.locator('[data-intake]').inner_text()
+        assert ('秘伝数 39' if root == ROOT else '39枚') in p.locator('[data-intake]').inner_text()
         assert not errors, errors
         return [round(n) for n in (load, plan, album, read)]
     finally:
