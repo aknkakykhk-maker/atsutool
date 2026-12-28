@@ -3124,8 +3124,11 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
  #hrev [data-face-review] .qiTitle strong{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:12px;padding:0;pointer-events:none;background:none;border:0}
  #hrev [data-face-review] .qiPower{grid-row:1;grid-column:1;padding:0 0 2px}
  #hrev [data-face-review] .qiPower button{gap:2px;padding:0}
+ #hrev [data-face-review] .qiPower button :is(span,b){flex:none}
+ #hrev [data-face-review] .qiPower button span{font-size:12px}
  #hrev [data-face-review] .qiPower button b{font-size:15px;gap:0}
- #hrev [data-face-review] .qiPower button img{height:24px;min-width:0}
+ #hrev [data-face-review] .qiPower button b>svg{margin-left:1px;width:15px}
+ #hrev [data-face-review] .qiPower button img{height:24px;min-width:0;flex:1 1 0}
  #hrev [data-face-review] .qiRoster .qiPerson{padding:2px 3px}
  #hrev [data-face-review] .qiInfo{gap:3px}
  #hrev [data-face-review] .qiInfo .qiKind{padding:1px 3px;gap:2px}
@@ -5197,7 +5200,8 @@ const fxScanNames={適性:[...fxNames.間合い,...fxNames.地形],技:fxNames.�
 const detailKinds=['能力','間合い','地形','技','大会','陣営','ノラモン','モン種','EXトレ','ノーブル','ソロモン','その他'];
 // 札の字形照合と手動訂正で同じ候補を使う。プレイヤーの登録名は含めない。
 const specialTitles={
- 陣営:['交錯する運命・天','トーブルの護り手モングラ'],EXトレ:['育成論','天星翼'],
+ 陣営:['交錯する運命・天',...['モングラ','グラスラ','ロード'].map(c=>'トーブルの護り手'+c)],
+ EXトレ:['育成論','天星翼','護り手'],
  ノラモン:[...M,'スナイプ','マグマハート','スピナー','サンドゴーレム','ムネンド','フェニックス','グジラキング'],
  モン種:['魔族','幻霊'],ノーブル:['高貴なる魔族','高貴なる幻霊'],ソロモン:['ソロモンの鍵（如月）']
 };
@@ -9718,7 +9722,8 @@ function printBadge(d,W,b,kind){
   if(r>220&&z>215&&g>220)light++;
   if(kind==='ノーブル'||kind==='能力'?z>r+47&&g>r+19:
      kind==='技'?r>g+64&&g<169&&r>z+62:
-     kind==='陣営'?g>r+66&&g>z+22&&z>r+34&&r<150:
+     // 陣営の緑は圧縮で青が抜けても、適性に比べて青と赤の差が残る。
+     kind==='陣営'?g>r+66&&g>z+22&&z>r+20&&(z-r)*5>g-r&&r<150:
      kind==='適性'?g>r+52&&g>z+72&&r<150:
      kind==='モン種'?z>g+62&&r>g+18&&g<166:
      kind==='ノラモン'?r>z+94&&g>z+52&&r>193:false)colored++
@@ -9904,6 +9909,43 @@ function fadedMemorial(d,W,b,ink,n){
  const q=cell.score('念');
  return q>=.62&&[...'会金令全忠命感忌賞杯倉者祈膳画符光典皇屋皿'].every(c=>cell.score(c)<q-.012)
 }
+// 陣営の二行見出しでは「ブ」と「プ」がつぶれやすい。字形差が小さければ、
+// 元のインクで横画の上に二つの点があり、上がつながった輪でないことを確かめる。
+function factionDoubleDot({p,w,pitch,lines},i,count){
+ const row=lines[0],h=row.z-row.t,x0=w/2+(i+.5-count/2)*pitch;
+ const l=Math.round(x0+.14*pitch),r=Math.round(x0+.55*pitch);
+ if(r-l<4||h<.64*pitch)return false;
+ for(let y=Math.max(1,row.t-1);y<row.t+.14*h;y++){
+  for(let x=l+1;x<r-1;x++){
+   const sep=p[y*w+x];
+   if(sep>.48||p[(y-1)*w+x]>.35)continue;
+   let left=0,right=0;
+   for(let a=l;a<x;a++)left=Math.max(left,p[y*w+a]);
+   for(let a=x+1;a<r;a++)right=Math.max(right,p[y*w+a]);
+   if(Math.min(left,right)>Math.max(.59,sep+.21))return true
+  }
+ }
+ return false
+}
+// グの右上の濁点を縮小前の本文で検査する。細い2画が圧縮でつぶれても
+// 左の本体と右上の墨の間には地色が残る。文字境界を取れないときは保留する。
+function factionVoicedKu({p,w,pitch,lines},suffix){
+ const row=lines[1];
+ if(!row||row.runs.length!==suffix.length)return false;
+ const [l,r]=row.runs[suffix.indexOf('グ')],span=r-l,h=row.z-row.t;
+ if(span<.62*pitch||span>1.08*pitch||h<.63*pitch)return false;
+ for(let y=row.t;y<row.t+.16*h;y++){
+  let body=0,gap=1,dots=0,peak=0;
+  for(let x=l;x<r;x++){
+   const u=(x-l+.5)/span,f=p[y*w+x];
+   if(u<.55)body=Math.max(body,f);
+   else if(u<.73)gap=Math.min(gap,f);
+   else {peak=Math.max(peak,f);if(f>.43)dots++}
+  }
+  if(body>.69&&gap<.23&&peak>.63&&dots>=Math.max(2,.12*span))return true
+ }
+ return false
+}
 function printedTitle(d,W,b,kind,visual=null){
  const w=b.x1-b.x0,h=b.y1-b.y0;
  if(w<84||h<w*.28||h>w*.50||!detailWords[kind]||kind==='ソロモン')return null;
@@ -10005,6 +10047,15 @@ function printedTitle(d,W,b,kind,visual=null){
    }
    if(agreed&&n.endsWith('記念')&&visual.score>=.74&&scores.at(-1)<.73&&scores.at(-1)>=.48&&
       scores.slice(0,-1).every(v=>v>.78)&&q-(choices[1]?.q||0)>.14&&fadedMemorial(d,W,b,ink,n))result.faded=n;
+   if(n==='護り手'){
+    // 「護」と「謹」は濃淡の縮小だけで取り違える。元の印字でも輪郭を二度確かめる。
+    const near='濩獲謢謹守語';
+    agreed=agreed&&q>=.83&&test(0,near,.04)&&test(1,'いリ',.018)&&test(2,'毛千平牛',.04)&&
+     [0,20].every(delta=>{
+      const glyphs=detailLetters(d,W,b,kind,delta);
+      return glyphs.length===3&&detailLetter(glyphs[0],'護',near,.5,.02)
+     })
+   }
    if(n==='育成論')agreed=test(-1,'論倫録語期記法力型学訓説',.025)&&agreed;
    if(n==='天星翼'){
     const letters=detailLetters(d,W,b,kind);
@@ -10035,8 +10086,18 @@ function printedTitle(d,W,b,kind,visual=null){
   agreed=q>=.84&&q-(choices[1]?.q||0)>.08;
   if(n.includes('・'))agreed=agreed&&test(-2,'ー。',.18)&&test(-1,'夫犬大地風空海水矢星光闇炎月火土',.055)&&
     test(1,'惜措銀鋼',.025)&&test(4,'連軍',.01)&&printedLoop(cells[3]);
-  if(n.startsWith('トーブル'))agreed=agreed&&test(0,'ド',.018)&&test(5,'濩獲謢謹守語',.005)&&
-    test(-3,'ソツシ',.035)&&test(-2,'ダタ',.025)&&printedVoiced(cells[2]);
+  if(n.startsWith('トーブル')){
+   const suffix=n.slice('トーブルの護り手'.length);
+   // 上の濁点がつぶれたときは、右上の墨と字形の両方を見て、後で複数の読みにも照らす。
+   if(!printedVoiced(cells[2])||!test(2,'プ',.03))result.checkPrefix=true;
+   agreed=agreed&&ink.lines.length===2&&printedDots(cells[0],'ト')===-1&&test(0,'ド',.018)&&
+    test(5,'濩獲謢謹守語',.025)&&test(7,'毛牛千平',.04)&&test(2,'フプ',0)&&
+    (!result.checkPrefix||printedDots(cells[2],'ブ')===1&&factionDoubleDot(ink,2,8));
+   if(suffix==='モングラ')agreed=agreed&&test(-3,'ソツシ',.035)&&test(-2,'ダタク',.025);
+   if(suffix==='グラスラ')agreed=agreed&&test(-4,'ダタ',.03)&&test(-2,'ズシ',-.01);
+   if(suffix.includes('グ'))agreed=agreed&&factionVoicedKu(ink,suffix);
+   if(suffix==='ロード')agreed=agreed&&printedDots(cells.at(-1),'ド')===1&&test(-1,'ト',.012)
+  }
  }else if(kind==='ノラモン'||kind==='能力'){
   let number=false;
   const alphabet='アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンー';
@@ -10572,6 +10633,7 @@ function detailFineTitle(c,d,W,b,kind,proof,visual,evidence){
   // 陣営の語尾、区切りや濁点を推測しない。全文OCRで同じ位置の漢字1字だけ読めない場合に限る。
   const close=reads.filter(e=>e.confidence>=60).map(e=>checks.filter(i=>e.text[i]!==n[i]));
   if(close.length<2||close.some(a=>a.length!==1||a[0]!==close[0][0]))return '';
+  if(proof.checkPrefix&&close[0][0]<4)return '';
   const i=close[0][0];if(!i||i>=n.length-2)return '';
   checks=[i]
  }
@@ -10599,6 +10661,13 @@ function detailFineTitle(c,d,W,b,kind,proof,visual,evidence){
   const ink=paperInk(data,width,box,kind),[a,rival]=paperText(ink,kind);
   if(!a||a.n!==n||a.q<.84||a.q-(rival?.q||0)<.09||a.scores.some(v=>v<.73)||!printBadge(data,width,box,kind))return '';
   if(land&&(firstGlyph(data,width,box)!==n[0]||stableGlyph(data,width,box)!==n[0]))return '';
+  // 全文OCRが同じ仮名を返しても、濁点が一画に溶けると文字数は変わらない。
+  // 分割の有無を問わず、清音の字形が勝ち、右上に濁点がない場合だけ補う。
+  if(faction)for(let i=0;i<n.length;i++){
+   if(!/[ぁ-ん]/.test(n[i]))continue;
+   const voiced=(n[i]+'\u3099').normalize('NFC');
+   if(voiced.length===1&&(a.cells[i].score(voiced)>=a.scores[i]||printedDots(a.cells[i],n[i])!==-1))return ''
+  }
   for(const [j,i] of checks.entries()){
    if(a.scores[i]<.78)return '';
    for(const ch of near[j]){
@@ -10755,8 +10824,11 @@ async function readDetailCardsNative(detail,progress=()=>true,refine=false){
    const key=proof?.verifyFaction||'',reads=evidence.filter(e=>e.confidence>=65).map(e=>e.text);
    const close=reads.filter(t=>t.length===key.length&&[...key].filter((v,i)=>t[i]!==v).length<=1);
    const full=reads.includes(key)||close.length>=2&&[...key].every((v,i)=>close.some(t=>t[i]===v));
-   n=full?key:''
+   const prefixOK=!proof?.checkPrefix||close.length>=2&&close.every(t=>t.startsWith('トーブル'));
+   n=full&&prefixOK?key:''
   }
+  // EXの見出しと各文字が一致しないとき、近い読みをそのまま確定しない。
+  if(n==='護り手'&&proof?.n!==n)n='';
   if(!n&&proof?.faded){
    const prefix=proof.faded.slice(0,-1),reads=evidence.filter(e=>e.confidence>=60).map(e=>e.text);
    if(reads.filter(t=>t.startsWith(prefix)).length>=2&&!reads.some(t=>t.startsWith(prefix)&&/^[一-龯]/u.test(t.slice(prefix.length))))n=proof.faded
