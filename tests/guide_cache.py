@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v12-20261228a'
+V = '?v=v12-20261228b'
 MOVIE = 'guide/v9/steps.mp4'
 
 
@@ -18,6 +18,9 @@ class Switch(Static):
         super().__init__(*args, directory=str(self.current), **kwargs)
 
     def do_GET(self):
+        # WebKit can preconnect before a release and send the GET after it.
+        # Choose the actual document root for each request, not at socket accept.
+        self.directory = str(self.current)
         self.requests.append(self.path)
         if self.ranges and self.path=='/'+MOVIE+V and 'Range' in self.headers:
             match = re.fullmatch(r'bytes=(\d+)-(\d*)', self.headers['Range'])
@@ -267,6 +270,9 @@ def verify(browser, old, url, width):
     assert p.evaluate("JSON.parse(localStorage.lmf_aisho_v1).c")=='ハム'
     assert '/index.html'+V in Switch.requests
     assert '/guide/v9/start.webp'+V in Switch.requests
+    for key in ('read', 'saved', 'cards', 'proof', 'differences', 'member', 'edit', 'trio', 'species', 'ask',
+                'auto', 'changed', 'find', 'identity', 'individual', 'name', 'partial', 'power', 'shared', 'source'):
+        assert '/guide/v12/' + key + '.webp' + V in Switch.requests, key
     assert '/guide/v9/kinDragon.webp'+V in Switch.requests
     assert not errors,errors
     assert raw==p.evaluate("localStorage.lmf_hiden_v1")
@@ -279,6 +285,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '75a23d69f190702b61238b2eea4bbb19f31434e9e51776300301d432adac316d',  # b43c044
         'b2aed877e81068b18be3fd31dd9f9c0994fb287416088708828cfbbd3b7edd5a',  # c7a100b
         'aeb24f0386319b18538de1946d008e50cecccfa1a393328b3d35d2259a676353',  # 66770e7
         'cd51f51d55aed49d8dfb9a6b4e77ed6a5550c59994dd85a418275046e982c27b',  # 277064e
