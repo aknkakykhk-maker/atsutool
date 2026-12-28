@@ -39,6 +39,8 @@ def check(browser, width):
 
     def open_set():
         loc('[data-hopen="sample-three"]').first.tap()
+        expect(loc('#hsd [data-hsv=d]')).to_have_attribute('aria-pressed', 'true')
+        loc('#hsd [data-hsv=g]').tap()
         loc('#hsd .trioOpen').tap()
 
     def visible_photos(hidden):
