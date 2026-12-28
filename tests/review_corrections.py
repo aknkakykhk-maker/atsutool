@@ -111,9 +111,28 @@ def check(page, url, width, out):
     tap('[data-read-album]')
     expect(loc('#trio .trioPart')).to_have_count(3)
     capture('trio')
+    expect(loc('#trioShared')).to_be_hidden()
+    tap('#trioKey')
+    expect(loc('#trioKey')).to_have_attribute('aria-expanded', 'true')
+    for tier, count in [('III', 3), ('II', 2)]:
+        rows = loc('#trioShared .' + tier + ' + ul li')
+        shared = set(n for m in ref['m'] for n in m['t']
+                     if sum(n in u['t'] for u in ref['m']) == count)
+        assert len(shared) == 3
+        assert set(rows.locator('b').all_text_contents()) == shared
+        if count == 2:
+            for item in rows.all():
+                n = item.locator('b').text_content()
+                expect(item.locator('small')).to_have_text('・'.join(
+                    role for role, m in zip(('親', '祖父', '祖母'), ref['m']) if n in m['t']))
+    assert loc('#trioShared').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    capture('sharedList')
+    tap('#trioKey')
+    expect(loc('#trioShared')).to_be_hidden()
     tap('#trioZoom')
     expect(loc('#trioZoom')).to_have_attribute('aria-pressed', 'true')
     tap('#trioClose')
+    expect(loc('#trioShared')).to_be_empty()
     expect(loc('#recentRead')).to_be_visible()
     tap('[data-view-role="2"]')
     control = loc('#hsd [data-edit-roster="2"]')

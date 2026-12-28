@@ -73,6 +73,46 @@ def exercise(browser, width, height, out):
         page.close()
 
 
+def corrected_labels(browser):
+    """Use confirmed names even when the old photo disagrees. Never draw a speculative frame."""
+    page, errors = local_page(browser, ROOT, 320, 568, scale=2)
+    loc = page.locator
+    try:
+        page.goto(URL+'#home')
+        page.evaluate(SETUP)
+        for n, owners in enumerate((3, 2, 1)):
+            saved = page.evaluate("""owners=>{
+              const [row]=JSON.parse(localStorage.lmf_hiden_v1);
+              row.m.forEach((unit,i)=>unit.t=i<owners?['ルビー記念']:[]);
+              return localStorage.lmf_hiden_v1=JSON.stringify([row]);
+            }""", owners)
+            page.goto(URL+'?edited='+str(n)+'#list')
+            loc('[data-hopen="sample-three"]').first.tap()
+            loc('#hsd button.trioOpen').tap()
+            expect(loc('#trio .trioPart')).to_have_count(3)
+            expect(loc('#trio .albumMark')).to_have_count(0)
+            expect(loc('#trioShared')).to_be_hidden()
+            if owners == 1:
+                expect(loc('#trioKey')).to_be_hidden()
+                expect(loc('#trioShared')).to_be_empty()
+            else:
+                expect(loc('#trioKey i:visible')).to_have_text(str(owners)+'体共通')
+                loc('#trioKey').tap()
+                expect(loc('#trioShared li b')).to_have_text('ルビー記念')
+                if owners == 2:
+                    expect(loc('#trioShared li small')).to_have_text('親・祖父')
+                page.keyboard.press('Escape')
+                expect(loc('#trioShared')).to_be_hidden()
+                expect(loc('#trio')).to_be_visible()
+                loc('#trioKey').tap()
+            loc('#trioClose').tap()
+            expect(loc('#trioShared')).to_be_empty()
+            assert page.evaluate('localStorage.lmf_hiden_v1') == saved and not errors, errors
+        print('PASS registered names without visual matches, 3/2/1 owners')
+    finally:
+        page.close()
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
@@ -83,4 +123,5 @@ if __name__ == '__main__':
                    if args.engine=='chromium' else pw.webkit.launch())
         for width,height in ((320,568),(390,844),(430,932)):
             exercise(browser,width,height,args.out)
+        corrected_labels(browser)
         browser.close()

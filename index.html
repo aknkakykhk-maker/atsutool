@@ -3036,7 +3036,8 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 #trio #trioFrame{overflow:hidden}
 .albumImage{width:100%;position:relative;overflow:hidden;background:#fefadc}
 .albumImage img{position:absolute;left:0;margin:0;width:100%;display:block}
-.albumMark{position:absolute;pointer-events:none;border-radius:5px;box-shadow:inset 0 0 0 2px var(--b),inset 0 0 0 3px #fff8}
+/* ★の上に下辺が重ならないよう中央を開ける。画像やタップ領域は切らない。 */
+.albumMark{position:absolute;pointer-events:none;clip-path:polygon(0 0,100% 0,100% 100%,75% 100%,75% 70%,25% 70%,25% 100%,0 100%);border-radius:5px;box-shadow:inset 0 0 0 2px var(--b),inset 0 0 0 3px #fff8}
 .albumMark.III{box-shadow:inset 0 0 0 2.5px var(--red),inset 0 0 0 3.5px #fff9}
 .albumIdentity{min-height:23px;display:flex;align-items:center;gap:6px;padding:2px 8px;font-size:12px;line-height:1.35;border-top:1px solid #d8c99c;background:#fefadc;color:#694721}
 .albumIdentity strong{font-size:12px;font-weight:800;color:white;background:#784213;border-radius:4px;padding:1px 6px;min-width:36px;text-align:center;flex:none}
@@ -3047,14 +3048,27 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 .albumInfo i{font-size:11px;font-style:normal;font-weight:500;color:#705531;margin-right:3px}
 .albumInfo .autoTag{font-size:10px;padding:1px 5px;color:white}
 #trio .trioBar{gap:5px}
-#trioKey{display:grid;justify-content:end;gap:3px;font-weight:700;font-size:12px;line-height:1.35;margin-right:6px;white-space:nowrap}
-#trioKey[hidden],#trioKey [hidden]{display:none}
+#trio #trioKey{display:grid;align-content:center;flex:none;position:relative;padding:3px 18px 3px 7px;gap:2px;font-weight:700;font-size:12px;line-height:1.35;white-space:nowrap;background:#fffaf0;border:1px solid #997644;border-radius:11px;color:#462a17;box-shadow:0 2px #d9b37a}
+#trioKey:after{content:'';position:absolute;right:6px;top:calc(50% - 5px);width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#trioKey[aria-expanded=true]:after{transform:rotate(225deg);top:calc(50% - 2px)}
+#trio #trioKey[aria-expanded=true]{border-color:#167361;background:#e4f6eb;box-shadow:0 2px #81bea8}
+#trioShared{flex:none;width:100%;max-width:680px;margin:3px auto 5px;max-height:39vh;max-height:39dvh;overflow:auto;overscroll-behavior:contain;padding:7px 10px;background:#fffdf3;border:1px solid #c59a5f;border-radius:12px}
+#trioShared h3{margin:0 0 4px;font-size:14px;padding-left:6px;border-left:4px solid var(--red);line-height:1.3}
+#trioShared h3.II{border-color:var(--b)}
+#trioShared ul{margin:0 0 7px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
+#trioShared li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1px 8px;color:#4f2c19;background:#fff0e8;font-size:13px;border-radius:6px;padding:3px 6px}
+#trioShared .II+ul li{flex:1 0 100%;background:#eef6ff}
+#trioShared li small{font-size:12px;color:#184973}
+#trioShared p{margin:0;font-size:12px;color:#735735;line-height:1.45}
+#trio #trioKey[hidden],#trioKey [hidden]{display:none}
 #trioKey i{font-style:normal;display:flex;align-items:center;gap:4px}
 #trioKey i:before{content:'';height:12px;width:16px;border-radius:3px;border:2px solid var(--red);background:#fff9e1}
 #trioKey i.II:before{border-color:var(--b)}
 @media(max-width:350px){
  #trio .trioBar button{padding-inline:8px}
- #trioKey{font-size:11px;margin-right:1px}
+ #trio #trioKey{font-size:11px;padding-inline:4px 14px}
+ #trioKey i{gap:2px}
+ #trioKey i:before{width:12px}
  #trioTitle .appVersion{font-size:10px}
 }
 #trio .albumImage .trioFocus{position:absolute;inset:0;width:100%;height:100%;background:none;box-shadow:none;cursor:zoom-in;touch-action:manipulation}
@@ -3587,8 +3601,9 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
  <div id="speciesGrid"></div>
 </dialog>
 <dialog id="trio" aria-labelledby="trioTitle">
- <div class="trioBar"><b id="trioTitle">3体の秘伝<small class="appVersion" data-app-version></small></b><div id="trioKey" hidden><i class="III">3体共通</i><i class="II">2体共通</i></div><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
+ <div class="trioBar"><b id="trioTitle">3体の秘伝<small class="appVersion" data-app-version></small></b><button type="button" id="trioKey" aria-expanded="false" aria-label="共通秘伝の一覧" aria-controls="trioShared" hidden><i class="III">3体共通</i><i class="II">2体共通</i></button><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
 
+ <section id="trioShared" aria-label="登録した共通秘伝" hidden></section>
  <div id="trioView"><div id="trioFrame"><div id="trioPage"></div></div></div>
 </dialog>
 <dialog id="bonusDialog" aria-labelledby="beTitle">
@@ -3677,7 +3692,7 @@ const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,
 const $=id=>document.getElementById(id);
 // 版付きのガイドURLを正本にして、キャッシュされた本体にも正しい版を表示する。
 const APP_VERSION=new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')||'';
-const APP_UPDATED='2026/12/28 21:32'; // 日本時間、公開用の更新日時
+const APP_UPDATED='2026/12/28 22:38'; // 日本時間、公開用の更新日時
 document.querySelectorAll('[data-app-version]').forEach(e=>{e.textContent='更新 '+APP_UPDATED;e.title=APP_VERSION});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const f=x=>Math.round(x*10)/10;
@@ -8367,6 +8382,71 @@ function scanSaved(img){
  return {width:W,height:H,cards}
 }
 
+// 枠のにじみで切り口が1画素ずれると、元の文字が同じでも全体の特徴が変わる。
+// 全文で推定した同名の見本を、別の位置でも2回強く照合できた場合に限る。
+function alignedTournament(d,W,b,n){
+ const k=(b.x1-b.x0)/198,refs=protos().P.filter(([label])=>label===n);
+ if(!refs.length)return false;
+ let hits=0;
+ for(const [x,y,h] of [[0,0,0],[0,1,0],[0,0,1],[0,1,1],[0,-1,0],[1,0,0],[1,1,0],[-1,0,0],[-1,1,0]]){
+  const f=q24(feat(d,W,b.x0+6*k+x,b.y0+5*k+y,b.x1-6*k+x,b.y1-20*k+y+h,96,28));
+  if(best(refs,f)[1]>.92&&++hits===2)return true
+ }
+ return false
+}
+// 一覧や詳細の銀色の大会秘伝。保存時のJPEG化で全体の見本と合わなくなった時だけ、
+// 題字を一字ずつ照合する。ここでの候補は表示枠専用。結合や保存や学習に使わない。
+function albumTournamentHint(d,W,{x,y,w,h}){
+ const b={x0:x,y0:y,x1:x+w,y1:y+h};
+ if(w<100||h<.30*w||h>.49*w||!printBadge(d,W,b,'gray'))return '';
+ const ink=paperInk(d,W,b,'gray');
+ if(ink.lines.length!==1)return '';
+ const [a,second]=paperText(ink,'gray');
+ if(!a||a.q-(second?.q||0)<.18)return '';
+ const {n,cells,scores}=a;
+ // 数字・季節などが1文字だけ違う大会は、従来の見本判定に任せる。
+ if(!TA.includes(n)||!/^[ァ-ヶー]+(記念|杯)$/.test(n))return '';
+ const v=printedVisual(d,W,b);
+ if(v?.label!==n&&v?.score>=.80)return '';
+ const clear=scores.every(s=>s>=.80);
+ if(v?.label===n&&v.score>=.74&&n.endsWith('記念')&&
+    (clear&&a.q>=.85||scores.at(-1)>=.50&&scores.slice(0,-1).every(s=>s>=.82)&&fadedMemorial(d,W,b,ink,n))&&
+    alignedTournament(d,W,b,n))return n;
+ if(!clear||a.q<.86)return '';
+ let letters;
+ for(let i=0;i<n.length;i++){
+  const ch=n[i],cell=cells[i],near=paperKana.find(pair=>pair.includes(ch));
+  if(!near)continue;
+  const mark=ch.normalize('NFD')[1];
+  if(!mark&&printedVoiced(cell)&&printedDots(cell,ch)===1&&/[カキクケコサシスセソタチツテトハヒフヘホ]/.test(ch))return '';
+  if(mark==='\u309a'&&printedDots(cell,ch)!==1)return '';
+  if('アイウエオヤユヨ'.includes(ch)&&!printedTall(cell)&&
+     [...near].some(t=>t!==ch&&scores[i]-cell.score(t)<.12))return '';
+  for(const alt of near){
+   if(ch===alt)continue;
+   const gap=scores[i]-cell.score(alt);
+   if(gap>=.025)continue;
+   if(![ch,alt].every(v=>/[バビブベボパピプペポ]/.test(v)))return '';
+   // 濁点と半濁点を、幅を取り直した墨と元の輪郭で確かめる。
+   if(gap<-.01)return '';
+   const row=ink.lines[0],pair=row.runs[i];
+   if(pair){
+    const c=paperCell(ink,(pair[0]+pair[1])/2,(row.t+row.z)/2,ink.pitch*1.1);
+    const local=c.score(ch);
+    if(gap>0&&local>=.8&&local-c.score(alt)>.01)continue
+   }
+   if(gap<.01)return '';
+   letters??=detailLetters(d,W,b,'gray');
+   if(letters.length!==n.length||!detailLetter(letters[i],ch,near,.70,.025))return ''
+  }
+ }
+ if(v?.label===n&&v.score>=.65)return n;
+ // 全体像は候補の文字列を別の書体・太さで描いて照合する。
+ const {t,z}=ink.lines[0],pixels=new Uint8ClampedArray(w*(z-t));
+ for(let i=0;i<pixels.length;i++)pixels[i]=255*(1-ink.p[i+t*w]);
+ const text=tournamentCanvas({width:w,height:z-t,pixels},w*2,4);
+ return detailShapeRanks(text,[n])[0]?.[1]>=.60?n:''
+}
 // 伝授「詳細」の保存画像は、一覧と違い元の横幅710がそのまま残る。
 // 登録と同じ列・札の色・印刷文字・見本判定を使い、保存当時のデータにも適用する。
 function scanAlbum(img){
@@ -8423,6 +8503,7 @@ function scanAlbum(img){
   if(conflict){if(name){conflict.kind='t';conflict.name=name;conflict.score=score}}
   else cards.push({x,y,w,h,kind:kind==='gray'?'t':'other',name,score});
  }
+ for(const c of cards)if(c.kind==='t'&&!c.name)c.frameHint=albumTournamentHint(d,W,c);
  return cards.map(c=>({...c,x:c.x+savedLeft}))
 }
 
@@ -16353,7 +16434,7 @@ function gameOriginal(pages,records,trioMode){
    open.append(pic);frame.append(open)
   }else frame.append(pic);
   for(const c of cards){
-   const match=records.get(shotCardId(c));
+   const match=records.get(c.frameTitle?'t:'+c.frameTitle:shotCardId(c));
    if(!match?.shared)continue;
    const mark=document.createElement('button'),tag=match.shared==='III'?'3体':'2体';
    mark.className='gameMark '+match.shared;
@@ -17289,8 +17370,13 @@ function identifySharedLabels(pages,u,C){
   }
   return high
  }
- const bank=new Map();
+ const bank=new Map(),support=new Map();
  pages.forEach((ps,i)=>ps.forEach(p=>p.cards.forEach(c=>{
+  const n=c.name||c.frameHint;
+  if(c.kind==='t'&&titles.has(n)&&u.m[i].t.includes(n)){
+   if(!support.has(n))support.set(n,new Set());
+   support.get(n).add(i)
+  }
   if(c.kind==='t'&&c.name&&c.score>=.89&&u.m[i].t.includes(c.name)){
    const v=sig(p,c);
    if(v){const list=bank.get(c.name)||[];list.push(v);bank.set(c.name,list)}
@@ -17298,6 +17384,9 @@ function identifySharedLabels(pages,u,C){
  })));
  return pages.map((ps,i)=>ps.map(p=>({...p,cards:p.cards.map(c=>{
   if(c.kind!=='t'||c.name)return c;
+  // 同じ持ち主を2回写しただけでは枠を補わない。登録済みの別の体からも同じ題字を読めた場合だけ。
+  if(c.frameHint&&support.get(c.frameHint)?.size>=2&&u.m[i].t.includes(c.frameHint))
+   return {...c,frameTitle:c.frameHint};
   const a=sig(p,c);if(!a)return c;
   const votes=[...bank].map(([name,ss])=>[name,Math.max(...ss.map(b=>similarity(a,b)))]).sort((a,b)=>b[1]-a[1]);
   const best=votes[0],second=votes[1];if(!best)return c;
@@ -17349,7 +17438,7 @@ function albumView(pages,records,unit,interactive=false){
    const pic=page.img.cloneNode();pic.alt='';pic.style.top=(100*y/group.h)+'%';pic.style.height=(100*h/group.h)+'%';layer.append(pic);
    const w=page.img.naturalWidth;
    for(const card of page.cards){
-    const record=records.get(shotCardId(card));if(!record?.shared)continue;
+    const record=records.get(card.frameTitle?'t:'+card.frameTitle:shotCardId(card));if(!record?.shared)continue;
     const x=card.x/w,top=y+card.y/w;
     if(marks.some(v=>Math.abs(v.y-top)<.027&&Math.abs(v.x-x)<.04&&v.id===record.id))continue;
     marks.push({id:record.id,x,y:top,w:card.w/w,h:card.h/w,level:record.shared,name:record.name})
@@ -17413,9 +17502,33 @@ trioPage.addEventListener('click',e=>{
  const pointer=e.detail||e.pointerType;
  zoomTrio(!trio.classList.contains('large'),{node,x:pointer?(e.clientX-r.left)/r.width:.5,y:pointer?(e.clientY-r.top)/r.height:.5})
 });
+function showSharedNames(open){
+ $('trioKey').setAttribute('aria-expanded',String(open));
+ const panel=$('trioShared');
+ panel.hidden=!open;
+ if(open)panel.scrollTop=0;
+ fitTrio()
+}
+$('trioKey').onclick=()=>showSharedNames($('trioShared').hidden);
+function trioSharedNames(u,C){
+ // 一覧は登録内容を使う。写真内の位置を断定できない秘伝も確認できる。
+ const key=$('trioKey');
+ key.hidden=!(C.III.length||C.II.length);
+ for(const tag of key.children)tag.hidden=!C[tag.className].length;
+ $('trioShared').innerHTML=key.hidden?'':['III','II'].map(k=>{
+  if(!C[k].length)return '';
+  const title=k==='III'?'3体共通（共通Ⅲ）':'2体共通（共通Ⅱ）';
+  const items=C[k].map(n=>{
+   const roles=k==='II'?u.m.map((x,i)=>x.t.includes(n)?ROLE3[i]:'').filter(Boolean).join('・'):'';
+   return `<li><b>${esc(n)}</b>${roles?' <small>'+esc(roles)+'</small>':''}</li>`
+  }).join('');
+  return `<h3 class="${k}">${title} ${C[k].length}件</h3><ul>${items}</ul>`
+ }).join('')+'<p>枠は写真で位置を確認できた秘伝にだけ付きます。</p>'
+}
 function closeTrio(){
  if(!trio.open)return;
  ++trioRequest;trio.close();trioPage.replaceChildren();
+ showSharedNames(false);$('trioShared').replaceChildren();
  if(trioReceipt){trioReceipt=null;syncNavigation()}
 }
 function validReceipt(r){
@@ -17460,9 +17573,7 @@ async function openTrio(receipt=null){
   }
  }
  trioPage.replaceChildren(...parts);
- const key=$('trioKey');
- for(const tag of key.children)tag.hidden=!trioPage.querySelector('.albumMark.'+tag.className);
- key.hidden=!key.querySelector('i:not([hidden])');
+ trioSharedNames(u,C);
  fitTrio()
 }
 if(window.ResizeObserver)new ResizeObserver(fitTrio).observe(trioView);
@@ -17470,7 +17581,7 @@ else window.addEventListener('resize',fitTrio);
 document.fonts?.ready.then(fitTrio);
 $('trioZoom').onclick=()=>zoomTrio(!trio.classList.contains('large'));
 $('trioClose').onclick=closeTrio;
-trio.oncancel=e=>{e.preventDefault();closeTrio()};
+trio.oncancel=e=>{e.preventDefault();if(!$('trioShared').hidden)showSharedNames(false);else closeTrio()};
 
 // ===== どの画面を出すか＋計算の内訳・早引き相性表 =====
 function views(o){const V=S.view;
