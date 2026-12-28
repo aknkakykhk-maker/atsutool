@@ -3692,7 +3692,7 @@ const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,
 const $=id=>document.getElementById(id);
 // 版付きのガイドURLを正本にして、キャッシュされた本体にも正しい版を表示する。
 const APP_VERSION=new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')||'';
-const APP_UPDATED='2026/12/28 22:38'; // 日本時間、公開用の更新日時
+const APP_UPDATED='2026/12/28 22:57'; // 日本時間、公開用の更新日時
 document.querySelectorAll('[data-app-version]').forEach(e=>{e.textContent='更新 '+APP_UPDATED;e.title=APP_VERSION});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const f=x=>Math.round(x*10)/10;
@@ -8428,16 +8428,30 @@ function albumTournamentHint(d,W,{x,y,w,h}){
    if(gap>=.025)continue;
    if(![ch,alt].every(v=>/[バビブベボパピプペポ]/.test(v)))return '';
    // 濁点と半濁点を、幅を取り直した墨と元の輪郭で確かめる。
-   if(gap<-.01)return '';
+   if(gap<.005)return '';
    const row=ink.lines[0],pair=row.runs[i];
    if(pair){
     const c=paperCell(ink,(pair[0]+pair[1])/2,(row.t+row.z)/2,ink.pitch*1.1);
     const local=c.score(ch);
-    if(gap>0&&local>=.8&&local-c.score(alt)>.01)continue
+    const other=local-c.score(alt);
+    if(pair[0]<cell.cx&&pair[1]>cell.cx&&local>=.8&&other>.01&&gap>.01&&gap+other>=.03)continue
    }
-   if(gap<.01)return '';
    letters??=detailLetters(d,W,b,'gray');
-   if(letters.length!==n.length||!detailLetter(letters[i],ch,near,.70,.025))return ''
+   if(gap>=.015&&letters.length===n.length&&detailLetter(letters[i],ch,near,.70,.025))continue;
+   // 一部の文字が横につながると文字数とインクの区切り数が一致しない。
+   // 題字全体で測った文字幅から切り直し、濃さ5段階で同じ字が優勢なときだけ使う。
+   const left=Math.round(cell.cx-cell.pitch*.45),right=Math.round(cell.cx+cell.pitch*.45);
+   const {t,z}=row,span=right-left;
+   const ranks=[.18,.3,.42,.55,.68].map(level=>{
+    const raw=new Float32Array(span*(z-t));
+    for(let y=t;y<z;y++)for(let x=left;x<right;x++){
+     const val=ink.p[y*w+x]; if(val>level)raw[(y-t)*span+x-left]=val
+    }
+    const vec=glyphVector(raw,span,z-t);
+    return vec?glyphRanking(vec,near):[]
+   }).filter(r=>r.length>=2);
+   const sure=ranks.filter(r=>r[0][1]>=.82&&r[0][1]-r[1][1]>=.025);
+   if(sure.length<4||ranks.some(a=>a[0][0]!==ch))return ''
   }
  }
  if(v?.label===n&&v.score>=.65)return n;
@@ -9825,7 +9839,7 @@ function paperCell(ink,cx,cy,pitch,advance=1){
   }
   cache.set(ch,best);return best
  };
- return {tone:()=>{const a=samples[0].a,lo=Math.min(...a),span=Math.max(...a)-lo||1;return a.map(t=>(t-lo)/span)},score}
+ return {cx,pitch,tone:()=>{const a=samples[0].a,lo=Math.min(...a),span=Math.max(...a)-lo||1;return a.map(t=>(t-lo)/span)},score}
 }
 // 文字幅（半角を含む）と行分けが実際のインクの範囲に合う候補だけを照合。
 // 活字の間の余白からピッチ・中心を寄せ、各字ごとにわずかな位置ずれを許す。

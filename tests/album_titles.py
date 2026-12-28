@@ -44,14 +44,19 @@ def check(browser):
                   *list(lib['variations'](7517))]
         hit = negative = 0
         bad = []
-        for style in styles:
-            rows = page.evaluate(lib['RENDER'],[dict(gray=cases),lib['COLORS'],style])
+        # Stress compressed voiced and semi-voiced characters separately. Some very
+        # long titles are excluded by names(), so count the actual negatives.
+        marked = [s for s in cases if re.search('[バビブベボパピプペポ]', s)]
+        contrasts = [s for seed in (5061, 10914, 76310) for s in lib['variations'](seed)]
+        trials = [(cases, s) for s in styles] + [(marked, s) for s in contrasts]
+        for batch, style in trials:
+            rows = page.evaluate(lib['RENDER'],[dict(gray=batch),lib['COLORS'],style])
             result = page.evaluate(CHECK,rows)
             hit += len(result)
             bad.extend((ref,guess,style) for ref,guess in result if ref != guess)
-            negative += len(cases)-len(names)
+            negative += sum(row['ref'] not in names for row in rows)
         print(browser.browser_type.name,'correct',hit-len(bad),'negative',negative,'false',len(bad),bad[:8])
-        assert hit > 0 and negative >= 400 and not bad and not errors, errors
+        assert hit > 0 and negative >= 2500 and not bad and not errors, errors
     finally:
         page.close()
 
