@@ -23,8 +23,8 @@ CHECK = r"""async rows=>{
 }"""
 
 
-def check(browser):
-    page, errors = local_page(browser, ROOT)
+def check(browser, scale):
+    page, errors = local_page(browser, ROOT, scale=scale)
     try:
         html = (ROOT / 'index.html').read_text()
         marker = 'window.__SHOT={readShot,assemble,ready:loadTemplates};'
@@ -56,7 +56,7 @@ def check(browser):
             bad.extend((ref,guess,style) for ref,guess in result if ref != guess)
             negative += sum(row['ref'] not in names for row in rows)
         print(browser.browser_type.name,'correct',hit-len(bad),'negative',negative,'false',len(bad),bad[:8])
-        assert hit > 0 and negative >= 2500 and not bad and not errors, errors
+        assert hit >= 100 and negative >= 2500 and not bad and not errors, errors
     finally:
         page.close()
 
@@ -64,9 +64,10 @@ def check(browser):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--engine',choices=['chromium','webkit'],default='chromium')
+    parser.add_argument('--scale', type=int, choices=[1, 2], default=1)
     args = parser.parse_args()
     with sync_playwright() as pw:
         b = (pw.chromium.launch(executable_path=shutil.which('chromium'))
              if args.engine=='chromium' else pw.webkit.launch())
-        check(b)
+        check(b, args.scale)
         b.close()
