@@ -31,6 +31,7 @@ def check(browser, scale, change):
         loc('[data-hopen="sample-three"]').first.tap()
         expect(loc('#hsd [data-hsv=d]')).to_have_attribute('aria-pressed', 'true')
         loc('#hsd [data-hsv=g]').tap()
+        loc('#hsd [data-hsv=p]').tap()
         people = loc('#hsd .hmx')
         expect(people).to_have_count(3)
         separate = change != 'same'
@@ -49,6 +50,7 @@ def check(browser, scale, change):
         assert colors == ['blue','green','pink'], (colors, scale, change)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         loc('#hsd [data-hlight="all"]').tap()
+        loc('#hsd [data-hsv=p]').tap()
         expect(grandpa.locator('.albumImage')).to_have_count(2 if separate else 1)
         assert page.evaluate("localStorage.lmf_hiden_v1") == old
         assert not errors, errors
