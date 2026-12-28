@@ -10187,7 +10187,7 @@ function printedTitle(d,W,b,kind,visual=null){
    // 短い単語では漢数字一字の取り違えが全体の高い一致度に隠れる。
    // 他の字と分離でき、漢数字が明らかに優勢なときは中心を合わせ直して確認する。
    if(kind==='ノラモン'&&kana==='ニ'&&n.length<=3&&cells[i].score('二')>scores[i]+.05&&
-      ink.lines.length===1&&ink.lines[0].runs.length===n.length&&!detailKanaNi(ink,i,true))result.contradicted=true;
+      ink.lines.length===1&&ink.lines[0].runs.length===n.length&&!detailKanaNi(ink,i,true))number=true;
    if(kind==='ノラモン'&&kana==='ニ'&&n.length>3&&cells[i].score('二')>scores[i]-.03){
     // 漢数字の「二」に近いとき、カナの上の横画が短いかも比較する。
     const v=cells[i].tone();let upper=0,lower=0;
@@ -10778,29 +10778,62 @@ function detailKanaNi(ink,i,initial=false){
  const minimum=wide ? .90 : initial ? .85 : .87,margin=initial&&!wide ? .04 : .055;
  return q>minimum&&[...'二ー一エコユ'].every(v=>c.score(v)<q-margin)
 }
+// 横線の端がにじんで幅で判別できないとき。文字の中心を取り直した濃淡と、
+// 明るさを変えて切り分けた複数の輪郭の両方で漢数字に勝つことを求める。
+function detailBarStrokes(d,W,b,ink,i){
+ const row=ink.lines[0],[l,r]=row.runs[i],others='二一ーコエユ';
+ const c=paperCell(ink,(l+r)/2,(row.t+row.z)/2,ink.pitch*1.15),q=c.score('ニ');
+ if(q<.90||[...others].some(v=>c.score(v)>q-.07))return false;
+ let votes=0;
+ for(const delta of [-36,-24,-12,0,12,24,36]){
+  const cols=detailLetters(d,W,b,'ノラモン',delta);
+  if(cols.length===row.runs.length&&detailLetter(cols[i],'ニ',others,.74,.04))votes++
+ }
+ return votes>=5
+}
 // 小書き・長音・濁点などが疑わしい候補だけを、行の濃淡を保ち字間を変えて読み直す。
-// 文字種は制限しない。OCRの全文と各文字の両方が2回とも一致した時だけ採用する。
+// 文字種は制限しない。全文・各文字が2回、強い別読みがある場合は3回とも一致した時だけ採用。
 async function detailKanaTitle(worker,d,W,b,proof,evidence){
  const n=proof?.hints?.[0];
  if(!worker||!n||proof.hints.length!==1||!detailWords.ノラモン.includes(n)||proof.contradicted&&!proof.checkNi)return '';
  const short=n.length<=4&&n.endsWith('ー')&&/[ァィゥェォャュョッ]/.test(n);
  const numeric=proof.checkNi&&evidence.some(e=>e.text===n&&e.confidence>=90);
  const voiced=proof.diacritic&&proof.weak===n;
- if(!(numeric||short||voiced)||evidence.some(e=>e.text!==n&&(e.confidence>=85||detailWords.ノラモン.includes(e.text))))return '';
+ const bars=short&&n.length<=3&&proof.checkNi;
+ const other=evidence.filter(e=>e.text&&e.text!==n),strong=other.filter(e=>e.confidence>=85).map(e=>e.text);
+ if(!(numeric||short||voiced)||other.some(e=>detailWords.ノラモン.includes(e.text)))return '';
+ if(bars&&strong.length!==1||strong.length&&!bars&&!voiced)return '';
  const ink=paperInk(d,W,b,'ノラモン'),{p,w,pitch,lines}=ink,row=lines[0];
  if(lines.length!==1||row.runs.length!==n.length||row.z-row.t<10||!printBadge(d,W,b,'ノラモン'))return '';
  const [a,next]=paperText(ink,'ノラモン');
  if(!a||a.n!==n||a.q<.83||a.q-(next?.q||0)<.20||a.scores.some(v=>v<.72))return '';
  const kana=Array.from({length:0x30f4-0x30a1+1},(_,j)=>String.fromCharCode(0x30a1+j));
- let mark=false;
+ // 強い別読みは原則保留。既知名・長さ違い・同じ別読みの反復は上書きしない。
+ let dotted=-1;
+ if(strong.length){
+  if(a.q<.85||a.q-(next?.q||0)<.30||strong.some(v=>v.length!==n.length)||new Set(strong).size!==strong.length)return '';
+  if(bars){
+   if(!n.includes('ニ')||[...n].some((ch,i)=>ch!==strong[0][i]&&a.cells[i].score(strong[0][i])>=a.scores[i]-.12))return ''
+  }else{
+   // 同じ一字だけで「清音」と別の読みが競る時。独立した濁点と本体の形を別々に見る。
+   dotted=[...n].findIndex((ch,i)=>ch!==strong[0][i]);
+   const ch=n[dotted],plain=ch?.normalize('NFD')[0],cell=a.cells[dotted];
+   if(strong.length<2||ch?.normalize('NFD')[1]!=='\u3099'||!strong.some(v=>v[dotted]===plain)||
+      strong.some(v=>v.slice(0,dotted)!==n.slice(0,dotted)||v.slice(dotted+1)!==n.slice(dotted+1)||
+       v[dotted]!==plain&&cell.score(v[dotted])>=a.scores[dotted]-.10)||
+      cell.score(plain)>a.scores[dotted]+.025||printedDots(cell,plain)!==1||
+      !printedVoiced(cell)||!detailVoiceIsland(ink,dotted))return ''
+  }
+ }
+ let mark=dotted>=0;
  for(let i=0;i<n.length;i++){
   const ch=n[i],c=a.cells[i],plain=ch.normalize('NFD')[0];
-  if(ch==='ニ'&&!detailKanaNi(ink,i)||ch==='ー'&&printedVowel(c)>=9.7)return '';
+  if(ch==='ニ'&&!(bars?detailBarStrokes(d,W,b,ink,i):detailKanaNi(ink,i))||ch==='ー'&&printedVowel(c)>=9.7)return '';
   // 一字だけの違いも調べる。濁点の有無は字全体の類似度と右上の墨で二重に検査。
   if(ch!=='ニ'&&ch!=='ー'){
    if(a.scores[i]<.78)return '';
    for(const rival of kana){
-    if(ch===rival)continue;
+    if(ch===rival||i===dotted&&rival===plain)continue;
     const gap=a.scores[i]-c.score(rival);
     if(gap>=.02||rival===plain&&printedDots(c,plain)===1&&gap>=-.008)continue;
     // 近い別のカナが残れば、同じ位置を読めた全文OCRと、空白で分けた輪郭も調べる。
@@ -10823,20 +10856,21 @@ async function detailKanaTitle(worker,d,W,b,proof,evidence){
   }
  }
  if(!(numeric||short||mark))return '';
- const height=row.z-row.t;
- for(const pad of [.13,.26]){
+ const height=row.z-row.t,strict=strong.length>0;
+ const views=strict?[[.13,4],[.26,4],[.33,6]]:[[.13,4],[.26,4]];
+ for(const [pad,scale] of views){
   const gap=Math.round(pitch*pad),width=row.runs.reduce((sum,[l,r])=>sum+r-l+gap,0)-gap;
   const pixels=new Uint8ClampedArray(width*height);pixels.fill(255);let start=0;
   for(const [l,r] of row.runs){
    for(let y=0;y<height;y++)for(let x=l;x<r;x++)pixels[y*width+start+x-l]=255*(1-p[(row.t+y)*w+x]);
    start+=r-l+gap
   }
-  const cv=tournamentCanvas({width,height,pixels},width*4,15);
+  const cv=tournamentCanvas({width,height,pixels},width*scale,15);
   try{
    const {data}=await worker.recognize(cv,{tessedit_pageseg_mode:'13',tessedit_char_whitelist:''},{text:true,blocks:true});
    const chars=listSymbols(data);
-   if(detailNorm(data.text)!==n||!(data.confidence>=80)||chars.length!==n.length||
-      !chars.every((ch,i)=>ch.text===n[i]&&ch.confidence>=94))return ''
+   if(detailNorm(data.text)!==n||!(data.confidence>=(strict?85:80))||chars.length!==n.length||
+      !chars.every((ch,i)=>ch.text===n[i]&&ch.confidence>=(strict?95:94)))return ''
   }catch{return ''}
  }
  return n
