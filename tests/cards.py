@@ -72,7 +72,7 @@ def run(page, width, out):
     click(cards.nth(4))
     dialog.locator('[name=pick]').select_option('ウィナーズ杯')
     apply()
-    expect(dialog.locator('[role=alert]')).to_contain_text('同じ札')
+    expect(dialog.locator('[role=alert]')).to_have_text('この持ち主には同じ秘伝があります。元の画像を確認してください。')
     dialog.locator('[data-card-cancel]').click()
     click(cards.nth(4))
     dialog.locator('[name=who]').select_option('2')

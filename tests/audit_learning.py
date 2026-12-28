@@ -104,8 +104,13 @@ def gallery(page, url):
     assert touched(apply) and touched(cancel) and touched(star)
     assert dialog.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     dialog.locator('[data-card-picture] summary').tap()
-    expect(dialog.locator('img')).to_be_visible()
-    assert dialog.locator('img').get_attribute('src') == original
+    sample = dialog.locator('.cardSample img')
+    expect(sample).to_be_visible()
+    assert sample.evaluate('e=>e.complete && e.naturalWidth>100')
+    source_image = dialog.locator('[data-card-picture] img')
+    expect(source_image).to_be_visible()
+    assert source_image.get_attribute('src') == original
+    assert sample.get_attribute('src') != original
     dialog.locator('[data-card-picture] summary').tap()
     pick.select_option('ちから')
     star.tap()
