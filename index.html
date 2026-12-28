@@ -12299,7 +12299,7 @@ function renderSet(){if(HGR.resume?.id!==SETID)HGR.resume=null;const u=HE||hby(S
  ${focusMenu(u,C,sv==='g'&&gn)}
  ${cardFocus.startsWith('t:')?effectNote(cardFocus.slice(2)):''}
  ${sv==='g'&&!gn?`<div class="empty gno"><b>ゲームの画面は、まだ付いていません</b><br>秘伝一覧のスクショを選ぶと、ステータス、適性、技なども、ここでゲームと同じ形で見られます<label class="mb">スクショを付ける<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label></div>`
- :u.m.map((x,i)=>`<section class="hmx${sv==='g'?' gamePart':''}">${sv==='g'?`<div class="trioLabel">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b></div>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${i&&x.mpw?`<small>伝授元の総合力 ${esc(x.mpw)}</small>`:''}${sv==='g'?`<div class="gim" data-gi="${i}"><p class="note">画像を準備中…</p></div>`:`<div class="kcs">${showCards(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">共通の枠は登録した大会が対象です。画像で特定できない札は文字で表示します。画像はこの端末だけに残ります。</p><label class="gb wide">スクショを付け直す<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
+ :u.m.map((x,i)=>`<section class="hmx${sv==='g'?' gamePart':''}">${sv==='g'?`<div class="trioLabel">${mico(u,i)}<strong>${ROLE3[i]}</strong><b>${esc(x.n||'名前なし')}</b></div>`:`<div class="hmb"><span class="gf">${mico(u,i)}</span><div><span class="hrl">${ROLE3[i]}</span><b>${esc(x.n||'（名前なし）')}</b></div></div>`}<button class="unitLine" data-hedit="${esc(u.id)}" data-species="${i}" aria-label="${ROLE3[i]}のメインとサブを変更">${inferredLine(u,i)}</button>${i&&x.mpw?`<small>伝授元の総合力 ${esc(x.mpw)}</small>`:''}${sv==='g'?`<div class="gim" data-gi="${i}"><p class="note">画像を準備中…</p></div>`:`<div class="kcs">${showCards(x,C)}</div>`}</section>`).join('')+(sv==='g'?`<p class="note">共通の枠は登録した大会が対象です。画像で特定できない札は文字で表示します。画像はこの端末だけに残ります。撮り直した画像や読み切れなかった続きは、後からここで足せます。</p><label class="gb wide">スクショを追加（今の画像は残す）<input type="file" id="hshot3" data-tgt="${esc(u.id)}" accept="image/*" multiple></label>`
  :`<p class="note"><span class="hcp III">赤い枠</span>は3体共通、<span class="hcp II">青い枠</span>は2体共通です。${u.sp.every(s=>!s)?'メインの種類を入れておくと、組み合わせの枠にもモンスターが入ります。':''}</p>`)}`;if(sv==='g'&&gn)gFill(u,C);
  const pending=prepareUnit(u);
  if(pending)pending.then(()=>{
@@ -12790,6 +12790,30 @@ function reviewCandidates(s,pool=HL){
   (family&&s.m.every((x,i)=>!known(x)||x.n.trim()===u.m[i].n)));
  return names.map(u=>({id:u.id,v:reviewScore(s,u)})).sort((a,b)=>b.v-a.v)
 }
+// 画像入れ替えは確認画面で体ごとに明示した時だけ。再読込、未確定、別の個体へ変更した後は追加に戻る。
+const photoReplacements=new WeakMap();
+function photoReplacement(s,i,old,member=s.m[i]){
+ const x=photoReplacements.get(s)?.[i];
+ return x&&old&&x.to===old.id+':'+i&&x.from===member.gk&&canReplace(member)?x:null
+}
+function photoControls(s,si,old){
+ if(!old||!s.m.some(m=>temporaryShot(m.gk)))return '';
+ const rows=s.m.map((m,i)=>temporaryShot(m.gk)?`<div class="hrow"><b>${ROLE3[i]}：${photoReplacement(s,i,old)?'画像を入れ替える':'以前の画像を残して追加'}</b>${canReplace(m)&&GK.has(old.id+':'+i)?`<button class="tb" data-photo-replace="${si}|${i}">${photoReplacement(s,i,old)?'追加に戻す':'全体を撮り直したので入れ替える'}</button>`:''}</div>`:'').join('');
+ return `<details class="optionalAlias"><summary>ゲーム画面の画像：${s.m.some((_,i)=>photoReplacement(s,i,old))?'入れ替えを指定':'元の画像を残して追加'}</summary><p>後から足した画像は元の画像と一緒に保管します。重複は表示のときだけ整理します。全体を撮り直した体だけ、以前の画像を入れ替えることもできます。</p>${rows}</details>`
+}
+async function choosePhotoReplacement(si,i){
+ const s=RV?.items[si],old=s&&hby(s.dup),member=s?.m[i];
+ if(!s||!old||s.mode!=='over'||!canReplace(member)||!temporaryShot(member.gk))return;
+ const picks=photoReplacements.get(s)||{};
+ if(photoReplacement(s,i,old))delete picks[i];
+ else{
+  const to=old.id+':'+i,from=member.gk,images=await gGet(to);
+  if(!RV?.items.includes(s)||s.dup!==old.id||s.m[i].gk!==from||!Array.isArray(images)||!images.length)return;
+  picks[i]={to,from,old:images}
+ }
+ photoReplacements.set(s,picks);match(RV.items);renderRev();
+ const ctrl=document.querySelector('[data-photo-replace="'+si+'|'+i+'"]');if(ctrl){ctrl.closest('details').open=true;ctrl.focus({preventScroll:true})}
+}
 function reviewChanges(s,old){
  const u=buildReviewedUnit(s,old),d=[];
  if(hGroup(u)!==hGroup(old))d.push('グループ ' +(hGroup(old)||'未分類')+' → ' +(hGroup(u)||'未分類'));
@@ -12810,7 +12834,7 @@ function reviewChanges(s,old){
   if(JSON.stringify(x.dc||[])!==JSON.stringify(o.dc||[]))d.push(role+'の個別の札・★が変わる');
   for(const k of ['bm','ld','fx'])if(bl(x[k])!==bl(o[k]))d.push(`${role}の${BLN[k]}が変わる`)
  });
- if(s.m.some((x,i)=>x.gk&&(s.tgt||!GK.has(old.id+':'+i))))d.push('ゲームの画面を更新');
+ if(s.m.some((x,i)=>temporaryShot(x.gk)&&(s.tgt||s.choice||!GK.has(old.id+':'+i))))d.push(s.m.some((_,i)=>photoReplacement(s,i,old))?'ゲーム画面の画像を追加・指定分を入れ替え':'ゲーム画面の画像を追加（以前の画像は残す）');
  return d
 }
 // 読めた大会が前の一部なら、写っていない大会を不一致として数えない。
@@ -14128,7 +14152,7 @@ function revItem(s,si){const old=hby(s.dup),R=todo(s),C=ucnt(buildReviewedUnit(s
  ${s.op?s.m.map((x,i)=>replacementDiff(x,old?.m[i],i)).join(''):changeLine(s,si,old)}
  ${s.op?`<div class="acb">
   ${brief?`<button class="lk" data-rvall="${si}">全項目を表示</button>`:''}
-  ${reviewTarget(s,si)}${detailPending(s,si)}${detailJoinOption(s,si)}
+  ${reviewTarget(s,si)}${s.photoRetry?'<p class="wbox">画像の追加に失敗しました。以前の画像は保持しています。再試行できます。</p>':''}${photoControls(s,si,old)}${detailPending(s,si)}${detailJoinOption(s,si)}
   ${hGroupEditor(s,si,old)}
   <details class="optionalAlias"><summary>管理用の別名（任意）${s.n&&s.n!==s.m[0].n?'<small>'+esc(s.n)+'</small>':''}</summary><p>通常は本人名で登録します。別名を付ける必要がある場合だけ入力してください。</p><label class="hf">管理用の別名<input id="rvn${si}" data-rvn="${si}" value="${esc(s.n===s.m[0].n?'':s.n)}" maxlength="40" placeholder="任意（本人名でOK）"></label></details>
   ${s.pwi?irCrop(s.pwi,'総合力の元画像'):''}${s.pwGuess&&!s.pw?powerGap(s.m[0].powerPart,si,false):''}${s.pwGuess?readChoices(s.m[0].powerOptions,'data-irread="'+si+'|0|p"','総合力の候補'):''}<label class="hf"><span>総合力（手入力可）${s.pwGuess?`<span class="tgw">${s.pw?'数字を確認':'数字を読み取れませんでした'}</span>`:''}</span><input id="rvp${si}" data-rvpw="${si}" value="${esc(powerDigits(s.pw)||old?.pw||'')}" inputmode="numeric" maxlength="24" placeholder="親の顔の下の数字（任意）"></label>
@@ -14160,12 +14184,27 @@ async function saveRev(intake=''){
   const clean=huxConfirmedOnly(s),after=buildReviewedUnit(clean,before);
   if(clean!==s)held.push({...s,choice:after.id,tgt:after.id,dup:after.id,asNew:false,mode:'over',use:false,useT:true});
   changes.push({before,after});
-  s.m.forEach((x,i)=>{if(temporaryShot(x.gk))images.push({from:x.gk,to:after.id+':'+i,keep:clean!==s})});
+  s.m.forEach((x,i)=>{if(temporaryShot(x.gk)){const replace=clean===s&&photoReplacement(s,i,before,x);images.push({from:x.gk,to:after.id+':'+i,keep:clean!==s,...(replace?{replace}:{})})}});
  }
  const a=changes.filter(x=>!x.before).length,b=changes.length-a;
  if(!spreadTypes(changes,RV.items.filter(s=>s.use)))return;
  const review=reviewSnapshot(),saved=RV.items.filter(s=>s.use);
  const bk=await hCommit(changes,{review:true,images,auto});if(!bk)return;
+ // 画像の移動が終わるまでは下書きを捨てない。容量不足などで失敗した画像だけ、同じ登録IDへの追加として残す。
+ let imageResult=[];
+ if(bk.images){hWriting=true;try{imageResult=await bk.images}finally{hWriting=false}}
+ const missing=images.filter(x=>!imageResult.some(v=>!v.failed&&v.from===x.from&&v.to===x.to));
+ if(missing.length){
+  missing.forEach(x=>{reviewImages.add(x.from);GK.add(x.from)});
+  for(const {after} of changes){
+   const photos=missing.filter(x=>x.to.startsWith(after.id+':'));if(!photos.length)continue;
+   const pending=held.find(s=>s.choice===after.id||s.tgt===after.id||s.dup===after.id);
+   if(pending){pending.photoRetry=true;continue}
+   held.push({...after,choice:after.id,tgt:after.id,dup:after.id,mode:'over',confirmedTarget:after.id,
+    use:true,useT:true,nTouched:true,op:true,photoRetry:true,sourceKind:'image-retry',
+    m:after.m.map((member,i)=>({...member,raw:member.n,ic:after.ic?.[i]||'',gk:photos.find(x=>x.to===after.id+':'+i)?.from||'',complete:false,unk:0}))});
+  }
+ }
  namesLearn(saved);
  changes.forEach(x=>{if(!x.before)NEWID.add(x.after.id)});
  const slots=RV.slots,rest=slots.length+held.length;
@@ -14175,7 +14214,8 @@ async function saveRev(intake=''){
  const undo=undoH(bk,[a&&`${a}件登録`,b&&`${b}件更新`].filter(Boolean).join('、')+'しました',review,!!first);
  if(first&&!rest)recentRead={id,auto,counts:first.m.map(detailCount),snapshot:changes[0].after,undo};
  if(!rest)S.hv='list';clearHandSearch();$('familyFind').open=false;render();window.scrollTo(0,0);
- if(!rest&&!recentRead)showSavedUnit(id)
+ if(!rest&&!recentRead)showSavedUnit(id);
+ if(missing.length){$('saveError').hidden=false;$('saveError').querySelector('span').textContent='画像の追加を完了できなかったため、下書きに残しました。前の画像は消していません。「この内容で登録」で再試行できます。'}
 }
 const putSlot=async(i,id,confirm=false)=>{
  const sl=RV.slots[i];if(!sl||hWriting)return;
@@ -14217,40 +14257,51 @@ const gDel=ks=>{ks=ks.filter(Boolean);if(!ks.length)return Promise.resolve();ks.
 async function saveImages(images){
  // 移動する画像の所有権は保存処理へ渡す。登録を保留した下書きは引き続き追跡。
  for(const {from,keep} of images)if(!keep)reviewImages.delete(from);
- const previous=[];
+ const previous=[];let conflicted=false,committed=false;
  try{
   await gTx('readwrite',store=>{
-   for(const {from,to,keep} of images){
+   for(const {from,to,keep,replace} of images){
     const read=store.get(from);
     read.onsuccess=()=>{
-     if(!read.result)return;
+     if(!Array.isArray(read.result)||!read.result.length)return;
      const old=store.get(to);
      old.onsuccess=()=>{
-      previous.push({from,to,old:old.result,current:read.result});
-      store.put(read.result,to);if(!keep)store.delete(from);
+      const source=read.result,before=old.result;
+      if(before!==undefined&&!Array.isArray(before)){store.transaction.abort();return}
+      // 古い画像と新しい画像をすべて残す。同じURLだけ1つにする。重ね撮りは表示時に判定する。
+      const replacing=replace&&hEqual(before,replace.old);
+      if(replace&&!replacing)conflicted=true;
+      const current=replacing?source:[...new Set([...(before||[]),...source])];
+      previous.push({from,to,old:before,source,current});
+      try{store.put(current,to);if(!keep)store.delete(from)}catch(e){
+       // 途中で abort された取引には次の書き込みを発行しない。エラーは gTx の中止通知で扱う。
+       try{store.transaction.abort()}catch{}
+      }
      }
     }
    }
   });
-  images.forEach(({from,keep})=>{if(!keep)GK.delete(from)});
-  previous.forEach(({to})=>GK.add(to));GIM=null;
+  committed=true;
+  previous.forEach(({from,to})=>{if(!images.find(x=>x.from===from)?.keep)GK.delete(from);GK.add(to)});GIM=null;
   if(SETID&&!HE)renderSet();
+  if(conflicted)hError('別の画面で画像が変わったため、入れ替えずに前の画像も残しました。');
   if(previous.length===images.length)return previous;
  }catch(e){}
  hError('秘伝は保存しましたが、ゲームの画面の絵を付けられませんでした。元のスクショは残しておいてください。');
- return previous;
+ // 失敗したトランザクションは元画像も一時画像も変更していない。Undoで書き戻す対象にしない。
+ return committed?previous:previous.map(x=>({...x,failed:true}));
 }
 // 画像を登録前のキーにも確保してから保存を戻す。失敗しても現在の手持ちは消さない。
 async function stageReviewImages(previous){
  if(!previous.length)return true;
  try{
   await gTx('readwrite',store=>{
-   for(const {from,current} of previous){
+   for(const {from,source} of previous){
     if(!temporaryShot(from))throw Error();
     const read=store.get(from);
     read.onsuccess=()=>{
-     if(read.result===undefined)store.add(current,from);
-     else if(!hEqual(read.result,current))store.transaction.abort()
+     if(read.result===undefined)store.add(source,from);
+     else if(!hEqual(read.result,source))store.transaction.abort()
     }
    }
   });
@@ -14266,6 +14317,7 @@ async function restoreImages(previous){
  try{
   await gTx('readwrite',store=>{
    for(const x of previous){
+    if(x.failed)continue;
     const read=store.get(x.to);
     read.onsuccess=()=>{
      if(!hEqual(read.result,x.current))return;
@@ -14515,7 +14567,7 @@ function albumSourceHeading(page){
 }
 // y は「1枚目の上端から見た2枚目の上端」。候補探しの後、原寸に近い画素で
 // 3列をすべて検査。濃淡・文字・星の違いを全体平均で薄めないよう、小区画でも比較。
-function albumMatch(a,b){
+function albumMatch(a,b,sharedHeading=false){
  if(a.src===b.src)return 0;
  const A=albumThumb(a),B=albumThumb(b),W=A.w;
  if(Math.max(A.h,B.h)>1500)return null;
@@ -14540,20 +14592,20 @@ function albumMatch(a,b){
   for(;t<max&&t<p.h&&paperRow(p,t);t++);
   for(;b<max&&b<p.h-t&&paperRow(p,p.h-1-b);b++);return [t,b]};
  const [pt,pb]=margins(p),[qt,qb]=margins(q);
- const verify=yOff=>{
-  const l=Math.max(pt,yOff+qt),h=Math.min(p.h-pb,q.h-qb+yOff)-l;
+ const verify=(yOff,P=p,Q=q,tailA=0,tailB=0)=>{
+  const l=Math.max(pt,yOff+qt),h=Math.min(P.h-pb-tailA,Q.h-qb-tailB+yOff)-l;
   if(h<w*.057)return Infinity;
   let sum=0,n=0,ink=0,detail=0;
   for(let ry=0;ry<h;ry+=12)for(let cx=0;cx<w;cx+=12){
    let pd=0,bad=0,ct=0;
    for(let y=l+ry;y<Math.min(l+ry+12,l+h);y+=2)for(let x=cx;x<Math.min(w,cx+12);x+=2){
-    const i=(y*w+x)*4,j=((y-yOff)*w+x)*4,dd=score(p.rgba,i,q.rgba,j);
+    const i=(y*w+x)*4,j=((y-yOff)*w+x)*4,dd=score(P.rgba,i,Q.rgba,j);
     pd+=dd;bad+=dd>42;ct++;
-    const v=p.rgba[i],v2=p.rgba[i+1],v3=p.rgba[i+2];
+    const v=P.rgba[i],v2=P.rgba[i+1],v3=P.rgba[i+2];
     if(Math.min(v,v2,v3)<125)ink++;
-    if(x+3<w&&Math.abs(v-p.rgba[i+12])+Math.abs(v2-p.rgba[i+13])+Math.abs(v3-p.rgba[i+14])>86)detail++
+    if(x+3<w&&Math.abs(v-P.rgba[i+12])+Math.abs(v2-P.rgba[i+13])+Math.abs(v3-P.rgba[i+14])>86)detail++
    }
-   if(pd>ct*16||bad>Math.max(1,ct*.17))return Infinity;
+   if(pd>ct*((tailA||tailB)&&ry+12>=h?20:16)||bad>Math.max(1,ct*.17))return Infinity;
    n+=ct;sum+=pd
   }
   return ink>n*.009&&detail>Math.max(8,n*.006)&&sum/n<5?sum/n:Infinity
@@ -14563,7 +14615,29 @@ function albumMatch(a,b){
   const v=Math.round(dy*w/W),r=Math.ceil(w/W)+1;
   for(let z=v-r;z<=v+r;z++)if(!tried.has(z)){tried.add(z);const s=verify(z);if(Number.isFinite(s))votes.push([z,s])}
  }
- if(!votes.length)return null;
+ if(!votes.length){
+  // 名前帯から始まる同じ写真の「下まで写っている方」を優先する。元画面のJPEGを
+  // 別高さで切ると、終端に紙色の余白と1px程度の色にじみが出ることがある。
+  // 上端が同じで、片方が確実に短く、他の位置候補が無い時以外には使わない。
+  const short=p.h<q.h?p:q,terminal=p.h<q.h?pb:qb;
+  if(!sharedHeading||Math.abs(p.h-q.h)<w*.035||terminal<Math.max(2,Math.round(w*.004))||
+     !seeds.some(([y])=>Math.abs(y)<=1)||seeds.some(([y])=>Math.abs(y)>W*.022))return null;
+  const smooth=src=>{
+   // 照合用配列だけの1px平滑化。表示・元画像は変更しない。
+   let d=src.rgba;
+   for(let pass=0;pass<2;pass++){
+    const out=new Uint8ClampedArray(d.length),{w,h}=src;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)for(let k=0;k<3;k++){
+     const i=4*(y*w+x)+k;
+     out[i]=(4*d[i]+2*(d[4*(y*w+Math.max(0,x-1))+k]+d[4*(y*w+Math.min(w-1,x+1))+k]+d[4*(Math.max(0,y-1)*w+x)+k]+d[4*(Math.min(h-1,y+1)*w+x)+k])+d[4*(Math.max(0,y-1)*w+Math.max(0,x-1))+k]+d[4*(Math.max(0,y-1)*w+Math.min(w-1,x+1))+k]+d[4*(Math.min(h-1,y+1)*w+Math.max(0,x-1))+k]+d[4*(Math.min(h-1,y+1)*w+Math.min(w-1,x+1))+k])/16
+    }d=out
+   }
+   return {...src,rgba:d}
+  };
+  const fade=Math.min(3,Math.max(1,Math.round(w*.004)));
+  const score=verify(0,smooth(p),smooth(q),short===p?fade:0,short===q?fade:0);
+  return Number.isFinite(score)&&score<3.8?0:null
+ }
  votes.sort((a,b)=>a[1]-b[1]);const best=votes[0][0];
  if(votes.some(([z])=>Math.abs(z-best)>w*.013))return null;
  return best/w
@@ -14575,7 +14649,7 @@ function layoutAlbum(pages){
  function offset(a,b){
   const k=a*pages.length+b;
   if(!relations.has(k)){
-   const A=pages[a],B=pages[b];let dy=albumMatch(A.img,B.img);
+   const A=pages[a],B=pages[b];let dy=albumMatch(A.img,B.img,albumSourceHeading(A).name&&albumSourceHeading(B).name);
    if(dy!==null){
     const aw=A.img.naturalWidth,bw=B.img.naturalWidth;
     const conflict=A.cards.some(c=>{const id=shotCardId(c);return id&&B.cards.some(d=>shotCardId(d)&&id!==shotCardId(d)&&Math.abs(c.x/aw-d.x/bw)<.018&&Math.abs(c.y/aw-d.y/bw-dy)<.017)});
@@ -15621,6 +15695,7 @@ document.addEventListener('click',async e=>{
   s.external=false;s.legacyPick=false;s.asNew=el.dataset.v==='new';s.confirmedTarget=s.choice=el.dataset.id||'';s.tgt='';
   s.useT=true;s.use=true;match(RV.items);draft();renderRev();return
  }
+ if(el=q('[data-photo-replace]')){const [si,i]=el.dataset.photoReplace.split('|').map(Number);choosePhotoReplacement(si,i);return}
  if(el=q('[data-rvremove],[data-rvzero]')){
   const {rvremove,rvzero,k,name}=el.dataset,[a,b]=at(rvremove||rvzero),s=RV.items[a],x=s.m[b];
   if(s.dup)s.choice=s.dup;
