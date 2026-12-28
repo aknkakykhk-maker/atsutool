@@ -31,7 +31,7 @@ def receipt(page, auto=False, names=NAMES, power=''):
     box = page.locator('#recentRead')
     expect(box).to_be_visible()
     assert ('自動で登録しました' in box.inner_text()) == auto
-    expect(box).to_contain_text('39枚')
+    expect(box).to_contain_text('秘伝数 39')
     expect(box.locator('.qiSaved b')).to_have_text(names)
     assert page.evaluate('!recHarness.review() && !localStorage.lmf_hiden_draft')
     rows = page.evaluate("""()=>recHarness.library().map(u=>[

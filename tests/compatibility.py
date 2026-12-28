@@ -1,4 +1,4 @@
-"""Offline Chromium checks for the affinity table, formulas, meter and picker.
+"""Offline Chromium/WebKit checks for the affinity table, formulas, meter and picker.
 
 Run with Python Playwright. The test exposes scoped functions only in the
 intercepted, in-memory document. No hooks or test state are added to the app.
@@ -351,9 +351,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--chromium', default=shutil.which('chromium'))
+    parser.add_argument('--engine', choices=['chromium', 'webkit'], default='chromium')
     args = parser.parse_args()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=args.chromium)
+        browser = (pw.chromium.launch(executable_path=args.chromium)
+                   if args.engine == 'chromium' else pw.webkit.launch())
         calculations(browser, args.root.resolve())
         for width, height in [(320, 568), (390, 844), (430, 932), (960, 1080)]:
             picker(browser, args.root.resolve(), width, height)

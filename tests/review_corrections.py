@@ -1,0 +1,250 @@
+"""Verify real intake, album, individual corrections and re-upload with a public example.
+
+python tests/review_corrections.py --engine chromium --width 390
+No replacements to application code. Use disposable browser storage.
+"""
+from pathlib import Path
+import argparse
+import json
+import shutil
+
+from playwright.sync_api import expect, sync_playwright
+from mobile import ROOT, WIDTHS, serve
+from saved_append import READ
+
+
+def one_row(page):
+    rows = json.loads(page.evaluate('localStorage.lmf_hiden_v1'))
+    assert len(rows) == 1
+    return rows[0]
+
+
+def check(page, url, width, out):
+    page.set_default_timeout(20000)
+    errors = []
+    page.on('pageerror', lambda err: errors.append(str(err)))
+    page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(
+        (url, 'blob:', 'data:')) else route.abort())
+    page.goto(url + '#home')
+    loc = page.locator
+    tag = page.context.browser.browser_type.name + '-' + str(width)
+    seq = [ROOT / 'guide' / 'v9' / f'photo-{x}.webp' for x in ('number', 'a', 'b')]
+
+    def tap(s):
+        loc(s).tap()
+
+    def capture(name):
+        page.wait_for_timeout(185)
+        assert not errors, (name, errors)
+        bad = page.evaluate("""() => {
+          const v=Array.from(document.querySelectorAll(
+            '#hrev button,#recentRead button,#readCard button,#hed [data-edit-card],#hsd .editCardsButton'));
+          return v.filter(el=>el.getClientRects().length).filter(el=>{
+            const b=el.getBoundingClientRect();
+            return b.left< -1||b.right>innerWidth+1||el.scrollWidth>el.clientWidth+2
+          }).map(el=>el.outerHTML.slice(0,150));
+        }""")
+        assert not bad, (name, bad)
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
+        assert page.evaluate('''() => {
+          const rev=document.getElementById('hrev');
+          return !rev.getClientRects().length || rev.scrollWidth<=rev.clientWidth+1;
+        }'''), name
+        if out:
+            page.screenshot(path=out / f'{tag}-{name}.png', animations='disabled')
+
+    def reachable(control):
+        expect(control).to_be_in_viewport(timeout=10000)
+        assert control.evaluate('''e => {
+          const box = e.getBoundingClientRect();
+          return e.contains(document.elementFromPoint(box.x + box.width/2, box.y + box.height/2))
+        }'''), control
+
+    def upload(photos):
+        with page.expect_file_chooser() as fc:
+            tap('#home [data-photo-start]')
+        fc.value.set_files(photos)
+
+    def change(key, star=None, title=None):
+        tap(f'#hed [data-edit-card][data-rgkey="{key}"]')
+        if title:
+            assert loc('#readCard .cardSample img').get_attribute('src') == original
+        if star:
+            tap(f'#readCard label:has([name=star][value="{star}"])')
+        if title:
+            loc('#readCard [name=pick]').select_option(title)
+        tap('#readCard [type=submit]')
+        expect(loc('#readCard')).to_be_hidden()
+
+    upload(seq)
+    loc('[data-intake]').wait_for(timeout=120000)
+    expect(loc('.qiTitle strong')).to_have_text('秘伝数 39')
+    capture('initial')
+    tap('[data-qcards="2"]')
+    tap('[data-rgkey="ノラモン|スナイプ"]')
+    expect(loc('#readCard .cardSample img')).to_be_visible()
+    assert loc('#readCard .cardSample img').evaluate('e=>e.complete && e.naturalWidth>100')
+    original = loc('#readCard .cardSample img').get_attribute('src')
+    order = loc('[data-rgcard]').evaluate_all('els=>els.map(e=>e.dataset.rgkey)')
+    assert len(order) == 12
+    capture('proof')
+    # The picture, name and all six star choices fit above the action bar at 320×568 too.
+    for q in ('.cardSample img', '[name=pick]', 'fieldset label:first-of-type',
+              'fieldset label:last-of-type', '[type=submit]'):
+        reachable(loc('#readCard ' + q))
+    expect(loc('#readCard [name=typed]')).to_be_hidden()
+    tap('[data-name-mode]')
+    manual = loc('#readCard [name=typed]')
+    expect(manual).to_have_value('スナイプ')
+    manual.fill('手入力の名前')
+    tap('[data-name-mode]')
+    expect(loc('#readCard [name=pick]')).to_have_value('手入力の名前')
+    tap('[data-name-mode]')
+    expect(manual).to_have_value('手入力の名前')
+    tap('[data-card-cancel]')
+    tap('[data-quick-save]')
+    loc('#recentRead').wait_for()
+    ref = one_row(page)
+    images = page.evaluate(READ)
+    assert all(images['images'])
+    capture('receipt')
+    tap('[data-read-album]')
+    expect(loc('#trio .trioPart')).to_have_count(3)
+    capture('trio')
+    expect(loc('#trioShared')).to_be_hidden()
+    tap('#trioKey')
+    expect(loc('#trioKey')).to_have_attribute('aria-expanded', 'true')
+    for tier, count in [('III', 3), ('II', 2)]:
+        rows = loc('#trioShared .' + tier + ' + ul li')
+        shared = set(n for m in ref['m'] for n in m['t']
+                     if sum(n in u['t'] for u in ref['m']) == count)
+        assert len(shared) == 3
+        assert set(rows.locator('b').all_text_contents()) == shared
+        if count == 2:
+            for item in rows.all():
+                n = item.locator('b').text_content()
+                expect(item.locator('small')).to_have_text('・'.join(
+                    role for role, m in zip(('親', '祖父', '祖母'), ref['m']) if n in m['t']))
+    assert loc('#trioShared').evaluate('e=>e.scrollWidth<=e.clientWidth')
+    capture('sharedList')
+    tap('#trioKey')
+    expect(loc('#trioShared')).to_be_hidden()
+    tap('#trioZoom')
+    expect(loc('#trioZoom')).to_have_attribute('aria-pressed', 'true')
+    tap('#trioClose')
+    expect(loc('#trioShared')).to_be_empty()
+    expect(loc('#recentRead')).to_be_visible()
+    tap('[data-view-role="2"]')
+    control = loc('#hsd [data-edit-roster="2"]')
+    reachable(control)
+    capture('member')
+    control.tap()
+    expect(loc('#hed [data-edit-card="2"]')).to_have_count(12)
+    add_button = loc('#hed [data-edit-add]')
+    reachable(add_button)
+    reachable(loc('#hed [data-edit-card]').first)
+    assert loc('#hed [data-edit-card]').evaluate_all('els=>els.map(e=>e.dataset.rgkey)') == order
+    capture('edit')
+    # An error followed by entering a name must not shift the star before the tap completes.
+    add_button.tap()
+    loc('#readCard [name=category]').select_option('その他')
+    tap('#readCard [type=submit]')
+    expect(loc('#readCard [role=alert]')).to_be_visible()
+    loc('#readCard [name=typed]').fill('新しい秘伝' * 8)
+    tap('#readCard label:has([name=star][value="3"])')
+    expect(loc('#readCard [name=star][value="3"]')).to_be_checked()
+    tap('[data-card-cancel]')
+    # Even a confirmed removal in this editor can still be cancelled before saving.
+    tap('#hed [data-rgkey="ノラモン|スナイプ"]')
+    tap('[data-card-remove]')
+    tap('[data-card-remove]')
+    expect(loc('#hed [data-edit-card="2"]')).to_have_count(11)
+    tap('#setf [data-hcancel]')
+    assert one_row(page) == ref
+    reachable(control)
+    control.tap()
+    expect(loc('#hed [data-edit-card="2"]')).to_have_count(12)
+    change('ノラモン|スナイプ', title='アーク')
+    change('能力|かしこさ', star=1)
+    change('ノーブル|高貴なる幻霊', star=4)
+    assert one_row(page) == ref
+    tap('#setf [data-hsave]')
+    expect(loc('#hed')).to_be_hidden()
+    expect(loc('#hsd [data-hsv=d]')).to_have_attribute('aria-pressed', 'true')
+    reachable(control)
+    updated = loc('#hsd .hmx').nth(2)
+    expect(updated).to_contain_text('アーク')
+    expect(updated).to_contain_text('★4')
+    capture('changed')
+    # The invisible file control stays with its label when this sheet is scrolled.
+    assert loc('#hshot3').evaluate('''e => {
+      const label=e.parentElement.getBoundingClientRect(), input=e.getBoundingClientRect();
+      return input.left>=label.left && input.right<=label.right && input.top>=label.top &&
+        input.bottom<=label.bottom && e.closest('.shb').scrollWidth<=e.closest('.shb').clientWidth+1
+    }''')
+    with page.expect_file_chooser() as fc:
+        tap('#hsd label:has(#hshot3)')
+    assert fc.value.is_multiple()
+    fc.value.set_files([])
+    revised = one_row(page)
+    assert revised['m'][:2] == ref['m'][:2] and revised['id'] == ref['id']
+    assert revised['m'][2]['nb'] == 4
+    assert ('アーク', 1) in [(e['n'], e['s']) for e in revised['m'][2]['dc']]
+    assert ('かしこさ', 1) in [(e['n'], e['s']) for e in revised['m'][2]['fx']]
+
+    # A fresh session with no title learning must preserve these changes too.
+    page.reload()
+    expect(loc('#nav [data-tab=home]')).to_be_visible()
+    tap('#nav [data-tab=home]')
+    assert not page.evaluate('localStorage.lmf_reads_v1')
+    upload(seq[1:])
+    loc('[data-append]').wait_for(timeout=120000)
+    expect(loc('[data-append] .qiTitle strong')).to_have_text('保存後の秘伝数 39')
+    expect(loc('.photoChanges [role=group]')).to_have_count(3)
+    capture('differences')
+    add = loc('.photoChanges [role=group]').filter(has_text='スナイプ')
+    add.locator('button').last.tap()
+    expect(loc('[data-append] .qiTitle strong')).to_have_text('保存後の秘伝数 40')
+    add.locator('button').first.tap()
+    expect(loc('[data-append] .qiTitle strong')).to_have_text('保存後の秘伝数 39')
+    tap('[data-rvsave]')
+    expect(loc('#recentRead')).to_be_visible()
+    assert one_row(page)['m'] == revised['m']
+    tap('[data-read-close]')
+    expect(loc('#hd [data-facebulk]')).to_be_visible()
+    page.reload()
+    assert one_row(page)['m'] == revised['m']
+    assert page.evaluate(READ)['images'] == images['images']
+    assert not page.evaluate('localStorage.lmf_hiden_draft')
+    assert not errors, errors
+    print(tag, 'PASS', flush=True)
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--width', type=int, choices=WIDTHS)
+    cli.add_argument('--engine', choices=['chromium','webkit'])
+    cli.add_argument('--out', type=Path)
+    args = cli.parse_args()
+    if args.out:
+        args.out.mkdir(parents=True, exist_ok=True)
+    server, url = serve(ROOT)
+    try:
+        with sync_playwright() as pw:
+            for engine in ([args.engine] if args.engine else ['chromium', 'webkit']):
+                browser = pw[engine].launch(**({'executable_path': shutil.which('chromium')} if engine == 'chromium' else {}))
+                for w in ([args.width] if args.width else WIDTHS):
+                    page = browser.new_page(viewport={'width':w,'height':WIDTHS[w]}, reduced_motion='reduce',
+                                            has_touch=True, is_mobile=True, locale='ja-JP')
+                    try:
+                        check(page, url, w, args.out)
+                    except Exception:
+                        if args.out:
+                            page.screenshot(path=args.out/'failure.png', animations='disabled')
+                        raise
+                    finally:
+                        page.close()
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()

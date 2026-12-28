@@ -104,8 +104,13 @@ def gallery(page, url):
     assert touched(apply) and touched(cancel) and touched(star)
     assert dialog.evaluate('el => el.scrollWidth <= el.clientWidth + 1')
     dialog.locator('[data-card-picture] summary').tap()
-    expect(dialog.locator('img')).to_be_visible()
-    assert dialog.locator('img').get_attribute('src') == original
+    sample = dialog.locator('.cardSample img')
+    expect(sample).to_be_visible()
+    assert sample.evaluate('e=>e.complete && e.naturalWidth>100')
+    source_image = dialog.locator('[data-card-picture] img')
+    expect(source_image).to_be_visible()
+    assert source_image.get_attribute('src') == original
+    assert sample.get_attribute('src') != original
     dialog.locator('[data-card-picture] summary').tap()
     pick.select_option('ちから')
     star.tap()
@@ -200,7 +205,7 @@ def manual_merge(page, url, source):
     dialog.locator('[name=pick]').select_option('キジン')
     apply.tap()
     expect(dialog).to_be_hidden()
-    expect(page.locator('.dqRead')).to_contain_text('3枚')
+    expect(page.locator('.dqRead')).to_contain_text('秘伝数 3')
     in_review(page, '[data-rgkey="能力|かしこさ"]')
     dialog.locator('[name=who]').select_option('2')
     dialog.locator('[name=pick]').select_option('ちから')
@@ -231,7 +236,7 @@ def manual_merge(page, url, source):
     ]:
         actual = member['fx']
         assert len(actual) == len(expected) and {e['n']: e['s'] for e in actual} == expected
-    expect(page.locator('.dqRead')).to_contain_text('9枚')
+    expect(page.locator('.dqRead')).to_contain_text('秘伝数 9')
     assert not value(page)
 
 
