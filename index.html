@@ -3039,9 +3039,31 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 .albumMark{position:absolute;pointer-events:none;border-radius:5px;box-shadow:inset 0 0 0 2px var(--b),inset 0 0 0 3px #fff8}
 .albumMark.III{box-shadow:inset 0 0 0 2.5px var(--red),inset 0 0 0 3.5px #fff9}
 .albumIdentity{min-height:23px;display:flex;align-items:center;gap:6px;padding:2px 8px;font-size:12px;line-height:1.35;border-top:1px solid #d8c99c;background:#fefadc;color:#694721}
-.albumIdentity strong{font-size:11px;font-weight:800;border:1px solid #a48a55;border-radius:3px;padding:1px 4px;flex:none}
+.albumIdentity strong{font-size:12px;font-weight:800;color:white;background:#784213;border-radius:4px;padding:1px 6px;min-width:36px;text-align:center;flex:none}
+.trioPart:nth-child(2) .albumIdentity strong{background:#255e87}
+.trioPart:nth-child(3) .albumIdentity strong{background:#833c53}
+.albumIdentity .albumInfo{margin-left:auto;display:flex;justify-content:flex-end;gap:2px 10px;align-items:center;flex-wrap:wrap;text-align:right;font-size:12px;line-height:1.4;color:#46351f}
+.albumInfo b{overflow-wrap:anywhere}
+.albumInfo i{font-size:11px;font-style:normal;font-weight:500;color:#705531;margin-right:3px}
+.albumInfo .autoTag{font-size:10px;padding:1px 5px;color:white}
+#trio .trioBar{gap:5px}
+#trioKey{display:grid;justify-content:end;gap:3px;font-weight:700;font-size:12px;line-height:1.35;margin-right:6px;white-space:nowrap}
+#trioKey[hidden],#trioKey [hidden]{display:none}
+#trioKey i{font-style:normal;display:flex;align-items:center;gap:4px}
+#trioKey i:before{content:'';height:12px;width:16px;border-radius:3px;border:2px solid var(--red);background:#fff9e1}
+#trioKey i.II:before{border-color:var(--b)}
+@media(max-width:350px){
+ #trio .trioBar button{padding-inline:8px}
+ #trioKey{font-size:11px;margin-right:1px}
+ #trioTitle .appVersion{font-size:10px}
+}
+#trio .albumImage .trioFocus{position:absolute;inset:0;width:100%;height:100%;background:none;box-shadow:none;cursor:zoom-in;touch-action:manipulation}
+#trio.large .albumImage .trioFocus{cursor:zoom-out}
+#trio .albumImage .trioFocus:focus-visible{outline:3px solid var(--g);outline-offset:-4px}
 .albumIdentity img{width:20px;height:20px;object-fit:contain;border-radius:50%;flex:none}
-.albumIdentity span{overflow-wrap:anywhere}
+#trio.large #trioFrame,#trio.large .trioPart{overflow:visible}
+#trio.large .albumIdentity{position:sticky;top:0;left:0;width:var(--labelW);z-index:1;box-shadow:0 1px 1px #50340730}
+.albumIdentity span{overflow-wrap:anywhere;flex:none;max-width:32%}
 .albumMissing{margin:0;padding:5px 8px;color:var(--sub);font-size:12px}
 /* ホーム画面と3体表示で、読み込んでいる本体の版を確認できる。 */
 #hd .appVersion{display:block;color:#fff1cc;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;margin-top:2px}
@@ -3565,7 +3587,7 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
  <div id="speciesGrid"></div>
 </dialog>
 <dialog id="trio" aria-labelledby="trioTitle">
- <div class="trioBar"><b id="trioTitle">3体の秘伝<small class="appVersion" data-app-version></small></b><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
+ <div class="trioBar"><b id="trioTitle">3体の秘伝<small class="appVersion" data-app-version></small></b><div id="trioKey" hidden><i class="III">3体共通</i><i class="II">2体共通</i></div><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
 
  <div id="trioView"><div id="trioFrame"><div id="trioPage"></div></div></div>
 </dialog>
@@ -17282,6 +17304,18 @@ function albumIdentity(pages,u,i){
   // 名前が写っていない旧保存だけ、真正な登録名で補う。
   const name=document.createElement('span');name.textContent=u.m[i].n||(i===0?u.n:'')||'登録名なし';head.append(name)
  }
+ // 続柄と同じ行に、登録した種類と数字だけを添える。旧保存で未設定の値は補わない。
+ const main=u.sp?.[i],sub=main&&(monsterBook.current(u,i)?.sub||u.sub?.[i]);
+ const digits=i?u.m[i].mpw:u.pw;
+ if(main||digits){
+  const info=document.createElement('small');info.className='albumInfo';
+  if(main&&autoMark(u,i)===1)info.innerHTML='<i class="autoTag">自動</i>';
+  for(const [label,value] of [['メイン',main],['サブ',sub],['総合力',digits]])if(value){
+   const part=document.createElement('b'),caption=document.createElement('i');caption.textContent=label;
+   part.append(caption,String(value));info.append(part)
+  }
+  head.append(info)
+ }
  return head
 }
 function albumView(pages,records,unit,interactive=false){
@@ -17289,7 +17323,7 @@ function albumView(pages,records,unit,interactive=false){
  for(const group of layoutAlbum(pages)){
   const layer=document.createElement('div');layer.className='albumImage';
   if(interactive)layer.classList.add('photoFrame');
-  else{layer.setAttribute('role','img');layer.setAttribute('aria-label',unit+'の秘伝')}
+  else{layer.setAttribute('role','group');layer.setAttribute('aria-label',unit+'の秘伝')}
   layer.style.aspectRatio='1 / '+group.h;
   const marks=[];
   // ほぼ内包された切れ端の余白で、長い元写真の最後の★や見出しを隠さない。
@@ -17320,6 +17354,11 @@ function albumView(pages,records,unit,interactive=false){
    }else{border.className='albumMark '+m.level;border.setAttribute('aria-label',m.name+'：'+tag+'共通')}
    Object.assign(border.style,{left:m.x*100+'%',top:m.y/group.h*100+'%',width:m.w*100+'%',height:m.h/group.h*100+'%'});layer.append(border)
   }
+  if(!interactive){
+   const zoom=document.createElement('button');
+   zoom.type='button';zoom.className='trioFocus';zoom.dataset.unit=unit;
+   zoom.setAttribute('aria-label',unit+'の秘伝を拡大');layer.append(zoom)
+  }
   stream.append(layer)
  }
  return stream
@@ -17332,17 +17371,32 @@ function fitTrio(){
  const frame=$('trioFrame'),viewW=trioView.clientWidth,h=trioView.clientHeight;
  if(!viewW||!h)return;
  const large=trio.classList.contains('large'),w=large?Math.ceil(viewW*1.5):viewW;
+ trioPage.style.setProperty('--labelW',viewW+'px');
  trioPage.style.width=w+'px';trioPage.style.transform='none';
  const full=trioPage.offsetHeight,scale=large?1:Math.min(1,(h-1)/Math.max(1,full));
  frame.style.width=Math.ceil(w*scale)+'px';frame.style.height=Math.ceil(full*scale)+'px';
  trioPage.style.transform='scale('+scale+')';
 }
-function zoomTrio(large){
+function zoomTrio(large,where){
  trio.classList.toggle('large',large);
  $('trioZoom').textContent=large?'全体':'拡大';
  $('trioZoom').setAttribute('aria-pressed',String(large));
- trioView.scrollTop=trioView.scrollLeft=0;fitTrio()
+ trioView.scrollTop=trioView.scrollLeft=0;fitTrio();
+ for(const b of trioPage.querySelectorAll('.trioFocus'))b.setAttribute('aria-label',large?'3体の全体表示に戻る':b.dataset.unit+'の秘伝を拡大');
+ // アルバム全体でなく、押した画像内の相対位置を保つ。上の名前が折り返しても同じ秘伝が中心に来る。
+ if(large&&where){
+  const box=where.node.getBoundingClientRect(),view=trioView.getBoundingClientRect();
+  trioView.scrollLeft=box.left-view.left+where.x*box.width-view.width/2;
+  trioView.scrollTop=box.top-view.top+where.y*box.height-view.height/2
+ }
 }
+trioPage.addEventListener('click',e=>{
+ const node=e.target.closest('.trioFocus');if(!node||!trio.open)return;
+ const r=node.getBoundingClientRect();
+ // キーボード操作では選んだ体の中央へ。
+ const pointer=e.detail||e.pointerType;
+ zoomTrio(!trio.classList.contains('large'),{node,x:pointer?(e.clientX-r.left)/r.width:.5,y:pointer?(e.clientY-r.top)/r.height:.5})
+});
 function closeTrio(){
  if(!trio.open)return;
  ++trioRequest;trio.close();trioPage.replaceChildren();
@@ -17357,6 +17411,7 @@ async function openTrio(receipt=null){
  if(!u||trio.open||(receipt?!validReceipt(receipt):HE||SHT!=='set'))return;
  trioReceipt=receipt;if(receipt)syncNavigation();
  const ticket=++trioRequest,C=ucnt(u);
+ $('trioKey').hidden=true;
  trioPage.textContent='画像を準備中…';trio.showModal();zoomTrio(false);
  trioView.scrollTop=trioView.scrollLeft=0;
  // 名前帯・文字の照合より先に準備表示と「閉じる」を描画。閉じた後は再開しない。
@@ -17388,7 +17443,11 @@ async function openTrio(receipt=null){
    if(vals.length){layer.style.width=Math.min(100,100*target/vals[vals.length>>1])+'%';layer.style.marginInline='auto'}
   }
  }
- trioPage.replaceChildren(...parts);fitTrio()
+ trioPage.replaceChildren(...parts);
+ const key=$('trioKey');
+ for(const tag of key.children)tag.hidden=!trioPage.querySelector('.albumMark.'+tag.className);
+ key.hidden=!key.querySelector('i:not([hidden])');
+ fitTrio()
 }
 if(window.ResizeObserver)new ResizeObserver(fitTrio).observe(trioView);
 else window.addEventListener('resize',fitTrio);
