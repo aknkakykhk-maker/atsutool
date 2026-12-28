@@ -3151,38 +3151,6 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
  #hrev .qiPane .rgCardHead .rgCardCaption{line-height:1.35;margin:0}
  #hrev .qiPane .rgCardHead+.rgCardGrid{padding-top:1px;gap:8px 4px}
 }
-/* 1体の顔だけを見比べる時は総合力の横から候補へ。未読や入力欄がある時は通常の高さ。 */
-@media(max-height:645px) and (min-width:318px){
- #hrev [data-face-review]{display:grid;grid-template-columns:minmax(0,1fr) 98px;column-gap:4px}
- #hrev [data-face-review]>*{grid-column:1/-1;min-width:0}
- #hrev [data-face-review] .qiTitle{grid-row:1;grid-column:2;position:relative}
- #hrev [data-face-review] .qiChecks{margin:0;width:100%}
- #hrev [data-face-review] .qiChecks button{justify-content:center;gap:1px;font-size:12px;line-height:16px;width:100%;min-height:44px;padding:2px 0 20px}
- #hrev [data-face-review] .qiChecks button{white-space:nowrap;text-wrap:nowrap}
- #hrev [data-face-review] .qiChecks button span{display:none}
- #hrev [data-face-review] .qiTitle strong{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:12px;padding:0;pointer-events:none;background:none;border:0}
- #hrev [data-face-review] .qiPower{grid-row:1;grid-column:1;padding:0 0 2px}
- #hrev [data-face-review] .qiPower button{gap:2px;padding:0}
- #hrev [data-face-review] .qiPower button :is(span,b){flex:none}
- #hrev [data-face-review] .qiPower button span{font-size:12px}
- #hrev [data-face-review] .qiPower button b{font-size:15px;gap:0}
- #hrev [data-face-review] .qiPower button b>svg{margin-left:1px;width:15px}
- #hrev [data-face-review] .qiPower button img{height:24px;min-width:0;flex:1 1 0}
- #hrev [data-face-review] .qiRoster .qiPerson{padding:2px 3px}
- #hrev [data-face-review] .qiInfo{gap:3px}
- #hrev [data-face-review] .qiInfo .qiKind{padding:1px 3px;gap:2px}
- #hrev [data-face-review] .qiPair{gap:1px 4px}
- #hrev [data-face-review] .qiKind .qiPair small{margin-right:2px;color:#526858}
- #hrev [data-face-review] .qiInfo .qiScore{padding:1px 2px;gap:2px;min-width:62px}
- #hrev [data-face-review] .qiInfo .qiScore strong{gap:1px}
- #hrev [data-face-review] .twins{padding:2px;margin:1px 0 0}
- #hrev [data-face-review] .twins .tePick{gap:1px;padding:2px;align-content:center}
- #hrev [data-face-review] .twins .tePick small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- #hrev [data-face-review] .twins .tePick :is(.bookFace,.teFace){width:34px;height:34px}
- #hrev [data-face-review] .twins .tePick em{margin:0}
- #hrev [data-face-review] .twins .teSource img{width:42px}
- #hrev [data-face-review] .twins .teSource{gap:1px}
-}
 .photoChanges{padding:9px 10px;border:1px solid #c49043;border-radius:12px;background:#fff4d8;margin:8px 0}
 .photoChanges h3{margin:0;font-size:16px;color:#7b3908}
 .photoChanges p{margin:4px 0 2px;font-size:13px;color:#704722}
@@ -3218,7 +3186,6 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 [data-append] .optionalAlias summary{font-size:13px}
 #hrev [data-append] .qiLead{font-size:14px;margin-bottom:8px}
 @media(max-width:359px){#hrev .appendRow{padding-inline:4px;gap:4px;font-size:14px}.appendRow small{font-size:11px}}
-#hrev .qiTitle .qiChecks button{font-size:clamp(14px,4.1vw,17px);font-weight:800}
 .qiPerson>.twins>.teGrid{grid-template-columns:minmax(52px,.65fr) minmax(0,2.2fr);gap:6px;margin:0;align-items:center}
 .qiPerson>.twins>.teGrid .teList{grid-template-columns:repeat(2,minmax(0,1fr))}
 .qiPerson>.twins .tePick{display:grid;justify-items:center;gap:2px;padding:4px 2px;line-height:1.25;align-content:start;text-align:center}
@@ -3240,9 +3207,6 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
 #hrev [data-intake] .qiPower{padding:0 3px 4px}
 #hrev .qiPowerEdit img{height:28px}
 #hrev .qiPower .qiFine{margin-block:0}
-.qiChecks{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.qiChecks button{display:flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid #c98a35;border-radius:10px;background:#ffedc7;color:#74390d;font-size:14px;font-weight:800;min-height:42px}
-.qiChecks button span{font-size:16px;color:#8c5012}
 #recentRead .qiSaved,.qiBox .qiSaved{display:block;margin:9px 0;padding:0}
 .qiRoster{background:#fffdf6;border:1px solid #be9761}
 .qiRoster .qiPerson{padding:4px 7px 7px}
@@ -3296,7 +3260,6 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
  .qiInfo .qiScore{min-width:64px;padding-inline:4px}
  .qiInfo .qiScore strong{font-size:14px}
  .qiPerson .tePick em{max-width:3.6em;font-size:11px}
- .qiChecks button{padding-inline:7px;font-size:13px}
  #recentRead .qiAlbum{font-size:15px}
 }
 
@@ -3401,12 +3364,96 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
  #hed .editGrid .gb{font-size:13px;padding-inline:7px}
  #hsd .editCardsButton{font-size:12px;padding-inline:5px}
 }
+/* 3体に続けて、初めの要確認とその候補を並べる。 */
+#hrev .qrPending{padding-block:5px}
+#hrev .qrPending .qiRoster{gap:4px}
+#hrev .qrPending .qiLead{display:none}
+#hrev .qrPending .qiTitle{margin-bottom:4px}
+#hrev .qrPending .qrTile{row-gap:0;padding-block:2px}
+#hrev .qrPending .qiKind{min-height:44px}
+#hrev .qrPending>.askCard{padding:5px 8px;margin-top:6px}
+#hrev .qrPending>.askCard .askCut{width:172px;margin-block:4px}
+#hrev .qrPending>.askCard .askPick{padding-block:9px;min-height:48px}
+#hrev .qrPending>.askCard .askPicks{row-gap:8px}
+#hrev .rgImageWrap.zoom .albumStream{width:var(--natural)}
+#hrev .rgImageWrap .albumStream .albumImage img{width:100%;margin:0;max-width:none;max-height:none;border:0;border-radius:0}
+#hrev .rgImageWrap .albumStream .albumImage{max-width:none}
+#hrev .qrPower>img{cursor:pointer}
+#trio #trioChoose:not([hidden]){align-self:center;min-height:44px;margin-bottom:4px;font-size:14px}
+#trioPicker{width:min(96%,520px);height:auto;max-height:88dvh;color:#442d1b;background:#fff6df;border:2px solid #a67844;border-radius:14px;padding:12px}
+#trioPicker[open]{display:flex;flex-direction:column;gap:8px}
+#trioPicker h3,#trioPicker p{margin:0}
+#trioPicker p{font-size:13px}
+#pickerPhotos{overflow:auto;min-height:0;overscroll-behavior:contain}
+#pickerPhotos label{display:block;background:white;margin:4px 0 9px;border:2px solid #bca982;border-radius:10px;padding:4px 6px}
+#pickerPhotos label:has(:checked){background:#e5f5e6;border-color:#378165}
+#pickerPhotos input{width:21px;height:21px;vertical-align:middle;margin:5px;accent-color:#18745b}
+#pickerPhotos img{display:block;width:100%;height:auto}
+#trioPicker footer{display:flex;gap:8px}
+#trioPicker footer button{flex:1;font-size:15px;min-height:44px}
+#trioPicker::backdrop{background:#29160688}
+/* 読み取り直後の3体。顔と秘伝は同じ確認先、各項目からは直接編集。 */
+#hrev .qrSummary{padding:10px;background:#fbf0d8}
+#hrev .qrSummary .qiLead{font-size:13px;line-height:1.4;margin:3px 0 8px}
+#hrev .qrSummary .qiRoster{display:flex;flex-direction:column;gap:8px;background:none;border:0;overflow:visible;margin:0}
+#hrev .qrSummary .qiPerson{display:block;border:0;padding:0}
+.qrTile{--role:#86511d;display:grid;grid-template-columns:54px minmax(0,1fr) 88px;gap:3px 6px;padding:5px 7px 7px 5px;align-items:stretch;background:linear-gradient(115deg,#fff3d9,#fffdf6 38%);border:1px solid #c99e61;border-left:4px solid var(--role);border-radius:13px;box-shadow:0 2px 0 #73491827;cursor:pointer}
+[data-qrow="1"] .qrTile{--role:#305f87;background:linear-gradient(115deg,#e7f4ff,#fffdf7 42%)}
+[data-qrow="2"] .qrTile{--role:#934762;background:linear-gradient(115deg,#ffeaee,#fffdf7 42%)}
+.qrTile .qrFace{display:flex;flex-direction:column-reverse;gap:5px;align-items:center;justify-content:center;grid-row:1/3;min-width:0;border:0;background:none;padding:0;box-shadow:none}
+#hrev .qrFace .qiWho{font-size:13px;border-radius:6px;background:var(--role);color:white;text-align:center;width:90%;padding:2px 1px}
+#hrev .qrFace .qiFace{width:100%;height:auto;aspect-ratio:1;border-radius:50%;border:2px solid #fff9e9;box-shadow:0 0 0 1px #b38c4c}
+#hrev .qrTile .qiName{grid-column:2;grid-row:1;padding:0 2px;min-height:44px;gap:2px;justify-content:start;line-height:1.25;font-size:17px}
+#hrev .qrTile .qiSample{max-width:100%;height:21px;display:block;object-fit:contain;object-position:left}
+#hrev .qrTile .qiInfo{grid-column:2;grid-row:2;min-width:0}
+#hrev .qrTile .qiKind{display:flex;position:relative;align-items:center;text-align:left;justify-content:start;padding:2px;background:none;border:none;border-top:1px solid #e2d4b8;border-radius:0;box-shadow:none;min-height:48px}
+#hrev .qrTile .qiKind>span{min-width:0;overflow-wrap:anywhere}
+#hrev .qrTile .qiOfficial{display:block;font-size:13px;font-weight:800;color:var(--role);margin:0 0 2px}
+#hrev .qrTile .qiKind em{display:none}
+#hrev .qrTile .qiKind .autoTag{font-size:10px;background:#e4f2eb;color:#25624d;padding:2px 4px;margin-left:5px;vertical-align:1px}
+#hrev .qrTile .qiKind[aria-expanded=true]{background:#e1f1e4}
+#hrev .qrTile .qiPair{gap:1px 6px}
+#hrev .qrTile .qiPair strong{font-size:13px}
+#hrev .qrTile .qiPair small{margin-right:2px;color:#655a45}
+#hrev .qrTile .qrPower{grid-column:3;grid-row:1;padding:0;align-self:center;position:relative}
+#hrev .qrTile .qiPowerEdit{display:grid;justify-content:center;justify-items:center;align-content:center;gap:0;padding:1px 0;min-height:44px;width:100%;background:none;border:0;box-shadow:none}
+#hrev .qrTile .qiPowerEdit span{font-size:12px;color:#70532f;line-height:1.25}
+#hrev .qrTile .qiPowerEdit b{font-size:16px;line-height:1.25;gap:1px}
+#hrev .qrTile .qiPowerEdit svg{width:12px;margin-left:2px}
+.qrPower>img{display:block;max-width:100%;height:20px;object-fit:contain;margin:0 auto;border-radius:4px}
+#hrev .qrTile .qiCards{grid-column:3;grid-row:2;display:grid;align-content:center;gap:1px;line-height:1.3;min-height:44px;padding:2px;font-size:14px;border-radius:10px}
+#hrev .qrTile .qiCards small{font-size:11px}
+#hrev .qrTile .qrAttention,.qrReview .qrAttention{color:#8c3f08;background:#fff1d2;border-color:#d29a46}
+.qrReview>p:first-child{font-size:13px;line-height:1.4;font-weight:bold;background:#e4f4e8;color:#21563a;padding:6px;border-radius:6px;margin:4px 0}
+.qrSavedFace{padding:0;display:grid;place-content:center}
+.qrTile>.qiTypeEdit,.qrTile>.typeEvidence{grid-column:1/-1;cursor:auto;margin:0}
+#hrev .qrSummary .qiPerson:has(>.typeEvidence){display:contents}
+#hrev .qrSummary .qiPerson>.typeEvidence{order:5;margin:0;padding:7px}
+#hrev .qrSummary .qiPerson>.typeEvidence:before{content:attr(aria-label);font-size:13px;font-weight:bold;display:block}
+#hrev .qrSummary .qiPerson>.typeEvidence>b{display:none}
+#hrev .qrTile .qiPicks{display:grid;gap:3px;margin:0;font-size:12px}
+#hrev .qrTile .qiPicks button{padding-inline:2px}
+@media(max-width:359px),(max-height:680px){
+ #hrev .qrSummary{padding:6px}
+ #hrev .qrSummary .qiRoster{gap:5px}
+ #hrev .qrSummary .qiLead{font-size:12px;margin:1px 0 4px}
+ #hrev .qrSummary .qiTools{margin-top:5px}
+ .qrTile{grid-template-columns:44px minmax(0,1fr) 72px;gap:0 4px;padding:2px 4px;border-left-width:3px}
+ #hrev .qrTile .qiKind{min-height:43px}
+ #hrev .qrTile .qiOfficial{font-size:12px;letter-spacing:-.3px}
+ #hrev .qrTile .qiName{font-size:15px}
+ #hrev .qrTile .qiKind .autoTag{font-size:9px;padding:1px 2px}
+ #hrev .qrTile .qiPair strong{font-size:12px}
+ #hrev .qrTile .qiPair small{font-size:10px}
+ #hrev .qrTile .qiPair{gap:0 3px}
+ #hrev .qrTile .qiCards{font-size:13px}
+}
 </style>
 </head><body>
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad t-home" id="top"><div class="wrap">
-<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><a class="gdc" data-guide href="guide.html?v=v12-20261228b">ガイド</a></div></div>
+<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><a class="gdc" data-guide href="guide.html?v=v12-20261229c">ガイド</a></div></div>
 <div id="plan" hidden></div>
 </div></header>
 
@@ -3478,9 +3525,9 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
    <button class="gb hand" data-hadd="1">画像なしで手入力する</button>
    <div class="shootChoices">
     <h3>どこを撮る？</h3>
-    <a data-guide href="guide.html?v=v12-20261228b#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
-    <a data-guide href="guide.html?v=v12-20261228b#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
-    <a class="helpReview" data-guide href="guide.html?v=v12-20261228b#detail/5">読み取りが違っていたら</a>
+    <a data-guide href="guide.html?v=v12-20261229c#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
+    <a data-guide href="guide.html?v=v12-20261229c#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
+    <a class="helpReview" data-guide href="guide.html?v=v12-20261229c#detail/5">読み取りが違っていたら</a>
    </div>
    <small class="hpPrivacy">画像はこの端末の中だけで読み取ります。</small>
    </section>
@@ -3581,7 +3628,7 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html?v=v12-20261228b#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v12-20261229c#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -3603,6 +3650,13 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
 <dialog id="trio" aria-labelledby="trioTitle">
  <div class="trioBar"><b id="trioTitle">3体の秘伝<small class="appVersion" data-app-version></small></b><button type="button" id="trioKey" aria-expanded="false" aria-label="共通秘伝の一覧" aria-controls="trioShared" hidden><i class="III">3体共通</i><i class="II">2体共通</i></button><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
 
+ <button type="button" id="trioChoose" class="gb" hidden>重なる写真を整理</button>
+ <dialog id="trioPicker" aria-labelledby="pickerTitle">
+  <h3 id="pickerTitle">表示する写真を選ぶ</h3>
+  <p>重ねて撮った部分が二重に見えたら、片方のチェックを外してください。元画像も秘伝も残ります。</p>
+  <div id="pickerPhotos"></div>
+  <footer><button type="button" class="gb" id="pickerBack">戻る</button><button type="button" class="mb gold" id="pickerApply">表示に反映</button></footer>
+ </dialog>
  <section id="trioShared" aria-label="登録した共通秘伝" hidden></section>
  <div id="trioView"><div id="trioFrame"><div id="trioPage"></div></div></div>
 </dialog>
@@ -3692,7 +3746,7 @@ const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,
 const $=id=>document.getElementById(id);
 // 版付きのガイドURLを正本にして、キャッシュされた本体にも正しい版を表示する。
 const APP_VERSION=new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')||'';
-const APP_UPDATED='2026/12/28 22:57'; // 日本時間、公開用の更新日時
+const APP_UPDATED='2026/12/29 00:27'; // 日本時間、公開用の更新日時
 document.querySelectorAll('[data-app-version]').forEach(e=>{e.textContent='更新 '+APP_UPDATED;e.title=APP_VERSION});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const f=x=>Math.round(x*10)/10;
@@ -4872,7 +4926,7 @@ function home(o){const c=S.rev?S.lastC:S.c,any=SK.some(k=>S.lk[k]),N=HL.length,A
  ${N?`<button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>この${N}セットの中から</span></span></button>`:
  '<button class="hcs2" data-direct-manual><span class="hct"><b>画像なしで手入力する</b></span></button>'}</div>`;
  $('home').innerHTML=`${!demo&&manualRead()?'<button class="resume" data-direct-manual><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>':''}${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
- ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20261228b#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
+ ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20261229c#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('組み合わせを探す','育てたい子に合う親・祖父母',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
@@ -6270,7 +6324,7 @@ function rgPane(s,si){
  const {role,mode}=galleryState(s),x=s.m[role],who=rgRole(s,role),stored=savedSource(s,role);
  if(mode==='source')return '<div data-dsource="'+si+'|'+role+'"><h4>'+esc(who)+(x.gk?'の元の秘伝欄':stored?'の登録済みの画像':'の元の秘伝欄')+'</h4><div data-dpics aria-live="polite">'+(x.gk||stored?'<p class="rgNoImage">画像を読み込み中…</p>':'<p class="rgNoImage">画像なし。元のスクショが残っていれば追加してください。</p>')+'</div><p class="rgNote">実際に保存された秘伝欄の切り抜きです。スクショに写っていない部分は表示できません。</p></div><button class="gb rgEdit" data-rgmode="'+si+'|result">読み取った名前と★を見比べる ›</button><button class="gb rgEdit" data-rgedit="'+si+'|'+role+'">この体の★と秘伝を直す ›</button>';
  const old=hby(s.dup),m=reviewedMember(x,old?.m[role]),C=ucnt(buildReviewedUnit(s,old));
- return '<h4>'+esc(who)+'の登録予定の内容</h4><p class="rgNote">' + (old?'以前の登録分も含みます。':'') + '</p>'+rgCardView(s,si,role,m,C)+'<button class="mb rgEdit" data-rgedit="'+si+'|'+role+'">この体の★と秘伝を直す ›</button>'+(x.gk||stored?'<button class="gb rgEdit" data-rgmode="'+si+'|source">元の秘伝画像に戻る</button>':'')
+ return roleReview(s,si,role)+'<h4>'+esc(who)+(x.n?'　'+esc(x.n):'')+'　秘伝数 '+detailCount(x)+'</h4><p class="rgNote">' + (old?'以前の登録分も含みます。':'') + '</p>'+rgCardView(s,si,role,m,C)+'<button class="mb rgEdit" data-rgedit="'+si+'|'+role+'">この体の★と秘伝を直す ›</button>'+(x.gk||stored?'<button class="gb rgEdit" data-rgmode="'+si+'|source">元の秘伝画像に戻る</button>':'')
 }
 async function fillReviewSource(el){
  if(!el||el.dataset.loaded)return;
@@ -6280,7 +6334,25 @@ async function fillReviewSource(el){
  if(!el.isConnected||RV?.items[si]!==s||key!==(x.gk||savedSource(s,i)))return;
  const pane=el.querySelector('[data-dpics]');pane.textContent='';
  if(!images.length){pane.innerHTML='<p class="rgNoImage">画像なし。元のスクショが残っていれば追加してください。</p>';const tab=el.closest('[data-rg]')?.querySelector('[data-detailjump="'+si+'|'+i+'"] small');if(tab)tab.textContent='画像なし';return}
- images.forEach((src,j)=>{const fig=document.createElement('figure'),cap=document.createElement('figcaption'),im=document.createElement('img'),wrap=document.createElement('div'),btn=document.createElement('button');cap.textContent=(x.gk?'元の秘伝画像 ':'登録済みの画像 ')+(j+1)+' / '+images.length;wrap.className='rgImageWrap';im.src=src;im.alt=rgRole(RV.items[si],i)+'の元の秘伝欄';const setWidth=()=>wrap.style.setProperty('--natural',im.naturalWidth+'px');im.addEventListener('load',setWidth,{once:true});if(im.complete)setWidth();wrap.append(im);btn.type='button';btn.className='gb rgZoomButton';btn.dataset.rgzoom='1';btn.setAttribute('aria-expanded','false');btn.textContent='拡大して読む';fig.append(cap,btn,wrap);pane.append(fig)})
+ let originals=pane;
+ if(images.length>1){
+  const pages=[];
+  for(const [j,src] of images.entries()){
+   const p=await decodeAlbumPage(src,i,j);
+   if(!el.isConnected||RV?.items[si]!==s||key!==(x.gk||savedSource(s,i)))return;
+   if(p)pages.push(p)
+  }
+  if(pages.length===images.length&&layoutAlbum(pages).length<images.length){
+   const fig=document.createElement('figure'),wrap=document.createElement('div');
+   fig.innerHTML='<figcaption>重なる部分をまとめた画像</figcaption><button type="button" class="gb rgZoomButton" data-rgzoom="1" aria-expanded="false">拡大して読む</button>';
+   wrap.className='rgImageWrap';wrap.style.setProperty('--natural',Math.max(...pages.map(p=>p.img.naturalWidth))+'px');
+   wrap.append(albumView(pages,new Map(),ROLE3[i],false,true));
+   fig.append(wrap);originals=document.createElement('details');originals.className='albumSources';
+   originals.innerHTML='<summary>元画像を1枚ずつ見る（'+images.length+'枚）</summary>';
+   pane.append(fig,originals)
+  }
+ }
+ images.forEach((src,j)=>{const fig=document.createElement('figure'),cap=document.createElement('figcaption'),im=document.createElement('img'),wrap=document.createElement('div'),btn=document.createElement('button');cap.textContent=(x.gk?'元の秘伝画像 ':'登録済みの画像 ')+(j+1)+' / '+images.length;wrap.className='rgImageWrap';im.src=src;im.alt=rgRole(RV.items[si],i)+'の元の秘伝欄';const setWidth=()=>wrap.style.setProperty('--natural',im.naturalWidth+'px');im.addEventListener('load',setWidth,{once:true});if(im.complete)setWidth();wrap.append(im);btn.type='button';btn.className='gb rgZoomButton';btn.dataset.rgzoom='1';btn.setAttribute('aria-expanded','false');btn.textContent='拡大して読む';fig.append(cap,btn,wrap);originals.append(fig)})
 }
 function rgRefresh(si){
  const s=RV?.items[si],host=document.querySelector('[data-rg="'+si+'"]');if(!s||!host)return;
@@ -8516,6 +8588,23 @@ function scanAlbum(img){
   }
   if(conflict){if(name){conflict.kind='t';conflict.name=name;conflict.score=score}}
   else cards.push({x,y,w,h,kind:kind==='gray'?'t':'other',name,score});
+ }
+ // 保存時の縮小で青い枠が紙色に溶け、中央1枚だけ輪郭が取れないことがある。
+ // 左右の高さ・別行の同じ列・地色・★がすべてそろう場合だけ、表示用の枠を補う。
+ if(old.cards.length>=5&&!cards.some(c=>c.kind==='nob')){
+  for(const l of old.cards){
+   const r=old.cards.find(c=>c.x>l.x+1.9*l.w&&c.x<l.x+2.25*l.w&&
+    Math.abs(c.y-l.y)<l.h*.08&&Math.abs(c.h-l.h)<l.h*.12&&Math.abs(c.w-l.w)<l.w*.08);
+   if(!r)continue;
+   const w=Math.round((l.w+r.w)/2),h=Math.round((l.h+r.h)/2);
+   const x=Math.round((l.x+r.x)/2),y=Math.round((l.y+r.y)/2);
+   if(x<0||y<0||x+w>W||y+h>H||cards.some(c=>Math.abs(c.x-x)<w*.2&&Math.abs(c.y-y)<h*.5))continue;
+   if(!old.cards.some(c=>Math.abs(c.x-x)<w*.05&&Math.abs(c.w-w)<w*.08))continue;
+   const box={x0:x,y0:y,x1:x+w,y1:y+h};
+   if(detailCardColour(d,W,box)!=='ノーブル'||!starSequence(d,W,H,box))continue;
+   cards.push({x,y,w,h,kind:'nob',name:'ノーブル',score:1,albumOnly:true});
+   break
+  }
  }
  for(const c of cards)if(c.kind==='t'&&!c.name)c.frameHint=albumTournamentHint(d,W,c);
  return cards.map(c=>({...c,x:c.x+savedLeft}))
@@ -14068,7 +14157,9 @@ speciesGrid.onkeydown=e=>{
  cells[cells.indexOf(e.target)+step]?.focus()
 };
 function irTypeFields(u,i,si){
- const button=(k,sub,value)=>`<label class="hf">${sub?'サブ（任意）':'メイン'}<button type="button" class="typePick" data-irpick="${si}|${i}|${k}" value="${esc(value)}" aria-expanded="false" aria-label="${ROLE3[i]}の${sub?'サブ':'メイン'}　${esc(value||'未設定')}">${typeText(value)}<span class="irArrow">▼</span></button></label>`;
+ // 図鑑上の名称は表示だけに使う。相性表に存在しない種の保存値はレア等のまま。
+ const shown=(sub,v)=>sub&&v===RARE?monsterBook.current(u,i)?.sub||v:v;
+ const button=(k,sub,value)=>`<label class="hf">${sub?'サブ（任意）':'メイン'}<button type="button" class="typePick" data-irpick="${si}|${i}|${k}" value="${esc(value)}" aria-expanded="false" aria-label="${ROLE3[i]}の${sub?'サブ':'メイン'}　${esc(shown(sub,value)||'未設定')}">${typeText(shown(sub,value))}<span class="irArrow">▼</span></button></label>`;
  return '<div class="unitTypes">'+button('sp',false,u.sp[i]||'')+button('sub',true,unitSub(u,i))+'</div>'
 }
 function irClosePick(){
@@ -15820,8 +15911,8 @@ function familyKind(u,i,more,open=false){
  const entry=monsterBook.current(u,i),auto=autoMark(u,i)===1,main=u.sp[i],view=more.startsWith('data-hopen=');
  const label=main?'メイン '+main+'　サブ '+(entry?.sub||unitSub(u,i)):'メイン・サブ未設定';
  return `<button type="button" class="qiKind${main?'':' none'}" ${more} ${open==null?'':'aria-expanded="'+open+'"'} aria-label="${esc(ROLE3[i]+'の種類　'+label+(auto?'　顔から自動':'')+(view?'　見る':'　変える'))}">
-  <span>${entry?`<small class="qiOfficial">図鑑　${esc(entry.n)}</small>`:''}${main?`<span class="qiPair"><strong><small>メイン</small>${esc(main)}</strong><strong><small>サブ</small>${esc(entry?.sub||unitSub(u,i))}</strong></span>`:'メイン・サブを選ぶ'}</span>
-  <em>${auto?'<i class="autoTag">自動</i>':''}${open?'閉じる':view?'見る':main?'変更':'選ぶ'} ›</em></button>`
+  <span><small class="qiOfficial">${entry?'図鑑　'+esc(entry.n):'モンスター名 未確認'}${auto?'<i class="autoTag">自動</i>':''}</small>${main?`<span class="qiPair"><strong><small>メイン</small>${esc(main)}</strong><strong><small>サブ</small>${esc(entry?.sub||unitSub(u,i))}</strong></span>`:'メイン・サブを選ぶ'}</span>
+  <em>${open?'閉じる':view?'見る':main?'変更':'選ぶ'} ›</em></button>`
 }
 function savedTrio(u,counts,receipt=false){
  const id=esc(u.id);
@@ -15831,38 +15922,42 @@ function savedTrio(u,counts,receipt=false){
   const hits=receipt?recentRead.unclear?.[i]:false;
   const digits=i?x.mpw:u.pw;
   return `<section class="qiPerson">
-   <div class="qiLine">${intakeFace({ic:u.ic[i]},i)}<span class="qiWho">${ROLE3[i]}</span>
+   <div class="qiLine"><button type="button" class="qrSavedFace" data-saved-face="${i}" aria-label="${ROLE3[i]}の秘伝を開く">${intakeFace({ic:u.ic[i]},i)}</button><span class="qiWho">${ROLE3[i]}</span>
     <button type="button" class="qiName" ${target} aria-label="${esc(ROLE3[i]+'の名前　'+(x.n||'名前なし'))}"><b>${esc(x.n||'名前なし')}</b>${receipt?QI_PEN:''}</button>
     <button type="button" class="qiCards" data-hopen="${id}" data-view-role="${i}" aria-label="登録した${ROLE3[i]}の秘伝を見る（秘伝数${counts[i]}）">秘伝 ${counts[i]} ›</button>
    </div>
    <div class="qiInfo">${familyKind(u,i,receipt?edit+' data-species="'+i+'"':target,null)}
-    ${digits||hits||!i?`<button type="button" class="qiScore" ${receipt&&i?edit+' data-receipt-number':'data-hopen="'+id+'"'+(receipt?' data-read-pw':'')} aria-label="${ROLE3[i]}の総合力 ${esc(digits||'未入力')}"><small>総合力</small><strong>${esc(digits||'未入力')}${receipt?QI_PEN:''}</strong></button>`:''}
+    ${receipt||digits||hits||!i?`<button type="button" class="qiScore" ${receipt&&i?edit+' data-receipt-number':'data-hopen="'+id+'"'+(receipt?' data-read-pw':'')} aria-label="${ROLE3[i]}の総合力 ${esc(digits||'未入力')}"><small>総合力</small><strong>${esc(digits||'未入力')}${receipt?QI_PEN:''}</strong></button>`:''}
    </div>
   </section>`
  }).join('')}</div>`
 }
-function ancestorRead(x,i){
- if(!i||!x.pwi||x.mpw||x.mpwT)return '';
+// 情報が写っていなかった体にも入力欄への入口を残す。候補は確定値と区別する。
+function intakePower(s,i){
+ const x=s.m[i],digits=powerDigits(i?x.mpw:s.pw),sample=i?x.pwi&&!x.mpwT&&!digits:s.pwi&&!s.pwT;
+ const src=sample&&(i?x.pwi:s.pwi),key=i?'ancestors':'power';
  const options=(x.powerOptions||[]).filter(n=>n&&n===powerDigits(n));
- return `<div class="qiSmallNumber">
-  <button type="button" class="qiPowerEdit" data-quick-full="ancestors" data-power-role="${i}"><span>総合力</span><img src="${esc(x.pwi)}" alt="${ROLE3[i]}の総合力"><b>未入力 ${QI_PEN}</b></button>
-  ${options.length?`<div class="qiPicks"><span>候補</span>${options.map(n=>`<button type="button" class="gb" data-qi-ancestor="${i}" data-n="${n}">${n}</button>`).join('')}</div>`:''}
+ return `<div class="qrPower ${i?'qiSmallNumber':'qiPower'}">
+  <button type="button" class="qiPowerEdit" data-quick-full="${key}" ${i?'data-power-role="'+i+'"':''} aria-label="${ROLE3[i]}の総合力 ${esc(digits||'未入力')}を直す">
+   <span>総合力</span><b>${esc(digits||'未入力')}${QI_PEN}</b>
+  </button>
+  ${src?`<img src="${esc(src)}" alt="${i?ROLE3[i]+'の総合力':'元の総合力'}">`:''}
+  ${!digits&&options.length?`<div class="qiPicks"><span>候補</span>${options.map(n=>`<button type="button" class="gb" ${i?'data-qi-ancestor="'+i+'" data-n':'data-qi-number'}="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
  </div>`
 }
-function quickPower(s,v){
- const value=powerDigits(s.pw);
- if(!value&&!s.pwi&&v.missing.length)return '';
- const label=value?'親の総合力':s.pwi?'総合力を確認':'総合力（任意）';
- const crop=s.pwi&&!s.pwT;
- const help=!value?(s.pwi?'空欄でも登録できます。':'「伝授モンスター選択」も足すと総合力を読めます。'):'';
- const options=s.m[0].powerOptions||[];
- return `<div class="qiPower">
-  <button class="qiPowerEdit" data-quick-full="power">
-   <span>${label}</span>${crop?`<img src="${esc(s.pwi)}" alt="元の総合力">`:''}<b>${value?esc(value):'入力'} ${QI_PEN}</b>
-  </button>
-  ${!value&&s.pwi&&options.length?`<div class="qiPicks"><span>候補</span>${options.map(n=>`<button type="button" class="gb" data-qi-number="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
-  ${help?`<p class="qiFine">${help}</p>`:''}
- </div>`
+function roleChecks(s,i){
+ const rest=(s.pendingDetail||[]).flatMap((p,j)=>askState(p).role===i?[j]:[]);
+ const checks=memberChecks({...s,pendingDetail:[]},s.m[i],i);
+ if(rest.length)checks.unshift(ROLE3[i]+'の秘伝を確認 '+rest.length+'件');
+ return {rest,checks}
+}
+function roleReview(s,si,i){
+ if(intakePane.get(s)!=='cards')return '';
+ const {rest,checks}=roleChecks(s,i),x=s.m[i];
+ const next=rest[0]??(s.pendingDetail||[]).findIndex(p=>askState(p).role==null);
+ const msg=checks.length?checks.join(' ・ '):next>=0?'持ち主を確認してください':'未確認の秘伝はありません';
+ return `<div class="qrReview"><p class="${checks.length?'qrAttention':''}">${esc(msg)}</p>
+ ${next>=0?askCard(s,si,next):''}${cardChecks(x,si,i)}${fxUncertain(x,si,i)}</div>`
 }
 function quickIssues(s){
  const checks=s.m.map((x,i)=>{
@@ -15904,44 +15999,40 @@ function moreShot(main=false,edge=[]){
 function intakeView(s){
  const pane=intakePane.get(s),v=intakeSummary(s),total=v.counts.reduce((a,b)=>a+b,0),left=v.missing,types=typedFaces(s);
  const risks=ROLE3.map((_,i)=>typeEvidence(types,i));
- const checks=[];
- if(!left.length&&!v.nameless.length&&v.can&&!v.similar&&!v.sameParent){
-  for(let i=0;i<3;i++){
-   if(risks[i])checks.push([i,'face','顔']);
-   else if(!types.sp[i])checks.push([i,'species','種類']);
-   if(i&&s.m[i].pwi&&!s.m[i].mpw&&!s.m[i].mpwT)checks.push([i,'digits','総合力'])
-  }
- }
  const kind=i=>{
-  const active=pane!=='types'&&quickTypeRole.get(s)===i,x=s.m[i];
+  const active=pane!=='types'&&quickTypeRole.get(s)===i;
   const edit=active?`<div class="qiTypeEdit" data-irrole="0|${i}">${faceEditor(types,i,0)}<div class="irSpecies" data-irbox hidden></div></div>`:'';
-  const score=i&&x.mpw?`<button type="button" class="qiScore" data-quick-full="ancestors" data-power-role="${i}" aria-label="${ROLE3[i]}の総合力を直す　${esc(x.mpw)}"><small>総合力</small><strong>${esc(x.mpw)}${QI_PEN}</strong></button>`:'';
-  return `<div class="qiInfo">${familyKind(types,i,'data-qtype="'+i+'"',active)}${score}</div>`+
-   edit+evidenceBox(types,i,0,pane!=='types'&&!active?risks[i]:null)
+  return `<div class="qiInfo">${familyKind(types,i,'data-qtype="'+i+'"',active)}</div>`+
+   edit
  };
  const missing=left.map(i=>ROLE3[i]).join('・'),place=left.includes(0)?'一番上まで戻って、親の名前と秘伝を':left.includes(1)?'1体目の「伝授元」の名前と秘伝を':'2体目の「伝授元」の名前と秘伝を';
  const row=(x,i)=>{
   const ask=v.uncertain(x),role=ROLE3[i],who=x.n||'名前が空欄です';
   const candidates=[...new Set([x.sug,...(x.readNames||[])].filter(n=>n&&n!==x.n))];
+  const {checks}=roleChecks(s,i),needs=checks.length||!v.counts[i];
   return `<section class="qiPerson${!v.counts[i]||!types.sp[i]||risks[i]?' qiWarn':''}" data-qrow="${i}">
-   <div class="qiLine">${intakeFace(x,i)}<span class="qiWho">${role}</span>
+   <div class="qrTile">
+    <button type="button" class="qrFace" data-portrait="${i}" aria-label="${role}の秘伝を開く">${intakeFace(x,i)}<span class="qiWho">${role}</span></button>
     <button type="button" class="qiName" data-qi-name="${i}" aria-expanded="false" aria-label="${esc(role+'の名前を直す　'+who)}"><b>${esc(who)}${ask&&x.hi?`<img class="qiSample" src="${esc(x.hi)}" alt="${role}の元の名前">`:''}</b>${QI_PEN}</button>
-    <button type="button" class="qiCards" data-qcards="${i}" aria-label="${role}の秘伝を確認（秘伝数${v.counts[i]}）" aria-expanded="${pane==='cards'&&galleryState(s).role===i}">秘伝 ${v.counts[i]} ›</button>
+    ${intakePower(s,i)}
+    <button type="button" class="qiCards${needs?' qrAttention':''}" data-qcards="${i}" aria-label="${role}の秘伝を確認（秘伝数${v.counts[i]}）" aria-expanded="${pane==='cards'&&galleryState(s).role===i}"><span>秘伝 ${v.counts[i]} ›</span>${needs?`<small>${!v.counts[i]?'画像不足':'要確認'}</small>`:''}</button>
+    ${kind(i)}
    </div>
+   ${evidenceBox(types,i,0,pane!=='types'&&quickTypeRole.get(s)!==i?risks[i]:null)}
    <div class="qiEdit" hidden>
     ${x.hi?`<div class="qiProof"><span>元の名前</span><img src="${esc(x.hi)}" alt="${role}の名前の帯"></div>`:''}
     <label>${role}の名前<input type="text" data-qinput="${i}" maxlength="40" autocomplete="off" enterkeyhint="done" value="${esc(x.n)}"></label>
     ${candidates.length?`<div class="qiPicks">${candidates.map(n=>`<button type="button" class="tb" data-qpick="${i}" data-value="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
     <div class="qiTools"><button type="button" class="gb" data-qclose>戻る</button><button type="button" class="mb" data-qdone="${i}">この名前にする</button></div>
    </div>
-   ${kind(i)}${ancestorRead(x,i)}
+
   </section>`
  };
  const why=left.length?`${missing}の秘伝が見えません。${place}写し、前の画像と少し重ねてください。`:
    v.nameless.length?'名前をタップして直せます。写っていない場合は画像を足せます。':
    v.can&&v.similar?`登録済みの「${v.similar.n}」と顔や秘伝が似ています。名前を直しただけなら追加は不要です。`:
    v.can&&v.sameParent?'同じ名前の親がいます。別の親のときだけ追加してください。':
-   v.can?(types.auto?.includes(1)?'顔とメイン・サブが合っていれば登録できます。':'名前・種類・秘伝は押すと直せます。'):
+   v.can?'顔をタップして秘伝を確認。数字や名前も直せます。':
    (v.other[0]||'元の画像と見比べてください。');
  const existing=v.can&&(v.similar||v.sameParent);
  const button=existing?`<button type="button" class="mb gold" data-hopen="${esc(existing.id)}">手持ちの内容を見る</button>`:
@@ -15949,17 +16040,16 @@ function intakeView(s){
   left.length?moreShot(true):v.nameless.length?`<button class="mb gold" data-qi-name="${v.nameless[0]}">名前を直す</button>`:
   v.asks&&!v.other.length?`<button class="gb askRest" data-askskipall="0">${v.asks>1?'残り'+v.asks+'件を':'この秘伝を'}使わずに進む</button>`:
   '<button class="mb gold" data-quick-full="check">要確認の所を見る</button>';
- const singleFace=!pane&&checks.length===1&&checks[0][1]==='face'&&s.pw&&!s.learned?.length;
- return `<section class="qiBox" data-intake${singleFace?' data-face-review':''}>
- <div class="qiTitle">${checks.length===1?`<h2 class="qiChecks"><button type="button" data-qjump="${checks[0][0]}" data-what="${checks[0][1]}">${ROLE3[checks[0][0]]}の${checks[0][2]}を確認 <span aria-hidden="true">↓</span></button></h2>`:
- `<h2>${checks.length?'ここを確認':v.heading}</h2>`}<strong>秘伝数 ${total}</strong></div>
- ${checks.length===1?'':checks.length?`<div class="qiChecks">${checks.map(([i,what,label])=>`<button type="button" data-qjump="${i}" data-what="${what}">${ROLE3[i]}の${label} <span aria-hidden="true">↓</span></button>`).join('')}</div>`:
- v.asks&&!v.other.length&&!left.length&&!v.nameless.length?'':`<p class="qiLead">${esc(why)}</p>`}
- ${v.asks&&pane!=='issues'?askCard(s,0,0):''}
- ${s.learned?.length?`<p class="qiLearned">前に直した読み方で入れました　<b>${esc(s.learned.join('・'))}</b></p>`:''}
- ${['power','ancestors'].includes(pane)?intakeSubView(s,pane):quickPower(s,v)}
+ const powerPane=['power','ancestors'].includes(pane);
+ return `<section class="qiBox qrSummary${v.asks&&!pane?' qrPending':''}" data-intake>
+ <div class="qiTitle"><h2>${v.heading}</h2><strong>秘伝数 ${total}</strong></div>
+ <p class="qiLead">${esc(why)}</p>
+ ${powerPane?intakeSubView(s,pane):''}
  <div class="qiRoster">${s.m.map(row).join('')}</div>
- ${pane&&!['power','ancestors'].includes(pane)?intakeSubView(s,pane):''}
+ ${pane&&!powerPane?intakeSubView(s,pane):''}
+ ${v.asks&&pane!=='issues'&&pane!=='cards'?askCard(s,0,0):''}
+ ${!s.pw&&!s.pwi&&!left.length?'<p class="qiFine">親の総合力は「伝授モンスター選択」の画像からも読めます。</p>':''}
+ ${s.learned?.length?`<p class="qiLearned">前に直した読み方で入れました　<b>${esc(s.learned.join('・'))}</b></p>`:''}
  ${existing?`<details class="qiNew"><summary>別の親だった場合</summary>
   <button class="gb wide" data-quick-save="another">手持ちにもう1件追加</button></details>`:''}
  ${!left.length&&v.noble.length?`<p class="qiMessage">${v.noble.length===3?'3体':v.noble.join('・')}のノーブルは未確認です。読み取れなかった★の分は、相性に足していません。</p>`:''}
@@ -16084,14 +16174,17 @@ function renderRev(){const el=$('hrev');$('hreg').hidden=!!RV;if(!RV){el.hidden=
   // 小さな画面では、確認開始時に一覧のタブを上に送り、3体の確認に高さを使う。
   if(arriving&&getComputedStyle($('top')).position!=='sticky')reviewPosition(el,true);
   const line=el.querySelector('.qiPane .qiCloseLine'),counts=el.querySelector('.qiPane .dqCounts');
-  if(line&&counts&&!counts.querySelector('button'))line.firstElementChild.after(counts);
+  if(line&&counts&&!counts.querySelector('button')){
+   counts.querySelector('b').textContent='3体合計 '+simple.m.reduce((n,x)=>n+detailCount(x),0);
+   line.firstElementChild.after(counts)
+  }
   // 中身が短い時も、下の2つのボタンを同じ場所に置く。
   el.style.setProperty('--pin',Math.round(el.getBoundingClientRect().top+scrollY)+'px');return
  }
  const numSets=it.filter(s=>!s.joinPending).length,blocked=joinBlocked(it)||reviewBlocked(it),use=it.filter(s=>s.use).length,chk=it.filter(s=>s.use&&todo(s).length).length;
  el.innerHTML=`${pick?'<button type="button" class="gb wide qiBack" data-target-back>‹ 手持ちの選択に戻る</button>':append?'<button type="button" class="gb wide qiBack" data-add-back>‹ 追加の確認に戻る</button>':simple?'<button type="button" class="gb wide qiBack" data-quick-back>‹ 3体の確認に戻る</button>':'<h2>読み取り結果の確認</h2>'}${RV.back?'<p class="lead">前に読み取った続きです。</p>':''}${RV.back&&RV.compact?'<p class="wbox">容量不足のため一部の確認画像を省いた下書きです。元のスクショも見ながら確認してください。</p>':''}
  <p class="lead">${numSets?it.some(s=>s.joinPending)?'画像のつながりを確認してください。':numSets===1?'':`読み取り結果が${numSets}件あります。<span data-rvnotice>${reviewNotice(chk,blocked)}</span>`:it.length?'続きの画像を確認してください。':RV.slots.some(s=>s.family)?'顔と総合力を確認してください。':RV.slots.length?'総合力を確認し、入れるセットを選んでください。':'登録できるスクショが見つかりませんでした。'}${RV.noOcr?'文字の読み取りが止まりました。元画像と見比べて直すか、通信を確認して画像を選び直してください。':''}</p>
- ${numSets&&RV.slots.length?`<button type="button" class="gb wide powerLink" data-scroll-slot>総合力の割り当てを確認　${RV.slots.length}件　↓</button>`:''}
+ ${numSets&&RV.slots.length?`<button type="button" class="gb wide powerLink" data-scroll-slot>総合力の割り当てを確認　${RV.slots.map(sl=>esc(powerDigits(sl.pw)||'未読')).join(' ／ ')}　↓</button>`:''}
  ${huxIdentityPanel(it)}
  ${reviewRows(it)}
  ${RV.slots.map(powerSlot).join('')}
@@ -16400,21 +16493,21 @@ const gImages=async u=>{
 const shotUrls=v=>Array.isArray(v)?v.filter(s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,/i.test(s)):[];
 // 保存した絵を開いている間だけ、札の位置を調べる。元の画像と登録データは書き換えない。
 const shotParts=new WeakMap();
-async function gamePages(u){
- const data=await gImages(u);
- if(!shotParts.has(data)){
-  const decode=async(src,i,j)=>{
+async function decodeAlbumPage(src,i,j){
    const img=new Image();img.alt=ROLE3[i]+'の秘伝一覧 '+(j+1)+'枚目';img.src=src;
    try{await img.decode()}catch{return null}
    // 古い画像などで枠が分からない場合も元の絵は表示できる。
    let cards=[];
    try{if(await loadTemplates())cards=SHOT.scanAlbum(img)}catch{}finally{SHOT.releaseFrame(img)}
    return {img,cards}
-  };
+  }
+async function gamePages(u){
+ const data=await gImages(u);
+ if(!shotParts.has(data)){
   shotParts.set(data,Promise.all(data.map(async(a,i)=>{
    const parts=[];
    for(const [j,src] of shotUrls(a).entries()){
-    const page=await decode(src,i,j);
+    const page=await decodeAlbumPage(src,i,j);
     if(page)parts.push(page)
    }
    return parts
@@ -16477,7 +16570,7 @@ function gameCuts(pages){
    for(const c of cards){
     const id=shotCardId(c);
     const cell={img,c,id,left:c.x/w,top:y+c.y/w,group};
-    const same=items.find(v=>v.img!==img&&(!id||!v.id||id===v.id)&&
+    const same=items.find(v=>v.img!==img&&(!id||!v.id||id===v.id||c.kind==='ld'&&v.c.kind==='ld')&&
      Math.abs(v.left-cell.left)<.018&&Math.abs(v.top-cell.top)<.017);
     if(!same)items.push(cell);
     else if((id&&!same.id)||id===same.id&&(c.score||0)>=(same.c.score||0)&&w>same.img.naturalWidth)
@@ -16507,18 +16600,18 @@ function gameCuts(pages){
  for(const id of ambiguous)byId.delete(id);
  const result={all,byId};cachedCuts.set(pages,result);return result
 }
-function paintGame(host,pages,x,C,trioMode){
+function paintGame(host,pages,x,C,trioMode,rawPages=pages){
  const fields=visibleCards(x,C),records=new Map(fields.map(v=>[v.id,v]));
  if(!cardFocus&&pages.length){
   const role=ROLE3[+host.dataset.gi];
   const view=albumView(pages,records,role,true);
   // 照合しきれない時も含め、追加前の写真を個別に開けるようにする。
-  if(pages.length>1){
+  if(rawPages.length>1){
    const raw=document.createElement('details');
    raw.className='albumSources';
-   const summary=document.createElement('summary');summary.textContent='元画像を1枚ずつ見る（'+pages.length+'枚）';
+   const summary=document.createElement('summary');summary.textContent='元画像を1枚ずつ見る（'+rawPages.length+'枚）';
    raw.append(summary);
-   raw.ontoggle=()=>{if(raw.open&&!raw.querySelector('img'))raw.append(gameOriginal(pages,new Map(),false))};
+   raw.ontoggle=()=>{if(raw.open&&!raw.querySelector('img'))raw.append(gameOriginal(rawPages,new Map(),false))};
    view.append(raw)
   }
   host.replaceChildren(view);return
@@ -16575,7 +16668,7 @@ async function gFill(u,C){
  const pages=cardFocus?photos:albumSharedLabels(photos,u,C);
  for(const host of hosts){
   const i=+host.dataset.gi;
-  paintGame(host,pages[i],u.m[i],C,false)
+  paintGame(host,chosenPhotos(u,i,pages[i]),u.m[i],C,false,pages[i])
  }
 }
 
@@ -17159,7 +17252,7 @@ function albumRegistered(A,B){
  const ratio=p=>p.img.naturalHeight/p.img.naturalWidth;
  const a=ratio(A)<=ratio(B)?A:B,b=a===A?B:A;
  const aw=a.img.naturalWidth,bw=b.img.naturalWidth,W=Math.min(760,Math.max(aw,bw));
- if(Math.min(aw,bw)<360||ratio(b)>3||ratio(a)<.055)return null;
+ if(Math.min(aw,bw)<320||ratio(b)>3||ratio(a)<.055)return null;
  const head=albumSourceHeading(a).name;
  if(!a.cards.length&&!head)return null;
  const offsets=[];
@@ -17224,13 +17317,21 @@ function albumRegistered(A,B){
  }
  // 判別できない極小字は、より緩い照合に回さない。
  const verify=albumLocalInkVerifier(p,q,true);
- if(tiles.some(t=>t.y+t.h*.73>=first&&t.y+t.h*.2<=last&&verify(t,dx,dy)))return null;
+ let fineInk;
+ for(const t of tiles){
+  if(t.y+t.h*.73<first||t.y+t.h*.2>last||!verify(t,dx,dy))continue;
+  // 画面に縮小された文字は行高だけで捨てず、両方向の局所的な濁点差を調べる。
+  if(W>=640||tiles.length<3)return null;
+  fineInk ||= albumLocalInkVerifier(p,q);
+  if(fineInk(t,dx,dy))return null
+ }
  // 各領域を小数画素で再整列。符号付きの残差で輪郭ずれと局所的な字画の増減を分ける。
  // ノーブルの背景は撮影ごとに水色の光が動く。両方で青地と確認できたときだけ、
  // 題字・★を除く水色〜白のハイライトを許す。異なる星色・文字の差は残す。
  const noble=tiles.filter(t=>t.kind==='nob');
  const light=(v,i)=>v[4*i+2]>185&&v[4*i+1]>115&&v[4*i+2]>=v[4*i]-5;
  let ink=0;
+ const gloss=new Map();
  function check(x0,x1,y0,y1){
   let ox=dx,oy=dy,m=Infinity;
   for(const step of [1,.25]){
@@ -17243,7 +17344,7 @@ function albumRegistered(A,B){
   }
   if(m>15)return false;
   const ix=Math.floor(ox),iy=Math.floor(oy),u=ox-ix,r=oy-iy,d=iy*W+ix;
-  let lpeak=0,chroma=0,resp=0;
+  let lpeak=0,chroma=0,resp=0,unmatched=0,road=null;
   const dif=i=>p.L[i]-sample(q.L,i+d,u,r),nearest=d+Math.round(u)+Math.round(r)*W;
   for(let y=Math.max(y0,3-iy);y<Math.min(y1,q.h-3-iy);y++)for(let x=x0;x<x1;x++){
    const i=y*W+x;
@@ -17259,6 +17360,27 @@ function albumRegistered(A,B){
     for(let o=-1;o<=1;o++)for(let k=-1;k<=1;k++)signed+=dif(i+o*W+k);
     const v=Math.abs(signed)/9;
     resp=Math.max(resp,v);
+    // JPEGで輪郭の明暗が変わっても、同じ線なら相手の1px近傍に対応する濃度がある。
+    // 一方にしかない点や線は、他の区画が一致しても残す。色差の検査は別に行う。
+    if(v>42||diff>52){
+     let lo=255,hi=0,lo2=255,hi2=0;
+     for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+      const z=i+a*W+b,lum=p.L[z],s=sample(q.L,z+d,u,r);
+      lo=Math.min(lo,lum);hi=Math.max(hi,lum);lo2=Math.min(lo2,s);hi2=Math.max(hi2,s)
+     }
+     const target=p.L[i]-dif(i);
+     const gap=Math.max(p.L[i]-hi2,lo2-p.L[i],target-hi,lo-target);
+     if(gap>=35){
+      // ノーブルの右端に出る光は題字と★の外側だけ。青い縁の両側に同じ色が必要。
+      if(gap<50&&diff<59&&noble.some(t=>x>t.x+.79*t.w&&x<t.x+t.w&&y>t.y+.68*t.h&&y<t.y+.91*t.h)
+        &&[p.rgba[4*i+2],q.rgba[4*j+2]].every(b=>b>145))continue;
+      // 赤いロードの上辺に重なる光だけは、両方の枠・題字を別途照合する。
+      const tile=tiles.find(t=>t.kind==='ld'&&x>t.x&&x<t.x+t.w&&y>=t.y&&y<t.y+t.h*.36);
+      if(tile&&road!==false&&(!road||road===tile))road=tile;
+      else road=false
+     }
+     unmatched=Math.max(unmatched,gap)
+    }
    }
    const col=Math.abs(p.rgba[i*4]-p.rgba[i*4+2]-q.rgba[j*4]+q.rgba[j*4+2]);
    if(col>65){
@@ -17270,13 +17392,68 @@ function albumRegistered(A,B){
     chroma=Math.max(chroma,Math.abs(delta)/9)
    }
   }
-  return lpeak<=55&&resp<=50&&chroma<=115
+  if(chroma>115)return false;
+  if(lpeak<=55&&resp<=50)return true;
+  if(m>=10||lpeak>=82||resp>=72)return false;
+  if(unmatched<35)return true;
+  if(!road||unmatched>63)return false;
+  if(!gloss.has(road)){
+   const t=b.cards.find(c=>c.kind==='ld'&&Math.abs(c.x*W/bw-road.x-dx)<.02*W&&Math.abs(c.y*W/bw-road.y-dy)<.02*W);
+   gloss.set(road,t&&albumRoadTitle(a,b,{...road,x:road.x*aw/W,y:road.y*aw/W,w:road.w*aw/W,h:road.h*aw/W},t,-dy/W))
+  }
+  return gloss.get(road)
  }
  const w=Math.round(W*.116),h=Math.round(W*.063);
  for(let y=first;y<last;y+=h)for(let x=left;x<right;x+=w){
   if(!check(x,Math.min(x+w,right),y,Math.min(y+h,last)))return null
  }
  return ink>W*.3?(a===A?-dy:dy)/W:null
+}
+// 切れ端だけ別のロード名と読まれた場合。画像全体の位置と★が合ったペアだけ、
+// 題字を原寸で再照合。背景の赤だけで合格させず、各区間の白文字と濁点を調べる。
+function albumRoadTitle(A,B,c,d,offset){
+ if(c.kind!=='ld'||d.kind!=='ld')return false;
+ const aw=A.img.naturalWidth,bw=B.img.naturalWidth,W=Math.min(760,aw,bw);
+ if(W<420)return false;
+ const P=albumPixels(A.img,W),Q=albumPixels(B.img,W);
+ const x0=Math.round(c.x*W/aw),y0=Math.round(c.y*W/aw),w=Math.round(c.w*W/aw),h=Math.round(c.h*W/aw);
+ if(w<W*.22||h<W*.08||Math.abs(d.w*W/bw-w)>10)return false;
+ const left=Math.round(x0+w*.13),right=Math.round(x0+w*.92),top=Math.round(y0+h*.2),bottom=Math.round(y0+h*.72);
+ const base=Math.round(-offset*W);
+ if(top<5||bottom>P.h-5||top+base<6||bottom+base>Q.h-6||left<6||right>W-6)return false;
+ const tone=(p,i)=>(p.rgba[4*i]+2*p.rgba[4*i+1]+p.rgba[4*i+2])*.25;
+ let cost=Infinity,bx,by;
+ for(let dy=base-3;dy<=base+3;dy++)for(let dx=-3;dx<=3;dx++){
+  let sum=0;
+  for(let y=top;y<bottom;y+=2)for(let x=left;x<right;x+=2){
+   const i=y*W+x;sum+=Math.abs(tone(P,i)-tone(Q,i+dy*W+dx))
+  }
+  if(sum<cost){cost=sum;bx=dx;by=dy}
+ }
+ let letters=0;
+ for(let k=0;k<6;k++){
+  const a=left+Math.floor(k*(right-left)/6),b=left+Math.floor((k+1)*(right-left)/6);
+  let n=0,u=0,v=0,uu=0,vv=0,uv=0;
+  for(let y=top;y<bottom;y++)for(let x=a;x<b;x++){
+   const i=y*W+x,r=tone(P,i),s=tone(Q,i+by*W+bx);
+   n++;u+=r;v+=s;uu+=r*r;vv+=s*s;uv+=r*s
+  }
+  const da=uu-u*u/n,db=vv-v*v/n;
+  if(Math.max(da,db)<n*400)continue;
+  if(Math.min(da,db)<n*144||(uv-u*v/n)<.92*Math.sqrt(da*db))return false;
+  letters++
+ }
+ if(letters<4)return false;
+ // 題字単独は1〜2行しかない。別の行の輪郭ずれを前提にせず、白い字画の増減を局所で比較。
+ for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+  const i=y*W+x,j=i+by*W+bx,a=tone(P,i),b=tone(Q,j);
+  if(Math.max(a,b)<155||Math.abs(a-b)<62)continue;
+  let other=0;
+  for(let r=-1;r<=1;r++)for(let t=-1;t<=1;t++)
+   other=Math.max(other,a>b?tone(Q,j+r*W+t):tone(P,i+r*W+t));
+  if(Math.max(a,b)-other>78)return false
+ }
+ return true
 }
 function layoutAlbum(pages){
  if(albumLayouts.has(pages))return albumLayouts.get(pages);
@@ -17291,7 +17468,7 @@ function layoutAlbum(pages){
    if(dy!==null){
     const aw=A.img.naturalWidth,bw=B.img.naturalWidth;
     const conflict=A.cards.some(c=>{const id=shotCardId(c);return id&&!c.albumOnly&&B.cards.some(d=>!d.albumOnly&&shotCardId(d)&&id!==shotCardId(d)&&Math.abs(c.x/aw-d.x/bw)<.018&&Math.abs(c.y/aw-d.y/bw-dy)<.017&&
-      !evidence.exactTiles?.some(t=>Math.abs(t.x-c.x/aw)<.018&&Math.abs(t.y-c.y/aw)<.017&&Math.abs(t.x-d.x/bw)<.018&&Math.abs(t.y-d.y/bw)<.017))});
+      !evidence.exactTiles?.some(t=>Math.abs(t.x-c.x/aw)<.018&&Math.abs(t.y-c.y/aw)<.017&&Math.abs(t.x-d.x/bw)<.018&&Math.abs(t.y-d.y/bw)<.017)&&!albumRoadTitle(A,B,c,d,dy))});
     if(conflict)dy=null
    }
    relations.set(k,dy);relations.set(b*pages.length+a,dy===null?null:-dy)
@@ -17330,7 +17507,12 @@ function layoutAlbum(pages){
   const min=Math.min(...group.map(a=>a.y));
   const layers=group.map(({i,y})=>({page:pages[i],y:y-min,h:height(pages[i])}));
   const h=Math.max(...layers.map(a=>a.y+a.h));
-  return {layers,h}
+  // 一体を丸ごと含む画像があれば、途中で切れた写真を先に使わない。
+  // 各画像は残し、元画像・共通の枠・個別の切り出しの基準だけを統一する。
+  const cover=layers.filter(a=>a.y<.016&&a.y+a.h>=h-.016)
+   .sort((a,b)=>b.h-a.h||b.page.cards.length-a.page.cards.length)[0];
+  if(cover)layers.sort((a,b)=>Number(b===cover)-Number(a===cover));
+  return {layers,h,cover}
  });
  result.sort((a,b)=>Number(b.layers.some(v=>v.y<.015&&albumSourceHeading(v.page).name))-Number(a.layers.some(v=>v.y<.015&&albumSourceHeading(v.page).name)));
  albumLayouts.set(pages,result);return result
@@ -17437,7 +17619,7 @@ function albumIdentity(pages,u,i){
  }
  return head
 }
-function albumView(pages,records,unit,interactive=false){
+function albumView(pages,records,unit,interactive=false,preview=false){
  const stream=document.createElement('div');stream.className='albumStream';
  for(const group of layoutAlbum(pages)){
   const layer=document.createElement('div');layer.className='albumImage';
@@ -17446,7 +17628,8 @@ function albumView(pages,records,unit,interactive=false){
   layer.style.aspectRatio='1 / '+group.h;
   const marks=[];
   // ほぼ内包された切れ端の余白で、長い元写真の最後の★や見出しを隠さない。
-  const order=(a,b)=>Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>=Math.min(a.h,b.h)-.016
+  const order=(a,b)=>group.cover&&a!==b&&(a===group.cover||b===group.cover)?(a===group.cover?1:-1):
+   Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>=Math.min(a.h,b.h)-.016
    ? a.h-b.h : (a.y+a.h)-(b.y+b.h);
   for(const {page,y,h} of [...group.layers].sort(order)){
    const pic=page.img.cloneNode();pic.alt='';pic.style.top=(100*y/group.h)+'%';pic.style.height=(100*h/group.h)+'%';layer.append(pic);
@@ -17473,7 +17656,7 @@ function albumView(pages,records,unit,interactive=false){
    }else{border.className='albumMark '+m.level;border.setAttribute('aria-label',m.name+'：'+tag+'共通')}
    Object.assign(border.style,{left:m.x*100+'%',top:m.y/group.h*100+'%',width:m.w*100+'%',height:m.h/group.h*100+'%'});layer.append(border)
   }
-  if(!interactive){
+  if(!interactive&&!preview){
    const zoom=document.createElement('button');
    zoom.type='button';zoom.className='trioFocus';zoom.dataset.unit=unit;
    zoom.setAttribute('aria-label',unit+'の秘伝を拡大');layer.append(zoom)
@@ -17539,8 +17722,71 @@ function trioSharedNames(u,C){
   return `<h3 class="${k}">${title} ${C[k].length}件</h3><ul>${items}</ul>`
  }).join('')+'<p>枠は写真で位置を確認できた秘伝にだけ付きます。</p>'
 }
+// 保管画像と表示の選択は分ける。写真が追加・置換されたら元の選択は適用しない。
+// 表示設定だけを端末に記憶する。保管中の写真、登録内容、学習データは変更しない。
+const photoPrefs='atsutool.albumView.v1',picker=$('trioPicker');
+function photoKey(u,i,pages){
+ let n=2166136261;
+ for(const {img} of pages){
+  const src=img.src;
+  for(let k=0;k<src.length;k++)n=Math.imul(n^src.charCodeAt(k),16777619);
+  n=Math.imul(n^src.length,16777619)
+ }
+ return [u.id,i,pages.length,n>>>0].join('/')
+}
+function photoSettings(){
+ try{const a=JSON.parse(localStorage.getItem(photoPrefs));if(Array.isArray(a))return a.filter(v=>Array.isArray(v)&&Array.isArray(v[1]))}catch{}
+ return []
+}
+function chosenPhotos(u,i,pages){
+ if(pages.length<2)return pages;
+ const key=photoKey(u,i,pages),hide=photoSettings().find(a=>a[0]===key)?.[1];
+ if(!hide?.length)return pages;
+ const selected=pages.filter((_,j)=>!hide.includes(j));
+ return selected.length?selected:pages
+}
+function enablePhotoChoice(u,originals,receipt){
+ const button=$('trioChoose'),list=$('pickerPhotos');
+ const roles=originals.map((ps,i)=>[i,ps,chosenPhotos(u,i,ps)]).filter(([,ps,visible])=>
+  ps!==visible||ps.length>1&&layoutAlbum(ps).length>1);
+ button.hidden=!roles.length;
+ if(!roles.length)return;
+ button.textContent=roles.some(([,ps,v])=>ps!==v)?'非表示の写真を戻す・整理':'重なる写真を整理';
+ button.onclick=()=>{
+  list.replaceChildren();
+  const sets=roles.map(([i,ps,selected])=>{
+   const inputs=ps.map(({img},j)=>{
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.checked=selected.includes(ps[j]);
+    label.append(input,ROLE3[i]+'　'+(j+1)+' / '+ps.length,img.cloneNode());
+    list.append(label);return input
+   });
+   const update=()=>{for(const v of inputs)v.disabled=v.checked&&inputs.filter(t=>t.checked).length===1};
+   for(const v of inputs)v.onchange=update;
+   update();return [photoKey(u,i,ps),inputs]
+  });
+  $('pickerApply').onclick=()=>{
+   const settings=photoSettings().filter(([key])=>!sets.some(([k])=>key===k));
+   for(const [key,inputs] of sets){
+    const hide=inputs.flatMap((c,j)=>c.checked?[]:[j]);
+    if(hide.length===inputs.length)return;
+    if(hide.length)settings.push([key,hide])
+   }
+   try{localStorage.setItem(photoPrefs,JSON.stringify(settings.slice(-150)))}
+   catch{list.textContent='空き容量が足りず、表示設定を保存できませんでした。';$('pickerApply').disabled=true;return}
+   closeTrio();
+   if(!receipt&&SETID===u.id)$('hsd').pictures=gFill(u,ucnt(u));
+   openTrio(receipt)
+  };
+  $('pickerApply').disabled=false;picker.showModal();list.scrollTop=0
+ }
+}
+$('pickerBack').onclick=()=>picker.close();
+picker.onclose=()=>{$('pickerPhotos').replaceChildren();$('pickerApply').onclick=null};
 function closeTrio(){
  if(!trio.open)return;
+ if(picker.open)picker.close();
+ $('trioChoose').hidden=true;$('trioChoose').onclick=null;
  ++trioRequest;trio.close();trioPage.replaceChildren();
  showSharedNames(false);$('trioShared').replaceChildren();
  if(trioReceipt){trioReceipt=null;syncNavigation()}
@@ -17564,7 +17810,9 @@ async function openTrio(receipt=null){
  if(!current())return;
  const photos=gN(u)?await gamePages(u):[];
  if(!current())return;
- const originals=photos.length?albumSharedLabels(photos,u,C):[];
+ const all=photos.length?albumSharedLabels(photos,u,C):[];
+ enablePhotoChoice(u,all,receipt);
+ const originals=all.map((ps,i)=>chosenPhotos(u,i,ps));
  const parts=u.m.map((x,i)=>{
   const section=document.createElement('section');section.className='trioPart';section.setAttribute('aria-label',ROLE3[i]+' '+(x.n||''));
   const pages=originals[i]||[],fields=visibleCards(x,C,''),records=new Map(fields.map(v=>[v.id,v]));
@@ -18144,15 +18392,12 @@ document.addEventListener('click',async e=>{
  }
  if(el=q('[data-qdone]')){intakeRename(+el.dataset.qdone,el.closest('.qiEdit').querySelector('input').value);return}
  if(el=q('[data-qpick]')){intakeRename(+el.dataset.qpick,el.dataset.value);return}
- if(el=q('[data-qjump]')){
-  const s=intakeItem(RV),i=+el.dataset.qjump,what=el.dataset.what;if(!s||!s.m[i])return;
-  const row=$('hrev').querySelector('[data-qrow="'+i+'"]');
-  const section=row?.querySelector(what==='face'?'.typeEvidence':what==='digits'?'.qiSmallNumber':'.qiTypeEdit');
-  if(section){
-   section.querySelector('button')?.focus({preventScroll:true});
-   reviewPosition(row,true)
-  }else row?.querySelector('[data-qtype]')?.click();
-  return
+ if(el=q('[data-saved-face]')){el.closest('.qiPerson').querySelector('.qiCards').click();return}
+ if(el=q('.qrPower>img')){el.parentElement.querySelector('.qiPowerEdit').click();return}
+ if(el=q('.qrTile')){
+  if(q('[data-portrait]')||!q('button,input,select,label,a')){
+   el.querySelector('[data-qcards]').click();return
+  }
  }
  if(el=q('[data-qtype]')){
   const s=intakeItem(RV),i=+el.dataset.qtype;if(!s||i<0||i>2)return;
@@ -18894,8 +19139,8 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261228b#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261228b#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261229c#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261229c#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

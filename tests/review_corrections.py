@@ -80,6 +80,26 @@ def check(page, url, width, out):
     loc('[data-intake]').wait_for(timeout=120000)
     expect(loc('.qiTitle strong')).to_have_text('秘伝数 39')
     capture('initial')
+    people = loc('#hrev [data-qrow]')
+    expect(people).to_have_count(3)
+    for i, (name, monster, power) in enumerate([
+        ('さくら', 'グレイスウィッチ', '12345'), ('こはく', 'ライガー', '未入力'),
+        ('すず', 'モッチー', '未入力')
+    ]):
+        row = people.nth(i)
+        expect(row.locator('.qiName')).to_contain_text(name)
+        expect(row.locator('.qiOfficial')).to_contain_text(monster)
+        expect(row.locator('.qrPower')).to_contain_text(power)
+        expect(row.locator('.qiPair strong')).to_have_count(2)
+        reachable(row.locator('.qrFace'))
+    for i, count in enumerate([15, 12, 12]):
+        people.nth(i).locator('.qiFace').tap()
+        expect(loc(f'[data-rgcard="0|{i}"]')).to_have_count(count)
+        expect(loc('.qiPane .dqCounts')).to_contain_text('3体合計 39')
+        tap('[data-quick-back]')
+    tap('.qrPower > img')
+    expect(loc('#rvp0')).to_have_value('12345')
+    tap('[data-quick-back]')
     tap('[data-qcards="2"]')
     tap('[data-rgkey="ノラモン|スナイプ"]')
     expect(loc('#readCard .cardSample img')).to_be_visible()
