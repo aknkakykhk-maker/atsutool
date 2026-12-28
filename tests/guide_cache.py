@@ -270,7 +270,7 @@ def verify(browser, old, url, width):
     assert p.evaluate("JSON.parse(localStorage.lmf_aisho_v1).c")=='ハム'
     assert '/index.html'+V in Switch.requests
     assert '/guide/v9/start.webp'+V in Switch.requests
-    for key in ('read', 'saved', 'cards', 'proof', 'differences', 'member', 'edit', 'trio', 'species', 'ask',
+    for key in ('read', 'saved', 'cards', 'overview', 'compare', 'info', 'proof', 'differences', 'member', 'edit', 'trio', 'species', 'ask',
                 'auto', 'changed', 'find', 'identity', 'individual', 'name', 'partial', 'power', 'shared', 'source'):
         assert '/guide/v12/' + key + '.webp' + V in Switch.requests, key
     assert '/guide/v9/kinDragon.webp'+V in Switch.requests

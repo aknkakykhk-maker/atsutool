@@ -29,6 +29,8 @@ def check(browser, scale, change):
         old = page.evaluate(images(change, scale))
         page.goto(URL+'?cuts=1#list')
         loc('[data-hopen="sample-three"]').first.tap()
+        expect(loc('#hsd [data-hsv=d]')).to_have_attribute('aria-pressed', 'true')
+        loc('#hsd [data-hsv=g]').tap()
         people = loc('#hsd .hmx')
         expect(people).to_have_count(3)
         separate = change != 'same'

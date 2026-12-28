@@ -4,7 +4,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 [公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261229f) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229f)
 
-[色なしの技・手持ちの名前を8文字まで1行に（V12f）](docs/review-v12f.md)
+[手持ちで3体の秘伝を先に表示・元画像との比較・色なしの技（V12f）](docs/review-v12f.md)
 
 [最初に3体を確認・写真の重複対策（V12e）](docs/review-v12e.md)
 

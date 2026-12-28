@@ -103,8 +103,7 @@ def check(page, url, width, out):
         capture(f'compare-{i}')
         reachable(source)
         reachable(loc('.rgCompare [data-rgcard]').first)
-        if width >= 390:
-            reachable(loc('.rgCompare [data-rgcard]').last)
+        reachable(loc('.rgCompare [data-rgcard]').last)
         tap('[data-quick-back]')
     tap('.qrPower > img')
     expect(loc('#rvp0')).to_have_value('12345')
@@ -164,6 +163,25 @@ def check(page, url, width, out):
     expect(loc('#trioShared')).to_be_empty()
     expect(loc('#recentRead')).to_be_visible()
     tap('[data-view-role="2"]')
+    tap('#hsd [data-scompare="2"]')
+    expect(loc('#savedCompare .scPhoto img').first).to_be_visible()
+    capture('savedCompare')
+    saved_cards = loc('#savedCompare .scResults [data-rgkey]')
+    assert saved_cards.evaluate_all('els=>els.map(e=>e.dataset.rgkey)') == order
+    reachable(saved_cards.last)
+    assert loc('#scBody').evaluate('b=>b.scrollHeight<=b.clientHeight+1')
+    tap('[data-sczoom]')
+    expect(loc('[data-sczoom]')).to_have_attribute('aria-pressed', 'true')
+    tap('[data-sczoom]')
+    tap('[data-scrole="0"]')
+    expect(saved_cards).to_have_count(15)
+    tap('[data-scrole="2"]')
+    expect(saved_cards).to_have_count(12)
+    tap('#savedCompare [data-rgkey="ノラモン|スナイプ"]')
+    expect(loc('#readCard')).to_be_visible()
+    tap('[data-card-cancel]')
+    tap('#setf [data-hcancel]')
+    assert one_row(page) == ref
     control = loc('#hsd [data-edit-roster="2"]')
     reachable(control)
     capture('member')
@@ -245,6 +263,29 @@ def check(page, url, width, out):
     assert one_row(page)['m'] == revised['m']
     assert page.evaluate(READ)['images'] == images['images']
     assert not page.evaluate('localStorage.lmf_hiden_draft')
+    page.goto(url + '#list')
+    tap('#hl [data-hopen]')
+    expect(loc('#hsd [data-hsv=d]')).to_have_attribute('aria-pressed', 'true')
+    expect(loc('#hsd .hmx')).to_have_count(3)
+    expect(loc('#hsd .savedGrid .rgHCard')).to_have_count(39)
+    reachable(loc('#hsd .rgHCard').first)
+    assert loc('#hsd .hmx').last.evaluate("""row => {
+      const y=row.getBoundingClientRect().bottom;
+      return ['.dsum','.setMore','.spot'].every(q=>document.querySelector('#hsd '+q).getBoundingClientRect().top>=y)
+    }""")
+    if width >= 390:
+        reachable(loc('#hsd .rgHCard').last)
+    capture('overview')
+    loc('#hsd .dsum').evaluate("el=>el.scrollIntoView({block:'center'})")
+    capture('info')
+    loc('#hsd').evaluate("el=>el.closest('.shb').scrollTop=0")
+    tap('#hsd [data-hsv=g]')
+    expect(loc('#hsd .albumImage').first).to_be_visible()
+    tap('#hsd [data-hsv=d]')
+    tap('#hsd [data-scompare="0"]')
+    expect(loc('#savedCompare .scResults .rgHCard')).to_have_count(15)
+    tap('[data-scclose]')
+    assert one_row(page)['m'] == revised['m']
     assert not errors, errors
     print(tag, 'PASS', flush=True)
 
