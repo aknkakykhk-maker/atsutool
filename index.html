@@ -3085,6 +3085,62 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 #hsd .albumSources summary:before{content:'＋';margin-right:4px}
 #hsd .albumSources[open] summary:before{content:'−'}
 #hsd .albumSources{margin-bottom:6px;border-bottom:1px solid #dcc18c}
+#hrev .checkParent{padding:9px}
+#hrev .checkParent summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700;color:#36561b}
+#hrev .checkParent .lk{font-size:13px;margin:4px 0 0}
+.appendCompare{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;margin:5px 0 8px;text-align:center;color:#462e1d}
+.appendCompare thead td:first-child{width:2.5em}
+.appendCompare th,.appendCompare td{padding:3px 1px;font-size:13px;line-height:1.35}
+.appendCompare tbody td{background:#fffdf5;border:1px solid #dec394;border-radius:7px;overflow-wrap:anywhere}
+.appendCompare tbody td:last-child{background:#eef9f3;border-color:#a1c6af}
+.appendCompare td b,.appendCompare td small{display:block}
+.appendCompare td small{font-size:12px;font-variant-numeric:tabular-nums}
+.appendCompare td img.qiFace{width:36px;height:36px;display:block;margin:1px auto 3px}
+@media(max-height:645px){
+ #hrev .checkParent{padding:7px}
+ .appendCompare{margin:2px 0 4px}
+ .appendCompare td img.qiFace{width:31px;height:31px;float:left;margin:1px 2px}
+ .appendCompare td small{font-size:11px}
+}
+#hrev .rvf.qiActions [data-add-next]~[data-rvsave]{flex:0 0 58px;font-size:14px;background:#f1e7d2;color:#78684d;box-shadow:none;opacity:1}
+#hrev .rvf.qiActions [data-add-next]{font-size:clamp(14px,4vw,16px)}
+#hrev [data-append] [tabindex="-1"]:focus{outline:3px solid #b8752e;outline-offset:2px}
+#hrev .rgCardHead{display:flex;align-items:center;justify-content:space-between;gap:7px;margin:4px 0 3px}
+#hrev .rgCardHead .gb{flex:none;font-size:13px;margin:0;min-height:44px;padding:3px 8px}
+@media(max-height:690px){
+ #hrev .qiPane .rgCardHead{margin:1px 0;gap:5px}
+ #hrev .qiPane .rgCardHead .rgCardCaption{line-height:1.35;margin:0}
+ #hrev .qiPane .rgCardHead+.rgCardGrid{padding-top:1px;gap:8px 4px}
+}
+/* 1体の顔だけを見比べる時は総合力の横から候補へ。未読や入力欄がある時は通常の高さ。 */
+@media(max-height:645px) and (min-width:318px){
+ #hrev [data-face-review]{display:grid;grid-template-columns:minmax(0,1fr) 98px;column-gap:4px}
+ #hrev [data-face-review]>*{grid-column:1/-1;min-width:0}
+ #hrev [data-face-review] .qiTitle{grid-row:1;grid-column:2;position:relative}
+ #hrev [data-face-review] .qiChecks{margin:0;width:100%}
+ #hrev [data-face-review] .qiChecks button{justify-content:center;gap:1px;font-size:12px;line-height:16px;width:100%;min-height:44px;padding:2px 0 20px}
+ #hrev [data-face-review] .qiChecks button{white-space:nowrap;text-wrap:nowrap}
+ #hrev [data-face-review] .qiChecks button span{display:none}
+ #hrev [data-face-review] .qiTitle strong{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:12px;padding:0;pointer-events:none;background:none;border:0}
+ #hrev [data-face-review] .qiPower{grid-row:1;grid-column:1;padding:0 0 2px}
+ #hrev [data-face-review] .qiPower button{gap:2px;padding:0}
+ #hrev [data-face-review] .qiPower button b{font-size:15px;gap:0}
+ #hrev [data-face-review] .qiPower button img{height:24px;min-width:0}
+ #hrev [data-face-review] .qiRoster .qiPerson{padding:2px 3px}
+ #hrev [data-face-review] .qiInfo{gap:3px}
+ #hrev [data-face-review] .qiInfo .qiKind{padding:1px 3px;gap:2px}
+ #hrev [data-face-review] .qiPair{gap:1px 4px}
+ #hrev [data-face-review] .qiKind .qiPair small{margin-right:2px;color:#526858}
+ #hrev [data-face-review] .qiInfo .qiScore{padding:1px 2px;gap:2px;min-width:62px}
+ #hrev [data-face-review] .qiInfo .qiScore strong{gap:1px}
+ #hrev [data-face-review] .twins{padding:2px;margin:1px 0 0}
+ #hrev [data-face-review] .twins .tePick{gap:1px;padding:2px;align-content:center}
+ #hrev [data-face-review] .twins .tePick small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #hrev [data-face-review] .twins .tePick :is(.bookFace,.teFace){width:34px;height:34px}
+ #hrev [data-face-review] .twins .tePick em{margin:0}
+ #hrev [data-face-review] .twins .teSource img{width:42px}
+ #hrev [data-face-review] .twins .teSource{gap:1px}
+}
 .photoChanges{padding:9px 10px;border:1px solid #c49043;border-radius:12px;background:#fff4d8;margin:8px 0}
 .photoChanges h3{margin:0;font-size:16px;color:#7b3908}
 .photoChanges p{margin:4px 0 2px;font-size:13px;color:#704722}
@@ -3593,7 +3649,7 @@ const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,
 const $=id=>document.getElementById(id);
 // 版付きのガイドURLを正本にして、キャッシュされた本体にも正しい版を表示する。
 const APP_VERSION=new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')||'';
-const APP_UPDATED='2026/12/28 21:14'; // 日本時間、公開用の更新日時
+const APP_UPDATED='2026/12/28 21:32'; // 日本時間、公開用の更新日時
 document.querySelectorAll('[data-app-version]').forEach(e=>{e.textContent='更新 '+APP_UPDATED;e.title=APP_VERSION});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const f=x=>Math.round(x*10)/10;
@@ -5943,7 +5999,8 @@ function rgCardView(s,si,role,m,C){
  const unknownCount=unreadCards(x)+(x.fxUnknown||[]).length;
  let intro=observed.length?'スクショの順に表示。タップで訂正できます':'種類ごとに表示。タップで訂正できます';
  if(unknownCount||uncertain.length)intro+='。未確認は別枠に表示';
- let html='<p class="rgCardCaption">'+esc(intro)+'</p>';
+ const add='data-rgadd="'+si+'|'+role+'" aria-label="'+ROLE3[role]+'の秘伝を追加"';
+ let html='<div class="rgCardHead"><p class="rgCardCaption">'+esc(intro)+'</p><button type="button" class="gb" '+add+'>＋ 秘伝を追加</button></div>';
  const pendingCard=({v,j})=>'<button type="button" class="rgHCard pending" data-rgpending="'+si+'|'+j+'" aria-label="未確定の秘伝を訂正"><span class="rgStamp">'+(v.nameOnly?'固有名':'要確認')+'</span><span class="rgCardName">'+esc(v.guess||(v.nameOnly?'ノーブルの固有名':'名前未読'))+'</span>'+rgCardStars(v.s)+'</button>';
  if(ordered.length)html+='<div class="rgCardGrid" aria-label="読み取った順の秘伝カード">'+ordered.map(c=>c.v?pendingCard(c):rgRenderCard(c,si,role)).join('')+'</div>';
  if(rest.length)html+=(observed.length?'<p class="rgCardCaption">残り（旧登録・手入力・順番の分からない秘伝）</p>':'')+'<div class="rgCardGrid" aria-label="並び順の記録なし">'+rest.map(c=>rgRenderCard(c,si,role)).join('')+'</div>';
@@ -6169,7 +6226,7 @@ function rgPane(s,si){
  const {role,mode}=galleryState(s),x=s.m[role],who=rgRole(s,role),stored=savedSource(s,role);
  if(mode==='source')return '<div data-dsource="'+si+'|'+role+'"><h4>'+esc(who)+(x.gk?'の元の秘伝欄':stored?'の登録済みの画像':'の元の秘伝欄')+'</h4><div data-dpics aria-live="polite">'+(x.gk||stored?'<p class="rgNoImage">画像を読み込み中…</p>':'<p class="rgNoImage">画像なし。元のスクショが残っていれば追加してください。</p>')+'</div><p class="rgNote">実際に保存された秘伝欄の切り抜きです。スクショに写っていない部分は表示できません。</p></div><button class="gb rgEdit" data-rgmode="'+si+'|result">読み取った名前と★を見比べる ›</button><button class="gb rgEdit" data-rgedit="'+si+'|'+role+'">この体の★と秘伝を直す ›</button>';
  const old=hby(s.dup),m=reviewedMember(x,old?.m[role]),C=ucnt(buildReviewedUnit(s,old));
- return '<h4>'+esc(who)+'の登録予定の内容</h4><p class="rgNote">' + (old?'以前の登録分も含みます。':'') + '</p>'+rgCardView(s,si,role,m,C)+'<button type="button" class="gb rgEdit" data-rgadd="'+si+'|'+role+'">＋ '+ROLE3[role]+'の秘伝を追加</button><button class="mb rgEdit" data-rgedit="'+si+'|'+role+'">この体の★と秘伝を直す ›</button>'+(x.gk||stored?'<button class="gb rgEdit" data-rgmode="'+si+'|source">元の秘伝画像に戻る</button>':'')
+ return '<h4>'+esc(who)+'の登録予定の内容</h4><p class="rgNote">' + (old?'以前の登録分も含みます。':'') + '</p>'+rgCardView(s,si,role,m,C)+'<button class="mb rgEdit" data-rgedit="'+si+'|'+role+'">この体の★と秘伝を直す ›</button>'+(x.gk||stored?'<button class="gb rgEdit" data-rgmode="'+si+'|source">元の秘伝画像に戻る</button>':'')
 }
 async function fillReviewSource(el){
  if(!el||el.dataset.loaded)return;
@@ -8213,6 +8270,20 @@ function scanSaved(img){
    boxes.push({x0:x,y0,x1:x+bw,y1})
   }
  }
+ // 保存時の再圧縮で外枠が紙と同色になることがある。見つかった行と同じ
+ // 列幅で、★の並び・中央の題字・左右の色が揃った抜けだけを切り出す。
+ for(const [cols,width] of [[[72,384,696],296],[[98,394,688],278]]){
+  const seen=boxes.filter(b=>(b.x1-b.x0>288*k)===(width===296));
+  if(!seen.length)continue;
+  for(const left of cols){
+   const x=Math.round(left*k);
+   const exists=b=>boxes.some(a=>Math.abs(a.x0-x)<25*k&&Math.abs(a.y0-b.y0)<24*k);
+   if(seen.every(exists))continue;
+   recoverColumn(d,W,H,x,width*k,0,H,[],b=>{
+    if(!exists(b)&&seen.some(a=>Math.abs(a.y0-b.y0)<9*k&&Math.abs(a.y1-b.y1)<12*k))boxes.push(b)
+   })
+  }
+ }
  boxes.sort((a,b)=>Math.abs(a.y0-b.y0)<35*k?a.x0-b.x0:a.y0-b.y0);
  const cards=boxes.map(b=>{
   const {x0:x,y0:y}=b,w=b.x1-x,h=b.y1-y;
@@ -8284,7 +8355,20 @@ function scanAlbum(img){
   const yy=Math.round((b.y0+b.y1)/2);
   let rim=0;
   for(const xx of [b.x0-3*k,b.x1+3*k]){const p=4*(yy*W+Math.round(xx));if(Math.abs(d[p]-254)+Math.abs(d[p+1]-251)+Math.abs(d[p+2]-218)<55)rim++}
-  if(rim!==2)continue;
+  if(rim!==2){
+   // 1点だけでは鮮やかな青のにじみを紙面と区別できない。両側で縦方向
+   // にも余白を確認し、中央下に★が並ぶ場合だけ枠を補う。
+   const paper=xx=>{
+    if(xx<0||xx>=W)return false;
+    let n=0;
+    for(const dy of [-18,-9,0,9,18]){
+     const p=4*((yy+Math.round(dy*k))*W+xx);
+     if(Math.abs(d[p]-254)+Math.abs(d[p+1]-251)+Math.abs(d[p+2]-218)<55)n++
+    }
+    return n>=4
+   };
+   if(!paper(Math.round(b.x0-4*k))||!paper(Math.round(b.x1+4*k))||!starSequence(d,W,H,b))continue
+  }
   const kind=detailCardColour(d,W,b),x=b.x0,y=b.y0,w=b.x1-x,h=b.y1-y;
   const conflict=cards.find(c=>Math.abs(c.x-x)<22*k&&Math.abs(c.y-y)<18*k);
   if(conflict?.name)continue;
@@ -15288,12 +15372,36 @@ function targetView(s){
  <div class="qiLinks"><button class="lk" data-check="0" data-focus="all">読み取り結果を編集</button>${moreShot()}</div>
  </section><div class="rvf qiActions"><button class="gb" data-rvcancel="1">${RV.ask?'本当にやめる':'やめる'}</button></div>`
 }
+// 追加先が1セットに決まっていても、同じ名前だけで確認済みにはしない。
+// 今の手持ちと今回の読み取りを横に並べ、合成後の値を元の数字として見せない。
+function appendIdentity(s,old){
+ const [g]=huxIdentityGroups([s]);
+ if(!g)return '';
+ if(g.old.length!==1||g.old[0].id!==old.id)return huxIdentityPanel([s]);
+ const cell=(image,i)=>{
+  const u=image?s:old,m=u.m[i],n=m.n||(!i?u.n:''),pw=i?m.mpw:u.pw;
+  if(image&&(m.missing||m.addTo&&!n&&!detailCount(m)))
+   return '<td class="noRead">今回の画像外</td>';
+  const ic=image?m.ic:u.ic[i];
+  return `<td>${ic?intakeFace({ic},i):''}<b>${esc(n||'名前未読')}</b><small>総合力 ${esc(pw||(image?'未読':'未入力'))}</small></td>`
+ };
+ const compare=`<table class="appendCompare"><thead><tr><td></td><th scope="col">登録済み</th><th scope="col">今回の写真</th></tr></thead>
+  <tbody>${ROLE3.map((r,i)=>`<tr><th scope="row">${r}</th>${cell(false,i)}${cell(true,i)}</tr>`).join('')}</tbody></table>`;
+ return `<section class="uxCollision checkParent${g.ack?' ok':''}" data-ux-group="${g.key}" aria-label="同じ親か確認">${g.ack?
+  `<details><summary>✓ 更新先を確認しました</summary>${compare}</details>`:
+  `<header><b>同じ親の写真ですか？</b><small>顔・名前・総合力を見比べてください。</small></header>
+   ${compare}<button type="button" class="mb" data-uxconfirm="${g.key}">同じ親で間違いない</button>
+   <button type="button" class="lk" data-check="0" data-focus="all">違うときは更新先を選び直す</button>`}
+ </section>`
+}
 const appendGallery=new WeakSet();
 function appendView(s){
  const old=hby(s.dup),after=buildReviewedUnit(s,old),counts=after.m.map(detailCount);
  const before=old.m.map(detailCount),sum=xs=>xs.reduce((a,b)=>a+b,0),diff=sum(counts)-sum(before);
  const blocked=reviewBlocked([s]),changes=photoChoices(s,0,old);
  const need=!!huxIdentityReason([s]),open=appendGallery.has(s);
+ const next=need?'同じ親か確認':s.pendingDetail?.length&&!huxSkipReady(s)?'秘伝を確認':
+  huxCritical(s)||huxWarns(s).length?'未確認の所を見る':'更新先を確認';
  const updated=before.some((n,i)=>n!==counts[i])||!!changes||s.diff.some(t=>!t.startsWith('ゲーム画面'));
  const lead=updated?'今回写っていない秘伝も残します。':'秘伝の変更はありません。元の画像も残ります。';
  const rows=after.m.map((m,i)=>{
@@ -15306,7 +15414,7 @@ function appendView(s){
   <div class="qiTitle"><h2>${s.tgt?'画像を追加':'登録済みの内容と比較'}</h2><strong>保存後の秘伝数 ${sum(counts)}</strong></div>
   <p class="qiLead">登録済みの「<b>${esc(old.n)}</b>」を更新します。<br>${diff>0?'秘伝が'+diff+'個増えます。':lead}</p>
   ${changes}
-  ${huxIdentityPanel([s])}
+  ${appendIdentity(s,old)}
   <div class="qiRoster">${rows}</div>
   ${open?`<div class="rv qiPane"><div class="qiCloseLine"><button type="button" class="gb" data-add-close>閉じる</button><button class="lk" data-check="0" data-focus="all">詳細編集 ›</button></div>${reviewDetailStatus(s,0,true)}</div>`:''}
   ${s.pendingDetail?.length?askCard(s,0,0):''}
@@ -15316,7 +15424,8 @@ function appendView(s){
   ${blocked&&!need&&!huxCritical(s)&&!huxWarns(s).length?`<p class="wbox" role="status">${esc(blocked)}</p>`:''}
  </section><div class="rvf qiActions">
   <button class="gb" data-rvcancel="1">${RV.ask?'本当にやめる':'やめる'}</button>
-  <button class="mb gold" data-rvsave="1"${blocked?' disabled':''}>${blocked?'確認してから更新':'この内容で更新'}</button>
+  ${blocked?`<button type="button" class="mb gold" data-add-next>${next} ›</button>`:''}
+  <button class="mb gold" data-rvsave="1"${blocked?' disabled':''}>${blocked?'更新':'この内容で更新'}</button>
  </div>`
 }
 function intakeItem(rv){
@@ -15353,6 +15462,9 @@ function safeIntake(rv,list=HL){
   s.m.every(x=>x.gk&&x.whole&&x.complete&&!x.hadUnread&&!x.snap&&!x.sug&&x.n?.trim()&&x.n===x.raw)
 }
 async function readPictures(files,tgt,quick){
+ // 手持ちの編集を完了し、追加する写真を選んだら前の編集の通知を片付ける。
+ // ファイル選択をやめたときはここに来ないので「元に戻す」は引き続き使える。
+ if(tgt&&files.length&&FA){clearTimeout(flash.t);FA=null}
  if(!FA)$('toast')?.classList.remove('on');
  const auto=quick&&!tgt&&!RV&&!HE&&!demo&&!S.pick&&!draftBroken&&!hWriting;
  const trial=auto?(quickRead={paused:document.hidden}):null;
@@ -15542,7 +15654,8 @@ function intakeView(s){
   left.length?moreShot(true):v.nameless.length?`<button class="mb gold" data-qi-name="${v.nameless[0]}">名前を直す</button>`:
   v.asks&&!v.other.length?`<button class="gb askRest" data-askskipall="0">${v.asks>1?'残り'+v.asks+'件を':'この秘伝を'}使わずに進む</button>`:
   '<button class="mb gold" data-quick-full="check">要確認の所を見る</button>';
- return `<section class="qiBox" data-intake>
+ const singleFace=!pane&&checks.length===1&&checks[0][1]==='face'&&s.pw&&!s.learned?.length;
+ return `<section class="qiBox" data-intake${singleFace?' data-face-review':''}>
  <div class="qiTitle">${checks.length===1?`<h2 class="qiChecks"><button type="button" data-qjump="${checks[0][0]}" data-what="${checks[0][1]}">${ROLE3[checks[0][0]]}の${checks[0][2]}を確認 <span aria-hidden="true">↓</span></button></h2>`:
  `<h2>${checks.length?'ここを確認':v.heading}</h2>`}<strong>秘伝数 ${total}</strong></div>
  ${checks.length===1?'':checks.length?`<div class="qiChecks">${checks.map(([i,what,label])=>`<button type="button" data-qjump="${i}" data-what="${what}">${ROLE3[i]}の${label} <span aria-hidden="true">↓</span></button>`).join('')}</div>`:
@@ -17772,7 +17885,8 @@ document.addEventListener('click',async e=>{
   if(owner){
    const row=$('hrev').querySelector('[data-qrow="'+i+'"]');
    row?.querySelector('[data-qtype]')?.focus({preventScroll:true});
-   reviewPosition(row)
+   const family=row?.closest('.qiRoster');
+   reviewPosition(family&&family.offsetHeight<=innerHeight-180?family:row)
   }
   return
  }
@@ -18156,6 +18270,20 @@ document.addEventListener('click',async e=>{
  if(q('[data-newpower]')){
   RV.slots.push({pw:'',ic:'',pwi:'',c:[]});renderRev();
   document.querySelector('[data-slotpw]')?.focus();return
+ }
+ if(q('[data-add-next]')){
+  const s=appendItem(RV);if(!s||hWriting)return;
+  const box=$('hrev').querySelector('[data-append]');
+  const to=box.querySelector('[data-ux-group]:not(.ok)')||
+   (!huxSkipReady(s)&&box.querySelector('[data-ask]'))||box.querySelector('.uxWarn')||box.querySelector('.qiLinks');
+  if(to){
+   // 長い名前で1画面に収まらない時、もう一度押せば確認ボタンまで移動できる。
+   const begin=to.getBoundingClientRect().top,again=begin>=0&&begin<=Math.max(9,$('hd')?.getBoundingClientRect().bottom+10||0);
+   const focus=again&&to.querySelector('[data-uxconfirm]')||to;
+   if(focus===to)to.tabIndex=-1;
+   focus.focus({preventScroll:true});reviewPosition(focus,focus===to)
+  }
+  return
  }
  if(el=q('[data-add-role],[data-add-close],[data-add-back]')){
   const s=appendItem(RV);if(!s)return;

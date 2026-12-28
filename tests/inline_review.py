@@ -44,6 +44,10 @@ def check(page, url, width, out):
     expect(loc('[data-quick-save]')).to_be_visible()
     expect(loc('[data-qcards="2"]')).to_have_attribute('aria-expanded','true')
     frame('cards')
+    assert loc('[data-rgadd]').evaluate('''e=>{
+        const b=e.getBoundingClientRect();
+        return b.height>=44 && e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))
+    }''')
     tap('[data-rgmode="0|source"]')
     expect(loc('[data-dsource] img').first).to_be_visible()
     tap('[data-rgmode="0|result"]')
