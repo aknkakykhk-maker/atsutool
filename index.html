@@ -2538,6 +2538,9 @@ html[data-kin] #speciesGrid .ic{width:clamp(34px,10.5vw,46px);height:clamp(34px,
 #hvl #hl.gg .gt .gf>.hin,#hvl #hl.gg .gt .gf>.hnw{top:-4px}
 #hvl #hl.gg .gt>b{display:flex;align-items:center;justify-content:center;flex:1 0 auto;min-width:0;width:100%;max-width:100%;margin:4px 0 2px;font-size:var(--nm);font-weight:800;line-height:1.2;text-align:center;overflow-wrap:anywhere;color:#412a13}
 #hvl #hl.gg .gt .gv{position:static;display:block;flex:none;width:auto;min-width:0;max-width:100%;box-sizing:border-box;margin:0;padding:0 4px;overflow:visible;text-overflow:clip;white-space:nowrap;text-align:center;border-radius:7px;background:#3d2411;color:#fff7e0;box-shadow:none;font:800 var(--pw)/1.4 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+/* 7桁の旧保存や広い字間でも、選択中の横の数を変えず数字を収める。 */
+#hvl #hl.gg>.gt{container-type:inline-size}
+#hvl #hl.gg .gt .gv:not(.no){padding-inline:2px;line-height:calc(1.4 * var(--pw));font-size:min(var(--pw),calc((100cqi - 5px)/var(--digits)/.74))}
 #hvl #hl.gg .gt .gv.no{background:none;color:#7c6547;font-size:12px;font-weight:700;padding:0}
 #hvl #hl.gg .gt .sortInfo{margin-top:2px;font-size:11.5px;font-weight:700;line-height:1.35;color:#6a4a22;max-width:100%;overflow-wrap:anywhere;text-align:center}
 #hvl #hl.gg .gt .uxMiniStats{max-width:100%;margin-top:3px;justify-content:center}
@@ -7930,6 +7933,19 @@ function powerLayout(src){
   const n=centers.length,left=centers.filter(v=>v<c).length,right=n-left;
   const intervals=centers.slice(1).map((x,i)=>(x-centers[i])/pitch-(i+1===left?.42:0));
   const byDot=(c-axis)/pitch-(left-right)/2,byEnds=((centers[0]+centers.at(-1))/2-axis)/pitch;
+  // 先頭の1桁だけが丸ごと見えないとき、残った文字も千区切りも自然に読める。
+  // 高解像度なら末尾の3桁から実際の字送りを取り、先頭に1桁分の空白を置いた
+  // 配置でだけ、両端とカンマが揃うかを見る。空白を数字で補うことはしない。
+  if(hh>=24&&right===3&&left>=1&&n<6){
+   const step=(centers.at(-1)-centers.at(-3))/2;
+   const even=Math.abs(centers.at(-2)-centers.at(-3)-step)<step*.08;
+   if(even&&step>pitch*.9&&step<pitch*1.12){
+    const half=(n-1+.42)/2;
+    const width=nums[0].r-nums[0].l+1,first=centers[0]+(width<step*.6?width/4:0);
+    const slots=[(first-axis)/step+half,(centers.at(-1)-axis)/step-half,(c-axis)/step-(left-right)/2];
+    if(slots.every(z=>Math.abs(z-.5)<1/6)&&Math.abs((slots[0]+slots[1])/2-.5)<.125){missing++;continue}
+   }
+  }
   const offset=Math.abs(byDot)>.41&&Math.abs(byEnds)>.41&&Math.abs(byDot-byEnds)<.32;
   if(right!==3||!left||intervals.some(d=>d>1.6)||offset){missing++;continue}
   if(intervals.every(d=>d>.73&&d<1.3))good.push(n)
@@ -9140,6 +9156,21 @@ async function readDetail(img,straightened=false){
   }
   return 0
  }
+ // 細い「1」は左右に余白を残す。横に拡げる前に、左上の横棒と右寄りの縦棒を
+ // 原画の各行で確認する。欠けた桁の縦線や、斜めに下りる「7」は通さない。
+ function powerOne(line,c){
+  const {ink,w,top,bottom,low,high}=line,hh=bottom-top+1;
+  if(c.w<hh*.36||c.w>hh*.48||c.h<hh*.94)return false;
+  const left=c.x-(c.w-1)/2,right=left+c.w-1,threshold=low+(high-low)*.60;
+  for(let y=top+1;y<bottom;y++){
+   let n=0;
+   for(let x=right;x>=left&&ink[y*w+x]>=threshold;x--)n++;
+   const r=(y-top)/hh;
+   if(n<c.w*.36||r<=.14&&n<c.w*.85||r>=.30&&n>c.w*.64)return false;
+   for(let x=left;x<=right-n;x++)if(ink[y*w+x]>=threshold)return false
+  }
+  return true
+ }
  // 親は大きい白い数字と千区切りが一列に印字される。縮小で「2」が「8」などに
  // 見えるとき、文字の区切り方2通りと原画上の数字の形を確認してから再読する。
  async function projectedPower(src,frames,places,votes){
@@ -9147,16 +9178,36 @@ async function readDetail(img,straightened=false){
   const line=powerLine(src);if(!line)return '';
   const {ink,w,h,top,bottom,low,high}=line,hh=bottom-top+1,cy=(top+bottom)/2;
   if(hh<10||high-low<95||top<hh*.2||bottom+hh*.2>=h)return '';
-  const full=frames.filter(f=>f.rows.length===places&&f.rows.every(c=>
-   c.x-c.w*.6>=0&&c.x+c.w*.6<w&&c.w/hh>.48&&c.w/hh<1.06&&c.h>=hh*.85));
-  if(full.length<3)return '';
+  const regular=c=>c.w/hh>.48&&c.w/hh<1.06&&c.h>=hh*.85;
+  const intact=frames.filter(f=>f.rows.length===places&&f.rows.every(c=>c.x-c.w*.6>=0&&c.x+c.w*.6<w));
+  let full=intact.filter(f=>f.rows.every(regular)),stem=-1;
+  if(full.length<3){
+   // 切り欠けやすい両端を除き、1桁だけ細い場合。千区切りありの反復と
+   // 両隣の字送りが揃い、別の読みがなく、原画の線が十分に太いときに限る。
+   if(hh<24||high-low<120||intact.length<3||votes.size!==1)return '';
+   const [[read,v]]=votes;
+   stem=read.indexOf('1');
+   if(stem<=0||stem>=places-1||!(v.marked>=3&&v.n>=4))return '';
+   const pitch=w*.14;
+   for(const f of intact){
+    if(!f.rows.every((c,i)=>i===stem?powerOne(line,c):regular(c)))return '';
+    for(const i of [stem-1,stem]){
+     const spacing=(f.rows[i+1].x-f.rows[i].x)/pitch-(i===places-4?.42:0);
+     if(Math.abs(spacing-1)>.18)return ''
+    }
+   }
+   full=intact
+  }
   const {axis,rank}=powerStencil((x,y)=>ink[y*w+x]),ys=axis(cy,hh,10,hh*.64);
   let word='';const valid=[];
   for(const f of full){
    let read='';
-   for(const c of f.rows){
-    const [a,b]=rank(ys,axis(c.x,c.w,8,c.w*.56));
+   for(const [i,c] of f.rows.entries()){
+    // 1の縦棒の中心に合わせ、他の数字と同じ文字幅で比較する。
+    const cx=i===stem?c.x+c.w/4:c.x,width=i===stem?hh*.85:c.w;
+    const [a,b]=rank(ys,axis(cx,width,8,width*.56));
     if(!(a[1]>=.80&&a[1]-b[1]>=.018))break;
+    if(i===stem&&(a[0]!==1||a[1]<.83||a[1]-b[1]<.16))break;
     read+=a[0]
    }
    if(read.length!==places)continue;
@@ -9164,8 +9215,9 @@ async function readDetail(img,straightened=false){
    word=read;valid.push(f)
   }
   if(valid.length<3||word.startsWith('0')||[...votes].some(([n,v])=>n!==word&&v.confidence>=75))return '';
-  // 端末書体でも全桁の第一候補が揃うこと。別の強い読みや欠けは上書きしない。
-  if(!full.some(f=>f.rows.every((c,i)=>c.rank[0]?.[0]===word[i]&&
+  // 通常幅の字は端末の書体でも第一候補が揃うこと。別の強い読みや欠けは上書きしない。
+  if(stem>=0&&!votes.has(word))return '';
+  if(!full.some(f=>f.rows.every((c,i)=>i===stem||c.rank[0]?.[0]===word[i]&&
      c.rank[0][1]>.41&&c.rank[0][1]-c.rank[1][1]>.045)))return '';
   if(full.some(f=>f.rows.some((c,i)=>c.rank[0]?.[0]!==word[i]&&
      c.rank[0]?.[1]>=.55&&c.rank[0][1]-c.rank[1][1]>.08)))return '';
@@ -9174,10 +9226,14 @@ async function readDetail(img,straightened=false){
    if(l<0||t<0||l+1>=w||t+1>=h)return NaN;
    return (1-v)*(ink[z]*(1-u)+ink[z+1]*u)+v*(ink[z+w]*(1-u)+ink[z+w+1]*u)
   };
-  const boxes=valid[0].rows.map(c=>({cx:c.x,cy,width:1.1*c.w,height:1.1*hh,d:1.15}));
+  const boxes=valid[0].rows.map((c,i)=>({cx:c.x,cy,width:1.1*(i===stem?hh*.8:c.w),height:1.1*hh,d:1.15}));
+  // 高精細な原画を3回目で縮小すると横棒がつぶれる。桁数・区切りと
+  // 文字が一致しているときだけ、線を少し細くして大きいまま検証する。
+  const prior=votes.get(word),large=hh>=28&&high-low>=120&&prior?.marked>=1&&prior.n>=2&&
+   ![...votes].some(([n,v])=>n!==word&&(v.n>=2||v.confidence>=40));
   const proof=await verifyPowerImages(word,boxes,sample,low,high,[
    [.40,36,0,.60,.10,.5],[.45,32,510/(high-low),.70,.10,.5],
-   [.50,28,0,.70,.10,.5],[.45,32,0,.70,.10,.5]
+   large?[.60,48,0,.58,.10,.5]:[.50,28,0,.70,.10,.5],[.45,32,0,.70,.10,.5]
   ]);
   if(!proof)return '';
   const hit=votes.get(word)||{n:0,confidence:0,marked:0,clear:0};
@@ -13576,7 +13632,7 @@ const tileH=u=>{
  return `<button class="gt${inTag(u)?' in':''}" data-hopen="${esc(u.id)}">
   <span class="gf">${mico(u,0)}${inTag(u)}${NEWID.has(u.id)?'<span class="hnw">新</span>':''}</span>
   <b>${esc(u.n)}</b>
-  <span class="gv${pw?'':' no'}" aria-label="総合力 ${pw||'未入力'}">${pw||'未入力'}</span>
+  <span class="gv${pw?'':' no'}" style="--digits:${Math.max(5,pw.length)}" aria-label="総合力 ${pw||'未入力'}">${pw||'未入力'}</span>
   ${detail?'<span class="sortInfo">'+detail+'</span>':gainChip(u)}${big?huxSummary(u,false):''}
  </button>`
 };

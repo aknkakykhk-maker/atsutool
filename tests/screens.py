@@ -1,6 +1,7 @@
 """Faces per row, first-screen contents and the folded settings, using fictional data."""
 import argparse
 import re
+import shutil
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -36,7 +37,8 @@ def main():
     args = parser.parse_args()
     width, (height, top, bottom) = args.width, SIZES[args.width]
     with sync_playwright() as pw:
-        browser = getattr(pw, args.engine).launch()
+        browser = (pw.chromium.launch(executable_path=shutil.which('chromium'))
+                   if args.engine == 'chromium' else pw.webkit.launch())
         page, errors = local_page(browser, ROOT, width, height, scale=1)
         page.set_default_timeout(12000)
         page.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');
