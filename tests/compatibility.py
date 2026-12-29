@@ -137,6 +137,7 @@ def calculations(browser, root):
     print(f"PASS {len(checks)} boundary and rounding cases")
     page.locator('#nav [data-tab=plan]').click()
     page.locator('#actb [data-opt]').click()
+    page.locator('[data-combo-pick="0"]').click()
     # Exercise the real correction fields. Both detail tables and every visible
     # emblem need to show the same rank as the exact (unrounded) result.
     page.evaluate("""() => {
@@ -274,6 +275,7 @@ def picker(browser, root, width, height):
     click('#affResultUndo button')
     assert not state()['lk']
     click('[data-opt]')
+    click('[data-combo-pick="0"]')
     assert read('#res .agNowBadge strong') == '492.5'
     click('#res .aqAll summary')
     for key, value in {'a3':5, 'a2':4, 'b3':4, 'b2':2, 'an0':3, 'an1':2, 'bn0':1}.items():
@@ -324,6 +326,8 @@ def picker(browser, root, width, height):
     assert l('#rail button[data-g="ザン"].affFound').count() == 4
     click('[data-cols="0"]')
     click('#nav [data-tab=rev]')
+    click('#ph [data-pickset]')
+    click('#ph [data-copy-plan]')
     click('#actb [data-step="2"]')
     ranked = l('#rvkw [data-rvc]')
     assert ranked.count() == 34

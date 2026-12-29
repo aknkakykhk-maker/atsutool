@@ -15,6 +15,12 @@ def run(browser, root, width, out):
     p.set_default_timeout(9000)
     l = p.locator
 
+    def reload_app():
+        # Let WebKit finish the intercepted startup fetch before the next reload.
+        with p.expect_response('**/version.json?check=*') as reply:
+            p.reload()
+        assert reply.value.ok and reply.value.json()['version']
+
     def tap(css):
         q=l(css).first
         q.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
@@ -51,13 +57,14 @@ def run(browser, root, width, out):
     p.goto(URL+'#plan')
     tap('#lc [data-c="ドラゴン"]')
     tap('[data-opt]')
+    tap('[data-combo-pick="0"]')
     p.evaluate("""v=>{
        const s=JSON.parse(localStorage.lmf_aisho_v1);
        Object.assign(s,v,{unit:{a:'a1',b:''},own:['ドラゴン','スエゾー'],ov:{'ドラゴン>ガリ':31},sub:{g1:'ハム'},srt:'kid'});
        localStorage.lmf_aisho_v1=JSON.stringify(s);
        localStorage.lmf_hiden_v1=JSON.stringify([{id:'a1',n:'テスト',sp:['','',''],m:[0,1,2].map(()=>({n:'テスト',nb:2,bm:[],ld:[],t:[]}))}])
     }""", VALUES)
-    p.reload()
+    reload_app()
     before=state()
     library=p.evaluate('localStorage.lmf_hiden_v1')
     assert inputs()==VALUES
@@ -121,6 +128,8 @@ def run(browser, root, width, out):
     l('#res [data-affnum=a3]').select_option('3')
     assert l('[data-reset-undo]').count()==0
     tap('#nav [data-tab=rev]')
+    tap('#ph [data-pickset]')
+    tap('#ph [data-copy-plan]')
     check('reverse')
     tap('.bonusDoor')
     tap('#hsA')
@@ -178,7 +187,7 @@ def run(browser, root, width, out):
     open_menu()
     reset('all')
     assert state()['rev'] and state()['step']==1 and not state()['lastC']
-    p.reload()
+    reload_app()
     assert not any(inputs().values()) and not state()['lk']
     assert p.evaluate('localStorage.lmf_hiden_v1')==library
     open_menu()
@@ -188,7 +197,7 @@ def run(browser, root, width, out):
        Object.assign(s,{gm2:'same',mk1:'◎',gmin:'11',ex:['モッチー'],exs:'g',ownOn:true});
        localStorage.lmf_aisho_v1=JSON.stringify(s)
     }""")
-    p.reload()
+    reload_app()
     open_menu()
     reset('filters')
     f=state()
@@ -206,7 +215,7 @@ def run(browser, root, width, out):
             Object.assign(s,{g1:'ガリ',g2:'ハム',lk:{g1:true,g2:true},diff2:false,gm2:'auto'});
             localStorage.lmf_aisho_v1=JSON.stringify(s)
         }""")
-        p.reload()
+        reload_app()
         open_menu()
         reset('g1')
         assert not state()['lk']

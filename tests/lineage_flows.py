@@ -21,7 +21,16 @@ def check(browser, root, width):
     page, errors = local_page(browser, root, width, SIZES[width])
     rows = sets()
     loc = page.locator
-    page.goto(URL + '#home')
+    # Wait for the startup request before replacing a routed WebKit document.
+    def visit(url=None):
+        with page.expect_response('**/version.json?check=*',timeout=10000) as reply:
+            if url:
+                page.goto(url)
+            else:
+                page.reload()
+        assert reply.value.ok and reply.value.json()['version']
+
+    visit(URL + '#home')
 
     def tap(sel):
         loc(sel).tap()
@@ -35,7 +44,7 @@ def check(browser, root, width):
           localStorage.lmf_aisho_v1=JSON.stringify(prefs);
           localStorage.lmf_hiden_v1=JSON.stringify(rows)
         }""", [dict(v3=1, view='home', gsame1=1, **config), rows])
-        page.goto(URL + '?' + label + '#home')
+        visit(URL + '?' + label + '#home')
         tap('#nav [data-tab=ref]')
         expect(loc('#kinRank')).to_be_visible()
         assert not errors, errors
@@ -56,7 +65,7 @@ def check(browser, root, width):
         tap('[data-kin-free]:visible')
 
     def restore():
-        page.reload()
+        visit()
         expect(loc('#kinRank')).to_be_visible()
         assert not errors, errors
 
@@ -124,7 +133,7 @@ def check(browser, root, width):
         check_current()
     start('old-selection', rm='不明')
     check_current({'c': data[0][0]})
-    start('empty', c='ドラゴン', ex=data[0])
+    start('empty', c='ドラゴン', kin={'c':'ドラゴン'}, ex=data[0])
     before = saved()
     assert loc(CHILD).get_attribute('value') == 'ドラゴン'
     expect(loc('[data-kin-apply]')).to_be_disabled()
@@ -179,7 +188,7 @@ def check(browser, root, width):
     old = dict(c='', rev=True, lastC='ドラゴン', step=1, p1='ナーガ', g1='ゴーレム',
                p2='アーク', g3='モノリス', lk={'p1': True, 'p2': True, 'g1': True, 'g3': True},
                ex=['ナーガ', 'ゴーレム', 'キジン'], exs='all', mk1='◎', mk2='☆', gmin='35')
-    start('older-pins', **old)
+    start('older-pins', kin={'c':'ドラゴン'}, **old)
     verify_storage()
     before = saved()
     assert all(before[k] == v for k, v in old.items()), (old, before)
@@ -204,7 +213,7 @@ def check(browser, root, width):
     print('PASS earlier out-of-scope pins unaffected by previews, settings, apply/undo and reload')
 
     # The detailed bonus dialog previews the quick reference, not the current plan.
-    start('bonus', c='ザン')
+    start('bonus', c='ザン', kin={'c':'ザン'})
     pick_face(page, CHILD, 'ドラゴン')
     pick('g1', 'ガリ')
     tap('[data-kin-detail]')
@@ -224,7 +233,7 @@ def check(browser, root, width):
     print('PASS bonus sheet, per-side stars, reset, existing child unchanged')
 
     # Start from a real two-set plan assembled via the inventory picker.
-    start('linked', c='ドラゴン', step=2, diff2=True)
+    start('linked', kin={'c':'ドラゴン'}, c='ドラゴン', step=2, diff2=True)
     tap('#nav [data-tab=plan]')
     for side, number in [('a', '1'), ('b', '7')]:
         if side == 'b':
@@ -234,6 +243,9 @@ def check(browser, root, width):
     original = saved()
     assert original['unit'] == {'a': '1', 'b': '7'}
     tap('#nav [data-tab=ref]')
+    tap('[data-kin-detail]')
+    tap('#kinMore [data-copy-plan]')
+    tap('[data-kin-detail]')
     # Reusing the first set unchanged keeps its link; replacing only the second
     # detaches that side's label while retaining the effective counts and subs.
     pick('g1', 'ピクシー')

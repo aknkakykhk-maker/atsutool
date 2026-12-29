@@ -9,7 +9,7 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v12-20261229h'
+V = '?v=v12-20261229i'
 MOVIE = 'guide/v9/steps.mp4'
 
 
@@ -254,6 +254,7 @@ def verify(browser, old, url, width):
     p.goto(url+V+'#plan')
     p.locator('#lc [data-c=ハム]').tap()
     p.locator('#actb [data-opt]').tap()
+    p.locator('[data-combo-pick="0"]').tap()
     score=p.locator('#res .agNowBadge strong').inner_text()
     p.locator('#nav [data-tab=home]').tap()
     p.locator('#hd [data-guide]').tap()

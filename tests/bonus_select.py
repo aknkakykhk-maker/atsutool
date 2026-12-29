@@ -76,6 +76,8 @@ def exercise(browser, root, width, compare, baseline, stars):
         tap('#affCompareBody [data-ac-adjust]')
     else:
         tap('[data-opt]')
+        if not baseline:
+            tap('[data-combo-pick="0"]')
     page.evaluate(INSTALL, host)
     if page.locator(f'#{host} .aqAll').count():
         # The ten selects are folded under the gauge buttons since v10.
