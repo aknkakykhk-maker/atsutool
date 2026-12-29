@@ -41,6 +41,8 @@ def exercise(browser, url, width, out=None):
     expect(rows).to_have_count(10)
     expect(loc('#comboCount')).to_have_value('10')
     expect(rows.first.locator('.comboScore strong')).to_have_text('492.5◎')
+    expect(rows.first.locator('.comboMember b')).to_have_text(
+        ['ユグドラシル', 'ガリ', 'ガリ', 'キジン', 'ジョーカー', 'ジョーカー'])
     capture('list')
     tap('[data-combo-close]')
     assert state() == before
@@ -50,6 +52,21 @@ def exercise(browser, url, width, out=None):
         loc('#comboSort').select_option(sort)
         expect(rows).to_have_count(count)
         assert loc('#comboRows').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        # The two sides each show three full names and equally sized faces, even for duplicates.
+        assert rows.evaluate_all("""rs => rs.every(row=>{
+          const members=[...row.querySelectorAll('.comboMember')];
+          const roles=['親①','祖父','祖母','親②','祖父','祖母'];
+          const sizes=new Set();
+          return members.length===6 && members.every((m,i)=>{
+            const icon=m.querySelector('img.pi'), name=m.querySelector('b');
+            const box=m.closest('.comboSide').getBoundingClientRect();
+            sizes.add([icon.width,icon.height,getComputedStyle(name).fontSize].join('/'));
+            return icon.width>=19 && icon.naturalWidth>0 && sizes.size===1 &&
+              m.querySelector('small').textContent===roles[i] && name.textContent &&
+              name.getClientRects().length===1 && name.getBoundingClientRect().right<=box.right &&
+              icon.getBoundingClientRect().left>=box.left;
+          })
+        })"""), (engine,width,sort)
         families = rows.evaluate_all("""rs => rs.map(row =>
           [...row.querySelectorAll('.comboSide')].map(s=>s.querySelector('b').textContent).sort().join('/'))""")
         assert len(set(families)) == count
@@ -59,10 +76,13 @@ def exercise(browser, url, width, out=None):
         })""", sort == 'total')
         assert scores == sorted(scores, reverse=True)
     assert state() == before
-    rows.nth(1).tap()
+    selected = rows.nth(1).locator('.comboMember b').all_text_contents()
+    rows.nth(1).locator('.comboMember img').last.tap()
     result = loc('#res .agNowBadge strong')
     expect(result).to_have_text('491')
     assert state()['p1'] == 'デュラハン'
+    chosen = state()
+    assert selected == [chosen[k] for k in ('p1','g1','g2','p2','g3','g4')]
     capture('chosen')
     tap('[data-result-back]')
     rows.first.tap()
