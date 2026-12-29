@@ -13,6 +13,17 @@ from compatibility import ROOT, URL, local_page
 from trio_album import SETUP
 
 
+def open_album_home(page, root):
+    # Wait for the intercepted startup request before navigating again.
+    # WebKit can reject a localhost route mid-navigation even after pagehide.
+    if (root / 'version.json').is_file():
+        with page.expect_response('**/version.json?check=*', timeout=10000) as reply:
+            page.goto(URL + '#home')
+        assert reply.value.ok and reply.value.json()['version']
+    else:
+        page.goto(URL + '#home')
+
+
 def fixture(scale, change, bridge=False):
     start, end = SETUP.index(' const im='), SETUP.index(' const db=')
     # Two relatives can have the same name without sharing their rows.
@@ -52,7 +63,7 @@ def fixture(scale, change, bridge=False):
 def run(browser, root, scale, change, bridge=False):
     p, errors = local_page(browser, root, 390, 844)
     try:
-        p.goto(URL+'#home')
+        open_album_home(p, root)
         old = p.evaluate(fixture(scale, change, bridge))
         p.goto(URL+'?overlap=1#list')
         p.locator('[data-hopen="sample-three"]').first.click()
