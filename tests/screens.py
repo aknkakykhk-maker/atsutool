@@ -51,12 +51,18 @@ def main():
             if args.out:
                 page.screenshot(path=f'{args.out}/{args.engine}-{width}-{name}.png')
 
+        def finish_update_check():
+            # WebKit reports aborted in-flight version checks when changing fixtures.
+            page.wait_for_function("performance.getEntriesByType('resource').some(r=>r.name.includes('/version.json?check='))")
+
         def visit(fragment, rows=(), **state):
             visits[0] += 1
             page.goto(URL + '?seed=' + str(visits[0]) + '#home')
+            finish_update_check()
             page.evaluate('''([rows,state])=>{for(const k of ['lmf_hiden_v1','lmf_aisho_v1'])localStorage.removeItem(k);
               if(rows.length)localStorage.lmf_hiden_v1=JSON.stringify(rows);localStorage.lmf_aisho_v1=JSON.stringify(state)}''', [list(rows), state])
             page.goto(URL + '?visit=' + str(visits[0]) + '#' + fragment)
+            finish_update_check()
 
         def rect(css):
             return loc(css).first.evaluate('e=>{const r=e.getBoundingClientRect();return [r.top,r.bottom,r.left,r.right]}')
@@ -94,7 +100,9 @@ def main():
         assert page.evaluate('localStorage.lmf_tiles_v1') == str(chosen)
         assert page.evaluate('localStorage.lmf_hiden_v1') == saved
         page.reload()
+        finish_update_check()
         page.goto(URL + '?again=1#list')
+        finish_update_check()
         assert page.evaluate(TILES)['columns'] == chosen
         for few in (1, 2, 3):
             visit('list', rows[:few])
@@ -106,6 +114,7 @@ def main():
         expect(loc('#faceSize')).to_be_hidden()
         page.evaluate("localStorage.setItem('lmf_tiles_v1','999')")
         page.goto(URL + '?broken=1#list')
+        finish_update_check()
         assert loc('#hl').get_attribute('data-tiles') == str(choices[-1])
         page.evaluate("localStorage.removeItem('lmf_tiles_v1')")
 
@@ -119,7 +128,7 @@ def main():
         # ホーム。入口が全部、下のタブに隠れずに最初の画面へ入る。
         visit('home', rows)
         shot('home')
-        targets = ['#home .hpHero', '#home .hpLearn', '#home .k-plan', '#home .k-rev', '#home .k-ref', '#home [data-go=list]']
+        targets = ['#home .hpHero', '#home .hpLearn', '#home .k-plan', '#home .k-rev', '#home .k-ref', '#home [data-pairs-open]', '#home [data-go=list]']
         if width != 320:
             targets.append('#home .hcs2')
         for css in targets:

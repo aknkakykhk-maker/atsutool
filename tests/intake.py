@@ -50,6 +50,7 @@ def home(page):
     page.locator('#nav [data-tab=home]').tap()
     choose(page, [BOTTOM, TOP], '#home [data-photo-start]')
     receipt(page, auto=True)
+    expect(page.locator('#recentRead .powerWarn')).to_contain_text('親の総合力が未入力')
     original = stored(page)
     assert original
     choose(page, [TOP, BOTTOM], '[data-next-photo]')
@@ -177,9 +178,70 @@ def power(page):
     receipt(page, power='12345')
     expect(page.locator('[data-read-pw]')).to_contain_text('12345')
 
+    loc=page.locator
+    expect(loc('#recentRead .powerWarn')).to_have_count(0)
+    loc('[data-read-pw]').tap()
+    expect(loc('#powerPreview')).to_be_visible()
+    photo=loc('#powerPicture').get_attribute('src')
+    assert photo.startswith('data:image/')
+    loc('[data-close-power]').tap()
+    page.reload()
+    loc('#nav [data-tab=hold]').tap()
+    loc('#hl [data-hopen]').first.tap()
+    loc('#setStats [data-fix-power]').tap()
+    expect(loc('#powerPicture')).to_have_attribute('src',photo)
+    expect(loc('#powerValue')).to_have_value('12345')
+    loc('#powerValue').fill('４５６７８')
+    loc('[data-save-power]').tap()
+    expect(loc('#setStats b').first).to_have_text('45678')
+    expect(loc('#hqpw')).to_have_value('45678')
+
+
+def empty_power(page):
+    loc=page.locator
+    loc('#beforeSave').check()
+    choose(page,[TOP,BOTTOM])
+    review(page,'読み取りました')
+    loc('#hrev .powerWarn').tap()
+    expect(loc('#powerPreview')).to_be_hidden()
+    with page.expect_file_chooser() as fc:
+        loc('#choosePowerPhoto').tap()
+    fc.value.set_files(NUMBER)
+    expect(loc('#powerPicture')).to_be_visible()
+    loc('#powerZoom').tap()
+    expect(loc('#powerZoom')).to_have_text('縮小')
+    loc('#powerValue').fill('12abc34')
+    loc('[data-save-power]').tap()
+    expect(loc('#powerMessage')).to_contain_text('7桁')
+    loc('#powerValue').fill('12,345')
+    loc('[data-save-power]').tap()
+    expect(loc('#hrev .powerWarn')).to_have_count(0)
+    expect(loc('#hrev .qiPower')).to_contain_text('12345')
+    assert not stored(page)
+    loc('[data-quick-save]').tap()
+    receipt(page,power='12345')
+    loc('[data-read-pw]').tap()
+    expect(loc('#powerPreview')).to_be_hidden()
+    loc('[data-close-power]').tap()
+    loc('[data-read-close]').tap()
+    original=stored(page)
+    page.evaluate("""()=>{
+      const rows=JSON.parse(localStorage.lmf_hiden_v1);
+      rows[0].pw='';
+      localStorage.lmf_hiden_v1=JSON.stringify(rows)
+    }""")
+    page.reload()
+    loc('#nav [data-tab=hold]').tap()
+    loc('#hl [data-fix-power]').first.tap()
+    expect(loc('#powerValue')).to_have_value('')
+    loc('#powerValue').fill('12345')
+    loc('[data-save-power]').tap()
+    expect(loc('#powerPanel')).to_be_hidden()
+    assert stored(page)==original
+
 
 if __name__ == '__main__':
-    cases = {fn.__name__: fn for fn in (home, names, uncertain_faces, corrected, same_parent, append, resume, power)}
+    cases = {fn.__name__: fn for fn in (home, names, uncertain_faces, corrected, same_parent, append, resume, power, empty_power)}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--case', action='append', choices=cases)
     parser.add_argument('--webkit', action='store_true')

@@ -57,6 +57,9 @@ def run(browser,root,width,height,out):
     # The stored child/parent adds a continuation label. The text is allowed
     # to grow vertically, but must not change the common start column.
     page.evaluate("""()=>localStorage.setItem('lmf_aisho_v1',JSON.stringify({c:'ドラゴン',p1:'ライガー',lk:{p1:true}}))""")
+    # Let the first page's update check finish before navigating. Otherwise
+    # WebKit can report a cancelled response as an access-control error.
+    page.wait_for_function("performance.getEntriesByType('resource').some(r=>r.name.includes('/version.json?check='))")
     page.goto(URL+'?visit=2#home')
     expect(loc('#home .easyIntent.k-plan em')).to_be_visible()
     geometry(page,f'{width}x{height} saved')
