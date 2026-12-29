@@ -225,6 +225,7 @@ def demo():
     page.wait_for_selector('#toast.on',state='hidden',timeout=10000)
     frame('fill','#actb [data-opt]')
     tap('#actb [data-opt]')
+    tap('[data-combo-pick="0"]')
     expect(page.locator('#res .affGraph')).to_be_visible()
     el('#res .affGraph').evaluate("e=>e.scrollIntoView({block:'center'})")
     frame('result','#res .affGraph',delay=720)

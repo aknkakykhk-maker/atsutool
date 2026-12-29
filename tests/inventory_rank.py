@@ -154,10 +154,13 @@ def checks(browser, root, out, scale=1):
         check_points(data, now, k, row, total, own)
         if now['step'] != 3:
             tap('#actb [data-opt],#actb [data-step="3"]')
+            if loc('#comboDialog[open]').count():
+                tap('[data-combo-pick="0"]')
         if loc('#res .ivForecast').is_visible():
             assert loc('#res .ivForecast b').inner_text() == expected
             capture('forecast')
             tap('#res [data-opt]')
+            tap('[data-combo-pick="0"]')
         assert loc('#res .agNowBadge strong').inner_text() == expected, (expected, state())
         assert not errors, errors
 
@@ -396,6 +399,7 @@ def book_checks(browser, root, out, scale, width, height):
         check_points(data, now, k, rows[int(idx)-1], total, own)
         assert now['bookChild'] == book and now['c'] == main and now['sub']['c'] == sub
         tap('#actb [data-opt]')
+        tap('[data-combo-pick="0"]')
         assert page.locator('#res .agNowBadge strong').inner_text() == expected
         assert rows == page.evaluate('JSON.parse(localStorage.lmf_hiden_v1)')
         capture('result')

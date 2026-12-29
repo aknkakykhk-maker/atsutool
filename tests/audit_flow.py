@@ -376,6 +376,7 @@ def review(page, url, out):
     page.locator('#toast button').tap()
     page.locator('#lc [data-c=ピクシー]').tap()
     page.locator('#actb [data-opt]').tap()
+    page.locator('[data-combo-pick="0"]').tap()
     expect(page.locator('#res .affGraph')).to_be_visible()
     label = page.locator('#res .affGraph').get_attribute('aria-label')
     assert label.count('433○') == 2, label
