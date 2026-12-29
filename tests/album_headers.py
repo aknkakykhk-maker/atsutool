@@ -5,6 +5,7 @@ import shutil
 from playwright.sync_api import expect, sync_playwright
 
 from album_cells import images
+from album_overlap import open_album_home
 from album_choice import SNAPSHOT
 from compatibility import ROOT, URL, local_page
 
@@ -50,7 +51,7 @@ def fixture(case):
 def check(browser, case):
     page, errors = local_page(browser, ROOT)
     try:
-        page.goto(URL + '#home')
+        open_album_home(page, ROOT)
         page.evaluate(fixture(case))
         saved = page.evaluate(SNAPSHOT)
         page.goto(URL + '?two=1#list')
@@ -63,7 +64,8 @@ def check(browser, case):
         expect(grandpa.locator('.albumImage')).to_have_count(2 if different else 1)
         expect(grandpa.locator('.albumImage img')).to_have_count(2)
         expect(page.locator('#trioChoose')).to_be_visible(visible=different)
-        assert page.evaluate(SNAPSHOT) == saved and not errors
+        assert page.evaluate(SNAPSHOT) == saved, (case, "saved originals changed")
+        assert not errors, (case, errors)
         print(case, 'separate' if different else 'automatic', 'OK')
     finally:
         page.close()
