@@ -24,8 +24,11 @@ def check(browser, url, width, out):
         if out:
             p.screenshot(path=out/f'{prefix}-{name}.png')
         assert p.evaluate("""()=>[document.documentElement,...document.querySelectorAll(
-          'dialog[open],#pairPanelBody,#pairList,#pairDetail,#pairPanelActions,.pairUnit,.pairSelect button'
+          'dialog[open],#pairPanelBody,#pairList,#pairDetail,#pairPanelActions,.filterSides button,.filterSides small,.pairUnit,.pairSelect button'
         )].filter(x=>x.getClientRects().length).every(e=>e.scrollWidth<=e.clientWidth+1)"""),(prefix,name)
+
+        if name in ('filter', 'noble'):
+            assert loc('#pairPanelBody').evaluate('e=>e.scrollHeight<=e.clientHeight+1'),(prefix,name)
 
     def snapshot():
         return p.evaluate("Object.fromEntries(Object.entries(localStorage).filter(([k])=>k.startsWith('lmf_')))")
@@ -38,6 +41,7 @@ def check(browser, url, width, out):
     data=sets()
     data[1]['m'][0]['bm']=[dict(n='キジン',s=2)]
     data[1]['m'][1]['ld']=[dict(n='紅華の先導者',s=1)]
+    data[1]['m'][2]['dc']=[dict(k='ノラモン',n='スナイプ',s=2)]
     data[0]['m'][0]['dc']=[dict(k='ノーブル',n='高貴なる幻霊',s=2)]
     p.evaluate('rows=>localStorage.lmf_hiden_v1=JSON.stringify(rows)', data)
     p.reload()
@@ -55,21 +59,44 @@ def check(browser, url, width, out):
     tap('#speciesGrid [data-kind=ピクシー]')
     expect(loc('#pairSub .ic')).to_be_visible()
     capture('child')
+    tap('#pairFilters')
+    tap('[data-filter-kind=nora]')
+    loc('[data-nora-query]').fill('すない')
+    expect(loc('[data-perk=nora]:visible')).to_have_count(1)
+    tap('[data-perk=nora][value=スナイプ]')
+    expect(loc('[data-filter-side="0"]')).to_contain_text('スナイプ')
+    capture('nora')
+    tap('[data-filter-apply]')
+    expect(loc('[data-held-row]')).to_have_count(4)
+    expect(loc('[data-left="2"]')).to_have_count(4)
+    expect(loc('#pairHelp')).to_contain_text('スナイプ')
+    capture('child-limited')
     tap('[data-pairs-mode=reverse]')
+    expect(loc('[data-left="2"]')).to_have_count(4)
+    tap('#pairFilters')
+    tap('[data-filter-clear]')
+    tap('[data-filter-apply]')
     rows=loc('[data-held-row]')
     expect(rows).to_have_count(10)
     tap('#pairFilters')
     tap('[data-perk=bm][value=キジン]')
+    tap('[data-filter-kind=ld]')
     tap('[data-perk=ld][value=紅華の先導者]')
     capture('filter')
     tap('[data-filter-side="1"]')
+    tap('[data-filter-kind=nb]')
+    for family in ['獣族','幻霊','魔族','無機','怪物','創造']:
+        expect(loc('[data-perk=nb][value=高貴なる'+family+']')).to_be_visible()
     tap('[data-perk=nb][value=高貴なる幻霊]')
     loc('[data-pair-stars]').select_option('3')
+    capture('noble')
     tap('[data-filter-apply]')
     expect(rows).to_have_count(1)
     expect(rows).to_have_attribute('data-left','2')
     expect(rows).to_have_attribute('data-right','1')
     child=rows.get_attribute('data-child')
+    for label in ['キジン','紅華','幻霊','★3以上']:
+        expect(loc('#pairHelp')).to_contain_text(label)
     capture('reverse')
     tap('.pairRow [data-pair-unit="0"]')
     expect(loc('#pairPanelTitle')).to_contain_text('風の花')
@@ -116,6 +143,25 @@ def check(browser, url, width, out):
     tap('[data-pairs-close]')
     expect(loc(home)).to_be_visible()
     assert before==snapshot()
+    tap('#home [data-go=boss]')
+    tap('[data-bsc=all]')
+    tap('[data-bl-kind=nora]')
+    loc('#bq').fill('すない')
+    expect(loc('#bres [data-hopen]')).to_have_count(1)
+    expect(loc('#bres')).to_contain_text('スナイプ')
+    expect(loc('#bres')).to_contain_text('祖母')
+    tap('[data-bl-extra=スナイプ]')
+    capture('search')
+    loc('#bmin').select_option('3')
+    expect(loc('#bres [data-hopen]')).to_have_count(0)
+    tap('[data-bclr]')
+    tap('[data-bsc=gm]')
+    tap('[data-bl-kind=nora]')
+    expect(loc('#bres [data-hopen]')).to_have_count(1)
+    tap('#bres [data-hopen]')
+    tap("#hsd [data-hsv=g]")
+    tap('#hsd [data-hlight=nora]')
+    expect(loc('#hsd')).to_contain_text('スナイプ')
     assert not errors,errors
     print('PASS',prefix,'home, icons, filters, direction, exclusion, reset, secrets, scroll and storage')
     p.close()

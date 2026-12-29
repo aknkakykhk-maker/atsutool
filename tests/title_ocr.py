@@ -217,6 +217,9 @@ def similar_endings(page):
 def special_titles(page):
     # Public in-game vocabulary. Each negative is an invented spelling.
     group = {
+        'ノーブル': ['高貴なる怪物','高貴なる創造','高貴なる獣族','高貴なる無機','高貴なる魔族','高貴なる幻霊',
+                 '高貴なる怪勿','高貴なる創進','高貴なる獣旅','高貴なる無幾'],
+        'モン種': ['怪物','創造','獣族','無機','怪勿','創進','獣旅','無幾'],
         'ノラモン': ['カワズモー', 'カワスモー', 'カワズモ一', 'ディノ', 'ティノ', 'デイノ',
                  'サンドゴーレム', 'サンドコーレム', 'サントゴーレム', 'サンドゴーレス',
                  'フェニックス', 'フェ二ックス', 'フエニックス', 'フェニツクス',
@@ -249,6 +252,9 @@ def special_titles(page):
     for legacy in (False, True):
         actual = page.evaluate(ROUTES, [sheet, legacy])
         assert len(actual) == len(sheet)
+        for name in ('高貴なる怪物','高貴なる創造'):
+            assert any(e[0]==e[1]==name for e in actual),name
+        print('Noble',[(e[0],e[1]) for e in actual if e[0].startswith('高貴なる')], flush=True)
         bad = [e[:3] for e in actual if e[2] != 2 or (e[1] and e[1] != e[0] and not (legacy and e[1]=='EX' and e[5]=='EXトレ'))]
         print('Legacy' if legacy else 'Detail', 'special cards', len(actual),
               'matched', sum(e[1] == e[0] for e in actual), 'incorrect', len(bad), flush=True)

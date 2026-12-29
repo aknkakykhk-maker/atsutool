@@ -63,6 +63,7 @@ def exercise(browser, root, width, height, out):
 
     try:
         initial = state()
+        assert initial['calcArea']=='ref'
         for cancel in ('close', 'escape', 'back'):
             open_grid(CHILD, names)
             if cancel == 'close':
@@ -76,7 +77,8 @@ def exercise(browser, root, width, height, out):
             expect(loc(CHILD)).to_be_focused()
             assert state() == initial
         pick_face(page, CHILD, 'ユグドラシル')
-        assert state()['c'] == 'ドラゴン'
+        assert state()['calcPages']['plan']['c'] == 'ドラゴン'
+        assert state()['calcPages']['plan']==initial['calcPages']['plan'] and state()['c']==initial['c']
         loc('[data-kin-detail]').tap()
         left, right = '[data-kin-alt=g3]', '[data-kin-alt=g4]'
         for button in (left, right):
@@ -111,7 +113,7 @@ def exercise(browser, root, width, height, out):
         expect(loc('#rpick [data-rmo] b')).to_have_text('ザン')
         expect(loc('#rmon .rr img')).to_have_count(66)
         loc('[data-rt=family]').tap()
-        assert state()['kin'] == current['kin'] and state()['c'] == 'ドラゴン'
+        assert state()['kin'] == current['kin'] and state()['calcPages']['plan']['c'] == 'ドラゴン'
         assert not errors, errors
         print('PASS', width, height, 'face images, cancel, back, filters, same child and 1v1', flush=True)
     finally:
