@@ -17,7 +17,15 @@ assert "const APP_UPDATED='%s'" % current['updated'] in original
 assert ('href="guide.html?v=%s"' % current['version']) in original
 assert '?v=' + current['version'] in (ROOT/'guide.html').read_text()
 new = dict(version='v99-test', updated='2099/01/01 00:00', message='テスト用の新しいお知らせです。')
-changed = original.replace(current['version'], new['version']).replace(current['updated'], new['updated'])
+prefix, body = original.split('\nconst RELEASE_LOG=', 1)
+log_line, suffix = body.split('\n', 1)
+history = json.loads(log_line.removesuffix(';'))
+assert history[0] == current
+assert len({v['version'] for v in history}) == len(history) >= 2
+assert all(a['updated'] > b['updated'] for a,b in zip(history,history[1:]))
+changed = (prefix.replace(current['version'], new['version']) + '\nconst RELEASE_LOG=' +
+           json.dumps([new, *history], ensure_ascii=False) + ';\n' +
+           suffix.replace(current['version'], new['version']).replace(current['updated'], new['updated']))
 
 
 class Release(Static):
@@ -31,6 +39,9 @@ class Release(Static):
             return self.payload(json.dumps(self.server.release), 'application/json')
         if url.path == '/' and 'refresh' in parse_qs(url.query):
             self.server.downloads.append(url.query)
+            return self.payload(self.server.app, 'text/html; charset=utf-8')
+        if url.path == '/' and parse_qs(url.query).get('v') == [new['version']]:
+            # Reloading the canonical URL after install also serves the new app.
             return self.payload(self.server.app, 'text/html; charset=utf-8')
         super().do_GET()
 
@@ -72,11 +83,22 @@ def exercise(browser, width, srv, out):
         tap('#updateCheck')
         expect(l('#updateTitle')).to_have_text('最新版を使っています')
         expect(l('#updateApply')).to_be_hidden()
+        expect(l('#updateInfo')).to_be_visible()
+        expect(l('#updateDone')).to_be_hidden()
+        expect(l('#releaseLog article')).to_have_count(len(history))
+        expect(l('#releaseLog article').first).to_contain_text(current['message'])
+        expect(l('#releaseLog article').nth(1)).to_contain_text(history[1]['message'])
         shot('current')
+        l('#updateScroll').evaluate('el=>el.scrollTop=el.scrollHeight')
+        expect(l('#releaseLog article').last).to_be_in_viewport()
+        expect(l('#updateLater')).to_be_in_viewport()
+        shot('past')
         tap('#updateLater')
         srv.release = None
         tap('#updateCheck')
         expect(l('#updateTitle')).to_have_text('更新を確認できませんでした')
+        expect(l('#releaseLog article').first).to_contain_text(current['message'])
+        shot('offline')
         tap('#updateLater')
         srv.release = dict(new,updated='2000/01/01 00:00')
         with p.expect_response(lambda r:'/version.json?' in r.url):
@@ -98,6 +120,9 @@ def exercise(browser, width, srv, out):
         expect(l('#updateNotice')).to_be_hidden()
         tap('#updateCheck')
         expect(l('#updateApply')).to_be_visible()
+        expect(l('#updateInfo')).to_be_visible()
+        expect(l('#updateMessage')).to_contain_text(new['message'])
+        shot('available')
         tap('#updateApply')
         expect(l('#updateTitle')).to_have_text('新版を配信中です')
         assert 'refresh=' not in p.url
@@ -109,6 +134,20 @@ def exercise(browser, width, srv, out):
         assert len(set(srv.downloads))==2
         assert stored==p.evaluate('localStorage.lmf_hiden_v1')
         expect(l('#updateNotice')).to_be_hidden()
+        expect(l('#updateInfo')).to_be_visible()
+        expect(l('#updateDone')).to_have_text('更新しました')
+        expect(l('#releaseLog article').first).to_contain_text(new['message'])
+        assert 'refresh=' not in p.url
+        shot('installed')
+        tap('#updateLater')
+        with p.expect_response(lambda r:'/version.json?' in r.url):
+            p.reload()
+        expect(l('#updateInfo')).to_be_hidden()
+        tap('#updateCheck')
+        expect(l('#updateTitle')).to_have_text('最新版を使っています')
+        expect(l('#updateDone')).to_be_hidden()
+        p.keyboard.press('Escape')
+        expect(l('#updateInfo')).to_be_hidden()
         assert len(set(srv.checks))>=6 and not errors, errors
         print(tag, 'PASS latest/offline/older/resume/later/stale HTML/install/retain')
     finally:
