@@ -224,7 +224,16 @@ def exercise(browser, root, data, width, exhaustive):
         assert not errors, errors
 
     scores, original = start('fresh')
+    optimum = inspect(scores, c='ピクシー')
+    assert scores.family(optimum)[3] == max(
+        scores.family(dict(c='ピクシー',p1=a,p2=b,g1=g,g2=g,g3=g,g4=g))[3]
+        for a in data[0] for b in data[0] for g in data[0])
+    # The top row in each lane can still be selected explicitly.
+    for k in ('g1','p1','p2'):
+        loc(f'#kin{k} button').first.tap()
     initial = inspect(scores, first=True)
+    loc('[data-ref-reset]').tap()
+    assert inspect(scores)==optimum
     assert initial['g1'] == initial['g2']
     if exhaustive:
         for child in data[0]:

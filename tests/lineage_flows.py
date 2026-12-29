@@ -141,6 +141,9 @@ def check(browser, root, width):
     expect(loc('[data-kin-link]')).to_be_disabled()
     preview()
     expect(loc('[data-kin-apply]')).to_be_enabled()
+    check_current({'g1':'ジョーカー','p1':'デュラハン','p2':'キジン'})
+    for k,n in [('g1','ゴーレム'),('p1','ナーガ'),('p2','アーク')]:
+        pick(k,n)
     chosen, total = check_current({'g1': 'ゴーレム', 'p1': 'ナーガ', 'p2': 'アーク'})
     assert total == 471.5
     preview()
@@ -163,7 +166,11 @@ def check(browser, root, width):
           ex=['ゴーレム', 'ガリ', 'キジン'], exs='gp',
           kin=dict(c='ドラゴン', g1='ガリ', p1='ユグドラシル', p2='キジン', link=True, sync=True))
     before = saved()
-    filtered = check_current({'g1': 'ジョーカー'})
+    expect(loc('#king1 button').first).to_have_attribute('data-kin-name','ジョーカー')
+    filtered = check_current({'g1':'ユグドラシル','p1':'ハム','p2':'ハム'})
+    assert filtered[1] == max(Scores(data,{}).family(dict(c='ドラゴン',p1=a,p2=b,g1=g,g2=g,g3=g,g4=g))[3]
+                             for g in data[0] if g not in before['ex']
+                             for a in before['own'] for b in before['own'])
     assert filtered[0]['p1'] in before['own'] and filtered[0]['p2'] in before['own']
     preview()
     all_rows = check_current({'g1': 'ガリ', 'p1': 'ユグドラシル', 'p2': 'キジン'})
@@ -229,6 +236,10 @@ def check(browser, root, width):
     tap('[data-kin-reset]')
     assert loc('[data-kin-link]').get_attribute('aria-pressed') == 'true'
     assert loc('[data-kin-sync]').get_attribute('aria-pressed') == 'true'
+    expect(loc('#kinMini [data-fixed=true]')).to_have_count(0)
+    check_current({'c':'ドラゴン','g1':'ジョーカー','g2':'ジョーカー','p1':'デュラハン','p2':'キジン'})
+    for k,n in [('g1','ゴーレム'),('p1','ナーガ'),('p2','アーク')]:
+        pick(k,n)
     check_current({'c': 'ドラゴン', 'g1': 'ゴーレム', 'g2': 'ゴーレム', 'p1': 'ナーガ', 'p2': 'アーク'})
     print('PASS bonus sheet, per-side stars, reset, existing child unchanged')
 

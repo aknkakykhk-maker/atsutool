@@ -88,6 +88,8 @@ def check(browser, url, out):
         switch.tap()
     switch.tap()
     loc('[data-kin-page]').tap()
+    loc('[data-kin-slot=g3][data-kin-name=ガリ] .rankIcon').tap()
+    expect(loc('[data-mini=g3]')).to_have_attribute('data-fixed','true')
     loc('[data-kin-slot=g4][data-kin-name=グジラ] .rankIcon').tap()
     expect(loc('#king4 [aria-pressed=true]')).to_have_attribute('data-kin-name','グジラ')
     expect(loc('#king3 [aria-pressed=true]')).to_have_attribute('data-kin-name','ガリ')
@@ -99,12 +101,16 @@ def check(browser, url, out):
     expect(selected).to_be_in_viewport(ratio=.98)
     switch.tap()
     saved=ranks()
-    page.reload()
+    with page.expect_response('**/version.json?check=*', timeout=20000) as reply:
+        page.reload()
+    assert reply.value.ok and reply.value.json()['version']
     expect(switch).to_have_attribute('aria-pressed','true')
     expect(selected).to_be_in_viewport(ratio=.98)
     assert ranks()==saved
     switch.tap()
-    page.reload()
+    with page.expect_response('**/version.json?check=*', timeout=20000) as reply:
+        page.reload()
+    assert reply.value.ok and reply.value.json()['version']
     expect(switch).to_have_attribute('aria-pressed','false')
     assert ranks()==saved and not errors,errors
     print('PASS',engine,'icons, scores, opposite grandparents, last row, reload')
