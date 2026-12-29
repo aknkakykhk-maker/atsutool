@@ -2,7 +2,9 @@
 
 LINEモンスターファームで育てたい子に合う親・祖父母を探し、手持ちの秘伝を管理するブラウザー用ツールです。インストールや会員登録は不要です。
 
-[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261229n) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229n)
+[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261229o) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229o)
+
+[家系図の常時表示と、表で押した枠の固定・変更・解除（V12o）](docs/review-v12o.md)
 
 [早引き表のタップ固定と家系図（V12n）](docs/review-v12n.md)
 
@@ -34,7 +36,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 ## スクショを登録して探す
 
-[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229n#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229n#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
+[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229o#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229o#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
 
 1. ゲームの「秘伝一覧」か「モンスター詳細 → 伝授」で、一番上の親の名前が見える状態で撮ります。下にスクロールし、前の写真と少し重ねて残りの秘伝を撮ります。
 2. ホームの **スクショを選んで登録** から、同じ親の写真をまとめて選びます。「秘伝一覧」で総合力も読み取るなら、親を選んだ「伝授モンスター選択」の写真も加えます。
@@ -46,7 +48,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 **ホーム → 手持ちの組み合わせ → 条件指定** では「子を選ぶ」「逆引き」の両方で、親ごとにボスモン、ロード、ノーブル、ノラモンを指定できます。名前で探すときは「手持ち → 秘伝検索」から対象の親や祖父母も選べます。
 
-**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。「詳細」の左で「アイコン」を押すと、顔と相性を1行にして一覧を広く使えます。「名前」で戻せます。列ごとに上下に動かせます。表を右にスライドするか「親②の祖父母」を押すと、左の2列で親②側を選べます。祖父か祖母を選び直すと「親①と同じ」が外れ、親②は両家の祖父母を含めた合算順に並びます。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229n#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229n#watch/179) ・ [点数と検査結果](docs/lineage.md)
+**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。「詳細」の左で「アイコン」を押すと、顔と相性を1行にして一覧を広く使えます。「名前」で戻せます。列ごとに上下に動かせます。表を右にスライドするか「親②の祖父母」を押すと、左の2列で親②側を選べます。祖父か祖母を選び直すと「親①と同じ」が外れ、親②は両家の祖父母を含めた合算順に並びます。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229o#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229o#watch/179) ・ [点数と検査結果](docs/lineage.md)
 
 ## 保存と相性値
 

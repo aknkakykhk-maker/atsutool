@@ -141,8 +141,12 @@ def pair_example(browser, root, width, height, out):
         (one, 'デュラハン', '482', '○'),
         (two, 'キジン', '502', '◎')
     ], 1):
-        if i == 2:
-            two.tap()
+        if i == 1:
+            # Automatic choice maximizes the combined score, even if parent 1 is second.
+            expect(two).to_have_attribute('aria-pressed','true')
+            expect(loc('#kinSum strong')).to_have_text('502')
+        selected.tap()
+        expect(loc('[data-mini=p1]')).to_have_attribute('data-fixed','true')
         expect(selected).to_have_attribute('aria-pressed', 'true')
         other = loc('[data-kin-slot=p2]').first
         expect(other).to_have_attribute('data-kin-name', partner)

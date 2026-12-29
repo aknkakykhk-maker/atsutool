@@ -60,12 +60,16 @@ def check(browser, width, url, out):
     pick_face(p,'[data-kin-child]','ゴースト')
     loc('[data-kin-slot=g1][data-kin-name=キュービ]').tap()
     left = {k:selected(k) for k in ('g1','g2','p1','p2')}
+    loc('#kinp1 [aria-pressed=true]').tap()
+    expect(loc('[data-mini=p1]')).to_have_attribute('data-fixed','true')
     before,original = state(),loc('#kinSum strong').text_content()
     fit('first')
     swipe(True)
     expect(loc('#king3')).to_be_visible()
     assert state()==before and original==loc('#kinSum strong').text_content()
     assert selected('g3')==selected('g4')=='キュービ'
+    loc('[data-kin-slot=g4][data-kin-name=キュービ]').tap()
+    expect(loc('[data-mini=g4]')).to_have_attribute('data-fixed','true')
     loc('[data-kin-slot=g3][data-kin-name=ニャー]').tap()
     expect(loc('[data-kin-mirror]')).to_have_attribute('aria-pressed','false')
     assert selected('g4')=='キュービ'

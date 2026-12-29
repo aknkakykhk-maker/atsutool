@@ -34,6 +34,7 @@ def check(browser, url, out):
         tap(f'[data-kin-slot={k}][data-kin-name={name}]')
     def expect_family(pins,points=None):
         rows=loc('.kinMiniFace').evaluate_all('es=>es.map(e=>[e.dataset.mini,e.dataset.name,e.dataset.fixed])')
+        expect(loc('#kinMini')).to_be_visible()
         assert len(rows)==6
         family=dict(c=loc('#kinChild').get_attribute('value'),**{k:n for k,n,_ in rows})
         assert {k:n for k,n,locked in rows if locked=='true'}==pins,(rows,pins)
@@ -51,9 +52,16 @@ def check(browser, url, out):
     visit()
     tap('#home [data-easy-rank]')
     tap('#kinDisplay')
-    expect(loc('#kinLock')).to_have_attribute('aria-pressed','false')
+    expect(loc('#kinLock')).to_have_count(0)
+    expect_family({})
     capture('start')
-    tap('#kinLock')
+    # No switch: an automatically chosen value can be pinned and released.
+    auto=expect_family({})
+    for slot in ['p2','p1','g1']:
+        select(slot,auto[slot])
+        expect_family({slot:auto[slot]})
+        select(slot,auto[slot])
+        assert expect_family({})==auto
     select('g1','ザン')
     select('g2','キュービ')
     select('p1','ヘンガー')
@@ -63,6 +71,10 @@ def check(browser, url, out):
     select('g2','ジョーカー')
     pins['g2']='ジョーカー'
     assert expect_family(pins,438)['p2']=='ユグドラシル'
+    for k in ('g2','g4','p2'):
+        expect(loc(f'[data-mini={k}]')).to_have_attribute('data-changed','true')
+    expect(loc('[data-mini=p1]')).to_have_attribute('data-changed','false')
+    expect(loc('[data-mini=g2]')).to_have_attribute('data-picked','true')
     capture('after')
     select('p2','ネンドロ')
     pins['p2']='ネンドロ'
@@ -92,7 +104,7 @@ def check(browser, url, out):
     family=expect_family(pins)
     capture('six')
     visit(True)
-    expect(loc('#kinLock')).to_have_attribute('aria-pressed','true')
+    expect(loc('#kinMini')).to_be_visible()
     assert expect_family(pins)==family
     for width,height in [(320,568),(398,640),(390,844),(430,932)]:
         p.set_viewport_size(dict(width=width,height=height))
@@ -100,7 +112,7 @@ def check(browser, url, out):
         capture(str(width))
         assert p.evaluate("""()=>{
             const box=e=>e.getBoundingClientRect(), nav=box(document.querySelector('#nav'));
-            const nodes=document.querySelectorAll('#kinMini,#kinMini>div,#kinLock,.kinTitle,.kinTools button,.kinFoot button');
+            const nodes=document.querySelectorAll('#kinMini,#kinMini>div,.kinMiniFace,#kinPins,.kinTitle,.kinTools button,.kinFoot button');
             return document.documentElement.scrollWidth<=innerWidth && [...nodes].every(e=>{
                const r=box(e);
                return !r.width||(r.right<=innerWidth&&r.bottom<=nav.top&&e.scrollWidth<=e.clientWidth+1)
@@ -111,19 +123,28 @@ def check(browser, url, out):
     tap('#affResultUndo button')
     expect_family(pins)
     tap('[data-ref-reset]')
-    expect(loc('#kinLock')).to_have_attribute('aria-pressed','false')
+    expect(loc('#kinLock')).to_have_count(0)
+    expect_family({})
     tap('#toast button')
     expect_family(pins)
-    tap('#kinLock')
-    select('g2','ザン')
+    # Replacing a pinned value keeps the five other locks, a repeat releases just one.
+    for k in ('p2','g4','g3','p1','g2','g1'):
+        if not loc(f'#kin{k}').count():
+            tap('[data-kin-page]')
+        select(k,'ライガー')
+        pins[k]='ライガー'
+        expect_family(pins)
+        select(k,'ライガー')
+        del pins[k]
+        expect_family(pins)
     assert state()['kin']['p1']==state()['kin']['p2']==''
-    print('PASS',engine,'444 → 438 / 433, six pins, reload, apply/undo, reset, off',flush=True)
+    print('PASS',engine,'444 → 438 / 433, six pins, reload, apply/undo, reset, replace and release in all six slots',flush=True)
 
     # With filters and bonuses, enumerate every allowed family on a small roster.
     names=['ピクシー','ヘンガー','ニャー','ザン','グジラ']
     options=dict(**MIXED,**BONUS,ownOn=True,own=names,ownScope='all')
     score=Scores(data,options)
-    prefs=dict(v3=1,gsame1=1,kin=dict(c='ピクシー',lock=True,link=False,sync=False),**options)
+    prefs=dict(v3=1,gsame1=1,kin=dict(c='ピクシー',lock=False,link=False,sync=False),**options)
     p.evaluate('v=>{localStorage.clear();localStorage.lmf_aisho_v1=JSON.stringify(v)}',prefs)
     visit(query=('&' if '?' in (url or URL) else '?')+'roster=5')
     tap('#home [data-easy-rank]')
