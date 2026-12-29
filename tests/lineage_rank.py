@@ -129,7 +129,8 @@ def exercise(browser, root, data, width, exhaustive):
 
     def start(label, options=None):
         if options is not None:
-            prefs = {'v3': 1, 'view': 'home', 'gsame1': 1, 'diff2': False, **options}
+            # A prior quick-reference workspace retains its own calculation settings.
+            prefs = {'v3': 1, 'view': 'home', 'kin': {'c': 'ピクシー'}, 'gsame1': 1, 'diff2': False, **options}
             page.evaluate('p=>localStorage.setItem("lmf_aisho_v1", JSON.stringify(p))', prefs)
             page.goto(URL + '?lineage=' + label + '#home')
         loc('#nav [data-tab=ref]').tap()

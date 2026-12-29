@@ -272,6 +272,7 @@ def mobile(browser, width, url, output):
         tap('#lc [data-c=ハム]')
         check('parents')
         tap('#actb [data-opt]')
+        tap('[data-combo-pick="0"]')
         check('result')
         tap('#nav [data-tab=rev]')
         check('reverse')

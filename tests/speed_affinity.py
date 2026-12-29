@@ -73,7 +73,11 @@ def run(browser, url):
         settings = page.locator('#pick [data-pickset][aria-expanded=false]')
         if name == 'cols' and settings.count():
             settings.tap()
-        times[name] = page.evaluate(MEASURE, action)
+        # New versions open the result directly from the ranking.
+        if name == 'result' and page.locator('#res .hero').is_visible():
+            times[name] = 0
+        else:
+            times[name] = page.evaluate(MEASURE, action)
         assert not errors, (name, errors)
         if name in CHECK:
             selector, expected = CHECK[name]

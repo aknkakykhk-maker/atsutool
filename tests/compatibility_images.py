@@ -106,6 +106,8 @@ def capture(browser, root, guide=None, docs=None, old=False):
         bonuses()
         save(guide, 'guide-plan-bonus', end=bottom('#l1 .r:nth-child(2)')+1, outline='#ph .bonusDoor')
         click('#nav [data-tab=rev]')
+        click('#ph [data-pickset]')
+        click('#ph [data-copy-plan]')
         save(guide, 'guide-reverse-pick', end=bottom('#l1 .r')+1, outline='#ph .bonusDoor')
         click('#actb [data-step="2"]')
         assert '609' in l('#rvkw .scoreLine').first.inner_text()

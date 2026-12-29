@@ -124,6 +124,8 @@ def journey(page, url, out, old):
         capture(page, out, 'child')
     page.locator('#lc [data-c=ピクシー]').tap()
     page.locator('#actb [data-opt]').tap()
+    if page.locator('#comboDialog[open]').count():
+        page.locator('[data-combo-pick="0"]').tap()
     score(page)
     capture(page, out, 'before' if old else 'current')
     assert json.loads(value(page)) == [row]

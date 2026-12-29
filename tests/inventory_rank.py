@@ -442,6 +442,8 @@ def book_checks(browser, root, out, scale, width, height):
     tap('#hd [data-step="3"]')
     assert planned.startswith(page.locator('#res .agNowBadge strong').inner_text())
     tap('#nav [data-tab=rev]')
+    tap('#ph [data-pickset]')
+    tap('#ph [data-copy-plan]')
     tap('#hd [data-step="2"]')
     ex=state()
     _,_,stars=source_data((root/'index.html').read_text())

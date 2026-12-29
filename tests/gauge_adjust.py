@@ -132,6 +132,7 @@ def exercise(browser, root, width, stars):
     start('plan')
     tap('#lc [data-c=ドラゴン]')
     tap('[data-opt]')
+    tap('[data-combo-pick="0"]')
     base = shown('result')
     now, scroll = drive('result', base, zero)
     # Limits, two quick taps and outside taps
