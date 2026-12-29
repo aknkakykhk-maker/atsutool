@@ -307,6 +307,7 @@ def picker(browser, root, width, height):
     click('#lgb [data-g="ザン"]')
     assert state()['g1'] == state()['g2'] == 'ザン'
     click('#actb [data-opt]')
+    click('[data-combo-pick="0"]')
     assert read('#res .agNowBadge strong') == re.match(r'[\d.]+', expected)[0]
     click('#hd [data-step="2"]')
     click('#ph [data-same]')

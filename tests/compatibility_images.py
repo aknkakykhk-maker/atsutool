@@ -90,6 +90,7 @@ def capture(browser, root, guide=None, docs=None, old=False):
     click('#plan [data-act=g1]')
     example('grandparent', end=bottom('#lg button:nth-child(3)')+1)
     click('#actb [data-opt]')
+    if not old: click('[data-combo-pick="0"]')
     click('#res .aqAll summary')
     for key, value in {'a3':5,'a2':4,'b3':4,'b2':2,'an0':3,'an1':2,'bn0':1}.items():
         l(f'#res [data-affnum="{key}"]').select_option(str(value))

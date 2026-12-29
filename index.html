@@ -2239,7 +2239,12 @@ html.uxKeyboard #sh_set .shb:has(.editRoles){scroll-padding-top:0}
 .t-ref .steps button{padding-inline:3px}
 html[data-kin] body{display:flex;flex-direction:column;min-height:calc(100vh - var(--sat));min-height:calc(100dvh - var(--sat));padding-bottom:calc(var(--nav) + var(--sab))}
 html[data-kin] #top{top:var(--sat);padding-block:3px 6px}
-html[data-kin] #top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html[data-kin] #top .calcHeading{margin:-3px 0 0}
+#hd .holdHeading .resetOpen{margin-left:auto;white-space:nowrap;flex:none}
+@media(max-width:370px){#hd .holdHeading:has(.resetOpen) h1 small{display:none}#hd .holdHeading .resetOpen{font-size:12px;padding:2px 3px}}
+#heldPairs header strong,#comboTitle{flex:1}
+#heldPairs header button[data-pairs-reset]{font-size:13px;padding-inline:3px}
+@media(max-width:370px){#heldPairs header{gap:4px;padding:6px}#heldPairs header .gb{padding-inline:5px}#heldPairs header strong{font-size:14px}#comboTitle{font-size:13px}}
 html[data-kin] #top .steps{margin:0}
 html[data-kin] #vref{display:flex;flex:1 0 auto;flex-direction:column;padding:5px max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px))}
 html[data-kin] #vref>.wrap{display:flex;flex-direction:column;width:100%;flex:1}
@@ -2887,7 +2892,15 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 .bonusDoor .bdDetail{flex:1;display:flex;flex-wrap:wrap;gap:0 7px;font-size:12px;line-height:1.3}
 .bonusDoor .bdDetail span{white-space:nowrap}
 .pickBonus .kinCheck~.bonusDoor .bdDetail{display:none}
-.pickBonus .kinCheck~.bonusDoor{justify-content:space-between}
+.pickBonus .kinCheck~.bonusDoor{flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px}
+.pickBonus .kinCheck~.bonusDoor strong{font-size:12px}
+.pickBonus:has([data-link-gp]){gap:4px}
+.pickBonus [data-link-gp],.pickBonus [data-same]{padding-inline:5px;gap:3px;font-size:12px}
+.pickBonus [data-link-gp]~.bonusDoor{padding-inline:1px}
+@media(max-width:370px){
+ .pickBonus:has([data-link-gp]){display:grid;grid-template-columns:1fr 1.25fr}
+ .pickBonus [data-link-gp]~.bonusDoor{grid-column:1/-1;flex-direction:row;justify-content:space-between;padding-inline:8px}
+}
 #ph .now{margin:0 0 7px;padding:2px 4px 2px 8px;border-radius:12px}
 #ph .now .ti{width:30px;height:30px}
 #ph .now button{min-height:44px;font-size:13.5px;padding:0 12px}
@@ -3620,17 +3633,21 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
 #savedCompare.enlarged .fitContent{width:145%!important}
 #savedCompare.enlarged .rgCardName{font-size:16px}
 #savedCompare.enlarged .rgHCard{min-height:62px}
+/* 元画像と照合する時は、ゲーム内の見出しと同じ語の境で折り返す。 */
+:is(#hrev .rgCompare,#savedCompare) .rgHCard:has(.rgLines){container-type:inline-size;padding-block:14px 12px}
+:is(#hrev .rgCompare,#savedCompare) .rgCardName.rgLines{padding:1px 0 0;line-height:1.08}
+:is(#hrev .rgCompare,#savedCompare) .rgLines>span{display:block;white-space:nowrap;font-size:min(1em,calc(96cqi / var(--letters)))}
 .albumPager{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 0 3px;background:#f3edda;color:#3a3025;border-radius:9px;font-weight:700;font-size:13px;line-height:1.25}
 .albumPager button{padding:0 8px;min-height:44px;min-width:64px;border:1px solid #b59b72;border-radius:8px;background:#fffdf6;color:#134f45;font-size:14px;font-weight:700;touch-action:manipulation}
 .albumPager button:active{background:#e1f3e7}
 #hrev .rgPane .albumSources summary{display:flex;align-items:center;min-height:44px;color:#215e4e;font-size:13px;cursor:pointer}
 #hrev .rgPane .albumSources summary:before{content:'＋';margin-right:4px}
 #hrev .rgPane .albumSources[open] summary:before{content:'−'}
-#hrev .rgCompare:has(.albumPager) .rgResults{max-height:max(92px,calc(var(--space) - var(--photo) - 96px))}
-#hrev .rgCompare:has(.albumPager) .rgOriginal [data-dpics]{max-height:calc(var(--photo) - 12px)}
+#hrev .rgCompare:not(.fitted):has(.albumPager) .rgResults{max-height:max(92px,calc(var(--space) - var(--photo) - 96px))}
+#hrev .rgCompare:not(.fitted):has(.albumPager) .rgOriginal [data-dpics]{max-height:calc(var(--photo) - 12px)}
 #trioPage .albumPager{font-size:16px}
 #trioPage .albumPager button{font-size:17px;padding-inline:14px;min-width:85px;min-height:68px}
-@media(min-width:740px){#hrev .rgCompare:has(.albumPager) .rgResults{max-height:calc(var(--space) - 48px)}}
+@media(min-width:740px){#hrev .rgCompare:not(.fitted):has(.albumPager) .rgResults{max-height:calc(var(--space) - 48px)}}
 /* ホームの右上にガイドと更新確認を並べ、通知はスクショ登録のすぐ上に置く。 */
 .hdTools{display:grid;gap:5px;flex:none}
 #hd .hdTools .gdc,#updateCheck{display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:38px;padding:2px 10px;font-size:14px;line-height:1.2;font-weight:800;white-space:nowrap}
@@ -3654,6 +3671,40 @@ html[data-update] #nav [data-tab=home] span::after{content:'更新あり';displa
  #hd .hdh0{gap:7px}
 }
 /* 祖父母を含む候補を、結果画面と同じ親①・親②の順で表示する。 */
+#pairDoor{margin:0 0 9px;background:linear-gradient(#f4fcff,#c3e5ff);border-color:#4d7a9b;color:#18496d;font-size:15px;min-height:44px}
+#pairDoor span{float:right}
+#heldPairs{margin:auto;padding:0;border:none;color:#45270f;background:#fbf0d7;width:min(100%,560px);max-width:100%;height:100dvh;max-height:100dvh}
+#heldPairs[open]{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#heldPairs::backdrop{background:#251606be}
+#heldPairs header{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:7px 10px;background:linear-gradient(#78401e,#40210f);color:white}
+#heldPairs header .gb{padding:4px 10px;font-size:14px;min-height:42px}
+#pairList,#pairDetail{overflow:auto;overscroll-behavior:contain;padding:10px 9px 24px}
+#heldPairs .sg{display:flex;width:100%}
+#heldPairs .sg button{flex:1;min-height:44px;font-size:15px}
+#heldPairs [aria-pressed=true]{color:white;background:#71411f}
+.pairSelect{display:flex;gap:6px;margin:10px 0 5px}
+.pairSelect label{flex:1;min-width:0;font-size:12px;font-weight:bold}
+.pairSelect label:last-child{flex:0 0 20%}
+.pairSelect select{margin-top:3px;width:100%;min-height:44px;padding:4px;font-size:16px}
+#pairHelp,#pairState,#pairDetail p{font-size:13px;line-height:1.5}
+#pairState{font-weight:bold;color:#366354;margin:9px 0 6px}
+.pairRow,#pairDetail .pairSheet{display:block;text-align:left;width:100%;border-radius:14px;border:1px solid #cda666;background:#fffdf5;box-shadow:0 2px 2px #64350d24;margin:0 0 9px;padding:8px;color:#40200b}
+.pairRow:first-child{border:2px solid #bc7e18;background:linear-gradient(#fff0bc,#fffdf5 45%)}
+.pairTop{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:bold}
+.pairTop .pi{width:28px;height:28px;border-radius:50%}
+.pairTop strong{font-size:21px;margin-left:auto}
+.pairTop>small{font-size:12px;color:#784515}
+.pairNames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
+.pairUnit{background:#e5f2fc;color:#21486a;border-radius:9px;display:block;overflow-wrap:anywhere;padding:6px;text-align:left;font-size:14px}
+.pairUnit+.pairUnit{background:#ffebea;color:#812d33}
+.pairUnit b{display:flex;align-items:center;gap:5px;line-height:1.2}
+.pairUnit .hic{width:31px;height:31px;border-radius:50%;flex:none}
+.pairUnit small{display:block;font-size:12px;margin-top:4px}
+.pairChildLine{display:flex;align-items:center;gap:8px;width:100%;border-bottom:1px solid #cbaa76;min-height:44px;padding:4px 7px;background:#fffaf0;color:#45270f;font-size:15px}
+.pairChildLine b{margin-left:auto}
+.pairChildLine .pi{width:30px;height:30px}
+#pairDetail h3{font-size:16px;margin:14px 0 5px}
+#pairDetail .affGraph{margin:12px auto}
 #comboDialog{width:min(500px,calc(100vw - 12px));max-width:none;padding:0;margin:auto;max-height:calc(100dvh - var(--sat) - var(--sab) - 20px);border:1px solid #70401e;border-radius:17px;background:#f9edcf;color:#39210f;box-shadow:0 6px 28px #2f160c73;overflow:hidden}
 #comboDialog[open]{display:flex;flex-direction:column}
 #comboDialog::backdrop{background:#21100899}
@@ -3690,7 +3741,7 @@ html[data-update] #nav [data-tab=home] span::after{content:'更新あり';displa
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad t-home" id="top"><div class="wrap">
-<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><span class="hdTools"><a class="gdc" data-guide href="guide.html?v=v12-20261229i">ガイド</a><button id="updateCheck" type="button" aria-controls="updateNotice">更新確認</button></span></div></div>
+<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><span class="hdTools"><a class="gdc" data-guide href="guide.html?v=v12-20261229j">ガイド</a><button id="updateCheck" type="button" aria-controls="updateNotice">更新確認</button></span></div></div>
 <div id="plan" hidden></div>
 </div></header>
 
@@ -3733,6 +3784,7 @@ html[data-update] #nav [data-tab=home] span::after{content:'更新あり';displa
  <div id="moveHint" hidden></div>
  <section id="hvl">
   <section id="recentRead" hidden></section>
+  <button class="gb wide" type="button" data-pairs-open id="pairDoor">手持ち2セットで相性を調べる <span>›</span></button>
   <div class="hqr"><input id="hq" type="search" placeholder="名前・種類・秘伝で探す" aria-label="名前・種類・秘伝で探す"><button class="tb" id="hfb" data-sheet="hflt">絞り込み</button></div>
   <div class="hsb" id="hsbar">
    <button class="tb" id="ivToggle" aria-controls="ivOpen" aria-expanded="false">相性順位</button>
@@ -3769,9 +3821,9 @@ html[data-update] #nav [data-tab=home] span::after{content:'更新あり';displa
    <button class="gb hand" data-hadd="1">画像なしで手入力する</button>
    <div class="shootChoices">
     <h3>どこを撮る？</h3>
-    <a data-guide href="guide.html?v=v12-20261229i#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
-    <a data-guide href="guide.html?v=v12-20261229i#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
-    <a class="helpReview" data-guide href="guide.html?v=v12-20261229i#detail/5">読み取りが違っていたら</a>
+    <a data-guide href="guide.html?v=v12-20261229j#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
+    <a data-guide href="guide.html?v=v12-20261229j#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
+    <a class="helpReview" data-guide href="guide.html?v=v12-20261229j#detail/5">読み取りが違っていたら</a>
    </div>
    <small class="hpPrivacy">画像はこの端末の中だけで読み取ります。</small>
    </section>
@@ -3873,7 +3925,7 @@ html[data-update] #nav [data-tab=home] span::after{content:'更新あり';displa
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html?v=v12-20261229i#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v12-20261229j#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -3892,8 +3944,25 @@ html[data-update] #nav [data-tab=home] span::after{content:'更新あり';displa
  <div class="speciesHead"><b id="speciesTitle"></b><button class="gb" id="speciesClose">閉じる</button></div>
  <div id="speciesGrid"></div>
 </dialog>
+<dialog id="heldPairs" aria-labelledby="pairsTitle">
+ <header><button class="gb" data-pairs-back hidden>‹ 一覧</button><strong id="pairsTitle">手持ちの組み合わせ</strong><button type="button" class="resetOpen" data-pairs-reset>リセット</button><button class="gb" data-pairs-close>閉じる</button></header>
+ <div id="pairList">
+  <div class="pairTools">
+   <div class="sg" role="group" aria-label="探し方"><button data-pairs-mode="child">子を選ぶ</button><button data-pairs-mode="reverse">逆引き</button></div>
+   <div class="pairSelect">
+    <label>子のメイン<select id="pairChild"></select></label>
+    <label>子のサブ<select id="pairSub"></select></label>
+    <label>表示件数<select id="pairLimit"><option value="1">1</option><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label>
+   </div>
+   <p id="pairHelp"></p>
+  </div>
+  <div id="pairState" role="status"></div>
+  <div id="pairRows"></div>
+ </div>
+ <div id="pairDetail" hidden></div>
+</dialog>
 <dialog id="comboDialog" aria-labelledby="comboTitle">
- <header><strong id="comboTitle"></strong><button type="button" class="gb" data-combo-close autofocus>閉じる</button></header>
+ <header><strong id="comboTitle"></strong><button type="button" class="lk" data-combo-reset>リセット</button><button type="button" class="gb" data-combo-close autofocus>閉じる</button></header>
  <div class="comboOrder">
   <label>並べ替え<select id="comboSort">
    <option value="total">合算が高い順</option><option value="left">親①側が高い順</option><option value="right">親②側が高い順</option><option value="pp">親同士が高い順</option>
@@ -3946,9 +4015,9 @@ html[data-update] #nav [data-tab=home] span::after{content:'更新あり';displa
   <div id="qGrid"></div>
   <p class="note" id="qWarn">サブと祖父母は組み合わせで計算します。</p>
  </div>
- <div class="shf"><button class="gb" data-qclear>やり直す</button><button class="mb" id="qUse">組み合わせに入れる</button></div>
+ <div class="shf"><button class="gb" data-qclear>リセット</button><button class="mb" id="qUse">組み合わせに入れる</button></div>
 </div>
-<div class="sheet" id="sh_ex" role="dialog" aria-modal="true" aria-label="共通秘伝・ノーブル" hidden><div class="shh"><b>秘伝と★を入れる</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><div id="exAffinityLive" hidden></div><h3>手持ちから入れる</h3><div class="exu" id="exu"></div><h3>共通秘伝</h3><div class="skp" id="skCm"><p class="skh">Ⅲは3体共通で＋12.5、Ⅱは2体共通で＋5。大会を選ぶと自動で数えます。個数だけなら各0〜12個で入力できます。</p><div class="countWay"><b>親①</b><div class="sg" role="group" aria-label="親①の共通秘伝">
+<div class="sheet" id="sh_ex" role="dialog" aria-modal="true" aria-label="共通秘伝・ノーブル" hidden><div class="shh"><b>共通秘伝・ノーブル★を設定</b><button class="shx" data-sheet="">閉じる</button></div><div class="shb"><div id="exAffinityLive" hidden></div><h3>手持ちから入れる</h3><div class="exu" id="exu"></div><h3>共通秘伝</h3><div class="skp" id="skCm"><p class="skh">Ⅲは3体共通で＋12.5、Ⅱは2体共通で＋5。大会を選ぶと自動で数えます。個数だけなら各0〜12個で入力できます。</p><div class="countWay"><b>親①</b><div class="sg" role="group" aria-label="親①の共通秘伝">
  <button data-count-input="a" id="directa">個数を入力</button><button data-hs="a" id="hsA" aria-controls="hdg">大会を選ぶ</button></div></div>
  <div class="skr" id="countRowa"><span class="st"><span class="sl">Ⅲ</span><button data-st="a3" data-d="-1" aria-label="親①のⅢを減らす">−</button><input id="a3" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親①のⅢ"><button data-st="a3" data-d="1" aria-label="親①のⅢを増やす">＋</button></span><span class="st"><span class="sl">Ⅱ</span><button data-st="a2" data-d="-1" aria-label="親①のⅡを減らす">−</button><input id="a2" type="text" min="0" max="12" value="0" inputmode="numeric" aria-label="親①のⅡ"><button data-st="a2" data-d="1" aria-label="親①のⅡを増やす">＋</button></span></div><p class="note" id="countSuma" aria-live="polite" hidden></p><div class="countWay"><b>親②</b><div class="sg" role="group" aria-label="親②の共通秘伝">
  <button data-count-input="b" id="directb">個数を入力</button><button data-hs="b" id="hsB" aria-controls="hdg">大会を選ぶ</button></div></div>
@@ -4008,7 +4077,7 @@ const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,
 const $=id=>document.getElementById(id);
 // 版付きのガイドURLを正本にして、キャッシュされた本体にも正しい版を表示する。
 const APP_VERSION=new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')||'';
-const APP_UPDATED='2026/12/29 09:48'; // 日本時間、公開用の更新日時
+const APP_UPDATED='2026/12/29 10:35'; // 日本時間、公開用の更新日時
 document.querySelectorAll('[data-app-version]').forEach(e=>{e.textContent='更新 '+APP_UPDATED;e.title=APP_VERSION});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const f=x=>Math.round(x*10)/10;
@@ -4468,8 +4537,8 @@ function affGainBars(){
   `<button type="button" class="agPart" data-part="${key}" aria-haspopup="dialog" aria-label="${name} ${count} ＋${f(points)} を変える"><span>${name}<small>${count}</small></span><b>＋${f(points)}</b>${plusMinus}</button>`
  ).join('')+'</div>'
 }
-function affinityGraph(total,region="res",parts=true){
- const {common,noble}=bonusParts(),gain=common+noble,before=total-gain;
+function affinityGraph(total,region="res",parts=true,bonus=bonusParts()){
+ const {common,noble}=bonus,gain=common+noble,before=total-gain;
  const seg=[[200,'×'],...TH2].map(([a,m],i)=>[a,TH2[i]?.[0]??700,m]);
  const at=n=>Math.max(0,Math.min(100,(n-200)/5)),p0=at(before),p1=at(total);
  // 表示の経過だけをアニメーションに使用。点数・判定と両端の座標は以前のまま。
@@ -4482,7 +4551,7 @@ function affinityGraph(total,region="res",parts=true){
  const edge=[outside(before,'元の相性'),outside(total,'今の相性')].filter(Boolean).join('／');
 
  const nextText=next?affMark(next[1])+'<span>'+next[0]+(next[1]==='王冠'?'<small>(仮)</small>':'')+'まで あと</span><strong>'+scoreGap(next[0]-total)+'</strong>':affMark('王冠')+' 最高判定';
- const explain=bonusParts().correction?'元の相性には補正も入っています。':'';
+ const explain=bonus.correction?'元の相性には補正も入っています。':'';
  const note=explain+(j2(total)==='王冠'?'王冠の下限は仮の値です。':'');
  return '<div class="affGraph" role="group" data-samepin="'+(p0===p1?'1':'0')+'" data-aff-rank="'+RK[j2(total)]+'" aria-label="元の相性 '+rankScore(before)+markText(j2(before))+'、共通秘伝とノーブルで ＋'+f(gain)+'、今の相性 '+rankScore(total)+markText(j2(total))+'">'+
  '<div class="agNumbers">'+endpoint(before,'base','元の相性')+'<div class="agGain"><b>＋'+f(gain)+'</b><span>→</span></div>'+endpoint(total,'added','今の相性')+'</div>'+
@@ -4932,7 +5001,7 @@ function bonusDoor(){
  const common=(num('a3')+num('b3'))*12.5+(num('a2')+num('b2'))*5,star=num('an')+num('bn'),noble=nv(star);
  const adjustment=num('x1')+num('x2')+num('xt'),total=common+noble+adjustment,sgn=x=>x<0?'−'+correctionScore(-x):'＋'+correctionScore(x);
  const any=common||noble||adjustment,part=(name,v)=>v?'<span>'+name+' '+sgn(v)+'</span>':'';
- return '<button class="bonusDoor" data-sheet="ex" aria-haspopup="dialog"'+(any?' aria-label="秘伝と★を入れる　相性 '+sgn(total)+'"':'')+'><strong>秘伝と★'+(any?'':'を入れる')+'</strong><span class="bdDetail">'+part('共通',common)+part('ノーブル',noble)+part('補正',adjustment)+'</span><span class="bdTotal">相性 '+sgn(total)+' ›</span></button>'
+ return '<button class="bonusDoor" data-sheet="ex" aria-haspopup="dialog"'+(any?' aria-label="共通秘伝・ノーブル★を設定　相性 '+sgn(total)+'"':'')+'><strong>共通秘伝・ノーブル★</strong><span class="bdDetail">'+part('共通',common)+part('ノーブル',noble)+part('補正',adjustment)+'</span><span class="bdTotal">相性 '+sgn(total)+' ›</span></button>'
 }
 let EXT='';
 function exSum(a3,a2,an,b3,b2,bn){const v=a3*12.5+a2*5+b3*12.5+b2*5+nv(an+bn);EXT=v?`＋${f(v)}`:''}
@@ -4950,8 +5019,8 @@ function head(o){const steps=(L,cur,at)=>`<div class="steps" role="tablist">${L.
  }else $('hd').innerHTML=t==='plan'?heading('組み合わせを探す')+steps([[1,`<i>1</i>${o.c?esc(o.c):'育てる子'}`],[2,'<i>2</i>親・祖父母'],[3,`<i>3</i>結果${o.ALL?` <b>${rankScore(o.tot)}</b>`:''}`]],S.step,'data-step')
  :t==='rev'&&!S.rev?heading('親から逆引き')+steps([[1,'<i>1</i>親・祖父母'],[2,'<i>2</i>子の順位'],[3,'<i>3</i>相性']],3,'data-step')
  :t==='rev'?heading('親から逆引き')+steps([[1,'<i>1</i>親・祖父母'],[2,'<i>2</i>子の順位']],S.step>1?2:1,'data-step')
- :t==='hold'?`<div class="holdHeading">${tl('手持ち秘伝',HL.length?`${HL.length}セット`:'')}<button class="gb" data-facebulk hidden>顔の学習・一括</button></div>`+steps([['list','一覧'],['boss','ボスモン・ロード'],['reg',`登録・引き継ぎ${RV?'<em class="dotn"></em>':''}`]],S.hv,'data-hv')
- :tl('早引き相性表')+steps([['family','家系順'],['mon','1対1'],['all','全表'],['conv','判定と★'],['how','計算']],S.rt,'data-rt');
+ :t==='hold'?`<div class="holdHeading">${tl('手持ち秘伝',HL.length?`${HL.length}セット`:'')}${S.hv==='reg'?'':'<button type="button" class="resetOpen" data-list-reset aria-label="検索と絞り込みをリセット">'+resetArrow+'リセット</button>'}<button class="gb" data-facebulk hidden>顔の学習・一括</button></div>`+steps([['list','一覧'],['boss','ボスモン・ロード'],['reg',`登録・引き継ぎ${RV?'<em class="dotn"></em>':''}`]],S.hv,'data-hv')
+ :'<div class="calcHeading">'+tl('早引き相性表')+'<button type="button" class="resetOpen" data-ref-reset>'+resetArrow+'リセット</button></div>'+steps([['family','家系順'],['mon','1対1'],['all','全表'],['conv','判定と★'],['how','計算']],S.rt,'data-rt');
  $('top').className=`top pad t-${t}`;
  $('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${k===t?'on':''}"${k===t?' aria-current="page"':''}>${svg(k)}<span>${l}</span></button>`).join('')}
 
@@ -5091,32 +5160,62 @@ function returnToOrigin(){
  else if(S.comboReturn)showCombos(S.comboReturn)
 }
 function showCombos(origin={}){
- const trial=prep(),{A,B,P}=trial;
+ const trial=prep(),{A,B,P,Gs}=trial;
+ // 候補から戻ってきたときは、選択後の6枠ではなく、最初に指定した枠を使う。
+ const fixed=Object.fromEntries(SK.flatMap(k=>M.includes(origin.fixed?.[k])?[[k,origin.fixed[k]]]:[]));
+ const locks=Object.keys(fixed);
  const symmetric=A===B&&['3','2','n'].every(k=>num('a'+k)===num('b'+k))&&num('x1')===num('x2');
- // 既存の最適化で各親の組に合う祖父母を選び、比較画面と同じ内訳を使う。
  let comboRows=[];
  const choices=[];
- for(const p1 of P)for(const p2 of P){
-  const r=acScore(S.c,{p1,p2},trial);
-  if(!r)continue;
+ const add=r=>{
+  if(!r||locks.some(k=>fixed[k]!==r[k]))return;
   const key=JSON.stringify([[r.p1,r.g1,r.g2],[r.p2,r.g3,r.g4]].sort());
   choices.push({r,key})
+ };
+ if(!fixed.p1||!fixed.p2){
+  // 各親ペアにつき、指定した祖父母を含む最適な1組を出す。
+  for(const p1 of fixed.p1?[fixed.p1]:P)for(const p2 of fixed.p2?[fixed.p2]:P){
+   add(acScore(S.c,{...fixed,p1,p2},trial))
+  }
+ }
+ const compareBy=sort=>(a,b)=>b.r[sort]-a.r[sort]||b.r.total-a.r.total||b.r.ca-a.r.ca;
+ function grandparents(sort){
+  choices.length=0;
+  // 両親が決まっているときは空いている祖父母を比較。親が同じなら
+  // 未指定枠の最適値は他の祖父母によらないので、各段階で上位30組に絞れる。
+  let pool=[{slots:fixed,r:acScore(S.c,fixed,trial)}];
+  const done=new Set();
+  for(const k of ['g1','g2','g3','g4']){
+   const group=affLinkedSlots(k);
+   if(group.some(slot=>fixed[slot]||done.has(slot)))continue;
+   group.forEach(slot=>done.add(slot));
+   const next=[];
+   for(const {slots} of pool)for(const name of Gs){
+    const choice=affWithChoice({...slots},k,name),r=acScore(S.c,choice,trial);
+    if(r)next.push({slots:choice,r})
+   }
+   pool=next.sort(compareBy(sort)).slice(0,30)
+  }
+  pool.forEach(x=>add(x.r))
  }
  const dialog=$('comboDialog'),rows=$('comboRows');
- if(origin.sort&&['total','left','right','pp'].includes(origin.sort))$('comboSort').value=origin.sort;
- if(['5','10','20','30'].includes(origin.count))$('comboCount').value=origin.count;
+ $('comboSort').value=['total','left','right','pp'].includes(origin.sort)?origin.sort:'total';
+ $('comboCount').value=['5','10','20','30'].includes(origin.count)?origin.count:'10';
  $('comboTitle').innerHTML=ico(S.c,'pi')+esc(S.c)+'の候補';
  function list(){
   const sort=$('comboSort').value,limit=+$('comboCount').value;
   const seen=new Set();
-  comboRows=choices.slice().sort((a,b)=>b.r[sort]-a.r[sort]||b.r.total-a.r.total||b.r.ca-a.r.ca)
+  if(fixed.p1&&fixed.p2)grandparents(sort);
+  comboRows=choices.slice().sort(compareBy(sort))
    .filter(({key})=>{
-    if(symmetric&&seen.has(key))return false;
+    if(!locks.length&&symmetric&&seen.has(key))return false;
     seen.add(key);return true
    }).slice(0,limit).map(x=>x.r);
-  const side=(n,p,g,h)=>'<span class="comboSide"><small>'+ico(p,'pi')+'親'+n+'</small><b>'+esc(p)+'</b><span>祖父母 '+esc(g)+(g===h?'×2':'・'+esc(h))+'</span></span>';
+  const side=(n,p,g,h)=>'<span class="comboSide"><small>'+ico(p,'pi')+'親'+n+'</small><b>'+esc(p)+'</b>'+
+   (g===h?'<span>祖父母 '+esc(g)+'×2</span>':'<span>祖父 '+esc(g)+'</span><span>祖母 '+esc(h)+'</span>')+'</span>';
   const label={left:'親①側',right:'親②側',pp:'親同士'}[sort];
-  $('comboHint').textContent=comboRows.length?comboRows.length+'件　祖父母も選びました。タップで相性を見る':'条件に合う候補がありません';
+  const note=locks.length===1?NMK[locks[0]]+'「'+fixed[locks[0]]+'」を固定':locks.length?locks.length+'枠を固定':'祖父母も選びました';
+  $('comboHint').textContent=comboRows.length?comboRows.length+'件　'+note+'。タップで相性を見る':'条件に合う候補がありません';
   rows.innerHTML=comboRows.map((r,i)=>'<button class="comboRow" data-combo-pick="'+i+'"><span class="comboRank">'+(i+1)+'</span>'+
    side('①',r.p1,r.g1,r.g2)+side('②',r.p2,r.g3,r.g4)+
    '<span class="comboScore">合算<strong>'+rankScore(r.total)+affMark(j2(r.total))+'</strong>'+(label?label+' '+rankScore(r[sort]):'')+'</span></button>').join('');
@@ -5125,14 +5224,17 @@ function showCombos(origin={}){
  $('comboSort').onchange=$('comboCount').onchange=list;
  dialog.onclick=e=>{
   e.stopPropagation();
+  if(e.target.closest('[data-combo-reset]')){
+   $('comboSort').value='total';$('comboCount').value='10';list();return
+  }
   if(e.target.closest('[data-combo-close]')){dialog.close();return}
   const pick=e.target.closest('[data-combo-pick]');if(!pick)return;
   const chosen=comboRows[+pick.dataset.comboPick];if(!chosen)return;
   // 何案見比べても「元に戻す」は親を選ぶ前へ。他のタブと直近の秘伝数は維持する。
   const before=JSON.parse(snapS());
-  Object.assign(before.S,{lk:{},step:2,opt:false});
+  Object.assign(before.S,fixed,{lk:Object.fromEntries(locks.map(k=>[k,true])),step:2,opt:false});
   delete before.S.comboReturn;
-  S.comboReturn={child:S.c,scroll:rows.scrollTop,sort:$('comboSort').value,count:$('comboCount').value};
+  S.comboReturn={child:S.c,fixed,scroll:rows.scrollTop,sort:$('comboSort').value,count:$('comboCount').value};
   dialog.close();exitCompare();
   applyChoice(chosen,JSON.stringify(before),'候補を選びました')
  };
@@ -5265,8 +5367,9 @@ function shell(o){const {c,SH}=o,act=S.act,any=SK.some(k=>S.lk[k]),nk=SK.find(k=
  $('ph').innerHTML=`<div class="pht">${pickHeading(rank,sel)}</div>
   ${affFindBar(pickSetButton())}
   <div class="pt tools" id="pickSet"${pickSetOpen?'':' hidden'}>${rank?`<button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>判定・絞り込み</small><b>${n?n+'件':'条件なし'}</b></span></button>${subBtn('c')}`:`<button class="tb${n?' changed':''}" data-sheet="flt"><span class="two"><small>${S.rev?'絞り込み':'並び・絞り込み'}</small><b>${sortLabel}</b></span></button>${subBtn(S.rev?'c':'mode')}<div class="sg" role="group" aria-label="見方"><button data-cols="0" class="${S.cols?'':'on'}">1枠ずつ</button><button data-cols="1" class="${S.cols?'on':''}">3列</button></div>`}</div>
+  ${pickSetOpen&&HL.length?'<button class="gb wide" data-pairs-open>手持ち2セットで相性を調べる ›</button>':''}
   ${S.rev&&!rank&&pickSetOpen&&S.calcPages.plan?.c?'<button class="gb wide" data-copy-plan>組み合わせの親と設定をコピー</button>':''}
-  <div class="pickBonus">${!rank&&(g||S.cols)?`<button class="gb kinCheck" data-same="1" aria-pressed="${!S.diff}" title="祖父と祖母を同じ血統にする">祖父＝祖母</button>`:''}${bonusDoor()}</div>
+  <div class="pickBonus">${!rank&&(g||S.cols)?`<button class="gb kinCheck" data-same="1" aria-pressed="${!S.diff}" title="祖父と祖母を同じ血統にする">祖父＝祖母</button><button type="button" class="gb kinCheck" data-link-gp aria-pressed="${S.gm2==='same'}" title="親①と親②で祖父同士、祖母同士を同じ血統にします">反対側にも反映</button>`:''}${bonusDoor()}</div>
   ${rank?rankBase(o):''}${pickedPair(o)}${bookChildLine()}${subBar()}
   ${!S.cols&&sel?`<div class="now">${ico(o.n(act),'ti')}<b>${esc(o.n(act))}</b>${c?`<button data-ed="${act}">内訳</button>`:''}<button data-rm0="${act}">外す</button></div>`:''}`}
  $('rail').classList.toggle('one',!S.cols||rank);$('kc').hidden=!rank;
@@ -5305,9 +5408,9 @@ function result(o){const {c,SH}=o;
  ${family}${o.ALL?affinityGraph(o.tot):''}</div>
  ${o.ALL?'':`${(S.unit.a||S.unit.b)&&Number.isFinite(o.tot)?'<p class="ivForecast">残りを最適化すると 合算 <b>'+rankScore(o.tot)+'</b>'+affMark(j2(o.tot))+'</p>':''}<div class="row2"><button class="mb g" data-act="${nk[0]}">${NMK[nk[0]]}を選ぶ</button><button class="mb gold" data-opt="1">残りを最適化</button></div>`}`,`
  ${subBar()}
- <h2>秘伝と★${EXT?`<small>相性 ${EXT}</small>`:''}</h2>
+ <h2>共通秘伝・ノーブル★${EXT?`<small>相性 ${EXT}</small>`:''}</h2>
  <div class="excs">${['a','b'].map(k=>{const u=hby(S.unit[k]),x3=num(k+'3'),x2=num(k+'2'),st=num(k+'n');return`<div class="exc"><b class="cn">親${k==='a'?'①':'②'}</b><div><b>${u?`手持ち「${esc(u.n)}」`:'手持ちは未選択'}</b><span><span>秘伝（${S.countMode[k]==='auto'?'大会別':'個数入力'}）Ⅲ${x3}・Ⅱ${x2} <b>＋${f(x3*12.5+x2*5)}</b></span><span>★${st} <b>＋${f(nv(st))}</b></span></span></div>${u?`<button class="gb" data-hput="${k}" data-id="${esc(u.id)}">外す</button>`:`<button class="gb" data-hpick="${k}">選ぶ</button>`}</div>`}).join('')}</div>
- <button class="gb wide" data-sheet="ex">秘伝と★を入れる</button>${o.ALL?'':resetBonusBar()}`,o.ALL)}
+ <button class="gb wide" data-sheet="ex">共通秘伝・ノーブル★を設定</button>${o.ALL?'':resetBonusBar()}`,o.ALL)}
 
 // ホーム：やりたい事から選ぶ。札の色は用途の色（skin.css の k-…）
 const PCAM='<svg '+SV+' aria-hidden="true"><path d="M12.5 20H6a2.5 2.5 0 0 1-2.5-2.5v-11A2.5 2.5 0 0 1 6 4h12a2.5 2.5 0 0 1 2.5 2.5v6"/><circle cx="8.7" cy="9" r="1.5"/><path d="M4 16.5l4.2-3.8 3.3 2.9 3.2-3.4 2.3 2"/><path d="M18 15.8v6M15 18.8h6"/></svg>';
@@ -5320,7 +5423,7 @@ function home(o){const c=S.calcArea==='plan'?S.c:S.calcPages.plan?.c,any=SK.some
  ${N?`<button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボスモン・ロードで探す</b><span>この${N}セットの中から</span></span></button>`:
  '<button class="hcs2" data-direct-manual><span class="hct"><b>画像なしで手入力する</b></span></button>'}</div>`;
  $('home').innerHTML=`${!demo&&manualRead()?'<button class="resume" data-direct-manual><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>':''}${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
- ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20261229i#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
+ ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20261229j#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('組み合わせを探す','育てたい子に合う親・祖父母',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
@@ -6487,11 +6590,23 @@ function rgCards(m,C){
 function rgCardStars(s){
  return '<span class="rgStars" aria-label="'+(s?'星'+s:'星は未読')+'">'+(s?[0,1,2].map(i=>'<b class="rgS '+(s>3?(i<s-3?'pink':'gold'):i<s?'gold':'')+'">★</b>').join(''):'<span class="rgUnknownStars">★ 未読</span>')+'</span>'
 }
+// 登録名・検索キーに空白や改行を挿入しない。知らない名前は従来の自動改行。
+const rgLineBreaks=new Map([
+ ['ワールド','モンスターズ杯'],['モンスター','ダービー'],['四大大会','完全制覇'],['桔梗賞','制覇'],
+ ['インファイト・','チャンピオンズ']
+].map(parts=>[parts.join(''),parts]));
+function rgTitle(name){
+ const match=/^(トーブルの護り手|それぞれの育成論)(.{1,7})$/.exec(name);
+ const lines=match?match.slice(1):rgLineBreaks.get(name);
+ if(!lines)return '<span class="rgCardName">'+esc(name)+'</span>';
+ return '<span class="rgCardName rgLines" style="--letters:'+Math.max(...lines.map(t=>t.length))+'">'+
+  lines.map(t=>'<span>'+esc(t)+'</span>').join('')+'</span>'
+}
 function rgRenderCard(c,si,i,filter=''){
  const [kind,stamp]=rgKind(c.k),font=c.n.length>15?9:c.n.length>9?10:12;
  const attrs=filter?'data-hlight="'+esc(filter)+'" aria-pressed="'+(cardFocus===filter)+'"':si===null?'data-edit-card="'+i+'"':'data-rgcard="'+si+'|'+i+'"';
  const action=filter?'　同じ秘伝を表示':'を訂正';
- return '<button type="button" class="rgHCard" data-kind="'+kind+'" '+attrs+' data-rgkey="'+esc(c.key)+'" aria-label="'+esc(c.k+' '+c.n+' '+(c.s?'星'+c.s:'星未読')+action)+'" style="--cardfont:'+font+'px"><span class="rgStamp">'+esc(stamp)+'</span>'+(c.shared?'<small class="rgCommon '+(c.shared===2?'two':'')+'">共通'+(c.shared===3?'Ⅲ':'Ⅱ')+'</small>':'')+'<span class="rgCardName">'+esc(c.n)+'</span>'+rgCardStars(c.s)+(c.s>3?'<small class="rgTotal">★'+c.s+'</small>':'')+'</button>'
+ return '<button type="button" class="rgHCard" data-kind="'+kind+'" '+attrs+' data-rgkey="'+esc(c.key)+'" aria-label="'+esc(c.k+' '+c.n+' '+(c.s?'星'+c.s:'星未読')+action)+'" style="--cardfont:'+font+'px"><span class="rgStamp">'+esc(stamp)+'</span>'+(c.shared?'<small class="rgCommon '+(c.shared===2?'two':'')+'">共通'+(c.shared===3?'Ⅲ':'Ⅱ')+'</small>':'')+rgTitle(c.n)+rgCardStars(c.s)+(c.s>3?'<small class="rgTotal">★'+c.s+'</small>':'')+'</button>'
 }
 function rgCardView(s,si,role,m,C,compare=false){
  const x=s.m[role],cards=rgCards(m,C),map=new Map(cards.map(c=>[c.key,c])),observed=[...new Set(x.rvCardOrder||[])],ordered=[];
@@ -6750,7 +6865,7 @@ function rgPane(s,si){
 }
 // 追加時も保存時と同じ順序にする。元の写真と手作業の訂正には触れない。
 const reviewAlbums=new WeakMap();
-function reviewAlbum(s,i){
+function reviewSources(s,i){
  const key=s.m[i].gk,old=savedSource(s,i);
  if(!key)return null;
  const keep=old&&!photoReplacement(s,i,hby(s.dup))?old:'';
@@ -6767,13 +6882,22 @@ function reviewAlbum(s,i){
    if(!part)return {urls};
    pages.push(part)
   }
-  const separated=layoutAlbum(pages).length>1;
-  // 以前の下書きで選択済みの写真があれば、その選択をそのまま見せる。
-  const cover=separated&&draftSelection(key,i,pages)[1]===pages?
-   recognizedCover(pages,reviewedMember(s.m[i],keep?hby(s.dup)?.m[i]:null)):-1;
-  return {urls,pages,cover,separate:separated&&cover<0}
+  return {urls,pages}
  })();
  cache[i]={key,keep,work};return work
+}
+function reviewAlbum(s,i){
+ // 復号だけを共有。名前・★の修正や手動選択の後は、現在の登録内容で照合する。
+ const key=s.m[i].gk,work=reviewSources(s,i);
+ if(!work)return null;
+ const keep=reviewAlbums.get(s)[i].keep;
+ return work.then(album=>{
+  const {pages}=album;
+  if(!pages||layoutAlbum(pages).length<2)return album;
+  const member=reviewedMember(s.m[i],keep?hby(s.dup)?.m[i]:null);
+  const cover=draftSelection(key,i,pages)[1]===pages?recognizedCover(pages,member):-1;
+  return {...album,member,cover,separate:cover<0}
+ })
 }
 // 古い登録の表示設定とは分けて、下書きでは写真の組が一致する間だけ使う。
 function draftSelection(key,i,pages){
@@ -6835,7 +6959,7 @@ async function fillReviewSource(el){
     const hide=sets[0][1];
     if(hide.length)a[id]=hide;else delete a[id];
     sessionStorage.setItem('atsutool.pendingPhotos',JSON.stringify(Object.fromEntries(Object.entries(a).slice(-150))));
-    displayedPhoto.delete(album);picker.close();rgRefresh(si)
+    displayedPhoto.delete(album.pages);picker.close();rgRefresh(si)
    });
    compare.querySelector('.rgCardHead').firstElementChild.after(btn)
   }
@@ -6861,7 +6985,7 @@ async function fillReviewSource(el){
    const groups=layoutAlbum(pages);
    fig.innerHTML='<figcaption>'+(groups.length===1?'重なる部分をまとめた画像':'表示する写真を切り替えられます')+'</figcaption><button type="button" class="gb rgZoomButton" data-rgzoom="1" aria-expanded="false">拡大して読む</button>';
    wrap.className='rgImageWrap';wrap.style.setProperty('--natural',Math.max(...pages.map(p=>p.img.naturalWidth))+'px');
-   const stream=albumView(pages,new Map(),ROLE3[i],false,true,album||pages);
+   const stream=albumView(pages,new Map(),ROLE3[i],{preview:true,photoKey:album?.pages||pages,member:album?.member});
    wrap.append(stream);fig.append(wrap);pane.append(fig);
    // ページ送りは拡大・スクロールされる枠の外に置く。
    const bar=stream.querySelector('.albumPager');
@@ -13994,6 +14118,106 @@ const BLN={bm:'ボスモン',ld:'ロード',fx:'適性・技・能力'};
 const BMK=['キジン','ムー','イブリース','イルミネ','ヒノトリ','ハクタク・妖'],LDK=[['皓白','#f4f4f4'],['紅華','#d8222e'],['陽光','#f5a300'],['蒼空','#2f8fe0'],['深翠','#1f9a55'],['漆黒','#222']];
 const ldShort=n=>(n||'').replace(/の先導者$/,'');
 const blChip=(t,e)=>`<span class="hcp ${t}">${BLN[t]} ${esc(e.n||'？')}${e.s?`<b>★${e.s}</b>`:''}</span>`;
+// 手持ち同士の順位は独立した試算。通常の親・秘伝の入力欄や保存には触れない。
+const heldPairs=$('heldPairs');
+let pairReverse=false,pairRun=0,heldRows=[];
+function pairOptions(){
+ const options=M.map(n=>'<option>'+esc(n)+'</option>').join('');
+ $('pairChild').innerHTML='<option value="">選ぶ</option>'+options;
+ $('pairSub').innerHTML='<option>'+RARE+'</option>'+options
+}
+function heldFamily(u,children,sub){
+ const C=ucnt(u),[p,g,h]=u.sp,subs={c:sub,p1:unitSub(u,0),g1:unitSub(u,1),g2:unitSub(u,2)};
+ const scores=children.map(c=>side(c,p,g,h,C.III.length,C.II.length,'p1',subs).base);
+ return {u,C,scores,p,sub:subs.p1}
+}
+function heldMatch(a,b,children){
+ // メイン・サブとも方向を考慮し、同じ2セットは高い方の向きで1回だけ載せる。
+ const ab=w(a.p,b.p)+subW(a.sub,b.sub),ba=w(b.p,a.p)+subW(b.sub,a.sub);
+ if(ba>ab)[a,b]=[b,a];
+ const pp=Math.max(ab,ba),noble=nv(a.C.nb+b.C.nb);
+ let best=0,total=-Infinity;
+ for(let i=0;i<children.length;i++){
+  const score=a.scores[i]+b.scores[i]+pp+noble;
+  if(score>total){best=i;total=score}
+ }
+ return {a,b,pp,noble,c:children[best],total}
+}
+function heldNames(r,detail=false){
+ return '<span class="pairNames">'+[r.a,r.b].map(({u,C},i)=>
+  '<span class="pairUnit"><b>'+mico(u,0)+esc(u.n)+'</b><small>親'+(i?'②':'①')+' '+esc(u.sp[0])+(detail?' / '+subLabel(unitSub(u,0)):'')+'</small>'+
+  (u.pw?'<small>総合力 '+esc(u.pw)+'</small>':'')+
+  (detail?'<small>祖父 '+esc(u.sp[1])+' / '+subLabel(unitSub(u,1))+'<br>祖母 '+esc(u.sp[2])+' / '+subLabel(unitSub(u,2))+'</small><small>共通Ⅲ '+C.III.length+'　Ⅱ '+C.II.length+'<br>ノーブル ★'+C.nb+'</small>':'')+
+  '</span>').join('')+'</span>'
+}
+function heldTop(c,total,n){
+ return '<span class="pairTop">'+(n?'<small>'+n+'位</small>':'')+ico(c,'pi')+esc(c)+'<strong>'+rankScore(total)+'</strong>'+affMark(j2(total))+(n?' ›':'')+'</span>'
+}
+async function rankHeldPairs(){
+ const run=++pairRun,child=$('pairChild').value,sub=$('pairSub').value,limit=+$('pairLimit').value;
+ const children=pairReverse?M:[child],state=$('pairState'),rows=$('pairRows');
+ $('pairList').hidden=false;$('pairList').scrollTop=0;$('pairDetail').hidden=true;
+ heldPairs.querySelector('[data-pairs-back]').hidden=true;
+ heldPairs.querySelectorAll('[data-pairs-mode]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.pairsMode==='reverse')===pairReverse));
+ $('pairChild').parentElement.hidden=pairReverse;
+ $('pairHelp').textContent=pairReverse?'手持ちの組ごとに、34血統で相性が一番高い子を表示します。':'子に合う手持ち2セットを、相性の高い順に表示します。';
+ heldRows=[];rows.replaceChildren();
+ const units=HL.filter(u=>u.sp.length===3&&u.sp.every(n=>M.includes(n)));
+ const skip=HL.length-units.length,missing=skip?'　メイン未設定など '+skip+'セットを除外':'';
+ if(units.length<2){state.textContent='親・祖父・祖母のメインがそろった手持ちが2セット必要です。'+missing;return}
+ if(!pairReverse&&!child){state.textContent='子のメインを選んでください。'+missing;return}
+ const data=units.map(u=>heldFamily(u,children,sub)),top=[];
+ let count=0;
+ // 上位だけを保持し、大きい手持ちでも途中で閉じる・条件変更ができるようにする。
+ for(let i=0;i<data.length;i++)for(let j=i+1;j<data.length;j++){
+  if(data[i].u.id===data[j].u.id)continue;
+  const r=heldMatch(data[i],data[j],children);
+  if(top.length<limit||r.total>top.at(-1).total){
+   top.push(r);top.sort((x,y)=>y.total-x.total);if(top.length>limit)top.pop()
+  }
+  if(++count%4096===0){
+   state.textContent=count+'組を計算中…';
+   await new Promise(done=>setTimeout(done,0));if(run!==pairRun)return
+  }
+ }
+ heldRows=top;
+ state.textContent=count+'組中 '+(limit===1?'最適な1組':'上位'+top.length+'組')+'　タップで内訳'+missing;
+ rows.innerHTML=top.map((r,i)=>'<button class="pairRow" data-held-row="'+i+'" data-left="'+esc(r.a.u.id)+'" data-right="'+esc(r.b.u.id)+'" data-child="'+esc(r.c)+'" data-score="'+r.total+'">'+heldTop(r.c,r.total,i+1)+heldNames(r)+'</button>').join('')
+}
+function showHeldDetail(row,child=row.c){
+ const sub=$('pairSub').value,a=heldFamily(row.a.u,M,sub),b=heldFamily(row.b.u,M,sub);
+ const scores=M.map((c,i)=>({c,total:a.scores[i]+b.scores[i]+row.pp+row.noble})).sort((x,y)=>y.total-x.total);
+ const total=scores.find(v=>v.c===child).total;
+ const common=(a.C.III.length+b.C.III.length)*12.5+(a.C.II.length+b.C.II.length)*5;
+ const detail=$('pairDetail');
+ $('pairList').hidden=true;detail.hidden=false;
+ heldPairs.querySelector('[data-pairs-back]').hidden=false;
+ detail.innerHTML='<div class="pairSheet">'+heldTop(child,total)+'<p>子のサブ　'+esc(sub)+'</p>'+heldNames(row,true)+
+  affinityGraph(total,'pairDetail',false,{common,noble:row.noble})+
+  '<p>親同士 '+rankScore(row.pp)+'　共通秘伝 ＋'+rankScore(common)+'　ノーブル ★'+(a.C.nb+b.C.nb)+' ＋'+rankScore(row.noble)+'</p></div>'+
+  '<h3>この2セットに合う子</h3>'+scores.map(({c,total},i)=>'<button class="pairChildLine" data-pair-child="'+esc(c)+'" aria-pressed="'+(c===child)+'">'+(i+1)+'位 '+ico(c,'pi')+esc(c)+'<b>'+rankScore(total)+'</b>'+affMark(j2(total))+'</button>').join('');
+ detail.scrollTop=0
+}
+function openHeldPairs(){
+ pairOptions();$('pairLimit').value='10';pairReverse=S.view==='plan'&&S.rev;
+ if(S.view==='plan'&&!S.rev&&M.includes(S.c)){
+  $('pairChild').value=S.c;$('pairSub').value=subOf('c',S.c)
+ }
+ heldPairs.showModal();rankHeldPairs()
+}
+heldPairs.onclose=()=>{pairRun++;heldRows=[];$('pairRows').replaceChildren();$('pairDetail').replaceChildren()};
+heldPairs.onchange=()=>rankHeldPairs();
+heldPairs.onclick=e=>{
+ e.stopPropagation();
+ const action=e.target.closest('button');if(!action)return;
+ const d=action.dataset;
+ if('pairsReset' in d){pairOptions();$('pairLimit').value='10';rankHeldPairs();return}
+ if('pairsClose' in d)heldPairs.close();
+ if('pairsMode' in d){pairReverse=d.pairsMode==='reverse';rankHeldPairs()}
+ if('heldRow' in d){$('pairDetail').dataset.row=d.heldRow;showHeldDetail(heldRows[+d.heldRow])}
+ if('pairChild' in d)showHeldDetail(heldRows[+$('pairDetail').dataset.row],d.pairChild);
+ if('pairsBack' in d){$('pairDetail').hidden=true;$('pairList').hidden=false;action.hidden=true}
+};
 function inventoryBonuses(c13,c12,c23,c22,nb6){
  return c13*12.5+c12*5+c23*12.5+c22*5+nb6+num('x1')+num('x2')+num('xt')
 }
@@ -14540,6 +14764,7 @@ function renderHold(){
  showReadReceipt();
  $('manualResume').hidden=!!(demo||HE||RV||S.hv==='boss'||!manualRead());
  $('hpick').hidden=!S.pick;
+ $('pairDoor').hidden=!!S.pick||!HL.length||!!recentRead;
  if(S.pick){
   const side=S.pick==='a'?'親①側':'親②側';
   $('hpick').innerHTML=`<span><b>${S.rev?'逆引き':'組み合わせ'}の${side}に3体分を入れます</b><br>${HL.length&&S.c?'育てる子　'+esc(S.c)+' ／ '+esc(subName(subOf('c',S.c))):HL.length?'親・祖父・祖母で1セット':'登録後に一覧から選べます。'}</span><button class="tb" data-hpickx="1">やめる</button>`
@@ -14711,7 +14936,7 @@ function fitComparison(host){
    inner=document.createElement('div');inner.className='fitContent';
    inner.append(...box.childNodes);box.append(inner)
   }
-  box.style.height='';inner.style.transform='';inner.style.width=box.clientWidth+'px';
+  box.style.height='';inner.style.transform='';inner.style.width=saved?'100%':box.clientWidth+'px';
   return inner
  });
  if(saved&&$('savedCompare').classList.contains('enlarged'))return;
@@ -14721,10 +14946,10 @@ function fitComparison(host){
  if(!saved&&pane)reviewPosition(pane,true);
  const bottom=saved?host.getBoundingClientRect().bottom:Math.min(innerHeight,host.closest('#hrev')?.querySelector('.rvf')?.getBoundingClientRect().top||innerHeight);
  const top=Math.max(0,host.getBoundingClientRect().top);
- const room=Math.max(190,bottom-top-10);
+ const room=Math.max(0,bottom-top-10);
  const space=room-(host.scrollHeight-ph-rh);
  const scale=wide?[Math.min(1,(room-photo.getBoundingClientRect().top+top)/ph),Math.min(1,(room-48)/rh)]:
-  [0,1].map(()=>Math.min(1,Math.max(130,space)/(ph+rh)));
+  [0,1].map(()=>Math.min(1,Math.max(0,space)/(ph+rh)));
  // WebKitではzoom後に文字が再改行されるため、元の改行を保ったまま縮小する。
  parts.forEach((el,j)=>{
   const ratio=Math.max(.12,scale[j]);
@@ -14738,8 +14963,15 @@ function fitSoon(host){
  requestAnimationFrame(()=>fitComparison(host))
 }
 window.addEventListener('resize',()=>{
- document.querySelectorAll('.rgCompare,#savedCompare[open] #scBody').forEach(fitSoon)
+ document.querySelectorAll('.rgCompare').forEach(fitSoon);
+ if($('savedCompare').open)fitComparison($('scBody'))
 });
+// WebKit は画面回転時、window の resize より後にダイアログの幅が確定することがある。
+// 中身の縮尺に依存しない比較枠の寸法を使って再計算する。
+if(typeof ResizeObserver!=='undefined'){
+ const savedSize=new ResizeObserver(()=>{if($('savedCompare').open)fitComparison($('scBody'))});
+ savedSize.observe($('scBody'))
+}
 const scDialog=$('savedCompare');
 let scOwner=null,scRole=0,scRequest=0;
 scDialog.onclose=()=>{scOwner=null;scRequest++;$('scBody').replaceChildren();scDialog.classList.remove('enlarged')};
@@ -14762,7 +14994,7 @@ async function compareSaved(u,i){
   <div class="scResults"><div class="rgCardGrid savedGrid">${summaryCards(member,C,'')}</div></div>`;
  const pane=body.querySelector('.scPhoto');
  if(pages.length){
-  const stream=albumView(pages,new Map(),ROLE3[i],false,true),bar=stream.querySelector('.albumPager');
+  const stream=albumView(pages,new Map(),ROLE3[i],{preview:true,member}),bar=stream.querySelector('.albumPager');
   if(bar)pane.before(bar);
   pane.append(stream)
  }else pane.innerHTML='<p class="note">この体の元画像はありません。</p>';
@@ -17396,7 +17628,7 @@ function paintGame(host,pages,x,C,trioMode,rawPages=pages){
  const fields=visibleCards(x,C),records=new Map(fields.map(v=>[v.id,v]));
  if(!cardFocus&&pages.length){
   const role=ROLE3[+host.dataset.gi];
-  const view=albumView(pages,records,role,true);
+  const view=albumView(pages,records,role,{interactive:true,member:x});
   // 照合しきれない時も含め、追加前の写真を個別に開けるようにする。
   if(rawPages.length>1){
    const raw=document.createElement('details');
@@ -18601,7 +18833,37 @@ function photoPager(parts,unit,initial=0,changed=null){
  };
  bar.append(arrow(-1,'‹ 前へ'),count,arrow(1,'次へ ›'));select(initial);return bar
 }
-function albumView(pages,records,unit,interactive=false,preview=false,photoKey=pages){
+function albumReadingOrder(p){
+ return [...p.cards].sort((c,d)=>Math.abs(c.y-d.y)<p.img.naturalWidth*.025?c.x-d.x:c.y-d.y)
+}
+function albumTitleFits(c,key){
+ if(!shotCardId(c)||c.albumOnly)return true;
+ if(c.kind==='nob')return key.startsWith('ノーブル|');
+ return key===rgKey(c.kind==='t'?'大会':BLN[c.kind],c.name)
+}
+// 最初に見せる写真だけを決める。件数や題字だけで他の写真を除外しない。
+function firstAlbumGroup(groups,member){
+ const records=member?rgCards(member,{II:[],III:[]}):[];
+ const keys=(member?.cardOrder||member?.rvCardOrder||[]).filter(k=>records.some(c=>c.key===k));
+ let best=0,score=-1;
+ groups.forEach((group,i)=>{
+  for(const {y,page} of group.layers){
+   if(y>=.02||!albumSourceHeading(page).name)continue;
+   let rank=0;
+   if(records.length&&page.cards.length===records.length){
+    rank=1;
+    if(keys.length===records.length&&new Set(keys).size===keys.length){
+     const cards=albumReadingOrder(page);
+     rank=cards.every((c,j)=>albumTitleFits(c,keys[j]))?
+      2+cards.filter(c=>!c.albumOnly&&shotCardId(c)).length:0
+    }
+   }
+   if(rank>score||rank===score&&group.h>groups[best].h){score=rank;best=i}
+  }
+ });
+ return best
+}
+function albumView(pages,records,unit,{interactive=false,preview=false,photoKey=pages,member=null}={}){
  const stream=document.createElement('div');stream.className='albumStream';
  for(const group of layoutAlbum(pages)){
   const layer=document.createElement('div');layer.className='albumImage';
@@ -18647,10 +18909,7 @@ function albumView(pages,records,unit,interactive=false,preview=false,photoKey=p
  }
  const groups=layoutAlbum(pages);
  if(groups.length>1){
-  // 全体が写っている可能性の高い写真を先に見せる。名前を含む複数の
-  // 写真がある場合に限り、長いほうを優先。見出しのない続きは後ろ。
-  const heads=groups.map(g=>g.layers.some(v=>v.y<.02&&albumSourceHeading(v.page).name));
-  const initial=groups.reduce((best,g,i)=>heads[i]&&(!heads[best]||g.h>groups[best].h)?i:best,0);
+  const initial=firstAlbumGroup(groups,member);
   const bar=photoPager([...stream.children],unit,displayedPhoto.get(photoKey)??initial,i=>displayedPhoto.set(photoKey,i));
   stream.prepend(bar)
  }
@@ -18740,17 +18999,12 @@ function recognizedCover(pages,member){
  if(keys.length!==records.length||new Set(keys).size!==keys.length)return -1;
  const signature=JSON.stringify(keys),cached=coverChecks.get(pages);
  if(cached?.signature===signature)return cached.index;
- const sorted=pages.map(p=>[...p.cards].sort((c,d)=>Math.abs(c.y-d.y)<p.img.naturalWidth*.025?c.x-d.x:c.y-d.y));
+ const sorted=pages.map(albumReadingOrder);
  const candidates=pages.map((_,i)=>i).filter(i=>sorted[i].length===keys.length&&albumSourceHeading(pages[i]).name);
  candidates.sort((i,j)=>pages[j].img.naturalWidth-pages[i].img.naturalWidth||pages[j].img.naturalHeight-pages[i].img.naturalHeight);
- const fits=(c,key)=>{
-  if(!shotCardId(c)||c.albumOnly)return true;
-  if(c.kind==='nob')return key.startsWith('ノーブル|');
-  return key===rgKey(c.kind==='t'?'大会':BLN[c.kind],c.name)
- };
  const index=candidates.find(i=>{
   const main=pages[i],full=sorted[i],W=main.img.naturalWidth;
-  if(full.some((c,k)=>!fits(c,keys[k])))return false;
+  if(full.some((c,k)=>!albumTitleFits(c,keys[k])))return false;
   return pages.every((p,j)=>{
    if(j===i)return true;
    const part=sorted[j],w=p.img.naturalWidth;
@@ -18764,7 +19018,7 @@ function recognizedCover(pages,member){
     if(delta<-.017||delta+p.img.naturalHeight/w>main.img.naturalHeight/W+.017)continue;
     if(part.every((c,n)=>{
      const d=full[k+n];
-     return fits(c,keys[k+n])&&Math.abs(c.x/w-d.x/W)<.012&&Math.abs(c.w/w-d.w/W)<.016&&
+     return albumTitleFits(c,keys[k+n])&&Math.abs(c.x/w-d.x/W)<.012&&Math.abs(c.w/w-d.w/W)<.016&&
       Math.abs(c.y/w+delta-d.y/W)<.012
     }))offsets.push(delta)
    }
@@ -18870,7 +19124,7 @@ async function openTrio(receipt=null){
  const parts=u.m.map((x,i)=>{
   const section=document.createElement('section');section.className='trioPart';section.setAttribute('aria-label',ROLE3[i]+' '+(x.n||''));
   const pages=originals[i]||[],fields=visibleCards(x,C,''),records=new Map(fields.map(v=>[v.id,v]));
-  if(pages.length){const head=albumIdentity(pages,u,i);if(head)section.append(head);section.append(albumView(pages,records,ROLE3[i]))}
+  if(pages.length){const head=albumIdentity(pages,u,i);if(head)section.append(head);section.append(albumView(pages,records,ROLE3[i],{member:x}))}
   else{
    const note=document.createElement('p');note.className='albumMissing';note.textContent=ROLE3[i]+'：画像がないため登録内容を表示';section.append(note);
    const tiles=document.createElement('div');tiles.className='trioGrid';
@@ -18951,6 +19205,31 @@ const kin={
 };
 let kinNow=null;
 const kinVisible=()=>S.view==='ref'&&S.rt==='family';
+// 早引きの5タブだけを初期化。別の計算、相性表の訂正、手持ちは維持。
+function resetReference(){
+ const snapshot=()=>JSON.stringify({kin,fields:calcCopy(),rm:S.rm,rmo:S.rmo,rt:S.rt,refSlot,PAIR,quickM,quickAt,
+  large:$('mx').classList.contains('large'),details:!$('kinMore').hidden});
+ const old=JSON.parse(snapshot());
+ loadCalc({},'ref');
+ Object.assign(kin,{c:M[0],link:true,sync:true,free:false});
+ SK.forEach(k=>kin[k]='');
+ S.kin={...kin};S.rm='';S.rmo=false;refSlot='p1';PAIR=null;quickM=[];quickAt=0;
+ kinToggleDetails(false);
+ const zoom=on=>{
+  $('mx').classList.toggle('large',on);
+  $('mxzoom').setAttribute('aria-pressed',String(on));$('mxzoom').textContent=on?'標準':'拡大';
+  $('mx').parentElement.scrollTo(0,0)
+ };
+ zoom(false);render();top0();
+ const after=snapshot();
+ flash('早引き表をリセットしました',()=>{
+  if(S.view!=='ref'||snapshot()!==after){flash('選択が変わったため戻せません');return}
+  loadCalc(old.fields,'ref');
+  Object.assign(kin,old.kin);S.kin={...kin};S.rm=old.rm;S.rmo=old.rmo;
+  refSlot=old.refSlot;PAIR=old.PAIR;quickM=old.quickM;quickAt=old.quickAt;
+  zoom(old.large);render();if(old.details&&kinVisible())kinToggleDetails(true)
+ })
+}
 function kinCalculate(){
  const Gs=kin.free?M:G(),parents=kin.free?M:pool();
  if(!kin.c)kin.c=M[0];
@@ -19592,6 +19871,15 @@ document.addEventListener('click',async e=>{
   if(S.calcArea==='rev'&&!S.rev&&n<3){backToRank(n);return}
   if(!S.rev&&n>1&&!S.c){flash('先に育てる子を選んでください');return}S.step=n;if(S.act==='c')S.act='p1';render();top0();return}
  if(el=q('[data-hv]')){S.hv=el.dataset.hv;if(S.hv!=='list')S.pick='';render();top0();return}
+ if(q('[data-ref-reset]')){resetReference();return}
+ if(q('[data-list-reset]')){
+  if(S.hv==='boss'){S.bsc='p';S.bsel=[];$('bq').value='';$('bmin').value='0'}
+  else{
+   clearHandSearch();S.hsrt='';S.hsr=false;inventoryByScore=true;inventoryAscending=false;
+   for(const id of ['ivToggle','groupToggle'])$(id).setAttribute('aria-expanded','false')
+  }
+  render();top0();flash('検索と絞り込みをリセットしました');return
+ }
  if(el=q('[data-rt]')){exitCompare();S.rt=el.dataset.rt;if(S.rt!=='mon'&&S.rt!=='all')PAIR=null;render();top0();return}
  if(el=q('[data-dcl]')){const d=el.closest('details');d.open=false;d.scrollIntoView({block:'nearest'});return}
  if(el=q('[data-sheet]')){if(!el.dataset.sheet){closeSheet();if(el.id==='hfg')showHandResults();return}SHT=el.dataset.sheet;S.ed='';render();const b=document.querySelector('#sh_'+SHT+' .shb');if(b)b.scrollTop=0;if(SHT==='reset')$('resetTitle').focus({preventScroll:true});return}
@@ -19613,9 +19901,11 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-rm0]')){affUnpick(el.dataset.rm0);render();return}
  if(el=q('[data-unlock]')){const bk=snapS();S.lk={};S.opt=false;S.ed='';S.act='p1';render();undoS(bk,'選んだ枠を全部外しました');return}
  if(el=q('[data-opt]')){
-  if(el.dataset.opt==='all')showCombos();
-  else applyChoice(solve(lockF()),snapS(),'空き枠を最適化しました');
-  return
+  showCombos({fixed:lockF()});return
+ }
+ if(q('[data-link-gp]')){
+  $('gm2').value=S.gm2==='same'?'auto':'same';
+  $('gm2').dispatchEvent(new Event('change'));return
  }
  if(q('[data-pickset]')){pickSetOpen=!pickSetOpen;render();document.querySelector('#ph [data-pickset]')?.focus({preventScroll:true});return}
  if(el=q('[data-same]')){
@@ -19685,6 +19975,7 @@ document.addEventListener('click',async e=>{
   else document.querySelectorAll('.rr').forEach(x=>x.classList.toggle('on',!!PAIR&&x.dataset.pa===a&&x.dataset.pb===b));
   shell(LASTO);syncNavigation();return}
  // 手持ち秘伝
+ if(q('[data-pairs-open]')){openHeldPairs();return}
  if(el=q('[data-inv-side]')){
   if(demo||!['a','b'].includes(el.dataset.invSide))return;
   inventoryFromList=true;inventoryByScore=true;inventoryAscending=false;
@@ -20197,7 +20488,10 @@ $('gm2').addEventListener('change',()=>{
     if(S.lk[k]&&S[k]!==value)replaced=true;
     S[k]=value
    }
-   S.lk[slots[0]]=S.lk[slots[slots.length/2]]=true
+   // 祖父＝祖母を解除しても、元から指定していた祖母が空き枠にならないようにする。
+   for(const [a,b] of [['g1','g3'],['g2','g4']]){
+    if(slots.includes(a)&&(S.lk[a]||S.lk[b]))S.lk[a]=S.lk[b]=true
+   }
   }
  }
  S.gm2=$('gm2').value;S.p2=S.lk.p2?S.p2:'';render();
@@ -20255,8 +20549,8 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261229i#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261229i#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261229j#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261229j#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}

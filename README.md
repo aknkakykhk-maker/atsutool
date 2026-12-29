@@ -2,7 +2,9 @@
 
 LINEモンスターファームで育てたい子に合う親・祖父母を探し、手持ちの秘伝を管理するブラウザー用ツールです。インストールや会員登録は不要です。
 
-[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261229i) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229i)
+[公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261229j) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229j)
+
+[手持ち2セット・祖母の固定・早引きのリセット・写真の比較（V12j）](docs/review-v12j.md)
 
 [おまかせ候補と逆引きの変更前後（V12i）](docs/review-v12i.md)
 
@@ -24,7 +26,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 ## スクショを登録して探す
 
-[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229i#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229i#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
+[剣士モッチーの操作動画（3分51秒）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229j#watch) ・ [写真を選ぶ直前から](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229j#watch/12) ・ [章ごとの字幕](docs/walkthrough.md)
 
 1. ゲームの「秘伝一覧」か「モンスター詳細 → 伝授」で、一番上の親の名前が見える状態で撮ります。下にスクロールし、前の写真と少し重ねて残りの秘伝を撮ります。
 2. ホームの **スクショを選んで登録** から、同じ親の写真をまとめて選びます。「秘伝一覧」で総合力も読み取るなら、親を選んだ「伝授モンスター選択」の写真も加えます。
@@ -34,7 +36,7 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 **組み合わせを探す** で子を選び、**全部おまかせ** を押すと候補が10件出ます。並べ替えや表示件数を変え、候補を押して相性を見られます。**親から逆引き** では子を押して相性を確認し、**子の順位に戻る** でほかの子を探せます。組み合わせ・逆引き・早引きは、それぞれの選択と秘伝数を覚えます。
 
-**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。列ごとに上下に動かせます。親②の祖父母を変えるには「詳細」から「親①と同じ」を外します。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229i#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229i#watch/179) ・ [点数と検査結果](docs/lineage.md)
+**早引き表 → 家系順** では、子を選ぶと、左から「祖父・祖母・親①・親②（逆親）」の4列が縦画面に収まります。列ごとに上下に動かせます。親②の祖父母を変えるには「詳細」から「親①と同じ」を外します。[画面と操作例](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229j#table) ・ [早引き表の動画（2分59秒から）](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229j#watch/179) ・ [点数と検査結果](docs/lineage.md)
 
 ## 保存と相性値
 
