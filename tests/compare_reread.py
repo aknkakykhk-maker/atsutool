@@ -78,6 +78,17 @@ def flow(p, url, out, tag):
     fc.value.set_files([ROOT/'guide/v9'/f'photo-{n}.webp' for n in 'ab'])
     loc('#recentRead').wait_for(timeout=120000)
     images = p.evaluate(READ)['images']
+    # 0. 全部そろっているセットでは、読み直しを急がせる件数の差も下の帯も出さない。
+    open_compare(2)
+    expect(loc('#scBody .scPhoto img').first).to_be_visible()
+    expect(loc('.scShort')).to_be_hidden()
+    expect(foot).to_be_hidden()
+    shot('0-full')
+    tap('#scBody .scResults .rgHCard')
+    # ★の6つは、どのブラウザでも1段に並ぶ。
+    assert len(set(loc('#readCard fieldset label').evaluate_all('els=>els.map(e=>Math.round(e.getBoundingClientRect().top))'))) == 1
+    tap('[data-card-cancel]')
+    tap('[data-scclose]')
     full = p.evaluate(OLD)
     old = store()
     want = [keys(i, full) for i in range(3)]

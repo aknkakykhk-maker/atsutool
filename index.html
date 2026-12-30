@@ -1657,6 +1657,7 @@ html:has(#readCard[open]){overflow:hidden}
 #readCard label{display:block;min-width:0;margin-top:8px}
 #readCard select,#readCard input[type=text],#readCard input[name=typed]{display:block;min-height:44px;width:100%;min-width:0;font-size:16px;margin:4px 0 0;padding:7px 6px;border:1px solid #bb8952;border-radius:10px;background:#fffbf4;color:#452b15}
 #readCard fieldset{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:10px 0 0;padding:0;border:none;min-width:0}
+#readCard fieldset legend{grid-column:1/-1}
 #readCard fieldset label{position:relative}
 #readCard fieldset input{position:absolute;top:4px;left:4px;opacity:0;width:1px;height:1px;margin:0}
 #readCard fieldset span{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;color:#623916;background:#fff9e9;border:1px solid #cfa56d;border-radius:9px;cursor:pointer}
@@ -3823,7 +3824,7 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
 #savedCompare [data-mark=ask]{--mark:#b3261e}
 .scResults .rgHCard[data-mark]{outline:2px solid var(--mark);outline-offset:0}
 .scSpot{position:absolute;display:block;padding:0;border-radius:6px;background:none;cursor:pointer;touch-action:manipulation}
-.scSpot[data-mark]{outline:2.5px solid var(--mark);outline-offset:0}
+.scSpot[data-mark]{outline:2px solid var(--mark);outline-offset:0}
 .scSpot[data-mark=ask]{outline-style:dashed}
 .scDot{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border-radius:10px;font-style:normal;font-size:12px;font-weight:900;line-height:1;color:#fff;background:#1b7a4b}
 .scDot.busy,.scBusy i{width:16px;min-width:16px;height:16px;padding:0;border-radius:50%;background:none;border:2.5px solid #c79a5b;border-right-color:transparent;animation:scTurn 1s linear infinite}
