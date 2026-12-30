@@ -24,6 +24,7 @@ m=$1; case $m in
  ask:*) f="out/$(echo $m | tr :/ __).txt"; IFS=, read w e <<< "${m#ask:}"; (cd app && python3 -u tests/ask.py --width $w --engine $e --screens ../out) 2>&1 | tail -25 | tee $f;;
  one:*) f="out/$(echo $m | tr :/, ___).txt"; (cd app && timeout 600 python3 -u tests/$(echo ${m#one:} | tr "," " ")) 2>&1 | tail -60 | tee $f;;
  cmpbefore) python3 -u cmpbefore.py 2>&1 | tee out/cmpbefore.txt;;
+ bone:*) f="out/base_$(echo $m | tr :/, ___).txt"; (cd base && timeout 600 python3 -u tests/$(echo ${m#bone:} | tr "," " ")) 2>&1 | tail -12 | tee $f;;
  askcmp) python3 -u askcmp.py 2>&1 | tee out/askcmp.txt;;
  role) python3 -u role.py 2>&1 | tee out/role.txt;;
  load) python3 -u load.py 2>&1 | tee out/load.txt;;

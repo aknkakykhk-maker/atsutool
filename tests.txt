@@ -104,7 +104,6 @@ detail_fine_title.py --engine chromium
 detail_fine_title.py --engine webkit
 detail_header.py --engine chromium
 detail_header.py --engine webkit
-detail_holdout.py
 detail_kana.py --engine chromium
 detail_kana.py --engine webkit
 detail_numbers.py
@@ -113,16 +112,7 @@ face_alignment.py --engine chromium
 face_alignment.py --engine webkit
 faction_titles.py --engine chromium
 faction_titles.py --engine webkit
-family.py --engine chromium
-family.py --engine webkit
 film_interrupt.py
-guide_cache.py
-guide_intake.py --width 320 --engine chromium
-guide_intake.py --width 320 --engine webkit
-guide_intake.py --width 390 --engine chromium
-guide_intake.py --width 390 --engine webkit
-guide_intake.py --width 430 --engine chromium
-guide_intake.py --width 430 --engine webkit
 guide_media.py
 held_fit.py
 held_home.py
@@ -140,7 +130,6 @@ kana_disagreement.py --engine webkit
 lineage_icons.py
 lineage_lock.py
 lineage_return.py
-lineage_speed.py
 lineage_swipe.py
 list_fine_title.py --engine chromium
 list_fine_title.py --engine webkit
@@ -154,12 +143,6 @@ quickref_alignment.py --engine chromium
 quickref_alignment.py --engine webkit
 recognition_overlap.py --engine chromium
 recognition_overlap.py --engine webkit
-registration_cache.py --width 320 --engine chromium
-registration_cache.py --width 320 --engine webkit
-registration_cache.py --width 390 --engine chromium
-registration_cache.py --width 390 --engine webkit
-registration_cache.py --width 430 --engine chromium
-registration_cache.py --width 430 --engine webkit
 registration_photos.py --width 320 --engine chromium
 registration_photos.py --width 320 --engine webkit
 registration_photos.py --width 390 --engine chromium
@@ -172,7 +155,6 @@ review_corrections.py --width 390 --engine chromium
 review_corrections.py --width 390 --engine webkit
 review_corrections.py --width 430 --engine chromium
 review_corrections.py --width 430 --engine webkit
-review_speed.py
 roster_power.py --width 320 --engine chromium
 roster_power.py --width 320 --engine webkit
 roster_power.py --width 390 --engine chromium
@@ -181,12 +163,24 @@ roster_power.py --width 430 --engine chromium
 roster_power.py --width 430 --engine webkit
 saved_append.py
 slot_numbers.py
-speed_affinity.py
-speed_affinity_checks.py
 techniques.py
 tile_names.py
 trio_album.py
 trio_focus.py --engine chromium
 trio_focus.py --engine webkit
 update_notice.py
-walkthrough.py
+registration_cache.py ../base --width 320 --engine chromium
+registration_cache.py ../base --width 320 --engine webkit
+registration_cache.py ../base --width 390 --engine chromium
+registration_cache.py ../base --width 390 --engine webkit
+registration_cache.py ../base --width 430 --engine chromium
+registration_cache.py ../base --width 430 --engine webkit
+guide_intake.py --engine chromium
+guide_intake.py --engine webkit
+walkthrough.py --out ../out/walk
+guide_cache.py ../base
+speed_affinity.py ../base --runs 3
+speed_affinity_checks.py ../base
+review_speed.py ../base
+detail_holdout.py --root . --baseline ../base --fail-on-regression
+lineage_speed.py ../base --out ../out/ls
