@@ -7269,7 +7269,7 @@ function openReadCard(si,i,key,ask){
   fill(k,n);form.querySelectorAll('[data-card-pick]').forEach(v=>v.setAttribute('aria-pressed',String(v===b)))
  };
  const alt=form.querySelector('[data-card-alt]');
- if(alt)alt.onclick=()=>{fill(row.unnamed?c.k:row.k,row.unnamed?c.n:row.n,row.s);form.requestSubmit()};
+ if(alt)alt.onclick=()=>{fill(row.unnamed?c.k:row.k,row.unnamed?c.n:row.n,row.s);form.querySelector('[type=submit]').click()};
  // 文字入力のフォーカスが外れた瞬間にパネルが縮むと、★へのタップがずれる。
  form.oninput=()=>{form.querySelector('[role=alert]').hidden=true};
  const picture=form.querySelector('[data-card-picture]');
