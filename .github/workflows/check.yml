@@ -2,11 +2,11 @@
 name: check
 on:
   push:
-    branches: ['claude/atsutool-check-20261227']
+    branches: ['claude/atsutool-check2-20261231']
 permissions:
   contents: read
 concurrency:
-  group: check
+  group: check2
   cancel-in-progress: true
 jobs:
   plan:
