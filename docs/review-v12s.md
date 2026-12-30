@@ -2,7 +2,7 @@
 
 比較元は V12r（5c8d3df）。
 
-[画面付きの操作ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261229r#look/13)
+[画面付きの操作ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231s#look/13)
 
 手持ちの顔を押し、名前の右の「比較」を開きます。
 

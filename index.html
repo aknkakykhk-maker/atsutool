@@ -16077,7 +16077,8 @@ async function scRead(){
   if(!ready){w.note='読み取り用のデータを取得できませんでした。通信を確かめて、もう一度押してください。';return}
   // 見ている体から先に読む。残りの2体も続けて読み、保存は1回で済む。
   for(const i of [scRole,...[0,1,2].filter(j=>j!==scRole)]){
-   const pages=photos[i]||[],found=[];w.busy=i;
+   const pages=photos[i]||[],found=[];if(!pages.length)continue;
+   w.busy=i;
    for(const [j,page] of pages.entries()){
     w.step=pages.length>1?`${j+1}/${pages.length}枚目`:'';scDraw(true);
     await new Promise(r=>setTimeout(r,0));if(!live())return;
@@ -16086,7 +16087,7 @@ async function scRead(){
    w.read[i]={rows:scMerge(found)};scMatch(i);scDraw()
   }
   const n=scCount();
-  if(!n.changed&&!n.ask&&!n.diff)w.note=w.read.some(r=>r.rows.length)?'読み直しても、今の登録と同じでした。':'写真から秘伝を見つけられませんでした。「＋ 追加」で足せます。';
+  if(!n.changed&&!n.ask&&!n.diff)w.note=w.read.some(r=>r?.rows.length)?'読み直しても、今の登録と同じでした。':'写真から秘伝を見つけられませんでした。「＋ 追加」で足せます。';
   else if(!SHOT.ocrOK())w.note='文字の読み取りを準備できず、読めた分だけを出しています。'
  }catch(e){if(live())w.note='読み直しを最後までできませんでした。今の登録はそのままです。'}
  finally{
