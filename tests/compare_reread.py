@@ -28,9 +28,9 @@ KEYS = """m=>{
 }"""
 # 文字と記号が札や帯からはみ出さず、押す所が他の物に隠れない。
 LAYOUT = """()=>{
- const bad=[],dialog=document.querySelector('#savedCompare'),box=e=>e.getBoundingClientRect(),seen=e=>e.offsetParent&&box(e).width;
+ const bad=[],over=document.querySelector('#readCard').open,dialog=document.querySelector(over?'#readCard':'#savedCompare'),box=e=>e.getBoundingClientRect(),seen=e=>e.offsetParent&&box(e).width;
  if(dialog.scrollWidth>dialog.clientWidth+1)bad.push('横にはみ出す');
- for(const e of dialog.querySelectorAll('header button,#scTabs button,.scHeading button,#scFoot button')){
+ for(const e of dialog.querySelectorAll('header button,footer button,#scTabs button,.scHeading button,.cardAlt,.cardPicks button')){
   if(!seen(e))continue;const r=box(e);
   if(r.left<-1||r.right>innerWidth+1||r.bottom>innerHeight+1||r.top<-1)bad.push('画面の外 '+e.textContent);
   if(r.height<41)bad.push('低い '+e.textContent+r.height);
@@ -38,6 +38,7 @@ LAYOUT = """()=>{
   const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(!e.contains(top))bad.push('隠れる '+e.textContent)
  }
  for(const e of dialog.querySelectorAll('#scFoot p,.scLeg,.scHeading span,.scShort'))if(seen(e)&&(box(e).right>innerWidth+1||parseFloat(getComputedStyle(e).fontSize)<12))bad.push('説明 '+e.textContent);
+ if(over)return bad;
  const a=box(dialog.querySelector('#scBody')),foot=dialog.querySelector('#scFoot');
  if(!foot.hidden&&box(foot).top<a.bottom-1)bad.push('帯が重なる');
  return bad
