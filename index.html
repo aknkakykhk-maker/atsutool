@@ -12489,7 +12489,99 @@ async function readLegacyExtras(shots,progress=()=>true){
   }
  }
 }
-window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,relight,listVeiled,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,scanAlbum,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,albumParentPage,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+// 札は3列に等間隔で並ぶ。枠の色が紙に溶けて抜けた札を、見つかった札の列と段から補う。
+function photoCards(img){
+ const cards=scanAlbum(img).map(({x,y,w,h,kind})=>({x,y,w,h,kind}));
+ if(!cards.length)return cards;
+ const {d,W,H}=getData(img),mid=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],w=mid(cards.map(c=>c.w)),h=mid(cards.map(c=>c.h));
+ const near=(a,b,gap)=>Math.abs(a-b)<gap,group=(key,gap)=>{
+  const out=[];for(const c of cards){const g=out.find(g=>near(g[0],c[key],gap));if(g)g.push(c[key]);else out.push([c[key]])}
+  return out.map(mid).sort((a,b)=>a-b)
+ };
+ let cols=group('x',w*.2),rows=group('y',h*.4);
+ const styles=[[[35,242,448],710],[[72,384,696],1005],[[98,394,688],1005]].map(([xs,n])=>xs.map(x=>x/n*W));
+ cols=styles.find(xs=>cols.every(x=>xs.some(v=>near(v,x,W*.016))))||cols;
+ const gaps=rows.slice(1).map((y,i)=>y-rows[i]).filter(v=>v<h*1.6);
+ if(gaps.length){
+  const pitch=mid(gaps);
+  for(const y of rows.slice())for(const dir of [-1,1])for(let v=y+dir*pitch;v>-3&&v+h<H+3;v+=dir*pitch)if(!rows.some(r=>near(r,v,h*.5)))rows.push(v)
+ }
+ for(const y of rows)for(const x of cols){
+  if(cards.some(c=>near(c.x,x,w*.4)&&near(c.y,y,h*.5)))continue;
+  let ink=0,all=0;
+  for(let j=.12;j<.75;j+=.09)for(let i=.06;i<.95;i+=.06){
+   const X=Math.round(x+i*w),Y=Math.round(y+j*h);if(X<0||Y<0||X>=W||Y>=H)continue;
+   const p=4*(Y*W+X);all++;if(Math.abs(d[p]-254)+Math.abs(d[p+1]-251)+Math.abs(d[p+2]-218)>45)ink++
+  }
+  if(all>60&&ink/all>.8)cards.push({x:Math.round(x),y:Math.max(0,Math.round(y)),w,h:Math.min(h,H-Math.max(0,Math.round(y))),kind:'other'})
+ }
+ return cards.sort((a,b)=>near(a.y,b.y,h*.4)?a.x-b.x:a.y-b.y)
+}
+// 保存してある1体ぶんの写真を、登録の時と同じ読み方でもう一度読む。
+// 持ち主は分かっているので名前は読まない。手持ちと写真は書き換えず、写真の並び順で返す。
+async function rereadPhoto(img,role,progress=()=>true){
+ const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ let found=[];
+ try{found=photoCards(img)}finally{releaseFrame(img)}
+ const on=(c,xs,w)=>xs.some(x=>Math.abs(c.x/W-x)<.016)&&Math.abs(c.w/W-w)<.022;
+ const detail=found.filter(c=>on(c,[35/710,242/710,448/710],198/710)).length;
+ const list=found.filter(c=>on(c,[72/1005,384/1005,696/1005],296/1005)||on(c,[98/1005,394/1005,688/1005],278/1005)).length;
+ const cv=document.createElement('canvas'),out=[];
+ const paper=(w,h)=>{
+  cv.width=Math.round(w);cv.height=Math.round(h);
+  const x=cv.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fefadc';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';return x
+ };
+ try{
+  if(detail>list){
+   // 「伝授」の写真は画面の幅のまま残っている。札の位置を渡して、同じ大きさで読む。
+   const pad=Math.ceil(W/710*8);paper(W,H+pad).drawImage(img,0,0,W,H);
+   const {c,d}=getData(cv),low=Math.round(W/710*6);
+   const cards=found.map(b=>({x0:Math.max(0,b.x),y0:Math.max(0,b.y),x1:Math.min(W,b.x+b.w),y1:Math.min(cv.height,b.y+b.h+low),role}));
+   const rows=await readDetailCards({frame:{c,d,W:cv.width,H:cv.height},cards},progress,'draft');
+   for(const [i,a] of rows.entries()){
+    const b=found[i];if(!b)break;
+    out.push({x:b.x,y:b.y,w:b.w,h:b.h,k:a.k,n:a.s?a.n:'',s:a.s,guess:a.n||a.guess||'',options:a.options||[],cut:a.cut||'',print:a.print||''})
+   }
+   return rows.length===found.length?out:[]
+  }
+  // 「秘伝一覧」の写真は、画面の左右の余白を切ってある。余白を戻して元の画面と同じ座標で読む。
+  const k=1005/W,top=170,draw=paper(1170,H*k+top+190);
+  draw.drawImage(img,80,top,1005,H*k);
+  let r=readShot(cv);
+  if(!r.heads.length){
+   // 続きの写真には名前の帯がない。すぐ上に無地の帯を足して、同じ段組みとして読む。
+   releaseFrame(cv);draw.fillStyle='rgb(88,50,22)';
+   const left=role?230:192;draw.fillRect(left,top-64,1072-left,48);r=readShot(cv)
+  }
+  const step=(i,n)=>progress(i,n);
+  await readLegacyExtras([r],()=>progress(0,1));
+  await readTournaments([r],step);await readTraits([r],step);
+  for(const c of r.cards){
+   const b=c.box,box={x:(b.x0-80)/k,y:(b.y0-top)/k,w:(b.x1-b.x0)/k,h:(b.y1-b.y0)/k};
+   const put=(k,n,s,guess='',options=[],more={})=>out.push({...box,k,n:s?n:'',s:s||0,guess:n||guess,options:options||[],cut:c.cut||cutOut(cv,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),print:c.look||'',...more});
+   if(c.apt){
+    const a=c.apt,name=a.n||a.options?.[0]||'';
+    put(a.n?fxKind(a.n):a.family==='適性'?(fxNames.地形.includes(name)?'地形':'間合い'):a.family,a.n,a.s,name,a.options)
+   }else if(c.kind==='blue'&&c.nb){
+    const e=c.extra;put('ノーブル',e?.n||'ノーブル',c.nb,'',c.extraPending?.options,{unnamed:!e?.n})
+   }else if(c.extra)put(c.extra.k,c.extra.n,c.extra.s);
+   else if(c.extraPending)put(c.extraPending.k,'',c.extraPending.s,c.extraPending.guess||c.extraPending.options?.[0]||'',c.extraPending.options);
+   else if(c.bl){
+    const v=c.bl.cls,sure=v?.label&&v.score>=.8;
+    put(c.kind==='boss'?'ボスモン':'ロード',sure?v.label:'',c.bl.s,v?.score>.56?v.label:'')
+   }else if(c.kind==='silver')put('大会',TA.includes(c.tournament)?c.tournament:'',c.extraStar,c.options?.[0]||'',c.options);
+   else put(c.kind==='blue'?'ノーブル':'その他','',0)
+  }
+  // 札の枠だけが見つかった所も、読めなかった札として残す。
+  for(const c of found){
+   if(out.some(b=>Math.abs(b.x-c.x)<c.w*.3&&Math.abs(b.y-c.y)<c.h*.5))continue;
+   out.push({x:c.x,y:c.y,w:c.w,h:c.h,k:c.kind==='t'?'大会':'その他',n:'',s:0,guess:'',options:[],cut:cutOut(img,c.x,c.y,c.w,c.h,240),print:''})
+  }
+  return out.sort((a,b)=>Math.abs(a.y-b.y)<a.h*.4?a.x-b.x:a.y-b.y)
+ }finally{releaseFrame(cv);cv.width=cv.height=0}
+}
+window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,relight,listVeiled,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,scanAlbum,readTournaments,readTraits,readLegacyExtras,rereadPhoto,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,albumParentPage,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
