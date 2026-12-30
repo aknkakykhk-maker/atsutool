@@ -180,7 +180,11 @@ def check(page, url, width, out):
     tap('#savedCompare [data-rgkey="ノラモン|スナイプ"]')
     expect(loc('#readCard')).to_be_visible()
     tap('[data-card-cancel]')
-    tap('#setf [data-hcancel]')
+    # 比較の画面のまま直せる。開いて閉じただけでは何も変わらず、確認も出ない。
+    expect(loc('#savedCompare')).to_be_visible()
+    expect(loc('#scFoot')).to_be_hidden()
+    tap('[data-scclose]')
+    expect(loc('#savedCompare')).to_be_hidden()
     assert one_row(page) == ref
     control = loc('#hsd [data-edit-roster="2"]')
     reachable(control)

@@ -3801,7 +3801,47 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
 #savedCompare .scHeading button{flex:none}
 .scPhoto,.scResults{background:#fffde1;overflow:clip;border-radius:6px}
 .scResults .rgCardGrid{margin:0}
-#savedCompare .scResults [data-hlight]{cursor:pointer}
+.scResults .rgHCard.justEdited{outline:3px solid #258366;outline-offset:1px}
+.scResults .rgHCard:disabled{cursor:default;opacity:1;color:inherit}
+.scResults .rgHCard.scSkip{opacity:.42}
+.scResults .scRest{margin:2px 6px 0;font-size:12.5px;font-weight:700;color:#6b4a25}
+.scShort{display:block;font-size:12.5px;font-weight:800;color:#9a3412}
+#savedCompare .scHeading button.mb{min-height:42px;padding:3px 12px;font-size:14px}
+.scViews{display:flex;flex:1;min-width:0;border:1.5px solid #9d7440;border-radius:11px;overflow:hidden;background:#fffaf0}
+.scViews button{flex:1;min-width:0;min-height:42px;padding:2px 4px;font-size:13px;font-weight:700;line-height:1.2;color:#5a3a16}
+.scViews button b{display:inline-block;margin-left:4px;font-size:14px}
+.scViews button+button{border-left:1.5px solid #9d7440}
+.scViews [aria-pressed=true]{background:#ffdd8d;box-shadow:inset 0 0 0 2px #955500;color:#472808}
+/* 何が変わるかを、色・記号・下の説明の3つで示す。色だけに頼らない。 */
+:is(.scMark,.scLeg i){display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-style:normal;font-size:13px;line-height:1;font-weight:900;color:#fff;background:var(--mark)}
+.scMark{position:absolute;top:-7px;right:-3px;box-shadow:0 0 0 1.5px #fff;z-index:1}
+#savedCompare [data-mark=add]{--mark:#1b7a4b}
+#savedCompare [data-mark=fill]{--mark:#a65f00}
+#savedCompare [data-mark=fix]{--mark:#2a5fa3}
+#savedCompare [data-mark=gone]{--mark:#6b5b48}
+#savedCompare [data-mark=diff]{--mark:#b4471a}
+#savedCompare [data-mark=ask]{--mark:#b3261e}
+.scResults .rgHCard[data-mark]{outline:2px solid var(--mark);outline-offset:0}
+.scSpot{position:absolute;display:block;padding:0;border-radius:6px;background:none;cursor:pointer;touch-action:manipulation}
+.scSpot[data-mark]{outline:2.5px solid var(--mark);outline-offset:0}
+.scSpot[data-mark=ask]{outline-style:dashed}
+.scDot{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border-radius:10px;font-style:normal;font-size:12px;font-weight:900;line-height:1;color:#fff;background:#1b7a4b}
+.scDot.busy,.scBusy i{width:16px;min-width:16px;height:16px;padding:0;border-radius:50%;background:none;border:2.5px solid #c79a5b;border-right-color:transparent;animation:scTurn 1s linear infinite}
+@keyframes scTurn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.scDot.busy,.scBusy i{animation-duration:3s}}
+#scFoot{flex:none;padding:7px 2px 8px;border-top:2px solid #c79a5b;background:#fff6df}
+#scFoot[hidden]{display:none}
+#scFoot p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px;font-size:14px;font-weight:700;line-height:1.4}
+#scFoot .scBusy{justify-content:flex-start}.scBusy i{flex:none}
+.scLegs{display:flex;flex-wrap:wrap;gap:4px 11px;margin:0 0 6px}
+.scLeg{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;white-space:nowrap}
+.scActs{display:flex;gap:8px}.scActs .mb{flex:1}.scActs .gb{flex:none}
+#scFoot :is(.scLegs,p):last-child{margin-bottom:0}
+#savedCompare #scFoot .mb:disabled{opacity:.6}
+#readCard .cardAlt{display:flex;flex-wrap:wrap;gap:0 6px;width:100%;min-height:46px;margin:2px 0 6px;padding:5px 10px;white-space:normal;border-color:#b4471a;color:#7c2f0f;background:#fff3e6}
+#readCard .cardPicks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 4px}
+#readCard .cardPicks .gb{min-width:0;min-height:44px;padding:4px 6px;font-size:13.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#readCard .cardPicks [aria-pressed=true]{background:#ffdd8d;box-shadow:inset 0 0 0 2px #955500}
 #savedCompare.enlarged .scPhoto,#savedCompare.enlarged .scResults{overflow:auto}
 #savedCompare.enlarged .fitContent{width:145%!important}
 #savedCompare.enlarged .rgCardName{font-size:16px}
@@ -4386,6 +4426,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
  <header><strong id="scTitle">元画像と秘伝</strong><button class="gb" data-sczoom aria-pressed="false">拡大</button><button class="gb" data-scclose>閉じる</button></header>
  <div id="scTabs" role="group" aria-label="比較するモンスター"></div>
  <div id="scBody"></div>
+ <footer id="scFoot" hidden></footer>
 </dialog>
 <dialog id="trio" aria-labelledby="trioTitle">
  <div class="trioBar"><b id="trioTitle">3体の秘伝<small class="appVersion" data-app-version></small></b><button type="button" id="trioKey" aria-expanded="false" aria-label="共通秘伝の一覧" aria-controls="trioShared" hidden><i class="III">3体共通</i><i class="II">2体共通</i></button><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
@@ -5928,6 +5969,8 @@ window.addEventListener('popstate',event=>{
  if($('hgrDialog')?.open){
   hGroupBack();syncNavigation();return
  }
+ // 比較の画面だけを閉じる。保存していない直しがあれば、先に確かめる。
+ if($('savedCompare').open){scClose();syncNavigation();return}
  if(HE||hWriting){
   // 編集中は入力欄を作り直さずに戻る操作を取り消す。
   syncNavigation();
@@ -7125,9 +7168,9 @@ function keepEditPosition(before,after,key,next){
 // 登録直後の表示順と画像の参照だけを、編集を開いている間に引き継ぐ。
 // 別の保存や他タブの編集、読み直しでは古い写真の一部を別の秘伝に付けない。
 const editSources=new WeakMap();
-function beginPhotoEdit(u,role){
+function beginPhotoEdit(u,role,base=editBase){
  const receipt=recentRead;
- const src=receipt?.id===u.id&&hEqual(receipt.snapshot,editBase)?receipt.source:null;
+ const src=receipt?.id===u.id&&hEqual(receipt.snapshot,base)?receipt.source:null;
  editSources.set(u,{origin:role,entries:src?.map(m=>({order:m.order.slice(),pk:{...m.pk}}))})
 }
 function adjustPhotoEdit(u,i,j,key,next){
@@ -7141,35 +7184,48 @@ function adjustPhotoEdit(u,i,j,key,next){
  if(same&&was)entry.pk[next]=was
 }
 function finishSavedCard(role,key){
- cardDialog.close();HE.op=role;HUX.manual='';renderEdit();manualSoon();
+ cardDialog.close();
+ if(!HE&&scWork){
+  // 比較の画面から開いた時は、その画面のまま札だけを新しくする。
+  scWork.before=scWork.leaving=false;scWork.note='';scWork.undo=null;scDraw();
+  const target=[...$('scBody').querySelectorAll('.scResults [data-rgkey]')].find(b=>b.dataset.rgkey===key)||$('scBody').querySelector('[data-edit-add]');
+  target?.classList.add('justEdited');target?.focus({preventScroll:true});return
+ }
+ HE.op=role;HUX.manual='';renderEdit();manualSoon();
  const target=[...$('hed').querySelectorAll('[data-edit-card]')].find(b=>b.dataset.rgkey===key)||
    $('hed').querySelector('[data-edit-add]');
  if(target){target.classList.add('justEdited');target.focus({preventScroll:true});target.scrollIntoView({block:'center'})}
 }
-function openReadCard(si,i,key){
- const adding=key===null,saved=si===null;
- const s=saved?HE:RV?.items[si],listFor=r=>saved?rgCards(s.m[r],ucnt(s)):readCardList(s,r);
- const c=s&&(adding?{k:'大会',n:'',s:0}:listFor(i).find(v=>v.key===key));
+function openReadCard(si,i,key,ask){
+ const adding=key===null,saved=si===null,work=saved&&!HE&&scDialog.open?scWork:null;
+ const s=saved?editedUnit():RV?.items[si],listFor=r=>saved?rgCards(s.m[r],ucnt(s)):readCardList(s,r);
+ // 比較の画面では、写真を読み直した時の1枚（切り抜き・候補・違う読み）も使う。
+ const rows=work?.read[i]?.rows,row=ask!=null?rows?.[ask]:key&&rows?.find(r=>r.key===key);
+ const c=s&&(adding?{k:row?.k||'大会',n:row?.n||row?.guess||'',s:row?.s||0}:listFor(i).find(v=>v.key===key));
  if(!c||cardDialog.open)return;
 
  const owner=s.m[i],opt=(label,value,selected)=>'<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>';
  const pk=saved?editSources.get(s)?.entries?.[i]?.pk:owner.pk;
- const crop=!adding&&readCrops.get(pk?.[key])?.src;
+ const crop=row?.cut||!adding&&readCrops.get(pk?.[key])?.src;
+ const picks=row&&!row.n?[...new Set([row.guess,...row.options])].filter(Boolean).slice(0,4):[];
+ const drop=work&&scMarks(i).marks.get(key)==='add';
  const pictureKey=saved?(GK.has(s.id+':'+i)?s.id+':'+i:''):owner.gk||savedSource(s,i);
  cardDialog.innerHTML=`<form id="readCardForm">
-  <header><h2 id="readCardTitle">${adding?'秘伝を追加':'秘伝を訂正'}</h2><button class="gb" type="button" data-card-cancel>閉じる</button></header>
+  <header><h2 id="readCardTitle">${row&&adding?'写真の秘伝を確かめる':adding?'秘伝を追加':'秘伝を訂正'}</h2><button class="gb" type="button" data-card-cancel>閉じる</button></header>
   <div class="cardBody">
-   <p class="originalTitle">${adding?'一覧にない秘伝は「その他」で名前を入力できます。':'<b>'+esc(c.n)+'</b>　'+(c.s?'★'+c.s:'★未読')}</p>
+   <p class="originalTitle">${row&&adding?'写真を見て、名前と★を合わせてください。':adding?'一覧にない秘伝は「その他」で名前を入力できます。':'<b>'+esc(c.n)+'</b>　'+(c.s?'★'+c.s:'★未読')}</p>
    <div class="cardSource">
     ${crop?`<figure class="cardSample"><img alt="読み取りに使った元の秘伝" src="${esc(crop)}"><figcaption>元画像</figcaption></figure>`:''}
     ${pictureKey?'<details data-card-picture><summary>'+(crop?'全体を見る':'元の秘伝画像を見る')+'</summary><div></div></details>':''}
    </div>
+   ${row?.diff?`<button type="button" class="gb cardAlt" data-card-alt>写真の読み<b>${esc(row.unnamed?c.n:row.n)}　★${row.s}</b>に変える</button>`:''}
+   ${picks.length>1?`<div class="cardPicks" role="group" aria-label="名前の候補">${picks.map(n=>`<button type="button" class="gb" data-card-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
    <div class="cardSelects"><label>持ち主<select name="who">${s.m.map((x,j)=>opt(ROLE3[j]+' '+(x.n||''),String(j),String(i))).join('')}</select></label>
    <label>種類<select name="category">${correctionKinds.map(k=>opt(k,k,c.k)).join('')}</select></label></div>
    <div data-card-name></div>
    <fieldset><legend>★の数</legend>${[1,2,3,4,5,6].map(v=>`<label><input type="radio" name="star" value="${v}"${v===c.s?' checked':''}><span>★${v}</span></label>`).join('')}</fieldset>
    <p role="alert" hidden></p>
-  </div><footer>${saved?(adding?'':'<button type="button" class="gb" data-card-remove>外す</button>'):'<button type="button" class="gb" data-card-full>詳細編集</button>'}<button type="submit" class="mb">${adding?'追加する':'訂正を反映'}</button></footer>
+  </div><footer>${saved?(adding?'':'<button type="button" class="gb" data-card-remove'+(drop?' data-confirm':'')+'>'+(drop?'入れない':'外す')+'</button>'):'<button type="button" class="gb" data-card-full>詳細編集</button>'}<button type="submit" class="mb">${adding?'追加する':'訂正を反映'}</button></footer>
  </form>`;
  const form=$('readCardForm'),body=form.querySelector('.cardBody');
  const renderName=(kind,name='')=>{
@@ -7201,6 +7257,16 @@ function openReadCard(si,i,key){
  };
  renderName(c.k,c.n);
  form.elements.category.onchange=e=>renderName(e.target.value);
+ const fill=(kind,name,star)=>{
+  form.elements.category.value=kind;renderName(kind,name);
+  if(star)form.elements.star.value=String(star);form.oninput()
+ };
+ for(const b of form.querySelectorAll('[data-card-pick]'))b.onclick=()=>{
+  const n=b.dataset.cardPick,k=askKin(row.k).find(k=>irKnownNames(k).includes(n))||form.elements.category.value;
+  fill(k,n);form.querySelectorAll('[data-card-pick]').forEach(v=>v.setAttribute('aria-pressed',String(v===b)))
+ };
+ const alt=form.querySelector('[data-card-alt]');
+ if(alt)alt.onclick=()=>{fill(row.unnamed?c.k:row.k,row.unnamed?c.n:row.n,row.s);form.requestSubmit()};
  // 文字入力のフォーカスが外れた瞬間にパネルが縮むと、★へのタップがずれる。
  form.oninput=()=>{form.querySelector('[role=alert]').hidden=true};
  const picture=form.querySelector('[data-card-picture]');
@@ -7220,16 +7286,17 @@ function openReadCard(si,i,key){
   if(!remove.hasAttribute('data-confirm')){
    remove.setAttribute('data-confirm','');remove.textContent='外してよい';return
   }
-  if(HE!==s||hWriting)return;
+  if(editedUnit()!==s||hWriting)return;
   const m=JSON.parse(JSON.stringify(s.m[i]));
   removeCardValue(m,c);orderRename(m,key,'');s.m[i]=m;
+  if(work)scTrack(i,i,key,'');
   adjustPhotoEdit(s,i,i,key,'');
   finishSavedCard(i,null)
  };
  form.onsubmit=e=>{
   e.preventDefault();
   const notice=msg=>{const el=form.querySelector('[role=alert]');el.hidden=false;el.textContent=msg;body.scrollTop=body.scrollHeight};
-  if((saved?HE!==s:!RV||RV.items[si]!==s||s.joinPending||s.external)||hWriting)return notice('手持ちの更新後にもう一度開いてください。');
+  if((saved?editedUnit()!==s:!RV||RV.items[si]!==s||s.joinPending||s.external)||hWriting)return notice('手持ちの更新後にもう一度開いてください。');
   const j=Number(form.elements.who.value),kind=form.elements.category.value;
   const {pick,typed}=form.elements;
   const n=text40((pick.closest('label').hidden?typed:pick).value),stars=Number(form.elements.star.value);
@@ -7246,7 +7313,17 @@ function openReadCard(si,i,key){
    if(i===j&&!adding)keepEditPosition(s.m[i],to,key,next);
    if(!adding)orderRename(from,key,i===j?next:'');
    adjustPhotoEdit(s,i,j,key,next);
-   s.m[i]=from;s.m[j]=to;finishSavedCard(j,next);return
+   s.m[i]=from;s.m[j]=to;
+   if(work){
+    scTrack(i,j,key,next);
+    if(row){
+     if(adding){row.skip=i!==j;row.key=i===j?next:''}
+     // 直した読み方は、保存した時にだけ覚える。
+     if(row.print&&row.n!==n)work.learn.push({k:kind,n,print:row.print})
+    }
+    scOrder(i)
+   }
+   finishSavedCard(j,next);return
   }
   if(cardField(kind)!=='dc')markRemoved(to,cardField(kind),n,false);
   markRemoved(to,'dc',next,false);
@@ -15870,32 +15947,291 @@ if(typeof ResizeObserver!=='undefined'){
 }
 const scDialog=$('savedCompare');
 let scOwner=null,scRole=0,scRequest=0;
-scDialog.onclose=()=>{scOwner=null;scRequest++;$('scBody').replaceChildren();scDialog.classList.remove('enlarged')};
+// 比較の画面で直している間の写し。「保存する」を押すまで手持ちは変えない。
+let scWork=null;
+const scCopy=v=>JSON.parse(JSON.stringify(v)),scNone={II:[],III:[]};
+const editedUnit=()=>scDialog.open&&scWork?scWork.u:HE;
+scDialog.onclose=()=>{scOwner=scWork=null;scRequest++;$('scBody').replaceChildren();$('scFoot').hidden=true;scDialog.classList.remove('enlarged')};
+scDialog.addEventListener('cancel',e=>{e.preventDefault();scClose()});
+function scBegin(u){
+ if(scWork?.base===u)return scWork;
+ scWork={read:[null,null,null],busy:-1,step:'',before:false,note:'',undo:null,leaving:false};
+ scBase(u);return scWork
+}
+function scBase(u){
+ Object.assign(scWork,{base:u,u:scCopy(u),from:[new Map(),new Map(),new Map()],learn:[]});
+ beginPhotoEdit(scWork.u,null,u);scOwner=u
+}
+// 保存してある内容との違いを、札ごとに求める。add=足した　fill=未読の★や名前が入った　fix=直した
+function scMarks(i){
+ const {base,u,from}=scWork,old=new Map(rgCards(base.m[i],scNone).map(c=>[c.key,c])),marks=new Map(),kept=new Set();
+ for(const c of rgCards(u.m[i],scNone)){
+  const root=from[i].get(c.key)||c.key,b=old.get(root);
+  if(!b){marks.set(c.key,'add');continue}
+  kept.add(root);
+  if(root===c.key&&b.s===c.s)continue;
+  const filled=root===c.key?!b.s:b.k==='ノーブル'&&b.n==='ノーブル'&&c.k===b.k&&b.s===c.s;
+  marks.set(c.key,filled?'fill':'fix')
+ }
+ return {marks,gone:[...old.keys()].filter(k=>!kept.has(k)).length}
+}
+function scCount(){
+ const n={add:0,fill:0,fix:0,gone:0,diff:0,ask:0,role:[0,0,0]};
+ for(const i of [0,1,2]){
+  const {marks,gone}=scMarks(i);
+  for(const v of marks.values())n[v]++;
+  n.gone+=gone;n.role[i]=marks.size+gone;
+  for(const r of scWork.read[i]?.rows||[]){if(r.diff)n.diff++;if(!r.key&&!r.skip)n.ask++}
+ }
+ n.changed=n.add+n.fill+n.fix+n.gone;return n
+}
+// 写しの1枚を入れ替えるか足す。元の並び順と、保存してある札との対応は残す。
+function scTrack(i,j,key,next){
+ const {from,base,read}=scWork,root=key&&(from[i].get(key)||(rgCards(base.m[i],scNone).some(c=>c.key===key)?key:''));
+ if(key)from[i].delete(key);
+ if(root&&next&&i===j&&root!==next)from[i].set(next,root);
+ for(const r of read[i]?.rows||[])if(key&&r.key===key){
+  r.diff=false;r.key=i===j&&next||'';if(!r.key)r.skip=true
+ }
+}
+function scPut(i,c,k,n,s){
+ const now=scWork.u.m[i],m=scCopy(now),next=rgKey(k,n);
+ if(c)removeCardValue(m,c);
+ if(!putPending(m,k,n,s))return '';
+ if(c){keepEditPosition(now,m,c.key,next);orderRename(m,c.key,next);if(c.key!==next)scTrack(i,i,c.key,next)}
+ scWork.u.m[i]=m;return next
+}
+// 読み直した札を今の登録と突き合わせる。保存データには「手で直した」の印が無いため、
+// どちらにも値があって違う時は今の値を残し、本人が選んだ時だけ変える。足りない分だけを入れる。
+function scMatch(i){
+ const {read,u}=scWork,rows=read[i].rows,cards=()=>rgCards(u.m[i],scNone),known=readsLoad();
+ const left=new Map(cards().map(c=>[c.key,c])),kin=(a,b)=>askKin(a.k).includes(b.k);
+ const take=(r,c)=>{
+  r.key=c.key;left.delete(c.key);
+  const named=c.k!=='ノーブル'||r.unnamed||!r.n||c.n===r.n,plain=c.k==='ノーブル'&&c.n==='ノーブル';
+  if(!r.n&&!r.s)return;
+  if(!c.s&&r.s&&(named||plain)&&(!r.n||c.k==='ノーブル'||c.n===r.n))r.key=scPut(i,c,c.k,plain&&!r.unnamed&&r.n||c.n,r.s)||c.key;
+  else if(plain&&!named&&r.s===c.s)r.key=scPut(i,c,c.k,r.n,r.s)||c.key;
+  else r.diff=!!r.n&&(!!r.s&&r.s!==c.s||!named||c.k!=='ノーブル'&&c.n!==r.n)
+ };
+ for(const r of rows){
+  r.key='';r.diff=false;if(r.skip)continue;
+  // 前に本人が直した読み方は、ここでも同じように使う。
+  const hit=!r.unnamed&&r.print?readsFind(r.k,r.print,known,r.n):null;
+  if(hit){
+   if(!r.n){if(hit.sure&&r.s){r.k=hit.k;r.n=hit.n}else r.guess=hit.n}
+   else if(hit.sure&&hit.n!==r.n&&!left.has(rgKey(r.k,r.n))){r.k=hit.k;r.n=hit.n}
+  }
+ }
+ const open=rows.filter(r=>!r.skip),free=()=>open.filter(r=>!r.key);
+ for(const r of open)if(r.n&&left.has(rgKey(r.k,r.n)))take(r,left.get(rgKey(r.k,r.n)));
+ for(const r of free()){
+  const c=[...left.values()].find(c=>kin(r,c)&&(c.k==='ノーブル'||!r.n&&c.n===r.guess));
+  if(c)take(r,c)
+ }
+ // 写真に見当たらない登録と、名前の近い読みは同じ札とみなす（手で直した名前を増やさない）。
+ for(const c of [...left.values()]){
+  const near=free().filter(r=>kin(r,c)).map(r=>({r,v:lev(r.n||r.guess||'',c.n)})).sort((a,b)=>b.v-a.v)[0];
+  const alone=free().filter(r=>kin(r,c)&&!r.n).length===1&&[...left.values()].filter(v=>kin(v,c)).length===1;
+  if(near&&(near.v>=.5||alone&&!near.r.n&&(!near.r.s||!c.s||near.r.s===c.s)))take(near.r,c)
+ }
+ for(const r of free())if(r.n&&r.s&&!cards().some(c=>c.key===rgKey(r.k,r.n)||r.k==='ノーブル'&&c.k===r.k))r.key=scPut(i,null,r.k,r.n,r.s);
+ scOrder(i)
+}
+// 写真で分かった札は、写真と同じ順に並べて残す。
+function scOrder(i){
+ const m=scWork.u.m[i],order=(scWork.read[i]?.rows||[]).map(r=>r.key).filter(Boolean);
+ if(order.length)m.cardOrder=[...new Set([...order,...(m.cardOrder||[])])]
+}
+// 何枚かに分かれた写真では、重なった札が2回読まれる。写真の並びのまま1枚にまとめる。
+function scMerge(found){
+ const rows=[];
+ for(const e of found){
+  const spot={page:e.page,x:e.x,y:e.y,w:e.w,h:e.h},names=irKnownNames(e.k,e.guess);
+  const near=e.guess&&!names.includes(e.guess)&&(e.options||[]).find(n=>lev(n,e.guess)>=.6);
+  const r={k:correctionKinds.includes(e.k)?e.k:'その他',n:e.n,s:e.s,guess:near||e.guess||'',options:e.options||[],cut:e.cut,print:e.print,unnamed:!!e.unnamed,spots:[spot]};
+  const word=r.n||r.guess,twin=word&&rows.find(v=>askKin(v.k).includes(r.k)&&(v.n||v.guess)===word);
+  if(!twin||twin.spots.some(v=>v.page===e.page)){
+   if(twin&&r.n)r.guess=r.n,r.n='';
+   rows.push(r);continue
+  }
+  twin.spots.push(spot);
+  if(!twin.n&&r.n&&r.s)Object.assign(twin,{k:r.k,n:r.n,s:r.s,cut:r.cut,print:r.print});
+  else if(twin.n&&r.n&&twin.s!==r.s){twin.guess=twin.n;twin.n='';twin.s=0}
+ }
+ return rows
+}
+async function scRead(){
+ const w=scWork;if(!w||w.busy>=0||hWriting)return;
+ const live=()=>scWork===w&&scDialog.open;
+ w.note='';w.undo=null;w.before=w.leaving=false;
+ if(readingShots||RV?.busy){w.note='今は別のスクショを読んでいます。終わってから、もう一度押してください。';scDraw();return}
+ readingShots++;w.busy=scRole;w.step='準備しています';scDraw();
+ try{
+  SHOT.warm();
+  const [ready,photos]=await Promise.all([loadTemplates(),gamePages(w.base)]);
+  if(!live())return;
+  if(!ready){w.note='読み取り用のデータを取得できませんでした。通信を確かめて、もう一度押してください。';return}
+  // 見ている体から先に読む。残りの2体も続けて読み、保存は1回で済む。
+  for(const i of [scRole,...[0,1,2].filter(j=>j!==scRole)]){
+   const pages=photos[i]||[],found=[];w.busy=i;
+   for(const [j,page] of pages.entries()){
+    w.step=pages.length>1?`${j+1}/${pages.length}枚目`:'';scDraw(true);
+    await new Promise(r=>setTimeout(r,0));if(!live())return;
+    found.push(...(await SHOT.rereadPhoto(page.img,i,live)).map(e=>({...e,page})));if(!live())return
+   }
+   w.read[i]={rows:scMerge(found)};scMatch(i);scDraw()
+  }
+  const n=scCount();
+  if(!n.changed&&!n.ask&&!n.diff)w.note=w.read.some(r=>r.rows.length)?'読み直しても、今の登録と同じでした。':'写真から秘伝を見つけられませんでした。「＋ 追加」で足せます。';
+  else if(!SHOT.ocrOK())w.note='文字の読み取りを準備できず、読めた分だけを出しています。'
+ }catch(e){if(live())w.note='読み直しを最後までできませんでした。今の登録はそのままです。'}
+ finally{
+  readingShots--;w.busy=-1;w.step='';
+  if(live())scDraw();
+  await releaseUnusedShots()
+ }
+}
+async function scSave(){
+ const w=scWork;if(!w||w.busy>=0||hWriting)return;
+ const leaving=w.leaving,bk=await hCommit([{before:w.base,after:hnorm(w.u)}]);
+ if(scWork!==w)return;
+ w.leaving=false;w.undo=null;
+ if(!bk){w.note=$('saveError').querySelector('span').textContent||'保存できませんでした。';scDraw();return}
+ for(const a of w.learn)readsLearn(a.k,a.n,a.print);
+ const id=w.base.id;scBase(hby(id));render();
+ if(leaving){scDialog.close();undoH(bk,`「${hby(id).n}」を保存しました`);return}
+ const back=undoH(bk,'',null,true);
+ w.note='保存しました';w.undo=async()=>{
+  await back();if(scWork!==w)return;
+  w.undo=null;w.note=hEqual(hby(id),w.base)?$('saveError').querySelector('span').textContent:'元に戻しました';
+  scBase(hby(id)||w.base);
+  for(const i of [0,1,2])if(w.read[i])scMatch(i);
+  scDraw()
+ };
+ scDraw()
+}
+// 保存していない直しがある時は、閉じる前に1度だけ確かめる。
+function scClose(){
+ if(!scDialog.open)return;
+ if(hWriting)return;
+ if(scWork&&!scWork.leaving&&scCount().changed){scWork.leaving=true;scFoot();return}
+ scDialog.close()
+}
+const scSigns={add:['＋','足す'],fill:['★','が入る'],fix:['✎','直した'],gone:['−','外す'],diff:['！','写真と違う'],ask:['？','確かめる']};
+function scFoot(){
+ const w=scWork,foot=$('scFoot'),n=scCount(),legend=Object.keys(scSigns).filter(k=>n[k]).map(k=>`<span class="scLeg" data-mark="${k}"><i>${scSigns[k][0]}</i>${scSigns[k][1]} <b>${n[k]}</b></span>`).join('');
+ const lock=hWriting?' disabled':'';
+ let html='';
+ if(w.leaving&&n.changed)html=`<p role="alert">まだ保存していない直しがあります。</p><div class="scActs"><button type="button" class="gb" data-scleave>保存せず閉じる</button><button type="button" class="mb" data-scsave${lock}>保存する</button></div>`;
+ else{
+  if(w.busy>=0)html=`<p class="scBusy" role="status"><i aria-hidden="true"></i>${ROLE3[w.busy]}の写真を読んでいます　${esc(w.step)}</p>`;
+  else if(w.note)html=`<p role="status">${esc(w.note)}${w.undo?'<button type="button" class="gb" data-scundo>元に戻す</button>':''}</p>`;
+  if(legend)html+=`<div class="scLegs">${legend}</div>`;
+  if(n.changed)html+=`<div class="scActs"><button type="button" class="gb" data-screset>やめる</button><button type="button" class="mb" data-scsave${w.busy>=0?' disabled':lock}>${w.busy>=0?'読み終わったら保存できます':'保存する'}</button></div>`
+ }
+ foot.innerHTML=html;foot.hidden=!html
+}
+function scBadge(el,mark){
+ el.dataset.mark=mark;
+ el.insertAdjacentHTML('beforeend','<i class="scMark" aria-hidden="true">'+scSigns[mark][0]+'</i>');
+ el.setAttribute('aria-label',el.getAttribute('aria-label')+'　'+({add:'写真か手入力で足した',fill:'未読だった所が入った',fix:'直した',diff:'写真の読みと違う',ask:'確かめる'})[mark])
+}
+function scResults(i){
+ const w=scWork,host=$('scBody').querySelector('.scResults');if(!host)return;
+ const read=w.read[i],grid=document.createElement('div');grid.className='rgCardGrid savedGrid';
+ if(w.before){
+  // 保存してある内容は見比べるだけ。直すのは読み直した側で行う。
+  grid.innerHTML=summaryCards(w.base.m[i],ucnt(w.base),'');
+  for(const el of grid.querySelectorAll('button')){el.disabled=true;el.removeAttribute('data-hlight');el.removeAttribute('aria-pressed')}
+  host.replaceChildren(grid);return
+ }
+ const {marks}=scMarks(i),m=w.u.m[i],cards=sortSavedCards(rgCards(m,ucnt(w.u)),m),byKey=new Map(cards.map(c=>[c.key,c]));
+ const box=document.createElement('div'),add=(html,mark,target=grid)=>{
+  box.innerHTML=html;const el=box.firstElementChild;if(mark)scBadge(el,mark);target.append(el)
+ };
+ const card=(c,row,target)=>add(rgRenderCard(c,null,i),row?.diff?'diff':marks.get(c.key),target);
+ for(const [j,r] of (read?.rows||[]).entries()){
+  if(r.key&&byKey.has(r.key)){card(byKey.get(r.key),r);byKey.delete(r.key);continue}
+  if(r.key)continue;
+  const name=r.n||r.guess||'名前を確かめる',[kind,stamp]=rgKind(r.k);
+  add(`<button type="button" class="rgHCard ${r.skip?'scSkip':'pending'}" data-kind="${kind}" data-scask="${j}" aria-label="${esc(r.k+' '+name+(r.skip?'　入れていない':''))}" style="--cardfont:${name.length>9?10:12}px"><span class="rgStamp">${esc(stamp)}</span><span class="rgCardName">${esc(name)}</span>${rgCardStars(r.s)}</button>`,r.skip?'':'ask')
+ }
+ host.replaceChildren(grid);
+ if(!read)for(const c of byKey.values())card(c);
+ else if(byKey.size){
+  // 写真に見当たらない札も消さない。別に分けて、そのまま残す。
+  const rest=document.createElement('div');rest.className='rgCardGrid savedGrid';
+  for(const c of byKey.values())card(c,null,rest);
+  if(grid.children.length){const p=document.createElement('p');p.className='scRest';p.textContent='写真で見つからない分（このまま残ります）';host.append(p)}
+  host.append(rest)
+ }
+ if(!host.querySelector('button'))host.innerHTML='<p class="note">秘伝の登録がありません。</p>'
+}
+// 読み直した札の位置を写真に重ねる。押すと、その札の確認や訂正が開く。
+function scSpots(i,pages){
+ const stream=$('scBody').querySelector('.scPhoto .albumStream');if(!stream)return;
+ stream.querySelectorAll('.scSpot').forEach(e=>e.remove());
+ const rows=scWork.read[i]?.rows;if(!rows)return;
+ const {marks}=scMarks(i),layers=stream.querySelectorAll('.albumImage');
+ for(const [g,group] of layoutAlbum(pages).entries())for(const {page,y} of group.layers)for(const [j,r] of rows.entries()){
+  const at=r.spots.find(p=>p.page===page);if(!at||!layers[g])continue;
+  const W=page.img.naturalWidth,mark=r.skip?'':!r.key?'ask':r.diff?'diff':marks.get(r.key)||'';
+  const el=document.createElement('button');el.type='button';el.className='scSpot';el.dataset.scspot=j;if(mark)el.dataset.mark=mark;
+  el.setAttribute('aria-label','写真の'+(r.n||r.guess||'秘伝')+'を確かめる');
+  Object.assign(el.style,{left:100*at.x/W+'%',top:100*(y+at.y/W)/group.h+'%',width:100*at.w/W+'%',height:100*at.h/W/group.h+'%'});
+  layers[g].append(el)
+ }
+}
+// 写真は描き直さず、件数・札・下の帯だけを今の写しに合わせる。
+function scDraw(onlyFoot=false){
+ const w=scWork,i=scRole,body=$('scBody');if(!w||!scDialog.open)return;
+ scFoot();
+ const n=scCount();
+ [...$('scTabs').children].forEach((b,j)=>{
+  b.querySelector('.scDot')?.remove();
+  if(w.busy===j)b.insertAdjacentHTML('beforeend','<i class="scDot busy" aria-label="読んでいます"></i>');
+  else if(n.role[j])b.insertAdjacentHTML('beforeend',`<i class="scDot" aria-label="変わる札${n.role[j]}枚">${n.role[j]}</i>`)
+ });
+ const head=body.querySelector('.scResultHead');if(onlyFoot||!head)return;
+ const now=detailCount(w.base.m[i]),next=detailCount(w.u.m[i]),pages=body.scPages||[];
+ const add=`<button type="button" class="gb" data-edit-add="${i}">＋ 追加</button>`;
+ head.innerHTML=(w.read[i]?`<div class="scViews" role="group" aria-label="見比べる内容"><button type="button" data-scview="now" aria-pressed="${w.before}">今の登録<b>${now}件</b></button><button type="button" data-scview="new" aria-pressed="${!w.before}">読み直し<b>${next}件</b></button></div>`:`<span>読み取り結果　${next}件</span>`)+add;
+ const again=body.querySelector('[data-scread]');
+ if(again){
+  const seen=pages.length===1?pages[0].cards.length:0,short=seen>next&&!w.read[i];
+  again.hidden=!!w.read[i]&&w.busy<0;again.disabled=w.busy>=0;again.className=short?'mb':'gb';
+  const note=body.querySelector('.scShort');note.hidden=!short;if(short)note.textContent=`写真に${seen}枚、登録は${next}件`
+ }
+ scResults(i);scSpots(i,body.scShown||[]);
+ fitComparison(body);fitSoon(body)
+}
 async function compareSaved(u,i){
  if(!u||u.id!==SETID||HE)return;
  const request=++scRequest,body=$('scBody');
- scOwner=u;scRole=i;
+ scRole=i;
  if(!scDialog.open)scDialog.showModal();
+ const w=scBegin(u);
  scDialog.classList.remove('enlarged');
  const zoom=scDialog.querySelector('[data-sczoom]');zoom.textContent='拡大';zoom.setAttribute('aria-pressed','false');
  $('scTabs').innerHTML=ROLE3.map((r,j)=>`<button type="button" class="gb" data-scrole="${j}" aria-pressed="${j===i}">${mico(u,j)}${r}</button>`).join('');
- body.innerHTML='<p class="note">元画像を準備中…</p>';
+ body.innerHTML='<p class="note">元画像を準備中…</p>';scDraw(true);
  let photos=[];
  try{photos=await gamePages(u)}catch{}
- if(request!==scRequest||!scDialog.open)return;
- const member=u.m[i],C=ucnt(u),pages=chosenPhotos(u,i,photos[i]||[]);
- body.innerHTML=`<div class="scHeading"><span>元画像　${esc(member.n||ROLE3[i])}</span></div>
+ if(request!==scRequest||!scDialog.open||scWork!==w)return;
+ const member=w.u.m[i],all=photos[i]||[],pages=chosenPhotos(u,i,all);
+ body.innerHTML=`<div class="scHeading"><span>元画像　${esc(member.n||ROLE3[i])}<small class="scShort" hidden></small></span>${all.length?'<button type="button" class="gb" data-scread>写真から読み直す</button>':''}</div>
   <div class="scPhoto"></div>
-  <div class="scHeading">読み取り結果　${detailCount(member)}件<button class="gb" data-scfix>秘伝を直す</button></div>
-  <div class="scResults"><div class="rgCardGrid savedGrid">${summaryCards(member,C,'')}</div></div>`;
+  <div class="scHeading scResultHead"></div>
+  <div class="scResults"></div>`;
+ body.scPages=all;body.scShown=pages;
  const pane=body.querySelector('.scPhoto');
  if(pages.length){
   const stream=albumView(pages,new Map(),ROLE3[i],{preview:true,member}),bar=stream.querySelector('.albumPager');
   if(bar)pane.before(bar);
   pane.append(stream)
- }else pane.innerHTML='<p class="note">この体の元画像はありません。</p>';
- editableGrid(body,i);
- body.scrollTop=0;fitComparison(body);fitSoon(body)
+ }else pane.innerHTML='<p class="note">この体の写真は残っていません。秘伝は「＋ 追加」で足せます。写真と見比べる時は、この画面を閉じて「スクショを足す」から入れてください。</p>';
+ body.scrollTop=0;scDraw()
 }
 // 固定帯・安全領域・各人の見出しを除いた高さで計算。名前と操作ボタンは縮めない。
 function fitSetCards(){
@@ -21140,17 +21476,31 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-tiles]:not(#hl)')){setTiles(+el.dataset.tiles);return}
  if(el=q('[data-scompare]')){compareSaved(hby(SETID),+el.dataset.scompare);return}
  if(el=q('[data-scrole]')){compareSaved(scOwner,+el.dataset.scrole);return}
- if(q('[data-scclose]')){scDialog.close();return}
+ if(q('[data-scclose]')){scClose();return}
+ if(q('[data-scread]')){scRead();return}
+ if(q('[data-scsave]')){scSave();return}
+ if(q('[data-scleave]')){scDialog.close();return}
+ if(q('[data-scundo]')){const w=scWork;el=q('[data-scundo]');el.disabled=true;w?.undo?.();return}
+ if(q('[data-screset]')){
+  // 読み直した結果は残し、手持ちと違う所だけを元の内容に戻す。
+  const w=scWork;if(!w||hWriting)return;
+  if(w.busy>=0){w.busy=-1;scWork={...w}}
+  scWork.read=[null,null,null];scWork.note='';scWork.undo=null;scBase(scWork.base);scDraw();return
+ }
+ if(el=q('[data-scview]')){scWork.before=el.dataset.scview==='now';scDraw();return}
+ if(el=q('[data-scask]')){openReadCard(null,scRole,null,+el.dataset.scask);return}
+ if(el=q('[data-scspot]')){
+  const j=+el.dataset.scspot,r=scWork?.read[scRole]?.rows[j];if(!r)return;
+  if(r.key)openReadCard(null,scRole,r.key);else openReadCard(null,scRole,null,j);return
+ }
  if(el=q('[data-sczoom]')){
   const on=scDialog.classList.toggle('enlarged');
   el.setAttribute('aria-pressed',String(on));el.textContent=on?'全体':'拡大';
   $('scBody').scrollTop=0;fitComparison($('scBody'));return
  }
- if(el=q('[data-scfix],[data-fix-member]')){
-  const compare=scDialog.contains(el),key=el.dataset.rgkey;
-  const owner=compare?scOwner:hby(SETID),role=el.dataset.fixMember??scRole;
-  if(compare)scDialog.close();
-  if(!owner||owner!==hby(SETID)||HE)return;
+ if(el=q('[data-fix-member]')){
+  const key=el.dataset.rgkey,role=el.dataset.fixMember;
+  if(!hby(SETID)||HE)return;
   $('hsd').querySelector('[data-edit-roster="'+role+'"]')?.click();
   if(key)[...$('hed').querySelectorAll('[data-edit-card]')].find(b=>b.dataset.rgkey===key)?.click();
   return
@@ -21230,7 +21580,7 @@ document.addEventListener('click',async e=>{
   else document.querySelector('#hed .unitTypes').scrollIntoView({block:'center'});
   return}
  if(el=q('[data-edit-card],[data-edit-add]')){
-  if(!HE||hWriting)return;
+  if(!editedUnit()||hWriting)return;
   openReadCard(null,+(el.dataset.editCard??el.dataset.editAdd),el.dataset.rgkey??null);return
  }
  if(el=q('[data-edit-bulk]')){
