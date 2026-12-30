@@ -64,3 +64,129 @@ title_pairs.py --seeds 21
 auto_types.py --width 390 --engine webkit
 auto_types.py --width 320
 auto_types.py --width 430
+album_cells.py --engine chromium
+album_cells.py --engine webkit
+album_choice.py --engine chromium
+album_choice.py --engine webkit
+album_headers.py --engine chromium
+album_headers.py --engine webkit
+album_nested.py
+album_overlap.py
+album_titles.py --engine chromium
+album_titles.py --engine webkit
+ancestor_consensus.py
+ancestor_hints.py
+append_identity.py --width 320 --engine chromium
+append_identity.py --width 320 --engine webkit
+append_identity.py --width 390 --engine chromium
+append_identity.py --width 390 --engine webkit
+append_identity.py --width 430 --engine chromium
+append_identity.py --width 430 --engine webkit
+cards.py
+combo_list.py --width 320 --engine chromium
+combo_list.py --width 320 --engine webkit
+combo_list.py --width 390 --engine chromium
+combo_list.py --width 390 --engine webkit
+combo_list.py --width 430 --engine chromium
+combo_list.py --width 430 --engine webkit
+compare_fit.py
+compare_photos.py
+compare_reread.py --width 320 --engine chromium
+compare_reread.py --width 320 --engine webkit
+compare_reread.py --width 390 --engine chromium
+compare_reread.py --width 390 --engine webkit
+compare_reread.py --width 430 --engine chromium
+compare_reread.py --width 430 --engine webkit
+compatibility_images.py
+detail_bounds.py --engine chromium
+detail_bounds.py --engine webkit
+detail_fine_title.py --engine chromium
+detail_fine_title.py --engine webkit
+detail_header.py --engine chromium
+detail_header.py --engine webkit
+detail_holdout.py
+detail_kana.py --engine chromium
+detail_kana.py --engine webkit
+detail_numbers.py
+detail_row_match.py
+face_alignment.py --engine chromium
+face_alignment.py --engine webkit
+faction_titles.py --engine chromium
+faction_titles.py --engine webkit
+family.py --engine chromium
+family.py --engine webkit
+film_interrupt.py
+guide_cache.py
+guide_intake.py --width 320 --engine chromium
+guide_intake.py --width 320 --engine webkit
+guide_intake.py --width 390 --engine chromium
+guide_intake.py --width 390 --engine webkit
+guide_intake.py --width 430 --engine chromium
+guide_intake.py --width 430 --engine webkit
+guide_media.py
+held_fit.py
+held_home.py
+held_pairs.py
+home_quickref_alignment.py --engine chromium
+home_quickref_alignment.py --engine webkit
+inline_review.py --width 320 --engine chromium
+inline_review.py --width 320 --engine webkit
+inline_review.py --width 390 --engine chromium
+inline_review.py --width 390 --engine webkit
+inline_review.py --width 430 --engine chromium
+inline_review.py --width 430 --engine webkit
+kana_disagreement.py --engine chromium
+kana_disagreement.py --engine webkit
+lineage_icons.py
+lineage_lock.py
+lineage_return.py
+lineage_speed.py
+lineage_swipe.py
+list_fine_title.py --engine chromium
+list_fine_title.py --engine webkit
+ocr_interrupt.py --engine chromium
+ocr_interrupt.py --engine webkit
+parent_projection.py
+parent_stem.py
+player.py --engine chromium
+player.py --engine webkit
+quickref_alignment.py --engine chromium
+quickref_alignment.py --engine webkit
+recognition_overlap.py --engine chromium
+recognition_overlap.py --engine webkit
+registration_cache.py --width 320 --engine chromium
+registration_cache.py --width 320 --engine webkit
+registration_cache.py --width 390 --engine chromium
+registration_cache.py --width 390 --engine webkit
+registration_cache.py --width 430 --engine chromium
+registration_cache.py --width 430 --engine webkit
+registration_photos.py --width 320 --engine chromium
+registration_photos.py --width 320 --engine webkit
+registration_photos.py --width 390 --engine chromium
+registration_photos.py --width 390 --engine webkit
+registration_photos.py --width 430 --engine chromium
+registration_photos.py --width 430 --engine webkit
+review_corrections.py --width 320 --engine chromium
+review_corrections.py --width 320 --engine webkit
+review_corrections.py --width 390 --engine chromium
+review_corrections.py --width 390 --engine webkit
+review_corrections.py --width 430 --engine chromium
+review_corrections.py --width 430 --engine webkit
+review_speed.py
+roster_power.py --width 320 --engine chromium
+roster_power.py --width 320 --engine webkit
+roster_power.py --width 390 --engine chromium
+roster_power.py --width 390 --engine webkit
+roster_power.py --width 430 --engine chromium
+roster_power.py --width 430 --engine webkit
+saved_append.py
+slot_numbers.py
+speed_affinity.py
+speed_affinity_checks.py
+techniques.py
+tile_names.py
+trio_album.py
+trio_focus.py --engine chromium
+trio_focus.py --engine webkit
+update_notice.py
+walkthrough.py
