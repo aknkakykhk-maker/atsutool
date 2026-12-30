@@ -30,6 +30,8 @@ jobs:
         with: {ref: main, path: base}
       - uses: actions/checkout@v4
         with: {ref: '${{ env.REF }}', path: app}
+      - uses: actions/checkout@v4
+        with: {ref: b43c0444724ad05da30ad42f030d923884aac002, path: old}
       - run: |
           python3 -m pip install -q --break-system-packages playwright==1.66.1 pillow numpy
           (timeout 90 apt-get update -q; timeout 150 apt-get install -y -q fonts-noto-cjk ffmpeg) > /tmp/apt.log 2>&1 || tail -5 /tmp/apt.log
