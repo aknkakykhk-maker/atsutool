@@ -20,6 +20,6 @@ with sync_playwright() as pw:
         tap(p,'#hd [data-rt=all]');shot(p,f'{name}-all')
         print(name,p.errors);p.context.browser.close()
     p=open_page(pw,'webkit',390,APP.replace('index','guide'))
-    for t in ('numbers/1','numbers/2','plan/3','mechanism','match/6'):
+    for t in ('numbers/1','plan/3','mechanism/2','mechanism/3','mechanism/4','mechanism/5','mechanism/6','match/5','match/6','plan/9','plan/10','plan/14','plan/15','table/1','table/2','table/3','set/1'):
         p.goto(APP.replace('index','guide')+'?x='+t.replace('/','_')+'#'+t);p.wait_for_timeout(1500);shot(p,'guide-'+t.replace('/','_'));p.screenshot(path='out/guidefull-'+t.replace('/','_')+'.png',full_page=True)
     print('guide',p.errors)
