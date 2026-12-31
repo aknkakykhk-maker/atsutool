@@ -60,7 +60,7 @@ def run(pw,eng,w):
     ok(p.evaluate(SHOTS)==photos,'写真が変わった')
     dif={k:(A.get(k),B.get(k)) for k in {*A,*B} if A.get(k)!=B.get(k)};print(eng,w,'設定の違い',json.dumps(dif,ensure_ascii=False)[:400]);ok(not {k for k in dif if k in ('ov','lk','c','ex','own','sub','subMode',*SIX,*N)},'設定が変わった '+str(dif))
     if p.locator('#updateDone').count() and p.locator('#updateLater').is_visible():p.locator('#updateLater').tap()
-    p.goto(U+'?v='+NEWV['version']+'#list');p.wait_for_selector('#hl [data-hopen]');n=p.locator('#hl [data-hopen]').count();print(eng,w,'一覧',n)
+    p.goto(U+'?b=0#list');p.wait_for_selector('#hl [data-hopen]');n=p.locator('#hl [data-hopen]').count();print(eng,w,'一覧',n)
     # 写真つきのセットを開く
     p.locator('#hl [data-hopen]').first.tap();p.wait_for_timeout(500);shot(p,f'u_{FROM}_{eng}{w}_set')
     p.goto(U+'?b=1#plan');p.wait_for_timeout(500);print(eng,w,'✎6体',r0,'→',result(p));shot(p,f'u_{FROM}_{eng}{w}_plan')
