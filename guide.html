@@ -690,9 +690,14 @@ const install=webExample(`<div class="seg" role="group" aria-label="端末を選
 
 const transfer=arrowSteps('手持ち','登録・引き継ぎ','データ引き継ぎ');
 const tree=`<div class="panel family"><b>祖父</b><b>祖母</b><b>祖父</b><b>祖母</b><em>↓</em><em>↓</em><b class="parent">親①</b><b class="parent">親②</b><em>↘</em><em>↙</em><b class="kid">子</b></div>`;
+// ===== 相性データ ここから =====
+// 手で直さない。元は data/aisho/2026-12-31.json（実機の検証で決めた値）。
+// 切り替えは python3 tools/aisho.py 版の名前。くわしくは docs/aisho-data.md
+const AISHO={"id":"2026-12-31","three":10,"two":4,"side":[111,159,209,258,297],"total":[258,378,487,587,626],"note":"境目の近くでは、実機と違うマークになることがあります。"};
+// ===== 相性データ ここまで =====
 const scores=`<table class="scores"><thead><tr><th>マーク</th><th>両親</th><th>片親</th></tr></thead><tbody>
-${[['△',258,111],['○',375,161],['◎',491,211],['☆',612,261],['👑',660.5,311]].map(([mark,a,b])=>`<tr><th>${mark}</th><td>${a}〜</td><td>${b}〜</td></tr>`).join('')}</tbody></table>`;
-const common=`<div class="panel"><b>親 ＋ 祖父の2体</b><em>Ⅱ　＋5</em><b>親 ＋ 祖父 ＋ 祖母の3体</b><em>Ⅲ　＋12.5</em></div>`;
+${['△','○','◎','☆','👑'].map((mark,i)=>`<tr><th>${mark}</th><td>${AISHO.total[i]}〜</td><td>${AISHO.side[i]}〜</td></tr>`).join('')}</tbody></table>`;
+const common=`<div class="panel"><b>親 ＋ 祖父の2体</b><em>Ⅱ　＋${AISHO.two}</em><b>親 ＋ 祖父 ＋ 祖母の3体</b><em>Ⅲ　＋${AISHO.three}</em></div>`;
 
 const confirmRestore=['セット数と戻し方を確認',capture('v7/confirm','今の登録に足す、置き換えるの選択と復元ボタン'),
 '「今の登録に足す」では、同じ登録は上書きしません。同名でも別々に登録したセットは追加します。「置き換える」は手持ち全体が入れ替わります。件数とボタンの内容を確認してから復元します。'];
@@ -913,8 +918,8 @@ const topics={
  ]},
  numbers:{name:'数字の見方',color:'#ffd966',icon:'M3 20V9h4v11ZM10 20V4h4v16ZM17 20v-8h4v8Z',
  go:'plan',action:'組み合わせへ',steps:[
- ['判定が変わる点数を見る',real('v8/rank-threshold','実際の判定と★の画面。片親、両親、親同士それぞれのマークの境界値'),'早引き表の「判定と★」で基準を確認できます。ツールでは表の数値以上になると次のマークに変わります。片親と両親では基準が異なり、王冠の下限は調査上の目安です。'],
- ['共通秘伝で相性がいくつ上がるか',common,'親と祖父母の3体のうち、同じ大会秘伝を持つ数で決まります。どの2体でも＋5。3体なら合計で＋12.5です。']
+ ['判定が変わる点数を見る',real('v8/rank-threshold','実際の判定と★の画面。片親、両親、親同士それぞれのマークの境界値'),'早引き表の「判定と★」で基準を確認できます。ツールでは表の数値以上になると次のマークに変わります。片親と両親では基準が異なります。'+AISHO.note],
+ ['共通秘伝で相性がいくつ上がるか',common,`親と祖父母の3体のうち、同じ大会秘伝を持つ数で決まります。どの2体でも＋${AISHO.two}。3体なら合計で＋${AISHO.three}です。`]
  ]},
  app:{name:'ホーム画面に追加',color:'#e4c5ff',icon:'M4 20V10l8-7 8 7v10H4ZM9 14h6M12 11v6',
  go:'home',action:'あつ～るを開く',steps:[

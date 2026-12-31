@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from compatibility import ROOT, URL, local_page, source_data
 from inventory_rank import sets
-from lineage_rank import CHILD, COLUMNS, FAMILY, SIZES, Scores, pick_face
+from lineage_rank import CHILD, COLUMNS, EXAMPLES, FAMILY, SIZES, Scores, four, pick_face
 
 PREFS = (*FAMILY, 'lk', 'unit', 'hd', 'countMode', 'sub', 'subMode', 'ov', 'diff', 'diff2',
          'own', 'ownOn', 'ownScope', 'ex', 'exs', 'mk1', 'mk2', 'gmin',
@@ -20,6 +20,7 @@ def check(browser, root, width):
     data = source_data((root / 'index.html').read_text())
     page, errors = local_page(browser, root, width, SIZES[width])
     rows = sets()
+    plain = Scores(data, {})
     loc = page.locator
     # Wait for the startup request before replacing a routed WebKit document.
     def visit(url=None):
@@ -82,7 +83,9 @@ def check(browser, root, width):
         if closed:
             tap('[data-kin-detail]')
         if names:
-            assert all(family[k] == v for k, v in names.items()), (family, names)
+            # Several families can share the highest total. Any one of them is right.
+            allowed = names if isinstance(names, list) else [names]
+            assert any(all(family[k] == v for k, v in row.items()) for row in allowed), (family, names)
         cfg = saved()
         # Counts in localStorage may be JSON numbers or text, never trust derived totals.
         for k in ['a3', 'a2', 'b3', 'b2', 'x1', 'x2', 'xt', 'an0', 'an1', 'an2', 'bn0', 'bn1', 'bn2']:
@@ -141,11 +144,12 @@ def check(browser, root, width):
     expect(loc('[data-kin-link]')).to_be_disabled()
     preview()
     expect(loc('[data-kin-apply]')).to_be_enabled()
-    check_current({'g1':'ジョーカー','p1':'デュラハン','p2':'キジン'})
+    best = plain.optimum('ドラゴン')
+    assert check_current(best[1])[1] == best[0]
     for k,n in [('g1','ゴーレム'),('p1','ナーガ'),('p2','アーク')]:
         pick(k,n)
     chosen, total = check_current({'g1': 'ゴーレム', 'p1': 'ナーガ', 'p2': 'アーク'})
-    assert total == 471.5
+    assert total == EXAMPLES[data.rules.version]['golem'][3]
     preview()
     expect(loc('#kinEmpty')).to_be_visible()
     preview()
@@ -167,14 +171,13 @@ def check(browser, root, width):
           kin=dict(c='ドラゴン', g1='ガリ', p1='ユグドラシル', p2='キジン', link=True, sync=True))
     before = saved()
     expect(loc('#king1 button').first).to_have_attribute('data-kin-name','ジョーカー')
-    filtered = check_current({'g1':'ユグドラシル','p1':'ハム','p2':'ハム'})
-    assert filtered[1] == max(Scores(data,{}).family(dict(c='ドラゴン',p1=a,p2=b,g1=g,g2=g,g3=g,g4=g))[3]
-                             for g in data[0] if g not in before['ex']
-                             for a in before['own'] for b in before['own'])
+    limited = plain.optimum('ドラゴン', [g for g in data[0] if g not in before['ex']], before['own'])
+    filtered = check_current(limited[1])
+    assert filtered[1] == limited[0]
     assert filtered[0]['p1'] in before['own'] and filtered[0]['p2'] in before['own']
     preview()
     all_rows = check_current({'g1': 'ガリ', 'p1': 'ユグドラシル', 'p2': 'キジン'})
-    assert all_rows[1] == 482.5
+    assert all_rows[1] == plain.family(dict(c='ドラゴン', p1='ユグドラシル', p2='キジン', **four('ガリ')))[3]
     for expected in [filtered, all_rows]:
         preview()
         restore()
@@ -225,19 +228,21 @@ def check(browser, root, width):
     pick('g1', 'ガリ')
     tap('[data-kin-detail]')
     tap('#kinMore [data-sheet=ex]')
-    for css, expected in [('[data-st=a3][data-d="1"]', 495), ('[data-st=an1][data-d="1"]', 501.5),
-                          ('[data-st=bn1][data-d="1"]', 507), ('[data-st=b2][data-d="1"]', 512)]:
+    base, pairs = plain.pairs('ドラゴン', **four('ガリ'))
+    for css, counts in [('[data-st=a3][data-d="1"]', (1, 0, 0)), ('[data-st=an1][data-d="1"]', (1, 0, 1)),
+                        ('[data-st=bn1][data-d="1"]', (1, 0, 2)), ('[data-st=b2][data-d="1"]', (1, 1, 2))]:
+        expected = base + data.rules.gain(*counts)
         tap('#sh_ex ' + css)
         assert float(loc('#exAffinityLive .agNowBadge strong').inner_text()) == expected
         assert float(loc('#kinSum strong').inner_text()) == expected
     tap('#sh_ex .shx')
     assert saved()['c'] == 'ザン'
-    check_current({'c': 'ドラゴン', 'p1': 'ユグドラシル', 'p2': 'キジン'})
+    check_current([dict(c='ドラゴン', p1=a, p2=b, **four('ガリ')) for a, b in pairs])
     tap('[data-kin-reset]')
     assert loc('[data-kin-link]').get_attribute('aria-pressed') == 'true'
     assert loc('[data-kin-sync]').get_attribute('aria-pressed') == 'true'
     expect(loc('#kinMini [data-fixed=true]')).to_have_count(0)
-    check_current({'c':'ドラゴン','g1':'ジョーカー','g2':'ジョーカー','p1':'デュラハン','p2':'キジン'})
+    assert check_current(best[1])[1] == best[0]
     for k,n in [('g1','ゴーレム'),('p1','ナーガ'),('p2','アーク')]:
         pick(k,n)
     check_current({'c': 'ドラゴン', 'g1': 'ゴーレム', 'g2': 'ゴーレム', 'p1': 'ナーガ', 'p2': 'アーク'})

@@ -70,7 +70,7 @@ def check_points(data, state, k, row, before_total, before_own):
     subtotal = {}
     for i, side_name in enumerate(('a', 'b'), 1):
         subtotal[side_name] = (side(side_name, state) + side(side_name, sub)
-                               + 12.5*int(state[side_name+'3']) + 5*int(state[side_name+'2'])
+                               + data.rules.gain(int(state[side_name+'3']), int(state[side_name+'2']))
                                + float(state['x'+str(i)]))
     stars = [0] + stars
     total = (sum(subtotal.values()) + weights(state['p1'], state['p2']) + weights(sub['p1'], sub['p2'])
@@ -451,8 +451,8 @@ def book_checks(browser, root, out, scale, width, height):
     tap('#ph [data-copy-plan]')
     tap('#hd [data-step="2"]')
     ex=state()
-    _,_,stars=source_data((root/'index.html').read_text())
-    gain=(int(ex['a3'])+int(ex['b3']))*12.5+(int(ex['a2'])+int(ex['b2']))*5+stars[int(ex['an'])+int(ex['bn'])-1]
+    rules=source_data((root/'index.html').read_text()).rules
+    gain=rules.gain(*(int(ex['a'+n])+int(ex['b'+n]) for n in '32n'))
     ranked=page.locator('#rvkw [data-rvc]').evaluate_all('''rows=>rows.map(r=>[
      r.querySelector('.s').textContent,r.querySelector('.scoreLine').textContent])''')
     assert len(ranked)==34

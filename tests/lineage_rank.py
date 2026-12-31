@@ -23,7 +23,6 @@ BASE = dict(c='ドラゴン', p1='ユグドラシル', g1='ガリ', g2='ガリ',
 BONUS = dict(a3=5, a2=4, an0=3, an1=2, b3=4, b2=2, bn0=1)
 MIXED = dict(sub=dict(c='ザン', p1='ドラゴン', g1='ハム', g2='アーク',
                       p2='ピクシー', g3='ハム', g4='アーク'))
-CORRECTIONS = dict(x1=3.46, x2=-1.5, xt=-3.5)
 AUTO = dict(countMode={'a': 'auto', 'b': 'input'}, a3=9, a2=8, b2=2,
             hd={'a': {'ウィナーズ杯': [1, 1, 1], 'グレイテスト4': [1, 0, 1]},
                 'b': {'ウィナーズ杯': [1, 1, 1]}})
@@ -39,10 +38,15 @@ def pick_face(page, selector, name):
     expect(button.locator('.kinFace')).to_have_text(name)
 
 
+def four(name):
+    return dict.fromkeys(('g1', 'g2', 'g3', 'g4'), name)
+
+
 class Scores:
     """No page functions or stored derived totals are used as an oracle."""
     def __init__(self, data, options):
         names, values, stars = data
+        gain, self.marks = data.rules.gain, data.rules.marks
         self.table = {name: dict(zip(names, row)) for name, row in zip(names, values)}
         self.noble = [0] + stars
         self.cfg = options
@@ -51,9 +55,9 @@ class Scores:
         for key in ('a', 'b'):
             if options.get('countMode', {}).get(key) == 'auto':
                 counts = [sum(row) for row in options['hd'][key].values()]
-                self.counts[key] = 12.5 * counts.count(3) + 5 * counts.count(2)
+                self.counts[key] = gain(counts.count(3), counts.count(2))
             else:
-                self.counts[key] = 12.5 * options.get(key + '3', 0) + 5 * options.get(key + '2', 0)
+                self.counts[key] = gain(options.get(key + '3', 0), options.get(key + '2', 0))
             self.stars[key] = sum(options.get(f'{key}n{i}', 0) for i in range(3))
 
     def direct(self, a, b):
@@ -83,6 +87,40 @@ class Scores:
         total = a + b + pair + self.noble[sum(self.stars.values())] + self.cfg.get('xt', 0)
         return left, right, pair, total
 
+    def pairs(self, child, parents=None, p1=None, p2=None, **grand):
+        """Best parents for these grandparents: the total, and every pair that reaches it."""
+        names = parents or list(self.table)
+        rows = {(a, b): self.family(dict(c=child, p1=a, p2=b, **grand))[3]
+                for a in ([p1] if p1 else names) for b in ([p2] if p2 else names)}
+        high = max(rows.values())
+        return high, [pair for pair, total in rows.items() if total == high]
+
+    def optimum(self, child, grands=None, parents=None):
+        """Best families while one bloodline fills all four grandparent places."""
+        rows = {g: self.pairs(child, parents, **four(g)) for g in grands or self.table}
+        high = max(total for total, _ in rows.values())
+        return high, [dict(c=child, p1=a, p2=b, **four(g)) for g, (total, pairs) in rows.items()
+                      if total == high for a, b in pairs]
+
+    def second_wins(self):
+        """A child whose second-best first parent gives a higher total than the best one (#9)."""
+        found = []
+        for child in ['ユグドラシル', *self.table]:
+            for g in ['ガリ', *self.table]:
+                left = sorted(((self.family(dict(c=child, p1=a, p2=a, **four(g)))[0], a) for a in self.table),
+                              key=lambda row: -row[0])
+                if len({score for score, _ in left[:3]}) < 3:
+                    continue
+                rows = [(own, name, *self.pairs(child, p1=name, **four(g))) for own, name in left[:2]]
+                if rows[1][2] > rows[0][2] and all(len(row[3]) == 1 for row in rows):
+                    if self.pairs(child, **four(g)) == rows[1][2:]:
+                        ranks = [grade(row[2], self.marks['j2']) for row in rows]
+                        found.append((ranks[0] == ranks[1], len(found), child, g, rows))
+                        if not found[-1][0]:  # The rank changes too. Prefer the clearest example.
+                            return child, g, rows
+        _, _, child, g, rows = min(found, key=lambda row: row[:2])
+        return child, g, rows
+
     def column(self, family, slot):
         if slot in ('g1', 'g2'):
             return {n: self.direct(family['c'], n) for n in self.table}
@@ -90,21 +128,41 @@ class Scores:
         return {n: self.family({**family, slot: n})[index] for n in self.table}
 
 
+# Fixed examples for each version: left, right, parent pair, total.
+EXAMPLES = {
+    '2026-12-31': dict(golem=(204, 200.5, 63.5, 468), column=466, base=(205, 204.5, 70, 479.5),
+                       bonus=(302.5, 261, 70, 630.5), mixed=(210, 202, 54, 466), auto=(219, 212.5, 70, 501.5),
+                       same=485.5, override=472.5, separate=468),
+    '2026-12-27': dict(golem=(206, 198.5, 67, 471.5), column=468, base=(207.5, 202, 83, 492.5),
+                       bonus=(319.5, 268.5, 83, 670), mixed=(212.5, 201, 66, 479.5), auto=(225, 212, 83, 520),
+                       same=511.5, override=472.5, separate=481),
+}
+
+
+def corrections(data):
+    """Adjustments that stop just below ◎ on the left and in the total, and would round up to it."""
+    left, _, _, total = Scores(data, {}).family(BASE)
+    side, both = (data.rules.marks[k][2] - .04 for k in ('j1', 'j2'))
+    x1, x2 = round(side - left, 2), -1.5
+    return dict(x1=x1, x2=x2, xt=round(both - total - x1 - x2, 2))
+
+
 def examples(data):
     # These examples distinguish one-sided scores from globally optimized totals,
     # distinguish the parent-to-parent direction, and catch double-counted stars.
-    plain = Scores(data, {})
-    golem = {**BASE, 'p1': 'ナーガ', 'p2': 'アーク', **dict.fromkeys(('g1', 'g2', 'g3', 'g4'), 'ゴーレム')}
-    assert plain.family(golem) == (206, 198.5, 67, 471.5)
-    assert plain.column(golem, 'p2')['ドラゴン'] == 468
-    assert plain.family(BASE) == (207.5, 202, 83, 492.5)
-    assert Scores(data, BONUS).family(BASE) == (319.5, 268.5, 83, 670)
-    assert Scores(data, MIXED).family(BASE) == (212.5, 201, 66, 479.5)
-    assert Scores(data, AUTO).family(BASE) == (225, 212, 83, 520)
-    assert Scores(data, {'subMode': 'same'}).family(BASE)[3] == 511.5
-    near = Scores(data, CORRECTIONS).family(BASE)
-    assert math.isclose(near[0], 210.96) and math.isclose(near[3], 490.96)
-    assert Scores(data, {'ov': {'ユグドラシル>キジン': 31}}).family(BASE)[3] == 472.5
+    plain, want = Scores(data, {}), EXAMPLES[data.rules.version]
+    golem = {**BASE, 'p1': 'ナーガ', 'p2': 'アーク', **four('ゴーレム')}
+    assert plain.family(golem) == want['golem']
+    assert plain.column(golem, 'p2')['ドラゴン'] == want['column']
+    assert plain.family(BASE) == want['base']
+    assert Scores(data, BONUS).family(BASE) == want['bonus']
+    assert Scores(data, MIXED).family(BASE) == want['mixed']
+    assert Scores(data, AUTO).family(BASE) == want['auto']
+    assert Scores(data, {'subMode': 'same'}).family(BASE)[3] == want['same']
+    near = Scores(data, corrections(data)).family(BASE)
+    for score, kind in ((near[0], 'j1'), (near[3], 'j2')):
+        assert math.isclose(score, data.rules.marks[kind][2] - .04), (score, kind)
+    assert Scores(data, {'ov': {'ユグドラシル>キジン': 31}}).family(BASE)[3] == want['override']
     assert plain.family(dict.fromkeys(FAMILY, 'ザン')) == (156, 156, 52, 364)
     print('PASS independent examples from original directed scores and noble table')
 
@@ -113,16 +171,12 @@ def grade(value, thresholds):
     return sum(value >= edge for edge in thresholds)
 
 
-SIDE = (111, 161, 211, 261, 311)
-PAIR = (38, 55, 71, 87)
-TOTAL = (258, 375, 491, 612, 660.5)
-
-
 def exercise(browser, root, data, width, exhaustive):
     page, errors = local_page(browser, root, width, SIZES[width])
     loc = page.locator
     page.goto(URL + '#home')
     inspected = 0
+    SIDE, TOTAL, PAIR = (data.rules.marks[k] for k in ('j1', 'j2', 'jp'))
 
     def state():
         return page.evaluate('JSON.parse(localStorage.lmf_aisho_v1)')
@@ -278,7 +332,7 @@ def exercise(browser, root, data, width, exhaustive):
     choose('p1', 'ユグドラシル')
     choose('p2', 'キジン')
     family = inspect(scores, right=right, **{**BASE, 'g2': 'モノリス', 'g4': 'ハム'})
-    assert scores.family(family)[3] == 481
+    assert scores.family(family)[3] == EXAMPLES[data.rules.version]['separate']
     apply_and_undo(scores, family, original)
 
     scores, original = start('same', {})
@@ -294,7 +348,7 @@ def exercise(browser, root, data, width, exhaustive):
         previous = dict(c='ハム', lastC='ハム', p1='ピクシー', g1='ガリ', g3='ガリ',
                         lk={'p1': True, 'g1': True, 'g3': True}, gm2='same')
         cases = [('bonuses', BONUS), ('sub', MIXED), ('same-sub', {'subMode': 'same'}),
-                 ('correction', CORRECTIONS), ('tournaments', AUTO),
+                 ('correction', corrections(data)), ('tournaments', AUTO),
                  ('override', {**previous, 'ov': {'ユグドラシル>キジン': 31, 'キジン>ユグドラシル': 60}})]
         for label, options in cases:
             scores, original = start(label, options)

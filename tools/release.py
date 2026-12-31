@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+import aisho
+
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('version', help='新しい版の識別子')
@@ -19,6 +21,10 @@ old = re.search(r'guide\.html\?v=([\w.-]+)', files['index.html'])[1]
 stamp = re.search(r"const APP_UPDATED='([^']+)'", files['index.html'])[1]
 if args.version == old or updated <= stamp:
     parser.error('新しい版と、前回より後の更新日時が必要です')
+try:
+    aisho.active(root)  # 本体とガイドの相性データが、同じ版の元の値どおりか
+except AssertionError as error:
+    parser.error(str(error))
 release = dict(version=args.version, updated=updated, message=args.message.strip())
 # 過去の版・日時はそのまま履歴に残し、リンクと本体の版だけを置き換える。
 prefix, body = files['index.html'].split('\nconst RELEASE_LOG=', 1)

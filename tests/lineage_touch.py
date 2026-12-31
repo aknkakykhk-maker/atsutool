@@ -5,13 +5,16 @@ from pathlib import Path
 import argparse
 import shutil
 from playwright.sync_api import sync_playwright, expect
-from compatibility import ROOT, URL, local_page
-from lineage_rank import CHILD, pick_face
+from compatibility import ROOT, URL, local_page, source_data
+from lineage_rank import CHILD, Scores, four, pick_face
 
 def exercise(browser, root, width, height, baseline=False, out=None):
     page, errors = local_page(browser,root,width,height,scale=2)
     page.set_default_timeout(3400)
     page.goto(URL+'#home')
+    data = source_data((root/'index.html').read_text())
+    scores = Scores(data, {})
+    total, pairs = scores.pairs('ドラゴン', **four('ガリ'))
     path = []
     loc = page.locator
     def tap(css, option=None):
@@ -55,11 +58,11 @@ def exercise(browser, root, width, height, baseline=False, out=None):
         path.clear()
         tap('#home [data-tab=plan]')
         tap('#lc [data-c=ドラゴン]')
-        tap('#l1 [data-n=ユグドラシル]')
+        tap(f'#l1 [data-n={pairs[0][0]}]')
         tap('#plan [data-act=g1]')
         tap('#lg [data-g=ガリ]')
         tap('#plan [data-act=p2]')
-        tap('#l2 [data-n=キジン]')
+        tap(f'#l2 [data-n={pairs[0][1]}]')
         tap('#plan [data-act=g3]')
         tap('#lg2 [data-g=ガリ]')
         tap('[data-step="3"]')
@@ -71,10 +74,10 @@ def exercise(browser, root, width, height, baseline=False, out=None):
         tap('[data-kin-slot=g1][data-kin-name=ガリ]')
         fit('gari')
         tap('[data-kin-apply]')
-    expect(loc('#res .agNowBadge strong')).to_have_text('482.5')
+    expect(loc('#res .agNowBadge strong')).to_have_text(f'{total:g}')
     s=page.evaluate('JSON.parse(localStorage.lmf_aisho_v1)')
-    assert [s[k] for k in ['c','p1','p2','g1','g2','g3','g4']]==['ドラゴン','ユグドラシル','キジン']+['ガリ']*4
-    print(width,'prior' if baseline else 'new',len(path),'actions, fixed family score 482.5')
+    assert (s['p1'],s['p2']) in pairs and [s[k] for k in ['c','g1','g2','g3','g4']]==['ドラゴン']+['ガリ']*4
+    print(width,'prior' if baseline else 'new',len(path),'actions, fixed family score',total)
     if baseline:
         page.close()
         return
@@ -89,20 +92,21 @@ def exercise(browser, root, width, height, baseline=False, out=None):
     frame('breakdown')
     tap('[data-kin-explain]')
     tap('#kinMore [data-sheet=ex]')
-    expect(loc('#exRunning b')).to_have_text('492.5 → 492.5')
+    base = scores.pairs('ドラゴン', g1='ガリ', g2='ガリ', g3='ジョーカー', g4='ジョーカー')[0]
+    expect(loc('#exRunning b')).to_have_text(f'{base:g} → {base:g}')
     tap('#sh_ex [data-st=a2][data-d="1"]')
-    expect(loc('#exRunning b')).to_have_text('492.5 → 497.5')
+    expect(loc('#exRunning b')).to_have_text(f'{base:g} → {base + data.rules.two:g}')
     frame('bonus')
     tap('#sh_ex [data-st=a2][data-d="-1"]')
     tap('#sh_ex .shx')
     tap('[data-kin-detail]')
     fit('custom')
-    expect(loc('#kinSum strong')).to_have_text('492.5')
+    expect(loc('#kinSum strong')).to_have_text(f'{base:g}')
     page.reload()
-    expect(loc('#kinSum strong')).to_have_text('492.5')
+    expect(loc('#kinSum strong')).to_have_text(f'{base:g}')
     tap('[data-kin-apply]')
     frame('result')
-    expect(loc('#res .agNowBadge strong')).to_have_text('492.5')
+    expect(loc('#res .agNowBadge strong')).to_have_text(f'{base:g}')
     tap('#affResultUndo button')
     tap('[data-kin-child]','ケンタウロス')
     fit('long')
@@ -128,23 +132,24 @@ def pair_example(browser, root, width, height, out):
     page, errors = local_page(browser, root, width, height, scale=2)
     page.goto(URL+'#ref')
     loc = page.locator
-    pick_face(page, CHILD, 'ユグドラシル')
-    loc('[data-kin-slot=g1][data-kin-name=ガリ]').tap()
+    data = source_data((root/'index.html').read_text())
+    child, grand, rows = Scores(data, {}).second_wins()
+    best = f'{rows[1][2]:g}'
+    pick_face(page, CHILD, child)
+    loc(f'[data-kin-slot=g1][data-kin-name={grand}]').tap()
     expect(loc('[data-kin-link]')).to_have_attribute('aria-pressed', 'true')
     expect(loc('[data-kin-sync]')).to_have_attribute('aria-pressed', 'true')
     parents = loc('[data-kin-slot=p1]')
     one, two = parents.nth(0), parents.nth(1)
-    expect(one).to_have_attribute('data-kin-name', 'キジン')
-    expect(two).to_have_attribute('data-kin-name', 'デュラハン')
+    expect(one).to_have_attribute('data-kin-name', rows[0][1])
+    expect(two).to_have_attribute('data-kin-name', rows[1][1])
     points = []
-    for i, (selected, partner, total, mark) in enumerate([
-        (one, 'デュラハン', '482', '○'),
-        (two, 'キジン', '502', '◎')
-    ], 1):
+    for i, (selected, (_, _, score, partners)) in enumerate(zip((one, two), rows), 1):
+        partner, total, mark = partners[0][1], f'{score:g}', data.rules.mark('j2', score)
         if i == 1:
             # Automatic choice maximizes the combined score, even if parent 1 is second.
             expect(two).to_have_attribute('aria-pressed','true')
-            expect(loc('#kinSum strong')).to_have_text('502')
+            expect(loc('#kinSum strong')).to_have_text(best)
         selected.tap()
         expect(loc('[data-mini=p1]')).to_have_attribute('data-fixed','true')
         expect(selected).to_have_attribute('aria-pressed', 'true')
@@ -163,15 +168,15 @@ def pair_example(browser, root, width, height, out):
         }""")
         if out:
             page.screenshot(path=out/f'{width}-pair-{i}.png', animations='disabled')
-    assert points == [213, 207], points
+    assert points == [row[0] for row in rows], points
     loc('[data-kin-apply]').tap()
-    expect(loc('#res .agNowBadge strong')).to_have_text('502')
+    expect(loc('#res .agNowBadge strong')).to_have_text(best)
     state = page.evaluate('JSON.parse(localStorage.lmf_aisho_v1)')
     assert [state[k] for k in ('c','p1','p2','g1','g2','g3','g4')] == [
-        'ユグドラシル','デュラハン','キジン', *(['ガリ']*4)
+        child, *rows[1][3][0], *([grand]*4)
     ]
     assert not errors, errors
-    print(width, 'PASS #9 parent 1 scores', points, 'pair totals 482 ○ -> 502 ◎, applied')
+    print(width, 'PASS #9 parent 1 scores', points, 'pair totals', [data.rules.mark('j2', row[2]) + f'{row[2]:g}' for row in rows], 'applied')
     page.close()
 
 
@@ -183,7 +188,9 @@ def short_viewports(browser, root, out=None):
     pick_face(page, CHILD, 'ユグドラシル')
     loc('[data-kin-slot=g1][data-kin-name=ガリ]').tap()
     loc('[data-kin-slot=p1][data-kin-name=デュラハン]').tap()
-    expect(loc('#kinSum strong')).to_have_text('502')
+    scores = Scores(source_data((root/'index.html').read_text()), {})
+    total = f"{scores.pairs('ユグドラシル', p1='デュラハン', **four('ガリ'))[0]:g}"
+    expect(loc('#kinSum strong')).to_have_text(total)
     views = [(320,436,0,0), (320,456,0,0), (320,480,0,0), (320,505,0,0),
              (320,568,20,0), (360,512,0,0), (375,548,0,0), (375,553,20,0),
              (375,615,44,34), (390,644,0,34), (390,690,47,34), (390,844,47,34),
@@ -220,7 +227,7 @@ def short_viewports(browser, root, out=None):
     page.set_viewport_size({'width':320, 'height':436})
     page.evaluate("['--sat','--sab'].forEach(p=>document.documentElement.style.removeProperty(p))")
     loc('[data-kin-apply]').tap()
-    expect(loc('#res .agNowBadge strong')).to_have_text('502')
+    expect(loc('#res .agNowBadge strong')).to_have_text(total)
     assert not errors, errors
     print('PASS',len(views),'viewport and inset combinations, four columns, two rows, total, apply')
     page.close()

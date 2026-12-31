@@ -19,12 +19,11 @@ ITEMS = {'iii': ['a3', 'b3'], 'ii': ['a2', 'b2'], 'nb': FIELDS[4:]}
 HOSTS = {'result': '#res', 'reverse': '#exAffinityLive', 'compare': '#affCompareBody', 'table': '#exAffinityLive'}
 
 
-def gain(v, stars):
-    total = sum(v[k] for k in ITEMS['nb'])
-    return (v['a3'] + v['b3']) * 12.5 + (v['a2'] + v['b2']) * 5 + ([0] + stars)[total]
+def gain(v, rules):
+    return rules.gain(v['a3'] + v['b3'], v['a2'] + v['b2'], sum(v[k] for k in ITEMS['nb']))
 
 
-def exercise(browser, root, width, stars):
+def exercise(browser, root, width, rules):
     p, errors = local_page(browser, root, width, SIZES[width], scale=2)
     p.set_default_timeout(12000)  # WebKit decodes the portraits on its first load.
     l = p.locator
@@ -100,7 +99,7 @@ def exercise(browser, root, width, stars):
                     for _ in range(draft[key] - target):
                         l(f'#beBody [data-be-step="-1"][data-id={key}]').tap()
                 draft[key] = target
-                assert totals() == [b + gain(draft, stars) for b in base], (width, host, item, key, totals())
+                assert totals() == [b + gain(draft, rules) for b in base], (width, host, item, key, totals())
                 assert l(f'#beBody [data-tile={key}] .beNum b').inner_text().lstrip('★') == str(target)
                 assert l('#beBody .bePad [aria-pressed=true]').inner_text().lstrip('★') == str(target)
             # Nothing outside the window moved while adjusting.
@@ -116,12 +115,12 @@ def exercise(browser, root, width, stars):
             tap('[data-be-ok]')
             now = draft
             assert values() == now, (width, host, item, values(), now)
-            assert shown(host) == result == [b + gain(now, stars) for b in base], (width, host, shown(host), result)
+            assert shown(host) == result == [b + gain(now, rules) for b in base], (width, host, shown(host), result)
             assert p.evaluate('document.activeElement.dataset.part') == item
         # Item reset is a draft too.
         tap(f'{css} [data-part=iii]')
         tap('[data-be-zero]')
-        assert totals() == [b + gain({**now, 'a3': 0, 'b3': 0}, stars) for b in base]
+        assert totals() == [b + gain({**now, 'a3': 0, 'b3': 0}, rules) for b in base]
         assert l('[data-be-zero]').is_disabled() and values() == now
         tap('[data-be-ok]')
         now = {**now, 'a3': 0, 'b3': 0}
@@ -184,7 +183,7 @@ def exercise(browser, root, width, stars):
     assert l('#beBody [data-be-auto=a]').inner_text() == '大会の1個に戻す'
     layout('tournament edited')
     want = {**auto, 'a3': 2}
-    assert totals() == [base[0] + gain(want, stars)]
+    assert totals() == [base[0] + gain(want, rules)]
     tap('[data-be-ok]')
     # Ⅱ, the picked tournaments and the scroll position all stay.
     s = saved()
@@ -193,13 +192,13 @@ def exercise(browser, root, width, stars):
     assert abs(l('#sh_ex .shb').evaluate('e=>e.scrollTop') - at) < 500
     l('#exAffinityLive [data-part=ii]').dispatch_event('click')
     l('#beBody [data-be-auto=a]').tap()
-    assert totals() == [base[0] + gain(auto, stars)]
+    assert totals() == [base[0] + gain(auto, rules)]
     tap('[data-be-ok]')
     s = saved()
     assert values() == auto and s['countMode']['a'] == 'auto' and s['hd'] == hall
     assert {k: int(v) for k, v in s['directCounts']['a'].items()} == {'2': 1, '3': 2}
     tap('#sh_ex .shx')
-    assert l('#rvkw .scoreLine').first.inner_text().startswith(f'{base[0] + gain(auto, stars):g}')
+    assert l('#rvkw .scoreLine').first.inner_text().startswith(f'{base[0] + gain(auto, rules):g}')
 
     # 3. The preview follows the same filters as the list, even when another child becomes first.
     start('rev', mk1='☆', p1='ハム', lk={'p1': True}, rev=True, step=2, v3=1, view='plan', a3=0, b3=9, an0=0, bn0=6)
@@ -245,10 +244,10 @@ if __name__ == '__main__':
     parser.add_argument('--engine', choices=['chromium', 'webkit'], default='chromium')
     parser.add_argument('--width', type=int, choices=SIZES)
     args = parser.parse_args()
-    _, _, star_table = source_data((args.root / 'index.html').read_text())
+    fixed = source_data((args.root / 'index.html').read_text()).rules
     with sync_playwright() as pw:
         browser = (pw.webkit.launch() if args.engine == 'webkit'
                    else pw.chromium.launch(executable_path=shutil.which('chromium')))
         for size in ([args.width] if args.width else SIZES):
-            exercise(browser, args.root.resolve(), size, star_table)
+            exercise(browser, args.root.resolve(), size, fixed)
         browser.close()

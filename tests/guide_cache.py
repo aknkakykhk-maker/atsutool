@@ -1,12 +1,15 @@
 """Check an earlier release in a real Chromium HTTP cache. See the allowed hashes below."""
 import argparse
 import hashlib
+import json
 import re
 import shutil
 from pathlib import Path
 from threading import Thread
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
+from compatibility import source_data
+from lineage_rank import Scores
 from mobile import WIDTHS, ROOT, Static, sample
 
 V = '?v=v12-20261229r'
@@ -263,7 +266,11 @@ def verify(browser, old, url, width):
     p.locator('#jumpRows a').last.tap()
     p.locator('#next').tap()
     expect(p.locator('#endExample')).to_be_visible()
-    expect(p.locator('#res .agNowBadge strong')).to_have_text('625')
+    html=(ROOT/'index.html').read_text()
+    example=json.loads(re.search(r'^window\.AtsuExample=(.*);$',html,re.M)[1])
+    counts=dict(a3=example['common'],b3=example['common'],sub=example['sub'])
+    points=Scores(source_data(html),counts).family(example['main'])[3]
+    expect(p.locator('#res .agNowBadge strong')).to_have_text(f'{points:g}')
     p.locator('#endExample').tap()
     expect(p.locator('#endExample')).to_be_hidden()
     expect(p.locator('#res .agNowBadge strong')).to_be_visible()

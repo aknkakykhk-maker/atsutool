@@ -1,11 +1,32 @@
 """Isolated held-pair calculator and locked-slot candidate list on mobile."""
 import argparse
+from collections import Counter
+from itertools import permutations
 import shutil
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
-from inventory_rank import sets
+from compatibility import source_data
+from inventory_rank import RARE, sets
+from lineage_rank import Scores
 from mobile import ROOT, WIDTHS, serve
+
+
+def ranked(data, children, sub=RARE):
+    """Best (score, child) of the complete sets, from their species, tournaments and ★ alone."""
+    usable = [u for u in sets() if all(name in data[0] for name in u['sp'])]
+    rows = []
+    for pair in permutations(usable, 2):
+        cfg, family = dict(sub={'c': sub}), {}
+        for side, u, slots in zip('ab', pair, (('p1', 'g1', 'g2'), ('p2', 'g3', 'g4'))):
+            held = list(Counter(title for member in u['m'] for title in member['t']).values())
+            cfg.update({side+'3': held.count(3), side+'2': held.count(2)},
+                       **{f'{side}n{i}': member['nb'] for i, member in enumerate(u['m'])})
+            cfg['sub'].update(zip(slots, u.get('sub', [RARE]*3)))
+            family.update(zip(slots, u['sp']))
+        scores = Scores(data, cfg)
+        rows += [(scores.family(dict(family, c=c))[3], c) for c in children]
+    return max(rows, key=lambda row: row[0])
 
 
 def check(browser, url, width, out):
@@ -33,6 +54,7 @@ def check(browser, url, width, out):
     def state():
         return p.evaluate('JSON.parse(localStorage.lmf_aisho_v1)')
 
+    data = source_data((ROOT/'index.html').read_text())
     p.goto(url+'#list')
     p.evaluate('rows=>localStorage.lmf_hiden_v1=JSON.stringify(rows)', sets())
     p.reload()
@@ -43,31 +65,32 @@ def check(browser, url, width, out):
     loc('#pairChild').tap()
     loc('#speciesGrid [data-kind="ドラゴン"]').tap()
     expect(rows).to_have_count(10)
-    expect(rows.first).to_have_attribute('data-score','473.5')
+    expect(rows.first).to_have_attribute('data-score',f"{ranked(data, ['ドラゴン'])[0]:g}")
     capture('pairs')
     loc('#pairLimit').select_option('1')
     expect(rows).to_have_count(1)
-    expect(rows.first).to_have_attribute('data-score','473.5')
+    expect(rows.first).to_have_attribute('data-score',f"{ranked(data, ['ドラゴン'])[0]:g}")
     loc('#pairLimit').select_option('5')
     expect(rows).to_have_count(5)
     loc('#pairChild').tap()
     loc('#speciesGrid [data-kind="ザン"]').tap()
     loc('#pairSub').tap()
     loc('#speciesGrid [data-kind="ピクシー"]').tap()
-    expect(rows.first).to_have_attribute('data-score','478.5')
+    expect(rows.first).to_have_attribute('data-score',f"{ranked(data, ['ザン'], 'ピクシー')[0]:g}")
     loc('#pairSub').tap()
     loc('#speciesGrid [data-kind="レア等"]').tap()
     tap('[data-pairs-mode=reverse]')
     loc('#pairLimit').select_option('20')
     expect(rows).to_have_count(10)
-    expect(rows.first).to_have_attribute('data-child','キュービ')
-    expect(rows.first).to_have_attribute('data-score','531.5')
+    score, child = ranked(data, data[0])
+    expect(rows.first).to_have_attribute('data-child',child)
+    expect(rows.first).to_have_attribute('data-score',f'{score:g}')
     pairs = rows.evaluate_all('rs=>rs.map(r=>[r.dataset.left,r.dataset.right,r.dataset.score])')
     assert len({tuple(sorted((a,b))) for a,b,v in pairs if a!=b}) == 10
     assert [float(v) for _,_,v in pairs] == sorted((float(v) for _,_,v in pairs),reverse=True)
     capture('reverse')
     rows.first.tap()
-    expect(loc('#pairDetail .agNowBadge strong')).to_have_text('531.5')
+    expect(loc('#pairDetail .agNowBadge strong')).to_have_text(f'{score:g}')
     kids = loc('[data-pair-child]')
     expect(kids).to_have_count(34)
     capture('pair-detail')
