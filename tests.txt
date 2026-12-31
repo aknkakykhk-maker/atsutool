@@ -192,3 +192,5 @@ compare_reread.py --width 390 --engine webkit
 compare_reread.py --width 430 --engine webkit
 registration_cache.py ../cur --width 390 --engine webkit
 guide_cache.py ../cur
+narrow_labels.py --engine chromium
+narrow_labels.py --engine webkit
