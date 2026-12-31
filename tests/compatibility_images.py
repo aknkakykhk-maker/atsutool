@@ -120,7 +120,7 @@ def capture(browser, root, guide=None, docs=None, old=False):
         save(guide, 'guide-reverse-rank', end=bottom('#rvkw .r:nth-child(4)')+1, outline='#ph .bonusDoor')
         start()
         click('#lc [data-c="ピクシー"]')
-        save(guide, 'hand-shortcut', end=bottom('#ph .pt.tools')+7, outline='#ph [data-hpick=a]')
+        save(guide, 'hand-shortcut', end=bottom('#ph [data-hpick=a]')+7, outline='#ph [data-hpick=a]')
         click('#l1 [data-p=p1]')
         page.set_viewport_size({'width':390,'height':844})
         save(guide, 'auto', start=bounds('#actb')['y'], end=844, outline='#actb [data-opt]')

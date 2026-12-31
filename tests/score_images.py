@@ -22,7 +22,6 @@ JOBS = [
         'guide-plan-candidate', 'guide-plan-search', 'guide-plan-compare', 'guide-plan-bonus',
         'guide-reverse-pick', 'guide-reverse-rank')}),
     ('rank_bonus.py', ['--width', '390', '--out', '{out}'], 2, {
-        '390-adjust': 'v7/guide-compare-adjust', '390-reverse': 'v7/guide-compare-reverse',
         '390-rank': 'v8/compare-rank', '390-rank-a': 'v8/compare-rank-a', '390-rank-ab': 'v8/compare-rank-ab'}),
     ('effects.py', ['--out', '{out}'], 2, {
         'effect-detail': 'v7/guide-effect-detail', 'effect-result': 'v7/guide-effect-result'}),
@@ -30,7 +29,7 @@ JOBS = [
         'chromium-390-list': 'v12/combo-family'}),
     ('held_pairs.py', ['--width', '390', '--out', '{out}'], 2, {'chromium-390-candidates': 'v12/combo-fixed'}),
     ('held_home.py', ['--width', '390', '--out', '{out}'], 2, {
-        'chromium-390-child-limited': 'v12/pair-list', 'chromium-390-reverse': 'v12/pair-result'}),
+        'chromium-390-child': 'v12/pair-list', 'chromium-390-reverse': 'v12/pair-result'}),
     ('lineage_return.py', ['--out', '{out}'], 2, {
         'chromium-kept': 'v12/kin-kept', 'chromium-result': 'v12/kin-result'}),
     ('lineage_lock.py', ['--out', '{out}'], 2, {'chromium-after': 'v12/kin-pins'}),
@@ -39,6 +38,10 @@ JOBS = [
     ('review_corrections.py', ['--width', '390', '--engine', 'chromium', '--out', '{out}'], 2, {
         'chromium-390-' + name: 'v12/' + name for name in (
             'changed', 'individual', 'info', 'member', 'overview', 'shared')}),
+    # 動画の操作を、今の画面でもう一度たどる。動画そのものは作り直さない。
+    ('walkthrough.py', ['--out', '{out}'], 2, {'frames/' + name: 'v9/' + name for name in (
+        'inventory', 'found', 'ranked', 'amount', 'fill', 'result', 'bonus', 'resetBonus', 'resetPlan',
+        'kinChildPick', 'kinDragon', 'kinGari')}),
 ]
 # 画面の倍率だけを変えて、検査をそのまま動かす。
 RUN = '''
@@ -51,8 +54,8 @@ script=sys.argv[1];sys.argv=sys.argv[1:];sys.path.insert(0,'tests');runpy.run_pa
 '''
 
 
-def table(pw, out):
-    """早引き表の「全表」「3体の相性」「判定と★」。"""
+def extra(pw, out):
+    """検査では途中の形しか残らない画面。早引き表と、共通・ノーブルを変える窓。"""
     browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
     page, errors = local_page(browser, ROOT, 390, 844, scale=2)
     loc = page.locator
@@ -63,7 +66,26 @@ def table(pw, out):
         assert not errors, errors
         page.screenshot(path=out / f'{name}.png', animations='disabled')
 
-    page.goto(URL + '#ref')
+    def start(name, **prefs):
+        page.goto(URL + '#home')
+        page.evaluate('v=>{localStorage.clear();localStorage.lmf_aisho_v1=JSON.stringify(v)}',
+                      dict(v3=1, gsame1=1, countMode={'a': 'input', 'b': 'input'}, **prefs))
+        page.goto(URL + f'?show={name}#' + prefs['view'])
+
+    start('adjust', view='plan', step=2, c='ドラゴン', lastC='ドラゴン', a3=2, a2=1, an0=2, b3=1, b2=2, bn0=1)
+    loc('#pick [data-aff-mode]').tap()
+    loc('#l1 [data-n=ユグドラシル]').tap()
+    loc('[data-ac-next]').first.tap()
+    loc('#l1 [data-n=デュラハン]').tap()
+    loc('#affCompareBody [data-ac-adjust]').first.tap()
+    expect(loc('.acPreview')).to_have_count(2)
+    shot('adjust')
+    start('reverse', view='rev', rev=True, step=1, c='', p1='ハム', g1='ガリ', g2='ガリ',
+          lk={'p1': True, 'g1': True, 'g2': True}, a3=1, bn1=1)
+    loc('#ph .bonusDoor').tap()
+    expect(loc('#exAffinityLive .agNowBadge')).to_be_visible()
+    shot('reverse')
+    start('table', view='ref')
     loc('#hd [data-rt=all]').tap()
     shot('table')
     loc('#mx td[data-pa="ドラゴン"][data-pb="ケンタウロス"]').tap()
@@ -77,7 +99,8 @@ def table(pw, out):
     loc('#hd [data-rt=conv]').tap()
     shot('rank-threshold')
     browser.close()
-    return {name: 'v8/' + name for name in ('table', 'pair', 'q-pick', 'q-swap', 'rank-threshold')}
+    return {'adjust': 'v7/guide-compare-adjust', 'reverse': 'v7/guide-compare-reverse',
+            **{name: 'v8/' + name for name in ('table', 'pair', 'q-pick', 'q-swap', 'rank-threshold')}}
 
 
 if __name__ == '__main__':
@@ -99,10 +122,11 @@ if __name__ == '__main__':
             failed.append(script)
             print('NG', script, (done.stdout + done.stderr)[-1500:], flush=True)
         made.update({out / f'{source}.png': target for source, target in images.items()})
-    if not args.only or args.only in 'table':
-        (root / 'table').mkdir(parents=True, exist_ok=True)
+    if not args.only or args.only == 'extra':
+        out = root / 'extra'
+        out.mkdir(parents=True, exist_ok=True)
         with sync_playwright() as pw:
-            made.update({root / 'table' / f'{s}.png': t for s, t in table(pw, root / 'table').items()})
+            made.update({out / f'{source}.png': target for source, target in extra(pw, out).items()})
     for source, target in made.items():
         if not source.is_file():
             failed.append(target)
