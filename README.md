@@ -4,6 +4,8 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 [公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20261231t) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t)
 
+[相性値・共通秘伝・ノーブル★・マークの境目を更新（V12t）](docs/review-v12t.md) ・ [前の値への戻し方](docs/aisho-data.md)
+
 [候補一覧で親と祖父母の6体を見比べる（V12r）](docs/review-v12r.md)
 
 [早引き表と結果で詳細条件を保持（V12q）](docs/review-v12q.md)

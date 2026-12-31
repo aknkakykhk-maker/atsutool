@@ -40,8 +40,8 @@ JOBS = [
             'changed', 'individual', 'info', 'member', 'overview', 'shared')}),
     # 動画の操作を、今の画面でもう一度たどる。動画そのものは作り直さない。
     ('walkthrough.py', ['--out', '{out}'], 2, {'frames/' + name: 'v9/' + name for name in (
-        'inventory', 'found', 'ranked', 'amount', 'fill', 'result', 'bonus', 'resetBonus', 'resetPlan',
-        'kinChildPick', 'kinDragon', 'kinGari')}),
+        'child', 'door', 'groups', 'inventory', 'found', 'ranked', 'amount', 'fill', 'result', 'bonus',
+        'resetBonus', 'resetPlan', 'kinChildPick', 'kinDragon', 'kinGari')}),
 ]
 # 画面の倍率だけを変えて、検査をそのまま動かす。
 RUN = '''
@@ -137,7 +137,7 @@ if __name__ == '__main__':
         print(target, art.size, 'was', Image.open(old).size, flush=True)
         new = root / 'guide' / f'{target}.webp'
         new.parent.mkdir(parents=True, exist_ok=True)
-        art.save(new, 'WEBP', quality=88, method=6)
+        art.save(new, 'WEBP', quality=80, method=6)
         if args.apply:
             shutil.copy(new, old)
     raise SystemExit(f'撮れなかった物: {failed}' if failed else 0)
