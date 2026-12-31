@@ -83,7 +83,10 @@ def verify(browser, before, url, width, out):
         version = Rules.of(ROOT).version
         names = {p.stem for p in (ROOT / 'guide/v12').glob('*.webp')}
         assert len(names) >= 48 and archived <= names
-        expected = {photo(key, version) for key in names - archived}
+        # 比較の画面の写真は v14 に分けた。compare-before は説明の文書だけで使う。
+        added = {p.stem for p in (ROOT / 'guide/v14').glob('*.webp')} - {'compare-before'}
+        assert added == {'compare', 'reread', 'reread-result', 'hand-add'}
+        expected = {photo(key, version) for key in (names | added) - archived}
         assert not expected.difference(requests), expected.difference(requests)
         for name in names:
             path = Path('guide/v12') / f'{name}.webp'

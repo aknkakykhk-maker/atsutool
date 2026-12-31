@@ -1657,6 +1657,7 @@ html:has(#readCard[open]){overflow:hidden}
 #readCard label{display:block;min-width:0;margin-top:8px}
 #readCard select,#readCard input[type=text],#readCard input[name=typed]{display:block;min-height:44px;width:100%;min-width:0;font-size:16px;margin:4px 0 0;padding:7px 6px;border:1px solid #bb8952;border-radius:10px;background:#fffbf4;color:#452b15}
 #readCard fieldset{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin:10px 0 0;padding:0;border:none;min-width:0}
+#readCard fieldset legend{grid-column:1/-1}
 #readCard fieldset label{position:relative}
 #readCard fieldset input{position:absolute;top:4px;left:4px;opacity:0;width:1px;height:1px;margin:0}
 #readCard fieldset span{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;color:#623916;background:#fff9e9;border:1px solid #cfa56d;border-radius:9px;cursor:pointer}
@@ -3801,7 +3802,49 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) :is([data-intake],[data-append],
 #savedCompare .scHeading button{flex:none}
 .scPhoto,.scResults{background:#fffde1;overflow:clip;border-radius:6px}
 .scResults .rgCardGrid{margin:0}
-#savedCompare .scResults [data-hlight]{cursor:pointer}
+.scResults .rgHCard.justEdited{outline:3px solid #258366;outline-offset:1px}
+.scResults .rgHCard:disabled{cursor:default;opacity:1;color:inherit}
+.scResults .rgHCard.scSkip{opacity:.42}
+.scResults .scRest{margin:2px 6px 0;font-size:12.5px;font-weight:700;color:#6b4a25}
+.scShort{display:block;font-size:12.5px;font-weight:800;color:#9a3412}
+#savedCompare .scHeading button.mb{min-height:42px;padding:3px 12px;font-size:14px}
+.scViews{display:flex;flex:1;min-width:0;border:1.5px solid #9d7440;border-radius:11px;overflow:hidden;background:#fffaf0}
+#savedCompare .scViews button{flex:1;min-width:0;min-height:42px;padding:2px 4px;text-align:center;justify-content:center;font-size:13px;font-weight:700;line-height:1.2;color:#5a3a16}
+.scViews button b{display:inline-block;margin-left:4px;font-size:14px}
+.scViews button+button{border-left:1.5px solid #9d7440}
+.scViews [aria-pressed=true]{background:#ffdd8d;box-shadow:inset 0 0 0 2px #955500;color:#472808}
+/* 何が変わるかを、色・記号・下の説明の3つで示す。色だけに頼らない。 */
+:is(.scMark,.scLeg i){display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-style:normal;font-size:13px;line-height:1;font-weight:900;color:#fff;background:var(--mark)}
+.scMark{position:absolute;bottom:-7px;left:-4px;box-shadow:0 0 0 1.5px #fff;z-index:1}
+#savedCompare [data-mark=add]{--mark:#1b7a4b}
+#savedCompare [data-mark=fill]{--mark:#a65f00}
+#savedCompare [data-mark=fix]{--mark:#2a5fa3}
+#savedCompare [data-mark=gone]{--mark:#6b5b48}
+#savedCompare [data-mark=diff]{--mark:#b4471a}
+#savedCompare [data-mark=ask]{--mark:#b3261e}
+.scResults .rgHCard[data-mark]{outline:2px solid var(--mark);outline-offset:0}
+.scSpot{position:absolute;display:block;padding:0;border-radius:6px;background:none;cursor:pointer;touch-action:manipulation}
+.scSpot[data-mark]{outline:2px solid var(--mark);outline-offset:0}
+.scSpot[data-mark=ask]{outline-style:dashed}
+.scDot{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 4px;border-radius:10px;font-style:normal;font-size:12px;font-weight:900;line-height:1;color:#fff;background:#1b7a4b}
+.scDot.busy,.scBusy i{width:16px;min-width:16px;height:16px;padding:0;border-radius:50%;background:none;border:2.5px solid #c79a5b;border-right-color:transparent;animation:scTurn 1s linear infinite}
+@keyframes scTurn{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.scDot.busy,.scBusy i{animation-duration:3s}}
+#scFoot{flex:none;padding:7px 2px 8px;border-top:2px solid #c79a5b;background:#fff6df}
+#scFoot[hidden]{display:none}
+#scFoot p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px;font-size:14px;font-weight:700;line-height:1.4}
+#scFoot .scBusy{justify-content:flex-start}.scBusy i{flex:none}
+.scLegs{display:flex;flex-wrap:wrap;gap:4px 11px;margin:0 0 6px}
+.scLeg{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;white-space:nowrap}
+.scActs{display:flex;gap:8px}.scActs .mb{flex:1}.scActs .gb{flex:none}
+#scFoot :is(.scLegs,p):last-child{margin-bottom:0}
+/* 低い画面では、読み終えた後の見出しを省いて写真と札を大きく見せる。名前は写真に写っている。 */
+@media(max-height:640px){#savedCompare .scPhotoHead:has([data-scread][hidden]){display:none}}
+#savedCompare #scFoot .mb:disabled{opacity:.6}
+#readCard .cardAlt{display:flex;flex-wrap:wrap;gap:0 6px;width:100%;min-height:46px;margin:2px 0 6px;padding:5px 10px;white-space:normal;border-color:#b4471a;color:#7c2f0f;background:#fff3e6}
+#readCard .cardPicks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 4px}
+#readCard .cardPicks .gb{min-width:0;min-height:44px;padding:4px 6px;font-size:13.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+#readCard .cardPicks [aria-pressed=true]{background:#ffdd8d;box-shadow:inset 0 0 0 2px #955500}
 #savedCompare.enlarged .scPhoto,#savedCompare.enlarged .scResults{overflow:auto}
 #savedCompare.enlarged .fitContent{width:145%!important}
 #savedCompare.enlarged .rgCardName{font-size:16px}
@@ -4110,7 +4153,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad t-home" id="top"><div class="wrap">
-<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><span class="hdTools"><a class="gdc" data-guide href="guide.html?v=v12-20261231t">ガイド</a><button id="updateCheck" type="button" aria-haspopup="dialog" aria-controls="updateInfo">更新確認</button></span></div></div>
+<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><span class="hdTools"><a class="gdc" data-guide href="guide.html?v=v12-20261231u">ガイド</a><button id="updateCheck" type="button" aria-haspopup="dialog" aria-controls="updateInfo">更新確認</button></span></div></div>
 <div id="plan" hidden></div>
 </div></header>
 
@@ -4196,9 +4239,9 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
    <button class="gb hand" data-hadd="1">画像なしで手入力する</button>
    <div class="shootChoices">
     <h3>どこを撮る？</h3>
-    <a data-guide href="guide.html?v=v12-20261231t#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
-    <a data-guide href="guide.html?v=v12-20261231t#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
-    <a class="helpReview" data-guide href="guide.html?v=v12-20261231t#detail/5">読み取りが違っていたら</a>
+    <a data-guide href="guide.html?v=v12-20261231u#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
+    <a data-guide href="guide.html?v=v12-20261231u#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
+    <a class="helpReview" data-guide href="guide.html?v=v12-20261231u#detail/5">読み取りが違っていたら</a>
    </div>
    <small class="hpPrivacy">画像はこの端末の中だけで読み取ります。</small>
    </section>
@@ -4309,7 +4352,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html?v=v12-20261231t#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v12-20261231u#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -4386,6 +4429,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
  <header><strong id="scTitle">元画像と秘伝</strong><button class="gb" data-sczoom aria-pressed="false">拡大</button><button class="gb" data-scclose>閉じる</button></header>
  <div id="scTabs" role="group" aria-label="比較するモンスター"></div>
  <div id="scBody"></div>
+ <footer id="scFoot" hidden></footer>
 </dialog>
 <dialog id="trio" aria-labelledby="trioTitle">
  <div class="trioBar"><b id="trioTitle">3体の秘伝<small class="appVersion" data-app-version></small></b><button type="button" id="trioKey" aria-expanded="false" aria-label="共通秘伝の一覧" aria-controls="trioShared" hidden><i class="III">3体共通</i><i class="II">2体共通</i></button><button id="trioZoom" class="tb" aria-pressed="false">拡大</button><button id="trioClose" class="mb" autofocus>閉じる</button></div>
@@ -4489,8 +4533,8 @@ const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,
 const $=id=>document.getElementById(id);
 // 版付きのガイドURLを正本にして、キャッシュされた本体にも正しい版を表示する。
 const APP_VERSION=new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')||'';
-const RELEASE_LOG=[{"version":"v12-20261231t","updated":"2026/12/31 14:43","message":"相性値・共通秘伝・ノーブル★・マークの境目を実機の検証結果に更新しました（調査：ソラシド）。同じ組み合わせでも点やマークが変わることがあります。固定していない枠や候補の順位は自動で替わることがあります。固定した枠と✎で直した値は残ります。✎の値を新しい値にするには「戻す」を押してください。"},{"version":"v12-20261229r","updated":"2026/12/29 13:47","message":"「全部おまかせ」「残りを最適化」の候補一覧に、親・祖父・祖母の6体を同じ大きさの顔アイコンと名前で表示します。左が親①側、右が親②側です。祖父と祖母が同じ場合も両方の枠に表示します。"},{"version":"v12-20261229q","updated":"2026/12/29 13:34","message":"早引き表の「詳細条件」で共通Ⅲ・Ⅱとノーブル★を入力し、「結果へ」を押します。結果で直した数も「早引き表に戻る」で残り、モンスターを選び直しても再入力は不要です。"},{"version":"v12-20261229p","updated":"2026/12/29 13:12","message":"ホームの「更新確認」から、今使っている版と過去の更新内容を読めます。「更新する」で新しい版を開いたときは、更新情報が一度だけ自動で表示されます。"},{"version":"v12-20261229o","updated":"2026/12/29 12:55","message":"早引き表の右上に家系図を常に表示します。表の候補を押すと固定、同じ列の別の候補で入れ替え、固定中の候補をもう一度押すと解除します。固定スイッチは不要になりました。"},{"version":"v12-20261229n","updated":"2026/12/29 12:26","message":"早引き表の「タップ固定」をオンにすると、好きな順に親・祖父母を固定できます。右上の家系図に鍵が付き、残りは合算が一番高くなる組に変わります。同じ行をもう一度押すと解除できます。"},{"version":"v12-20261229m","updated":"2026/12/29 12:10","message":"早引き表の「家系順」で「アイコン」を押すと、顔と点数を1行にして多くの候補を見渡せます。「名前」で戻せます。選んだ表示は次回も使えます。"},{"version":"v12-20261229l","updated":"2026/12/29 11:59","message":"早引き表を横にスライドして親②の祖父母を変更できます。手持ちの組み合わせは両タブに「条件指定」を追加。ノラモンと全6種のノーブルを検索でき、親と祖父母の秘伝を1画面で確認できます。"},{"version":"v12-20261229k","updated":"2026/12/29 11:24","message":"ホームから手持ちの組み合わせへ。顔で選択し、親を押して秘伝を確認。逆引きは親ごとに絞り込めます。総合力が未入力のときは、写真を見ながら入力できます。"},{"version":"v12-20261229j","updated":"2026/12/29 10:35","message":"手持ち2セットの相性順位と逆引きを追加。祖母だけでも固定して候補を選べます。祖父母の反対側への反映、早引き表のリセット、共通秘伝・ノーブル★の表記、元画像と秘伝の比較を改善しました。"},{"version":"v12-20261229i","updated":"2026/12/29 09:48","message":"「全部おまかせ」で候補を10件表示。並べ替えと件数を選べます。組み合わせ・逆引き・早引きの選択を分け、相性から子の順位へ戻れるようにしました。"},{"version":"v12-20261229h","updated":"2026/12/29 09:32","message":"スクショ登録で、同じモンスターの秘伝が重なって写っていたら、全体が見える写真に自動でまとめます。元画像は残ります。"},{"version":"v12-20261229g","updated":"2026/12/29 08:42","message":"ホームから更新できるようになりました。手持ちの秘伝は3体分と総合力・共通・ノーブルをまとめて表示します。"}];
-const APP_UPDATED='2026/12/31 14:43'; // 日本時間、公開用の更新日時
+const RELEASE_LOG=[{"version":"v12-20261231u","updated":"2026/12/31 18:15","message":"手持ちの「比較」で、残っている写真を読み直して足りない秘伝と★を入れられます。同じ画面で追加・訂正もできます。12/27の夕方より前に登録したセットは、一度読み直すのがおすすめです。相性値は12/31に新しい値へ替えたので、点やマークが前と変わることがあります。✎で直した値は残ります。"},{"version":"v12-20261231t","updated":"2026/12/31 14:43","message":"相性値・共通秘伝・ノーブル★・マークの境目を実機の検証結果に更新しました（調査：ソラシド）。同じ組み合わせでも点やマークが変わることがあります。固定していない枠や候補の順位は自動で替わることがあります。固定した枠と✎で直した値は残ります。✎の値を新しい値にするには「戻す」を押してください。"},{"version":"v12-20261229r","updated":"2026/12/29 13:47","message":"「全部おまかせ」「残りを最適化」の候補一覧に、親・祖父・祖母の6体を同じ大きさの顔アイコンと名前で表示します。左が親①側、右が親②側です。祖父と祖母が同じ場合も両方の枠に表示します。"},{"version":"v12-20261229q","updated":"2026/12/29 13:34","message":"早引き表の「詳細条件」で共通Ⅲ・Ⅱとノーブル★を入力し、「結果へ」を押します。結果で直した数も「早引き表に戻る」で残り、モンスターを選び直しても再入力は不要です。"},{"version":"v12-20261229p","updated":"2026/12/29 13:12","message":"ホームの「更新確認」から、今使っている版と過去の更新内容を読めます。「更新する」で新しい版を開いたときは、更新情報が一度だけ自動で表示されます。"},{"version":"v12-20261229o","updated":"2026/12/29 12:55","message":"早引き表の右上に家系図を常に表示します。表の候補を押すと固定、同じ列の別の候補で入れ替え、固定中の候補をもう一度押すと解除します。固定スイッチは不要になりました。"},{"version":"v12-20261229n","updated":"2026/12/29 12:26","message":"早引き表の「タップ固定」をオンにすると、好きな順に親・祖父母を固定できます。右上の家系図に鍵が付き、残りは合算が一番高くなる組に変わります。同じ行をもう一度押すと解除できます。"},{"version":"v12-20261229m","updated":"2026/12/29 12:10","message":"早引き表の「家系順」で「アイコン」を押すと、顔と点数を1行にして多くの候補を見渡せます。「名前」で戻せます。選んだ表示は次回も使えます。"},{"version":"v12-20261229l","updated":"2026/12/29 11:59","message":"早引き表を横にスライドして親②の祖父母を変更できます。手持ちの組み合わせは両タブに「条件指定」を追加。ノラモンと全6種のノーブルを検索でき、親と祖父母の秘伝を1画面で確認できます。"},{"version":"v12-20261229k","updated":"2026/12/29 11:24","message":"ホームから手持ちの組み合わせへ。顔で選択し、親を押して秘伝を確認。逆引きは親ごとに絞り込めます。総合力が未入力のときは、写真を見ながら入力できます。"},{"version":"v12-20261229j","updated":"2026/12/29 10:35","message":"手持ち2セットの相性順位と逆引きを追加。祖母だけでも固定して候補を選べます。祖父母の反対側への反映、早引き表のリセット、共通秘伝・ノーブル★の表記、元画像と秘伝の比較を改善しました。"},{"version":"v12-20261229i","updated":"2026/12/29 09:48","message":"「全部おまかせ」で候補を10件表示。並べ替えと件数を選べます。組み合わせ・逆引き・早引きの選択を分け、相性から子の順位へ戻れるようにしました。"},{"version":"v12-20261229h","updated":"2026/12/29 09:32","message":"スクショ登録で、同じモンスターの秘伝が重なって写っていたら、全体が見える写真に自動でまとめます。元画像は残ります。"},{"version":"v12-20261229g","updated":"2026/12/29 08:42","message":"ホームから更新できるようになりました。手持ちの秘伝は3体分と総合力・共通・ノーブルをまとめて表示します。"}];
+const APP_UPDATED='2026/12/31 18:15'; // 日本時間、公開用の更新日時
 document.querySelectorAll('[data-app-version]').forEach(e=>{e.textContent='更新 '+APP_UPDATED;e.title=APP_VERSION});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const f=x=>Math.round(x*10)/10;
@@ -5869,7 +5913,7 @@ function home(o){const c=S.calcArea==='plan'?S.c:S.calcPages.plan?.c,any=SK.some
  ${N?`<button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボス・ロード・ノラモン</b><span>この${N}セットの中から</span></span></button>`:
  '<button class="hcs2" data-direct-manual><span class="hct"><b>画像なしで手入力する</b></span></button>'}</div>`;
  $('home').innerHTML=`${!demo&&manualRead()?'<button class="resume" data-direct-manual><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>':''}${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
- ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20261231t#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
+ ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20261231u#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('組み合わせを探す','育てたい子に合う親・祖父母',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
@@ -5931,6 +5975,8 @@ window.addEventListener('popstate',event=>{
  if($('hgrDialog')?.open){
   hGroupBack();syncNavigation();return
  }
+ // 比較の画面だけを閉じる。保存していない直しがあれば、先に確かめる。
+ if($('savedCompare').open){scClose();syncNavigation();return}
  if(HE||hWriting){
   // 編集中は入力欄を作り直さずに戻る操作を取り消す。
   syncNavigation();
@@ -7128,9 +7174,9 @@ function keepEditPosition(before,after,key,next){
 // 登録直後の表示順と画像の参照だけを、編集を開いている間に引き継ぐ。
 // 別の保存や他タブの編集、読み直しでは古い写真の一部を別の秘伝に付けない。
 const editSources=new WeakMap();
-function beginPhotoEdit(u,role){
+function beginPhotoEdit(u,role,base=editBase){
  const receipt=recentRead;
- const src=receipt?.id===u.id&&hEqual(receipt.snapshot,editBase)?receipt.source:null;
+ const src=receipt?.id===u.id&&hEqual(receipt.snapshot,base)?receipt.source:null;
  editSources.set(u,{origin:role,entries:src?.map(m=>({order:m.order.slice(),pk:{...m.pk}}))})
 }
 function adjustPhotoEdit(u,i,j,key,next){
@@ -7144,35 +7190,48 @@ function adjustPhotoEdit(u,i,j,key,next){
  if(same&&was)entry.pk[next]=was
 }
 function finishSavedCard(role,key){
- cardDialog.close();HE.op=role;HUX.manual='';renderEdit();manualSoon();
+ cardDialog.close();
+ if(!HE&&scWork){
+  // 比較の画面から開いた時は、その画面のまま札だけを新しくする。
+  scWork.before=scWork.leaving=false;scWork.note='';scWork.undo=null;scDraw();
+  const target=[...$('scBody').querySelectorAll('.scResults [data-rgkey]')].find(b=>b.dataset.rgkey===key)||$('scBody').querySelector('[data-edit-add]');
+  target?.classList.add('justEdited');target?.focus({preventScroll:true});return
+ }
+ HE.op=role;HUX.manual='';renderEdit();manualSoon();
  const target=[...$('hed').querySelectorAll('[data-edit-card]')].find(b=>b.dataset.rgkey===key)||
    $('hed').querySelector('[data-edit-add]');
  if(target){target.classList.add('justEdited');target.focus({preventScroll:true});target.scrollIntoView({block:'center'})}
 }
-function openReadCard(si,i,key){
- const adding=key===null,saved=si===null;
- const s=saved?HE:RV?.items[si],listFor=r=>saved?rgCards(s.m[r],ucnt(s)):readCardList(s,r);
- const c=s&&(adding?{k:'大会',n:'',s:0}:listFor(i).find(v=>v.key===key));
+function openReadCard(si,i,key,ask){
+ const adding=key===null,saved=si===null,work=saved&&!HE&&scDialog.open?scWork:null;
+ const s=saved?editedUnit():RV?.items[si],listFor=r=>saved?rgCards(s.m[r],ucnt(s)):readCardList(s,r);
+ // 比較の画面では、写真を読み直した時の1枚（切り抜き・候補・違う読み）も使う。
+ const rows=work?.read[i]?.rows,row=ask!=null?rows?.[ask]:key&&rows?.find(r=>r.key===key);
+ const c=s&&(adding?{k:row?.k||'大会',n:row?.n||row?.guess||'',s:row?.s||0}:listFor(i).find(v=>v.key===key));
  if(!c||cardDialog.open)return;
 
  const owner=s.m[i],opt=(label,value,selected)=>'<option value="'+esc(value)+'"'+(value===selected?' selected':'')+'>'+esc(label)+'</option>';
  const pk=saved?editSources.get(s)?.entries?.[i]?.pk:owner.pk;
- const crop=!adding&&readCrops.get(pk?.[key])?.src;
+ const crop=row?.cut||!adding&&readCrops.get(pk?.[key])?.src;
+ const picks=row&&!row.n?[...new Set([row.guess,...row.options])].filter(Boolean).slice(0,4):[];
+ const drop=work&&scMarks(i).marks.get(key)==='add';
  const pictureKey=saved?(GK.has(s.id+':'+i)?s.id+':'+i:''):owner.gk||savedSource(s,i);
  cardDialog.innerHTML=`<form id="readCardForm">
-  <header><h2 id="readCardTitle">${adding?'秘伝を追加':'秘伝を訂正'}</h2><button class="gb" type="button" data-card-cancel>閉じる</button></header>
+  <header><h2 id="readCardTitle">${row&&adding?'写真の秘伝を確かめる':adding?'秘伝を追加':'秘伝を訂正'}</h2><button class="gb" type="button" data-card-cancel>閉じる</button></header>
   <div class="cardBody">
-   <p class="originalTitle">${adding?'一覧にない秘伝は「その他」で名前を入力できます。':'<b>'+esc(c.n)+'</b>　'+(c.s?'★'+c.s:'★未読')}</p>
+   <p class="originalTitle">${row&&adding?'写真を見て、名前と★を合わせてください。':adding?'一覧にない秘伝は「その他」で名前を入力できます。':'<b>'+esc(c.n)+'</b>　'+(c.s?'★'+c.s:'★未読')}</p>
    <div class="cardSource">
     ${crop?`<figure class="cardSample"><img alt="読み取りに使った元の秘伝" src="${esc(crop)}"><figcaption>元画像</figcaption></figure>`:''}
     ${pictureKey?'<details data-card-picture><summary>'+(crop?'全体を見る':'元の秘伝画像を見る')+'</summary><div></div></details>':''}
    </div>
+   ${row?.diff?`<button type="button" class="gb cardAlt" data-card-alt>写真の読み<b>${esc(row.unnamed?c.n:row.n)}　★${row.s}</b>に変える</button>`:''}
+   ${picks.length>1?`<div class="cardPicks" role="group" aria-label="名前の候補">${picks.map(n=>`<button type="button" class="gb" data-card-pick="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
    <div class="cardSelects"><label>持ち主<select name="who">${s.m.map((x,j)=>opt(ROLE3[j]+' '+(x.n||''),String(j),String(i))).join('')}</select></label>
    <label>種類<select name="category">${correctionKinds.map(k=>opt(k,k,c.k)).join('')}</select></label></div>
    <div data-card-name></div>
    <fieldset><legend>★の数</legend>${[1,2,3,4,5,6].map(v=>`<label><input type="radio" name="star" value="${v}"${v===c.s?' checked':''}><span>★${v}</span></label>`).join('')}</fieldset>
    <p role="alert" hidden></p>
-  </div><footer>${saved?(adding?'':'<button type="button" class="gb" data-card-remove>外す</button>'):'<button type="button" class="gb" data-card-full>詳細編集</button>'}<button type="submit" class="mb">${adding?'追加する':'訂正を反映'}</button></footer>
+  </div><footer>${saved?(adding?'':'<button type="button" class="gb" data-card-remove'+(drop?' data-confirm':'')+'>'+(drop?'入れない':'外す')+'</button>'):'<button type="button" class="gb" data-card-full>詳細編集</button>'}<button type="submit" class="mb">${adding?'追加する':'訂正を反映'}</button></footer>
  </form>`;
  const form=$('readCardForm'),body=form.querySelector('.cardBody');
  const renderName=(kind,name='')=>{
@@ -7204,6 +7263,16 @@ function openReadCard(si,i,key){
  };
  renderName(c.k,c.n);
  form.elements.category.onchange=e=>renderName(e.target.value);
+ const fill=(kind,name,star)=>{
+  form.elements.category.value=kind;renderName(kind,name);
+  if(star)form.elements.star.value=String(star);form.oninput()
+ };
+ for(const b of form.querySelectorAll('[data-card-pick]'))b.onclick=()=>{
+  const n=b.dataset.cardPick,k=askKin(row.k).find(k=>irKnownNames(k).includes(n))||form.elements.category.value;
+  fill(k,n);form.querySelectorAll('[data-card-pick]').forEach(v=>v.setAttribute('aria-pressed',String(v===b)))
+ };
+ const alt=form.querySelector('[data-card-alt]');
+ if(alt)alt.onclick=()=>{fill(row.unnamed?c.k:row.k,row.unnamed?c.n:row.n,row.s);form.querySelector('[type=submit]').click()};
  // 文字入力のフォーカスが外れた瞬間にパネルが縮むと、★へのタップがずれる。
  form.oninput=()=>{form.querySelector('[role=alert]').hidden=true};
  const picture=form.querySelector('[data-card-picture]');
@@ -7223,16 +7292,17 @@ function openReadCard(si,i,key){
   if(!remove.hasAttribute('data-confirm')){
    remove.setAttribute('data-confirm','');remove.textContent='外してよい';return
   }
-  if(HE!==s||hWriting)return;
+  if(editedUnit()!==s||hWriting)return;
   const m=JSON.parse(JSON.stringify(s.m[i]));
   removeCardValue(m,c);orderRename(m,key,'');s.m[i]=m;
+  if(work)scTrack(i,i,key,'');
   adjustPhotoEdit(s,i,i,key,'');
   finishSavedCard(i,null)
  };
  form.onsubmit=e=>{
   e.preventDefault();
   const notice=msg=>{const el=form.querySelector('[role=alert]');el.hidden=false;el.textContent=msg;body.scrollTop=body.scrollHeight};
-  if((saved?HE!==s:!RV||RV.items[si]!==s||s.joinPending||s.external)||hWriting)return notice('手持ちの更新後にもう一度開いてください。');
+  if((saved?editedUnit()!==s:!RV||RV.items[si]!==s||s.joinPending||s.external)||hWriting)return notice('手持ちの更新後にもう一度開いてください。');
   const j=Number(form.elements.who.value),kind=form.elements.category.value;
   const {pick,typed}=form.elements;
   const n=text40((pick.closest('label').hidden?typed:pick).value),stars=Number(form.elements.star.value);
@@ -7249,7 +7319,17 @@ function openReadCard(si,i,key){
    if(i===j&&!adding)keepEditPosition(s.m[i],to,key,next);
    if(!adding)orderRename(from,key,i===j?next:'');
    adjustPhotoEdit(s,i,j,key,next);
-   s.m[i]=from;s.m[j]=to;finishSavedCard(j,next);return
+   s.m[i]=from;s.m[j]=to;
+   if(work){
+    scTrack(i,j,key,next);
+    if(row){
+     if(adding){row.skip=i!==j;row.key=i===j?next:''}
+     // 直した読み方は、保存した時にだけ覚える。
+     if(row.print&&row.n!==n)work.learn.push({k:kind,n,print:row.print})
+    }
+    scOrder(i)
+   }
+   finishSavedCard(j,next);return
   }
   if(cardField(kind)!=='dc')markRemoved(to,cardField(kind),n,false);
   markRemoved(to,'dc',next,false);
@@ -12492,7 +12572,99 @@ async function readLegacyExtras(shots,progress=()=>true){
   }
  }
 }
-window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,relight,listVeiled,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,scanAlbum,readTournaments,readTraits,readLegacyExtras,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,albumParentPage,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
+// 札は3列に等間隔で並ぶ。枠の色が紙に溶けて抜けた札を、見つかった札の列と段から補う。
+function photoCards(img){
+ const cards=scanAlbum(img).map(({x,y,w,h,kind})=>({x,y,w,h,kind}));
+ if(!cards.length)return cards;
+ const {d,W,H}=getData(img),mid=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],w=mid(cards.map(c=>c.w)),h=mid(cards.map(c=>c.h));
+ const near=(a,b,gap)=>Math.abs(a-b)<gap,group=(key,gap)=>{
+  const out=[];for(const c of cards){const g=out.find(g=>near(g[0],c[key],gap));if(g)g.push(c[key]);else out.push([c[key]])}
+  return out.map(mid).sort((a,b)=>a-b)
+ };
+ let cols=group('x',w*.2),rows=group('y',h*.4);
+ const styles=[[[35,242,448],710],[[72,384,696],1005],[[98,394,688],1005]].map(([xs,n])=>xs.map(x=>x/n*W));
+ cols=styles.find(xs=>cols.every(x=>xs.some(v=>near(v,x,W*.016))))||cols;
+ const gaps=rows.slice(1).map((y,i)=>y-rows[i]).filter(v=>v<h*1.6);
+ if(gaps.length){
+  const pitch=mid(gaps);
+  for(const y of rows.slice())for(const dir of [-1,1])for(let v=y+dir*pitch;v>-3&&v+h<H+3;v+=dir*pitch)if(!rows.some(r=>near(r,v,h*.5)))rows.push(v)
+ }
+ for(const y of rows)for(const x of cols){
+  if(cards.some(c=>near(c.x,x,w*.4)&&near(c.y,y,h*.5)))continue;
+  let ink=0,all=0;
+  for(let j=.12;j<.75;j+=.09)for(let i=.06;i<.95;i+=.06){
+   const X=Math.round(x+i*w),Y=Math.round(y+j*h);if(X<0||Y<0||X>=W||Y>=H)continue;
+   const p=4*(Y*W+X);all++;if(Math.abs(d[p]-254)+Math.abs(d[p+1]-251)+Math.abs(d[p+2]-218)>45)ink++
+  }
+  if(all>60&&ink/all>.8)cards.push({x:Math.round(x),y:Math.max(0,Math.round(y)),w,h:Math.min(h,H-Math.max(0,Math.round(y))),kind:'other'})
+ }
+ return cards.sort((a,b)=>near(a.y,b.y,h*.4)?a.x-b.x:a.y-b.y)
+}
+// 保存してある1体ぶんの写真を、登録の時と同じ読み方でもう一度読む。
+// 持ち主は分かっているので名前は読まない。手持ちと写真は書き換えず、写真の並び順で返す。
+async function rereadPhoto(img,role,progress=()=>true){
+ const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ let found=[];
+ try{found=photoCards(img)}finally{releaseFrame(img)}
+ const on=(c,xs,w)=>xs.some(x=>Math.abs(c.x/W-x)<.016)&&Math.abs(c.w/W-w)<.022;
+ const detail=found.filter(c=>on(c,[35/710,242/710,448/710],198/710)).length;
+ const list=found.filter(c=>on(c,[72/1005,384/1005,696/1005],296/1005)||on(c,[98/1005,394/1005,688/1005],278/1005)).length;
+ const cv=document.createElement('canvas'),out=[];
+ const paper=(w,h)=>{
+  cv.width=Math.round(w);cv.height=Math.round(h);
+  const x=cv.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fefadc';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';return x
+ };
+ try{
+  if(detail>list){
+   // 「伝授」の写真は画面の幅のまま残っている。札の位置を渡して、同じ大きさで読む。
+   const pad=Math.ceil(W/710*8);paper(W,H+pad).drawImage(img,0,0,W,H);
+   const {c,d}=getData(cv),low=Math.round(W/710*6);
+   const cards=found.map(b=>({x0:Math.max(0,b.x),y0:Math.max(0,b.y),x1:Math.min(W,b.x+b.w),y1:Math.min(cv.height,b.y+b.h+low),role}));
+   const rows=await readDetailCards({frame:{c,d,W:cv.width,H:cv.height},cards},progress,'draft');
+   for(const [i,a] of rows.entries()){
+    const b=found[i];if(!b)break;
+    out.push({x:b.x,y:b.y,w:b.w,h:b.h,k:a.k,n:a.s?a.n:'',s:a.s,guess:a.n||a.guess||'',options:a.options||[],cut:a.cut||'',print:a.print||''})
+   }
+   return rows.length===found.length?out:[]
+  }
+  // 「秘伝一覧」の写真は、画面の左右の余白を切ってある。余白を戻して元の画面と同じ座標で読む。
+  const k=1005/W,top=170,draw=paper(1170,H*k+top+190);
+  draw.drawImage(img,80,top,1005,H*k);
+  let r=readShot(cv);
+  if(!r.heads.length){
+   // 続きの写真には名前の帯がない。すぐ上に無地の帯を足して、同じ段組みとして読む。
+   releaseFrame(cv);draw.fillStyle='rgb(88,50,22)';
+   const left=role?230:192;draw.fillRect(left,top-64,1072-left,48);r=readShot(cv)
+  }
+  const step=(i,n)=>progress(i,n);
+  await readLegacyExtras([r],()=>progress(0,1));
+  await readTournaments([r],step);await readTraits([r],step);
+  for(const c of r.cards){
+   const b=c.box,box={x:(b.x0-80)/k,y:(b.y0-top)/k,w:(b.x1-b.x0)/k,h:(b.y1-b.y0)/k};
+   const put=(k,n,s,guess='',options=[],more={})=>out.push({...box,k,n:s?n:'',s:s||0,guess:n||guess,options:options||[],cut:c.cut||cutOut(cv,b.x0,b.y0,b.x1-b.x0,b.y1-b.y0,240),print:c.look||'',...more});
+   if(c.apt){
+    const a=c.apt,name=a.n||a.options?.[0]||'';
+    put(a.n?fxKind(a.n):a.family==='適性'?(fxNames.地形.includes(name)?'地形':'間合い'):a.family,a.n,a.s,name,a.options)
+   }else if(c.kind==='blue'&&c.nb){
+    const e=c.extra;put('ノーブル',e?.n||'ノーブル',c.nb,'',c.extraPending?.options,{unnamed:!e?.n})
+   }else if(c.extra)put(c.extra.k,c.extra.n,c.extra.s);
+   else if(c.extraPending)put(c.extraPending.k,'',c.extraPending.s,c.extraPending.guess||c.extraPending.options?.[0]||'',c.extraPending.options);
+   else if(c.bl){
+    const v=c.bl.cls,sure=v?.label&&v.score>=.8;
+    put(c.kind==='boss'?'ボスモン':'ロード',sure?v.label:'',c.bl.s,v?.score>.56?v.label:'')
+   }else if(c.kind==='silver')put('大会',TA.includes(c.tournament)?c.tournament:'',c.extraStar,c.options?.[0]||'',c.options);
+   else put(c.kind==='blue'?'ノーブル':'その他','',0)
+  }
+  // 札の枠だけが見つかった所も、読めなかった札として残す。
+  for(const c of found){
+   if(out.some(b=>Math.abs(b.x-c.x)<c.w*.3&&Math.abs(b.y-c.y)<c.h*.5))continue;
+   out.push({x:c.x,y:c.y,w:c.w,h:c.h,k:c.kind==='t'?'大会':'その他',n:'',s:0,guess:'',options:[],cut:cutOut(img,c.x,c.y,c.w,c.h,240),print:''})
+  }
+  return out.sort((a,b)=>Math.abs(a.y-b.y)<a.h*.4?a.x-b.x:a.y-b.y)
+ }finally{releaseFrame(cv);cv.width=cv.height=0}
+}
+window.__SHOT={readShot,assemble,ready:loadTemplates};return{detailEdge,releaseFrame,relight,listVeiled,readShot,readSlot,readDetail,readDetailCards,assemble,scanSaved,scanAlbum,readTournaments,readTraits,readLegacyExtras,rereadPhoto,headPrint,ocrName,ocrNum,vsim,pvec,cutOut,albumParentPage,warm:()=>{wfail=false;return ocrInit()},ocrOK:()=>!wfail};
 })();
 // ===== 手持ち秘伝 =====
 // 手持ちは保存済みの内容だけを HL に置く。編集中の値は成功するまで HE / RV に残す。
@@ -15781,32 +15953,292 @@ if(typeof ResizeObserver!=='undefined'){
 }
 const scDialog=$('savedCompare');
 let scOwner=null,scRole=0,scRequest=0;
-scDialog.onclose=()=>{scOwner=null;scRequest++;$('scBody').replaceChildren();scDialog.classList.remove('enlarged')};
+// 比較の画面で直している間の写し。「保存する」を押すまで手持ちは変えない。
+let scWork=null;
+const scCopy=v=>JSON.parse(JSON.stringify(v)),scNone={II:[],III:[]};
+const editedUnit=()=>scDialog.open&&scWork?scWork.u:HE;
+scDialog.onclose=()=>{scOwner=scWork=null;scRequest++;$('scBody').replaceChildren();$('scFoot').hidden=true;scDialog.classList.remove('enlarged')};
+scDialog.addEventListener('cancel',e=>{e.preventDefault();scClose()});
+function scBegin(u){
+ if(scWork?.base===u)return scWork;
+ scWork={read:[null,null,null],busy:-1,step:'',before:false,note:'',undo:null,leaving:false};
+ scBase(u);return scWork
+}
+function scBase(u){
+ Object.assign(scWork,{base:u,u:scCopy(u),from:[new Map(),new Map(),new Map()],learn:[]});
+ beginPhotoEdit(scWork.u,null,u);scOwner=u
+}
+// 保存してある内容との違いを、札ごとに求める。add=足した　fill=未読の★や名前が入った　fix=直した
+function scMarks(i){
+ const {base,u,from}=scWork,old=new Map(rgCards(base.m[i],scNone).map(c=>[c.key,c])),marks=new Map(),kept=new Set();
+ for(const c of rgCards(u.m[i],scNone)){
+  const root=from[i].get(c.key)||c.key,b=old.get(root);
+  if(!b){marks.set(c.key,'add');continue}
+  kept.add(root);
+  if(root===c.key&&b.s===c.s)continue;
+  const filled=root===c.key?!b.s:b.k==='ノーブル'&&b.n==='ノーブル'&&c.k===b.k&&b.s===c.s;
+  marks.set(c.key,filled?'fill':'fix')
+ }
+ return {marks,gone:[...old.keys()].filter(k=>!kept.has(k)).length}
+}
+function scCount(){
+ const n={add:0,fill:0,fix:0,gone:0,diff:0,ask:0,role:[0,0,0]};
+ for(const i of [0,1,2]){
+  const {marks,gone}=scMarks(i);
+  for(const v of marks.values())n[v]++;
+  n.gone+=gone;n.role[i]=marks.size+gone;
+  for(const r of scWork.read[i]?.rows||[]){if(r.diff)n.diff++;if(!r.key&&!r.skip)n.ask++}
+ }
+ n.changed=n.add+n.fill+n.fix+n.gone;return n
+}
+// 写しの1枚を入れ替えるか足す。元の並び順と、保存してある札との対応は残す。
+function scTrack(i,j,key,next){
+ const {from,base,read}=scWork,root=key&&(from[i].get(key)||(rgCards(base.m[i],scNone).some(c=>c.key===key)?key:''));
+ if(key)from[i].delete(key);
+ if(root&&next&&i===j&&root!==next)from[i].set(next,root);
+ for(const r of read[i]?.rows||[])if(key&&r.key===key){
+  r.diff=false;r.key=i===j&&next||'';if(!r.key)r.skip=true
+ }
+}
+function scPut(i,c,k,n,s){
+ const now=scWork.u.m[i],m=scCopy(now),next=rgKey(k,n);
+ if(c)removeCardValue(m,c);
+ if(!putPending(m,k,n,s))return '';
+ if(c){keepEditPosition(now,m,c.key,next);orderRename(m,c.key,next);if(c.key!==next)scTrack(i,i,c.key,next)}
+ scWork.u.m[i]=m;return next
+}
+// 読み直した札を今の登録と突き合わせる。保存データには「手で直した」の印が無いため、
+// どちらにも値があって違う時は今の値を残し、本人が選んだ時だけ変える。足りない分だけを入れる。
+function scMatch(i){
+ const {read,u}=scWork,rows=read[i].rows,cards=()=>rgCards(u.m[i],scNone),known=readsLoad();
+ const left=new Map(cards().map(c=>[c.key,c])),kin=(a,b)=>askKin(a.k).includes(b.k);
+ const take=(r,c)=>{
+  r.key=c.key;left.delete(c.key);
+  const named=c.k!=='ノーブル'||r.unnamed||!r.n||c.n===r.n,plain=c.k==='ノーブル'&&c.n==='ノーブル';
+  if(!r.n&&!r.s)return;
+  if(!c.s&&r.s&&(named||plain)&&(!r.n||c.k==='ノーブル'||c.n===r.n))r.key=scPut(i,c,c.k,plain&&!r.unnamed&&r.n||c.n,r.s)||c.key;
+  else if(plain&&!named&&r.s===c.s)r.key=scPut(i,c,c.k,r.n,r.s)||c.key;
+  else r.diff=!!r.n&&(!!r.s&&r.s!==c.s||!named||c.k!=='ノーブル'&&c.n!==r.n)
+ };
+ for(const r of rows){
+  r.key='';r.diff=false;if(r.skip)continue;
+  // 前に本人が直した読み方は、ここでも同じように使う。
+  const hit=!r.unnamed&&r.print?readsFind(r.k,r.print,known,r.n):null;
+  if(hit){
+   if(!r.n){if(hit.sure&&r.s){r.k=hit.k;r.n=hit.n}else r.guess=hit.n}
+   else if(hit.sure&&hit.n!==r.n&&!left.has(rgKey(r.k,r.n))){r.k=hit.k;r.n=hit.n}
+  }
+ }
+ const open=rows.filter(r=>!r.skip),free=()=>open.filter(r=>!r.key);
+ for(const r of open)if(r.n&&left.has(rgKey(r.k,r.n)))take(r,left.get(rgKey(r.k,r.n)));
+ for(const r of free()){
+  const c=[...left.values()].find(c=>kin(r,c)&&(c.k==='ノーブル'||!r.n&&c.n===r.guess));
+  if(c)take(r,c)
+ }
+ // 写真に見当たらない登録と、名前の近い読みは同じ札とみなす（手で直した名前を増やさない）。
+ for(const c of [...left.values()]){
+  const near=free().filter(r=>kin(r,c)).map(r=>({r,v:lev(r.n||r.guess||'',c.n)})).sort((a,b)=>b.v-a.v)[0];
+  const alone=free().filter(r=>kin(r,c)&&!r.n).length===1&&[...left.values()].filter(v=>kin(v,c)).length===1;
+  if(near&&(near.v>=.5||alone&&!near.r.n&&(!near.r.s||!c.s||near.r.s===c.s)))take(near.r,c)
+ }
+ for(const r of free())if(r.n&&r.s&&!cards().some(c=>c.key===rgKey(r.k,r.n)||r.k==='ノーブル'&&c.k===r.k))r.key=scPut(i,null,r.k,r.n,r.s);
+ scOrder(i)
+}
+// 写真で分かった札は、写真と同じ順に並べて残す。
+function scOrder(i){
+ const m=scWork.u.m[i],order=(scWork.read[i]?.rows||[]).map(r=>r.key).filter(Boolean);
+ if(order.length)m.cardOrder=[...new Set([...order,...(m.cardOrder||[])])]
+}
+// 何枚かに分かれた写真では、重なった札が2回読まれる。写真の並びのまま1枚にまとめる。
+function scMerge(found){
+ const rows=[];
+ for(const e of found){
+  const spot={page:e.page,x:e.x,y:e.y,w:e.w,h:e.h},names=irKnownNames(e.k,e.guess);
+  const near=e.guess&&!names.includes(e.guess)&&(e.options||[]).find(n=>lev(n,e.guess)>=.6);
+  const r={k:correctionKinds.includes(e.k)?e.k:'その他',n:e.n,s:e.s,guess:near||e.guess||'',options:e.options||[],cut:e.cut,print:e.print,unnamed:!!e.unnamed,spots:[spot]};
+  const word=r.n||r.guess,twin=word&&rows.find(v=>askKin(v.k).includes(r.k)&&(v.n||v.guess)===word);
+  if(!twin||twin.spots.some(v=>v.page===e.page)){
+   if(twin&&r.n)r.guess=r.n,r.n='';
+   rows.push(r);continue
+  }
+  twin.spots.push(spot);
+  if(!twin.n&&r.n&&r.s)Object.assign(twin,{k:r.k,n:r.n,s:r.s,cut:r.cut,print:r.print});
+  else if(twin.n&&r.n&&twin.s!==r.s){twin.guess=twin.n;twin.n='';twin.s=0}
+ }
+ return rows
+}
+async function scRead(){
+ const w=scWork;if(!w||w.busy>=0||hWriting)return;
+ const live=()=>scWork===w&&scDialog.open;
+ w.note='';w.undo=null;w.before=w.leaving=false;
+ if(readingShots||RV?.busy){w.note='今は別のスクショを読んでいます。終わってから、もう一度押してください。';scDraw();return}
+ readingShots++;w.busy=scRole;w.step='準備しています';scDraw();
+ try{
+  SHOT.warm();
+  const [ready,photos]=await Promise.all([loadTemplates(),gamePages(w.base)]);
+  if(!live())return;
+  if(!ready){w.note='読み取り用のデータを取得できませんでした。通信を確かめて、もう一度押してください。';return}
+  // 見ている体から先に読む。残りの2体も続けて読み、保存は1回で済む。
+  for(const i of [scRole,...[0,1,2].filter(j=>j!==scRole)]){
+   const pages=photos[i]||[],found=[];if(!pages.length)continue;
+   w.busy=i;
+   for(const [j,page] of pages.entries()){
+    w.step=pages.length>1?`${j+1}/${pages.length}枚目`:'';scDraw(true);
+    await new Promise(r=>setTimeout(r,0));if(!live())return;
+    found.push(...(await SHOT.rereadPhoto(page.img,i,live)).map(e=>({...e,page})));if(!live())return
+   }
+   w.read[i]={rows:scMerge(found)};scMatch(i);scDraw()
+  }
+  const n=scCount();
+  if(!n.changed&&!n.ask&&!n.diff)w.note=w.read.some(r=>r?.rows.length)?'読み直しても、今の登録と同じでした。':'写真から秘伝を見つけられませんでした。「＋ 追加」で足せます。';
+  else if(!SHOT.ocrOK())w.note='文字の読み取りを準備できず、読めた分だけを出しています。'
+ }catch(e){if(live())w.note='読み直しを最後までできませんでした。今の登録はそのままです。'}
+ finally{
+  readingShots--;w.busy=-1;w.step='';
+  if(live())scDraw();
+  await releaseUnusedShots()
+ }
+}
+async function scSave(){
+ const w=scWork;if(!w||w.busy>=0||hWriting)return;
+ const leaving=w.leaving,bk=await hCommit([{before:w.base,after:hnorm(w.u)}]);
+ if(scWork!==w)return;
+ w.leaving=false;w.undo=null;
+ if(!bk){w.note=$('saveError').querySelector('span').textContent||'保存できませんでした。';scDraw();return}
+ for(const a of w.learn)readsLearn(a.k,a.n,a.print);
+ const id=w.base.id;scBase(hby(id));render();
+ if(leaving){scDialog.close();undoH(bk,`「${hby(id).n}」を保存しました`);return}
+ const back=undoH(bk,'',null,true);
+ w.note='保存しました';w.undo=async()=>{
+  await back();if(scWork!==w)return;
+  w.undo=null;w.note=hEqual(hby(id),w.base)?$('saveError').querySelector('span').textContent:'元に戻しました';
+  scBase(hby(id)||w.base);
+  for(const i of [0,1,2])if(w.read[i])scMatch(i);
+  scDraw()
+ };
+ scDraw()
+}
+// 保存していない直しがある時は、閉じる前に1度だけ確かめる。
+function scClose(){
+ if(!scDialog.open)return;
+ if(hWriting)return;
+ if(scWork&&!scWork.leaving&&scCount().changed){scWork.leaving=true;scFoot();return}
+ scDialog.close()
+}
+const scSigns={add:['＋','足す'],fill:['★','が入る'],fix:['✎','直した'],gone:['−','外す'],diff:['！','写真と違う'],ask:['？','確かめる']};
+function scFoot(){
+ const w=scWork,foot=$('scFoot'),n=scCount(),legend=Object.keys(scSigns).filter(k=>n[k]).map(k=>`<span class="scLeg" data-mark="${k}"><i>${scSigns[k][0]}</i>${scSigns[k][1]} <b>${n[k]}</b></span>`).join('');
+ const lock=hWriting?' disabled':'';
+ let html='';
+ if(w.leaving&&n.changed)html=`<p role="alert">まだ保存していない直しがあります。</p><div class="scActs"><button type="button" class="gb" data-scleave>保存せず閉じる</button><button type="button" class="mb" data-scsave${lock}>保存する</button></div>`;
+ else{
+  if(w.busy>=0)html=`<p class="scBusy" role="status"><i aria-hidden="true"></i>${ROLE3[w.busy]}の写真を読んでいます　${esc(w.step)}</p>`;
+  else if(w.note)html=`<p role="status">${esc(w.note)}${w.undo?'<button type="button" class="gb" data-scundo>元に戻す</button>':''}</p>`;
+  if(legend)html+=`<div class="scLegs">${legend}</div>`;
+  if(n.changed)html+=`<div class="scActs"><button type="button" class="gb" data-screset>やめる</button><button type="button" class="mb" data-scsave${w.busy>=0?' disabled':lock}>${w.busy>=0?'読み終わったら保存できます':'保存する'}</button></div>`
+ }
+ foot.innerHTML=html;foot.hidden=!html
+}
+function scBadge(el,mark){
+ el.dataset.mark=mark;
+ el.insertAdjacentHTML('beforeend','<i class="scMark" aria-hidden="true">'+scSigns[mark][0]+'</i>');
+ el.setAttribute('aria-label',el.getAttribute('aria-label')+'　'+({add:'写真か手入力で足した',fill:'未読だった所が入った',fix:'直した',diff:'写真の読みと違う',ask:'確かめる'})[mark])
+}
+function scResults(i){
+ const w=scWork,host=$('scBody').querySelector('.scResults');if(!host)return;
+ const read=w.read[i],grid=document.createElement('div');grid.className='rgCardGrid savedGrid';
+ if(w.before){
+  // 保存してある内容は見比べるだけ。直すのは読み直した側で行う。
+  grid.innerHTML=summaryCards(w.base.m[i],ucnt(w.base),'');
+  for(const el of grid.querySelectorAll('button')){el.disabled=true;el.removeAttribute('data-hlight');el.removeAttribute('aria-pressed')}
+  host.replaceChildren(grid);return
+ }
+ const {marks}=scMarks(i),m=w.u.m[i],cards=sortSavedCards(rgCards(m,ucnt(w.u)),m),byKey=new Map(cards.map(c=>[c.key,c]));
+ const box=document.createElement('div'),add=(html,mark,target=grid)=>{
+  box.innerHTML=html;const el=box.firstElementChild;if(mark)scBadge(el,mark);target.append(el)
+ };
+ const card=(c,row,target)=>add(rgRenderCard(c,null,i),row?.diff?'diff':marks.get(c.key),target);
+ for(const [j,r] of (read?.rows||[]).entries()){
+  if(r.key&&byKey.has(r.key)){card(byKey.get(r.key),r);byKey.delete(r.key);continue}
+  if(r.key)continue;
+  const name=r.n||r.guess||'名前を確かめる',[kind,stamp]=rgKind(r.k);
+  add(`<button type="button" class="rgHCard ${r.skip?'scSkip':'pending'}" data-kind="${kind}" data-scask="${j}" aria-label="${esc(r.k+' '+name+(r.skip?'　入れていない':''))}" style="--cardfont:${name.length>9?10:12}px"><span class="rgStamp">${esc(stamp)}</span><span class="rgCardName">${esc(name)}</span>${rgCardStars(r.s)}</button>`,r.skip?'':'ask')
+ }
+ host.replaceChildren(grid);
+ if(!read)for(const c of byKey.values())card(c);
+ else if(byKey.size){
+  // 写真に見当たらない札も消さない。別に分けて、そのまま残す。
+  const rest=document.createElement('div');rest.className='rgCardGrid savedGrid';
+  for(const c of byKey.values())card(c,null,rest);
+  if(grid.children.length){const p=document.createElement('p');p.className='scRest';p.textContent='写真で見つからない分（このまま残ります）';host.append(p)}
+  host.append(rest)
+ }
+ if(!host.querySelector('button'))host.innerHTML='<p class="note">秘伝の登録がありません。</p>'
+}
+// 読み直した札の位置を写真に重ねる。押すと、その札の確認や訂正が開く。
+function scSpots(i,pages){
+ const stream=$('scBody').querySelector('.scPhoto .albumStream');if(!stream)return;
+ stream.querySelectorAll('.scSpot').forEach(e=>e.remove());
+ const rows=scWork.read[i]?.rows;if(!rows)return;
+ const {marks}=scMarks(i),layers=stream.querySelectorAll('.albumImage');
+ for(const [g,group] of layoutAlbum(pages).entries())for(const {page,y} of group.layers)for(const [j,r] of rows.entries()){
+  const at=r.spots.find(p=>p.page===page);if(!at||!layers[g])continue;
+  const W=page.img.naturalWidth,mark=r.skip?'':!r.key?'ask':r.diff?'diff':marks.get(r.key)||'';
+  const el=document.createElement('button');el.type='button';el.className='scSpot';el.dataset.scspot=j;if(mark)el.dataset.mark=mark;
+  el.setAttribute('aria-label','写真の'+(r.n||r.guess||'秘伝')+'を確かめる');
+  Object.assign(el.style,{left:100*at.x/W+'%',top:100*(y+at.y/W)/group.h+'%',width:100*at.w/W+'%',height:100*at.h/W/group.h+'%'});
+  layers[g].append(el)
+ }
+}
+// 写真は描き直さず、件数・札・下の帯だけを今の写しに合わせる。
+function scDraw(onlyFoot=false){
+ const w=scWork,i=scRole,body=$('scBody');if(!w||!scDialog.open)return;
+ scFoot();
+ const n=scCount();
+ [...$('scTabs').children].forEach((b,j)=>{
+  b.querySelector('.scDot')?.remove();
+  if(w.busy===j)b.insertAdjacentHTML('beforeend','<i class="scDot busy" aria-label="読んでいます"></i>');
+  else if(n.role[j])b.insertAdjacentHTML('beforeend',`<i class="scDot" aria-label="変わる札${n.role[j]}枚">${n.role[j]}</i>`)
+ });
+ const head=body.querySelector('.scResultHead');if(onlyFoot||!head)return;
+ const now=detailCount(w.base.m[i]),next=detailCount(w.u.m[i]),pages=body.scPages||[];
+ const add=`<button type="button" class="gb" data-edit-add="${i}">＋ 追加</button>`;
+ head.innerHTML=(w.read[i]?`<div class="scViews" role="group" aria-label="見比べる内容"><button type="button" data-scview="now" aria-pressed="${w.before}">今の登録<b>${now}件</b></button><button type="button" data-scview="new" aria-pressed="${!w.before}">読み直し<b>${next}件</b></button></div>`:`<span>読み取り結果　${next}件</span>`)+add;
+ const again=body.querySelector('[data-scread]');
+ if(again){
+  const seen=pages.length===1?pages[0].cards.length:0,short=seen>next&&!w.read[i];
+  again.hidden=!!w.read[i]&&w.busy<0;again.disabled=w.busy>=0;again.className=short?'mb':'gb';
+  const note=body.querySelector('.scShort');note.hidden=!short;if(short)note.textContent=`写真に${seen}枚、登録は${next}件`
+ }
+ scResults(i);scSpots(i,body.scShown||[]);
+ fitComparison(body);fitSoon(body)
+}
 async function compareSaved(u,i){
  if(!u||u.id!==SETID||HE)return;
  const request=++scRequest,body=$('scBody');
- scOwner=u;scRole=i;
+ scRole=i;
  if(!scDialog.open)scDialog.showModal();
+ const w=scBegin(u);
  scDialog.classList.remove('enlarged');
  const zoom=scDialog.querySelector('[data-sczoom]');zoom.textContent='拡大';zoom.setAttribute('aria-pressed','false');
  $('scTabs').innerHTML=ROLE3.map((r,j)=>`<button type="button" class="gb" data-scrole="${j}" aria-pressed="${j===i}">${mico(u,j)}${r}</button>`).join('');
- body.innerHTML='<p class="note">元画像を準備中…</p>';
+ body.innerHTML='<p class="note">元画像を準備中…</p>';scDraw(true);
  let photos=[];
  try{photos=await gamePages(u)}catch{}
- if(request!==scRequest||!scDialog.open)return;
- const member=u.m[i],C=ucnt(u),pages=chosenPhotos(u,i,photos[i]||[]);
- body.innerHTML=`<div class="scHeading"><span>元画像　${esc(member.n||ROLE3[i])}</span></div>
+ if(request!==scRequest||!scDialog.open||scWork!==w)return;
+ const member=w.u.m[i],all=photos[i]||[],pages=chosenPhotos(u,i,all);
+ body.innerHTML=`<div class="scHeading scPhotoHead"><span>元画像　${esc(member.n||ROLE3[i])}<small class="scShort" hidden></small></span>${all.length?'<button type="button" class="gb" data-scread>写真から読み直す</button>':''}</div>
   <div class="scPhoto"></div>
-  <div class="scHeading">読み取り結果　${detailCount(member)}件<button class="gb" data-scfix>秘伝を直す</button></div>
-  <div class="scResults"><div class="rgCardGrid savedGrid">${summaryCards(member,C,'')}</div></div>`;
+  <div class="scHeading scResultHead"></div>
+  <div class="scResults"></div>`;
+ body.scPages=all;body.scShown=pages;
  const pane=body.querySelector('.scPhoto');
  if(pages.length){
   const stream=albumView(pages,new Map(),ROLE3[i],{preview:true,member}),bar=stream.querySelector('.albumPager');
   if(bar)pane.before(bar);
   pane.append(stream)
- }else pane.innerHTML='<p class="note">この体の元画像はありません。</p>';
- editableGrid(body,i);
- body.scrollTop=0;fitComparison(body);fitSoon(body)
+ }else pane.innerHTML='<p class="note">この体の写真は残っていません。秘伝は「＋ 追加」で足せます。写真と見比べる時は、この画面を閉じて「スクショを足す」から入れてください。</p>';
+ body.scrollTop=0;scDraw()
 }
 // 固定帯・安全領域・各人の見出しを除いた高さで計算。名前と操作ボタンは縮めない。
 function fitSetCards(){
@@ -21051,17 +21483,31 @@ document.addEventListener('click',async e=>{
  if(el=q('[data-tiles]:not(#hl)')){setTiles(+el.dataset.tiles);return}
  if(el=q('[data-scompare]')){compareSaved(hby(SETID),+el.dataset.scompare);return}
  if(el=q('[data-scrole]')){compareSaved(scOwner,+el.dataset.scrole);return}
- if(q('[data-scclose]')){scDialog.close();return}
+ if(q('[data-scclose]')){scClose();return}
+ if(q('[data-scread]')){scRead();return}
+ if(q('[data-scsave]')){scSave();return}
+ if(q('[data-scleave]')){scDialog.close();return}
+ if(q('[data-scundo]')){const w=scWork;el=q('[data-scundo]');el.disabled=true;w?.undo?.();return}
+ if(q('[data-screset]')){
+  // 読み直した結果は残し、手持ちと違う所だけを元の内容に戻す。
+  const w=scWork;if(!w||hWriting)return;
+  if(w.busy>=0){w.busy=-1;scWork={...w}}
+  scWork.read=[null,null,null];scWork.note='';scWork.undo=null;scBase(scWork.base);scDraw();return
+ }
+ if(el=q('[data-scview]')){scWork.before=el.dataset.scview==='now';scDraw();return}
+ if(el=q('[data-scask]')){openReadCard(null,scRole,null,+el.dataset.scask);return}
+ if(el=q('[data-scspot]')){
+  const j=+el.dataset.scspot,r=scWork?.read[scRole]?.rows[j];if(!r)return;
+  if(r.key)openReadCard(null,scRole,r.key);else openReadCard(null,scRole,null,j);return
+ }
  if(el=q('[data-sczoom]')){
   const on=scDialog.classList.toggle('enlarged');
   el.setAttribute('aria-pressed',String(on));el.textContent=on?'全体':'拡大';
   $('scBody').scrollTop=0;fitComparison($('scBody'));return
  }
- if(el=q('[data-scfix],[data-fix-member]')){
-  const compare=scDialog.contains(el),key=el.dataset.rgkey;
-  const owner=compare?scOwner:hby(SETID),role=el.dataset.fixMember??scRole;
-  if(compare)scDialog.close();
-  if(!owner||owner!==hby(SETID)||HE)return;
+ if(el=q('[data-fix-member]')){
+  const key=el.dataset.rgkey,role=el.dataset.fixMember;
+  if(!hby(SETID)||HE)return;
   $('hsd').querySelector('[data-edit-roster="'+role+'"]')?.click();
   if(key)[...$('hed').querySelectorAll('[data-edit-card]')].find(b=>b.dataset.rgkey===key)?.click();
   return
@@ -21141,7 +21587,7 @@ document.addEventListener('click',async e=>{
   else document.querySelector('#hed .unitTypes').scrollIntoView({block:'center'});
   return}
  if(el=q('[data-edit-card],[data-edit-add]')){
-  if(!HE||hWriting)return;
+  if(!editedUnit()||hWriting)return;
   openReadCard(null,+(el.dataset.editCard??el.dataset.editAdd),el.dataset.rgkey??null);return
  }
  if(el=q('[data-edit-bulk]')){
@@ -21565,8 +22011,8 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261231t#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261231t#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261231u#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261231u#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
