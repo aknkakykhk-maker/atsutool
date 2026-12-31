@@ -11,7 +11,7 @@ m=$1; case $m in
  film2) python3 -u film2.py 2>&1 | tee out/film2.txt;;
  film3) python3 -u film3.py 2>&1 | tee out/film3.txt;;
  jitter:*) f="out/$(echo $m | tr :/ __).txt"; python3 -u jitter.py $(echo ${m#jitter:} | tr "," " ") 2>&1 | tail -80 | tee $f;;
- upd:*) python3 -u upd.py ${m#upd:} 2>&1 | tail -120 | cut -c1-900 | tee "out/$(echo $m | tr :/ __).txt";;
+ upd:*) python3 -u upd.py $(echo ${m#upd:} | tr ',' ' ') 2>&1 | tail -120 | cut -c1-900 | tee "out/$(echo $m | tr :/, ___).txt";;
  upgrade) python3 -u upgrade.py 2>&1 | tail -30 | tee out/upgrade.txt;;
  words:*) f="out/$(echo $m | tr :/ __).txt"; python3 -u words.py ${m#words:} 2>&1 | tee $f;;
  gshots) python3 -u gshots.py 2>&1 | tee out/gshots.txt;;

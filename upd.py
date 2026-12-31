@@ -2,6 +2,7 @@
 import functools,http.server,json,os,sys,threading,traceback
 from lib import *
 from tour import inv
+FROM=sys.argv[2] if len(sys.argv)>2 else 'base'
 class H(http.server.SimpleHTTPRequestHandler):
     root='base'
     def translate_path(self,p):
@@ -11,7 +12,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
 U='http://127.0.0.1:%d/'%srv.server_port
-OLDV=json.load(open('base/version.json'));NEWV=json.load(open('app/version.json'))
+OLDV=json.load(open(FROM+'/version.json'));NEWV=json.load(open('app/version.json'))
 DUMP="()=>Object.fromEntries(Object.keys(localStorage).sort().map(k=>[k,localStorage[k]]))"
 SHOTS="""()=>new Promise((ok,ng)=>{const r=indexedDB.open('lmf_shots',1);r.onupgradeneeded=()=>r.result.createObjectStore('im');r.onerror=()=>ng(r.error);r.onsuccess=()=>{const s=r.result.transaction('im').objectStore('im'),k=s.getAllKeys(),v=s.getAll();v.onsuccess=()=>{r.result.close();ok(JSON.stringify([k.result,v.result]))}}})"""
 PUTS="""([ids,url])=>new Promise((ok,ng)=>{const r=indexedDB.open('lmf_shots',1);r.onupgradeneeded=()=>r.result.createObjectStore('im');r.onerror=()=>ng(r.error);r.onsuccess=()=>{const t=r.result.transaction('im','readwrite'),s=t.objectStore('im');ids.forEach((id,i)=>[0,1,2].forEach(k=>s.put([url+'#'+i+k],id+':'+k)));t.oncomplete=()=>{r.result.close();ok(ids.length*3)}}})"""
@@ -32,10 +33,10 @@ def state(p):
 def result(p):
     q=p.locator('#res .affGraph').first
     return q.get_attribute('aria-label') if q.count() else None
-def ver(p):return p.evaluate("new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')")
+def ver(p):return p.evaluate("new URL(document.querySelector('a[data-guide]').href).searchParams.get('v')")
 def run(pw,eng,w):
     bad=[];ok=lambda c,m:None if c else bad.append(m)
-    H.root='base';p=open_page(pw,eng,w,U);p.set_default_timeout(10000)
+    H.root=FROM;p=open_page(pw,eng,w,U);p.set_default_timeout(10000)
     p.goto(U+'#home');units=inv(29)
     p.evaluate("([u,n,s])=>{localStorage.clear();localStorage.lmf_hiden_v1=JSON.stringify(u);localStorage.lmf_hiden_groups_v1=JSON.stringify(['春の大会用','保管']);localStorage.lmf_tiles_v1='5';localStorage.lmf_aisho_v1=JSON.stringify({...s,...n,ex:['ワーム'],own:['ハム','ゲル']})}",[units,N,CASES['6体固定と✎']])
     print(eng,w,'写真',p.evaluate(PUTS,[[u['id'] for u in units],DOT]))
@@ -49,10 +50,10 @@ def run(pw,eng,w):
     p.locator('html[data-update]').wait_for(state='attached')
     ok(result(p)==r0,'更新前の画面が変わった')
     p.locator('#nav [data-tab=home]').tap();p.locator('#updateApply').wait_for()
-    msg=p.locator('#updateMessage').inner_text();ok(NEWV['message'] in msg.replace('\n',''),'お知らせの文 '+msg[:80]);shot(p,f'u_{eng}{w}_notice')
+    msg=p.locator('#updateMessage').inner_text();ok(NEWV['message'] in msg.replace('\n',''),'お知らせの文 '+msg[:80]);shot(p,f'u_{FROM}_{eng}{w}_notice')
     with p.expect_navigation():p.locator('#updateApply').tap()
     p.wait_for_timeout(900);ok(ver(p)==NEWV['version'],'更新後の版 '+str(ver(p)))
-    shot(p,f'u_{eng}{w}_done')
+    shot(p,f'u_{FROM}_{eng}{w}_done')
     after=p.evaluate(DUMP);A,B=json.loads(before['lmf_aisho_v1']),json.loads(after['lmf_aisho_v1'])
     for k in before:
         if k!='lmf_aisho_v1':ok(after.get(k)==before[k],'保存が変わった '+k)
@@ -61,22 +62,22 @@ def run(pw,eng,w):
     if p.locator('#updateDone').count() and p.locator('#updateLater').is_visible():p.locator('#updateLater').tap()
     p.goto(U+'?v='+NEWV['version']+'#list');p.wait_for_selector('#hl [data-hopen]');n=p.locator('#hl [data-hopen]').count();print(eng,w,'一覧',n)
     # 写真つきのセットを開く
-    p.locator('#hl [data-hopen]').first.tap();p.wait_for_timeout(500);shot(p,f'u_{eng}{w}_set')
-    p.goto(U+'?b=1#plan');p.wait_for_timeout(500);print(eng,w,'✎6体',r0,'→',result(p));shot(p,f'u_{eng}{w}_plan')
+    p.locator('#hl [data-hopen]').first.tap();p.wait_for_timeout(500);shot(p,f'u_{FROM}_{eng}{w}_set')
+    p.goto(U+'?b=1#plan');p.wait_for_timeout(500);print(eng,w,'✎6体',r0,'→',result(p));shot(p,f'u_{FROM}_{eng}{w}_plan')
     ok('2件編集中' in p.locator('#calc').inner_text() if p.locator('#calc').count() else False,'✎の件数が出ない '+(p.locator('#calc').text_content() or '')[:60]) if p.locator('#calc').is_visible() else ok('2件編集中' in (p.locator('#calc').text_content() or ''),'✎の件数が無い')
     # 4通りの保存を、前の版で開いてから今の版で開く
     for name,s in CASES.items():
-        H.root='base';p.goto(U+'?c=%s0#home'%hash(name));p.evaluate("([s,n])=>{localStorage.lmf_aisho_v1=JSON.stringify({...s,...n})}",[s,N])
+        H.root=FROM;p.goto(U+'?c=%s0#home'%hash(name));p.evaluate("([s,n])=>{localStorage.lmf_aisho_v1=JSON.stringify({...s,...n})}",[s,N])
         p.goto(U+'?c=%s1#plan'%hash(name));p.wait_for_timeout(500);s0,x0=state(p),result(p)
         H.root='app';p.goto(U+'?c=%s2#plan'%hash(name));p.wait_for_timeout(500);s1,x1=state(p),result(p)
         print(eng,w,name,'\n   前',[s0.get(k) for k in SL],x0,'\n   今',[s1.get(k) for k in SL],x1)
         for k in s['lk']:ok(s1[k]==s[k] and s1['lk'].get(k),name+' 固定が変わった '+k)
-        ok(s1['ov']==s['ov'],name+' ✎が変わった');ok(s1['c']==s['c'],name+' 子が変わった');ok(bool(x1),name+' 結果が出ない');shot(p,f'u_{eng}{w}_{list(CASES).index(name)}')
+        ok(s1['ov']==s['ov'],name+' ✎が変わった');ok(s1['c']==s['c'],name+' 子が変わった');ok(bool(x1),name+' 結果が出ない');shot(p,f'u_{FROM}_{eng}{w}_{list(CASES).index(name)}')
     # ✎を1つ戻すと、今の版の値になる
     p.evaluate("([s,n])=>{localStorage.lmf_aisho_v1=JSON.stringify({...s,...n})}",[CASES['6体固定と✎'],N]);p.goto(U+'?d=1#plan');p.wait_for_timeout(400)
     print(eng,w,'戻すボタン',p.locator('[data-ovr]').count(),'全部戻す',p.locator('[data-ovall]').count())
     # 前の版に戻しても読める
-    H.root='base';p.goto(U+'?e=1#list');p.wait_for_selector('#hl [data-hopen]');ok(p.locator('#hl [data-hopen]').count()==n,'前の版に戻すと数が違う');ok(p.evaluate('localStorage.lmf_hiden_v1')==before['lmf_hiden_v1'],'前の版に戻すと手持ちが違う');ok(p.evaluate(SHOTS)==photos,'前の版に戻すと写真が違う')
+    H.root=FROM;p.goto(U+'?e=1#list');p.wait_for_selector('#hl [data-hopen]');ok(p.locator('#hl [data-hopen]').count()==n,'前の版に戻すと数が違う');ok(p.evaluate('localStorage.lmf_hiden_v1')==before['lmf_hiden_v1'],'前の版に戻すと手持ちが違う');ok(p.evaluate(SHOTS)==photos,'前の版に戻すと写真が違う')
     ok(not p.errors,'画面の失敗 '+str(p.errors[:3]))
     print('UPD',eng,w,'合格' if not bad else '不合格',bad,flush=True);p.context.browser.close()
 if __name__=='__main__':

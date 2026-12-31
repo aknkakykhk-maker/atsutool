@@ -184,3 +184,11 @@ aisho_switch.py
 guide_update.py ../base --engine chromium
 guide_update.py ../base --engine webkit
 guide_cache.py ../base
+compare_reread.py --width 320 --engine chromium
+compare_reread.py --width 390 --engine chromium
+compare_reread.py --width 430 --engine chromium
+compare_reread.py --width 320 --engine webkit
+compare_reread.py --width 390 --engine webkit
+compare_reread.py --width 430 --engine webkit
+registration_cache.py ../cur --width 390 --engine webkit
+guide_cache.py ../cur
