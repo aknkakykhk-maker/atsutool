@@ -712,7 +712,7 @@ const real=(src,alt)=>'<div class="guide-real">'+capture(src,alt)+'<figcaption>�
 // 画像は架空の手持ちを登録した実画面。表示位置だけを変え、拡大時は画面全体を開く。
 const guideView=(file,alt,y,h,spot)=>{
  const line=spot?`<i aria-hidden="true" style="left:${spot[0]/3.9}%;top:${(spot[1]-y)*100/h}%;width:${spot[2]/3.9}%;height:${spot[3]*100/h}%"></i>`:'';
- const img=capture(file.startsWith('v12/')?file:'v9/'+file,alt).replace('<img ',`<img style="top:${-100*y/h}%" `);
+ const img=capture(/^v1\d\//.test(file)?file:'v9/'+file,alt).replace('<img ',`<img style="top:${-100*y/h}%" `);
  return `<div class="guide-window" style="aspect-ratio:390/${h}">${img}${line}</div><figcaption>あつ～るの操作例　タップで全体を表示</figcaption>`
 };
 const samplePhoto=(name,alt)=>capture('v9/photo-'+name,alt)+'<figcaption>撮影範囲の例（説明用の架空データ）</figcaption>';
