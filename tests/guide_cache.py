@@ -12,7 +12,7 @@ from lineage_rank import Scores
 from score_rules import literal
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v12-20261231u'
+V = '?v=v12-20261231v'
 MOVIE = 'guide/v9/steps.mp4'
 EXAMPLES = {'2026-12-27': 625, '2026-12-31': 603.5}
 
