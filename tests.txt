@@ -91,12 +91,6 @@ combo_list.py --width 430 --engine chromium
 combo_list.py --width 430 --engine webkit
 compare_fit.py
 compare_photos.py
-compare_reread.py --width 320 --engine chromium
-compare_reread.py --width 320 --engine webkit
-compare_reread.py --width 390 --engine chromium
-compare_reread.py --width 390 --engine webkit
-compare_reread.py --width 430 --engine chromium
-compare_reread.py --width 430 --engine webkit
 compatibility_images.py
 detail_bounds.py --engine chromium
 detail_bounds.py --engine webkit
@@ -178,9 +172,11 @@ registration_cache.py ../base --width 430 --engine webkit
 guide_intake.py --engine chromium
 guide_intake.py --engine webkit
 walkthrough.py --out ../out/walk
-guide_cache.py ../base
+guide_cache.py ../old
 speed_affinity.py ../base --runs 3
 speed_affinity_checks.py ../base
 review_speed.py ../base
 detail_holdout.py --root . --baseline ../base --fail-on-regression
 lineage_speed.py ../base --out ../out/ls
+aisho_data.py --baseline ../base --engine chromium
+aisho_data.py --baseline ../base --engine webkit

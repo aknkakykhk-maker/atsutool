@@ -1,1 +1,1 @@
-claude/atsutool-v12-compare-edit-20261231
+claude/atsutool-v12-aisho-data-20261231
