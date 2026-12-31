@@ -15,7 +15,7 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 
-from compatibility import ROOT, URL, local_page, source_data
+from compatibility import ROOT, URL, local_page, source_data, wait_for_update_check
 from lineage_rank import Scores
 from score_rules import RULES, SLOTS, Rules, digest
 
@@ -77,6 +77,7 @@ def visit(page, url):
         page.bring_to_front()
         with page.expect_response('**/version.json?check=*', timeout=10000) as reply:
             page.goto(url)
+            wait_for_update_check(page)
         assert reply.value.ok and reply.value.json()['version']
     else:
         page.goto(url)

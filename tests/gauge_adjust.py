@@ -11,7 +11,7 @@ import shutil
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from compatibility import ROOT, URL, local_page, source_data
+from compatibility import ROOT, URL, local_page, source_data, wait_for_update_check
 
 SIZES = {320: 568, 390: 844, 430: 932}
 FIELDS = ['a3', 'a2', 'b3', 'b2', 'an0', 'an1', 'an2', 'bn0', 'bn1', 'bn2']
@@ -50,8 +50,10 @@ def exercise(browser, root, width, rules):
 
     def start(tab, **state):
         p.goto(URL + f'?clear={tab}#{tab}')
+        wait_for_update_check(p)
         p.evaluate('v=>{localStorage.clear();if(v)localStorage.lmf_aisho_v1=JSON.stringify(v)}', state or None)
         p.goto(URL + f'?run={tab}#{tab}')
+        wait_for_update_check(p)
 
     def layout(label):
         assert not errors, (label, errors)
@@ -158,6 +160,7 @@ def exercise(browser, root, width, rules):
     tap('#res [data-part=ii]')
     tap('#beBody [data-be-set="9"]')
     p.reload()
+    wait_for_update_check(p)
     assert not l('dialog[open]').count() and values() == now
 
     # 2. Reverse lookup, with a tournament list left open behind the window

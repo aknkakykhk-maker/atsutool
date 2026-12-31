@@ -69,6 +69,15 @@ def local_page(browser, root, width=390, height=844, scale=1, instrument=False):
     return page, errors
 
 
+def wait_for_update_check(page):
+    """WebKit で次の検査画面を開く前に、更新確認の通信と画面への反映を待つ。"""
+    if page.context.browser.browser_type.name == 'webkit':
+        # Playwright で応答を取得した時点では、ブラウザーはまだ受信中のことがある。
+        page.wait_for_function("""performance.getEntriesByType('resource').some(
+            r => r.name.includes('/version.json?check=') && r.responseEnd > 0)""")
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))")
+
+
 def calculations(browser, root):
     names, table, stars = source_data((root / 'index.html').read_text())
     rules = Rules.of(root)
