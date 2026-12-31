@@ -2267,6 +2267,7 @@ html[data-kin] #kinRank{gap:4px}
  html[data-kin] body #vref{padding-block:3px}
 }
 #hd .holdHeading .resetOpen{margin-left:auto;white-space:nowrap;flex:none}
+@media(max-width:400px){#hd .holdHeading .resetOpen{font-size:12px;padding-inline:4px}}
 @media(max-width:370px){#hd .holdHeading:has(.resetOpen) h1 small{display:none}#hd .holdHeading .resetOpen{font-size:12px;padding:2px 3px}}
 #heldPairs header strong,#comboTitle{flex:1}
 #heldPairs header button[data-pairs-reset]{font-size:13px;padding-inline:3px}
@@ -2493,7 +2494,7 @@ html[data-kin] #top .calcHeading:has(#kinMini){position:static;margin:0;gap:4px;
 #kinMini{display:flex;order:1;margin-left:auto;flex:1;max-width:305px;gap:4px}
 #kinMini>div{display:grid;grid-template-columns:1fr 1fr;flex:1;min-width:0;gap:1px;padding:1px;border-radius:8px;background:#d6edff;color:#17436c;font-size:11px;font-weight:800;line-height:1}
 #kinMini>div+div{background:#ffdfdf;color:#862831}
-.kinMiniFace{display:flex;gap:4px;align-items:center;justify-content:center;border-radius:6px;background:#ffffff69}
+.kinMiniFace{display:flex;gap:4px;align-items:center;justify-content:center;border-radius:6px;background:#ffffff69;white-space:nowrap}
 .kinMiniFace:first-child{grid-column:1/-1;background:none;font-size:12px}
 .kinMiniFace:last-child{flex-direction:row-reverse}
 .kinMiniFace[data-fixed=true]:nth-child(2) b:after{right:-1px}
@@ -2535,6 +2536,8 @@ html[data-kin] #top .calcHeading:has(#kinMini){position:static;margin:0;gap:4px;
  .kinMiniFace:first-child .ic{width:21px;height:21px}
  html[data-kin] #vref{padding-block:3px}
 }
+/* いちばん狭い幅では、祖父と祖母の字が縦に割れないよう、顔を少し小さくする。 */
+@media(max-width:345px){.kinMiniFace:not(:first-child) .ic{width:16px;height:16px}}
 /* スクショ登録。正しく読めたときはこの画面だけで終わる。 */
 .qiBox,#recentRead{border:1px solid #bd8e4e;background:#fffaf0;border-radius:18px;padding:14px;box-shadow:0 3px 0 #b1814438;color:#402914}
 #hrev .qiTitle,#recentRead .qiTitle{display:flex;align-items:center;justify-content:space-between;gap:6px;line-height:1.45}
@@ -3038,6 +3041,15 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 .pickBonus .kinCheck~.bonusDoor .bdDetail{display:none}
 .pickBonus .kinCheck~.bonusDoor{flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12px}
 .pickBonus .kinCheck~.bonusDoor strong{font-size:12px}
+/* 内訳と右の合計が1行に入らない幅では、内訳を2行目に回す。 */
+@media(max-width:380px){
+ .bonusDoor{flex-wrap:wrap;row-gap:0}
+ .bonusDoor strong{flex:1 0 auto}
+ .bonusDoor .bdDetail{order:3;flex:0 0 100%}
+ .bonusDoor .bdDetail:empty{display:none}
+ .pickBonus .kinCheck~.bonusDoor{flex-wrap:nowrap}
+ .pickBonus .kinCheck~.bonusDoor strong{flex:none}
+}
 .pickBonus:has([data-link-gp]){gap:4px}
 .pickBonus [data-link-gp],.pickBonus [data-same]{padding-inline:5px;gap:3px;font-size:12px}
 .pickBonus [data-link-gp]~.bonusDoor{padding-inline:1px}
@@ -4138,11 +4150,12 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
  .comboMember .pi{height:21px;width:21px}
 }
 @media(max-width:359px){
- .comboRow{grid-template-columns:repeat(2,minmax(0,1fr)) 63px;column-gap:2px}
+ .comboRow{grid-template-columns:repeat(2,minmax(0,1fr)) 63px;column-gap:2px;padding-inline:2px}
  .comboSide{padding-inline:2px}
  .comboMember{font-size:clamp(11px,3.4vw,12px);gap:2px}
  .comboMember small{font-size:10px}
  .comboMember b{letter-spacing:-.055em}
+ .comboMember>span{word-spacing:-.18em}
  .comboMember .pi{height:19px;width:19px}
  .comboScore{font-size:10px}
  .comboScore strong{font-size:15px;gap:1px}
