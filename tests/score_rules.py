@@ -2,10 +2,14 @@
 
 新しい版を足したら RULES に1つ足す。版を戻しても、同じ検査がその版の点数で動く。
 """
+from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
+import sys
+import tempfile
 
 RARE = 'レア等'
 SLOTS = ('p1', 'g1', 'g2', 'p2', 'g3', 'g4')
@@ -36,6 +40,22 @@ def digest(value):
 
 def literal(html, name):
     return json.loads(re.search(r'^const ' + name + r'=(.*);$', html, re.M)[1])
+
+
+@contextmanager
+def matching(root, reference):
+    """前の画面と丸ごと比べる検査用。相性データの版が違えば、root の写しを前の版に切り替えて渡す。"""
+    root, version = Path(root), Rules.of(reference).version
+    if Rules.of(root).version == version:
+        yield root
+        return
+    sys.path.insert(0, str(root / 'tools'))
+    import aisho
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(folder).resolve() / 'site'
+        shutil.copytree(root, copy, ignore=shutil.ignore_patterns('.git', 'guide', 'docs', 'ocr', 'tests'))
+        aisho.use(version, copy)
+        yield copy
 
 
 class Rules:

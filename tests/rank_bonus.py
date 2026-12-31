@@ -69,7 +69,7 @@ def exercise(browser, root, width, height, output):
     # Adjusting in the original form retains the first choice.
     tap('#ph .bonusDoor')
     tap('#sh_ex [data-st=a3][data-d="1"]')
-    assert loc('#exRunning b').inner_text() == f'{first:g} → {first + three:g}'
+    assert loc('#exRunning b').inner_text() == f'{best:g} → {best + three:g}'
     tap('#sh_ex .shx')
     tap('#l1 [data-n=デュラハン]')
     assert totals() == [f'{first + three:g}', f'{second + three:g}']

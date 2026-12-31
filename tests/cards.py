@@ -4,6 +4,7 @@ import argparse
 import shutil
 from playwright.sync_api import sync_playwright,expect
 from recognition import ROOT,site,start
+from score_rules import Rules
 
 
 EXAMPLE="""()=>{
@@ -26,6 +27,7 @@ EXAMPLE="""()=>{
 
 
 def run(page, width, out):
+    rules=Rules.of(ROOT)
     page.set_viewport_size(dict(width=width,height={320:568,390:844,430:932}[width]))
     page.evaluate(EXAMPLE)
     panel=page.locator('.rvGallery').first
@@ -48,7 +50,7 @@ def run(page, width, out):
         dialog.locator('button[type=submit]').click()
     expect(cards).to_have_count(10)
     expect(page.locator('.hpShared strong')).to_have_text(['1種','1種','★4'])
-    expect(page.locator('.hpCommonNote b')).to_have_text('片親の相性 ＋41')
+    expect(page.locator('.hpCommonNote b')).to_have_text(f'片親の相性 ＋{rules.gain(1,1,4):g}')
     take('cards',panel)
     take('card-grid',panel.locator('.rgCardGrid').first)
     keys=cards.evaluate_all('a=>a.map(c=>c.dataset.rgkey)')
@@ -87,7 +89,7 @@ def run(page, width, out):
     apply()
     expect(cards.last.locator('.rgS.pink')).to_have_count(3)
     page.wait_for_function("JSON.parse(localStorage.getItem('lmf_hiden_draft')||'null')?.items[0].m[0].nb===6")
-    expect(page.locator('.hpCommonNote b')).to_have_text('片親の相性 ＋52.5')
+    expect(page.locator('.hpCommonNote b')).to_have_text(f'片親の相性 ＋{rules.gain(1,1,6):g}')
     page.reload()
     start(page)
     expect(cards.first).to_have_attribute('data-rgkey','能力|回避')

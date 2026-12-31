@@ -228,7 +228,7 @@ def gauge(page, width, rules):
 def picker(browser, root, width, height):
     page, errors = local_page(browser, root, width, height, instrument=True)
     rules = Rules.of(root)
-    left, right = (rules.best('ドラゴン', parent)[0][0] for parent in ('ユグドラシル', 'デュラハン'))
+    (left, one), (right, two) = (rules.best('ドラゴン', parent)[0] for parent in ('ユグドラシル', 'デュラハン'))
     best = rules.best('ドラゴン')[0][0]
     boost = rules.gain(9, 6, 6)
     l = page.locator
@@ -272,7 +272,7 @@ def picker(browser, root, width, height):
     click('#l1 [data-n="デュラハン"]')
     assert f'{abs(left - right):g}点' in read('.acDiff')
     assert state()['lk'] == before['lk']
-    assert l('.acFamily .acChanged').count() == 3
+    assert l('.acFamily .acChanged').count() == sum(a != b for a, b in zip(one, two))
     check_layout()
     click('[data-ac-use="0"]')
     assert read('#res .agNowBadge strong') == f'{left:g}'

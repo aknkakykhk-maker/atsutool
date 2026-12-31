@@ -242,7 +242,8 @@ def check(browser, root, width):
     assert loc('[data-kin-link]').get_attribute('aria-pressed') == 'true'
     assert loc('[data-kin-sync]').get_attribute('aria-pressed') == 'true'
     expect(loc('#kinMini [data-fixed=true]')).to_have_count(0)
-    assert check_current(best[1])[1] == best[0]
+    # The parents are free again, while the counts set above stay.
+    assert check_current(best[1])[1] == best[0] + data.rules.gain(1, 1, 2)
     for k,n in [('g1','ゴーレム'),('p1','ナーガ'),('p2','アーク')]:
         pick(k,n)
     check_current({'c': 'ドラゴン', 'g1': 'ゴーレム', 'g2': 'ゴーレム', 'p1': 'ナーガ', 'p2': 'アーク'})

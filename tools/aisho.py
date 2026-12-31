@@ -95,6 +95,7 @@ def blocks(data):
            'const D=' + dumps({'m': names, 't': [[table[c][p] for p in names] for c in names]}) + ';\n' +
            'const NB=' + dumps(data['ノーブル☆の合計ごとの加点_0から36'][1:]) + ';\n')
     guide = head + 'const AISHO=' + dumps({**base, 'side': marks['side'], 'total': marks['total'],
+                                          'noble': data['ノーブル☆の合計ごとの加点_0から36'],
                                           'note': notes['ガイドの判定']}) + ';\n'
     return {'index.html': app, 'guide.html': guide}
 

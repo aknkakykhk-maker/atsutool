@@ -91,16 +91,21 @@ def register(page):
     return row
 
 
+def example(root):
+    """ピクシー with the registered set on the left and the best free choice on the right."""
+    rules, left = Rules.of(root), tuple(species for _, species in PLAYERS)
+    base = max(rules.total('ピクシー', (*left, p, rules.grand('ピクシー', p), rules.grand('ピクシー', p)))
+               for p in rules.names)
+    return rules, base, lambda points: f"{points:g}{rules.mark('j2', points)}"
+
+
 def score(page, root):
     graph = page.locator('#res .affGraph')
     expect(graph).to_be_visible()
     label = graph.get_attribute('aria-label')
-    # The other parent and its grandparents are the best free choice. One 共通Ⅲ, one 共通Ⅱ and ★3 are added.
-    rules, left = Rules.of(root), tuple(species for _, species in PLAYERS)
-    base = max(rules.total('ピクシー', (*left, p, rules.grand('ピクシー', p), rules.grand('ピクシー', p)))
-               for p in rules.names)
-    for points in (base, base + rules.gain(1, 1, 3)):
-        assert f"{points:g}{rules.mark('j2', points)}" in label, (points, label)
+    # One 共通Ⅲ, one 共通Ⅱ and ★3 are added.
+    rules, base, shown = example(root)
+    assert shown(base) in label and shown(base + rules.gain(1, 1, 3)) in label, label
     plan = json.loads(value(page, 'lmf_aisho_v1'))
     assert [plan[k] for k in ('p1', 'g1', 'g2')] == [x[1] for x in PLAYERS]
     assert [int(plan[k]) for k in ('a3', 'a2', 'an')] == [1, 1, 3]
@@ -384,7 +389,8 @@ def review(page, url, out):
     page.locator('[data-combo-pick="0"]').tap()
     expect(page.locator('#res .affGraph')).to_be_visible()
     label = page.locator('#res .affGraph').get_attribute('aria-label')
-    assert label.count('433○') == 2, label
+    _, base, shown = example(ROOT)
+    assert label.count(shown(base)) == 2, label
 
 
 def power_image(page, url):

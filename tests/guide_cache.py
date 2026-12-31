@@ -12,7 +12,7 @@ from compatibility import source_data
 from lineage_rank import Scores
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v12-20261229r'
+V = '?v=v12-20261231t'
 MOVIE = 'guide/v9/steps.mp4'
 
 

@@ -195,7 +195,8 @@ def exercise(browser, root, data, width, exhaustive):
 
     def choose(slot, name):
         row = loc(f'#kinRank [data-kin-slot="{slot}"][data-kin-name="{name}"]')
-        if row.get_attribute('aria-pressed') != 'true':
+        # A value chosen by the app is not fixed yet. It could change with the next choice.
+        if row.get_attribute('aria-pressed') != 'true' or loc(f'[data-mini={slot}]').get_attribute('data-fixed') != 'true':
             row.tap()
         expect(row).to_have_attribute('aria-pressed', 'true')
 

@@ -19,7 +19,6 @@ def capture(browser, root, guide=None, docs=None, old=False):
     tag = 'before' if old else 'after'
     page, errors = local_page(browser, root, 390, 1080, scale=2)
     rules = Rules.of(root)
-    best = rules.best('ドラゴン')[0][0]
     first, second = (rules.best('ドラゴン', parent)[0][0] for parent in ('ユグドラシル', 'デュラハン'))
     gain, small = rules.gain(9, 6, 6), rules.gain(3, 3, 3)
     l = page.locator
@@ -100,8 +99,8 @@ def capture(browser, root, guide=None, docs=None, old=False):
     for key, value in {'a3':5,'a2':4,'b3':4,'b2':2,'an0':3,'an1':2,'bn0':1}.items():
         l(f'#res [data-affnum="{key}"]').select_option(str(value))
     page.evaluate("document.activeElement.blur()")
-    assert l('#res .agNowBadge strong').inner_text() == f'{best + gain:g}'
-    assert f'{best:g}' in l('#res .agEnd.base').inner_text()
+    assert l('#res .agNowBadge strong').inner_text() == f'{first + gain:g}'
+    assert f'{first:g}' in l('#res .agEnd.base').inner_text()
     assert f'{gain:g}' in l('#res .agGain').inner_text()
     save(guide, 'guide-plan-gauge', selector='#res .affGraph')
     save(guide, 'guide-plan-quick', selector='#res .affQuick')

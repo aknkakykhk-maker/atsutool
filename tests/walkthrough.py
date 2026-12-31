@@ -127,7 +127,7 @@ def demo():
     src='.rgModeTabs [data-rgmode="0|source"]'
     res='.rgModeTabs [data-rgmode="0|result"]'
     position('.rvGallery',145)
-    assert el('.dqRead').inner_text().startswith('秘伝数 39'),el('.dqRead').inner_text()
+    assert el('.dqRead').inner_text().startswith('3体合計 39'),el('.dqRead').inner_text()
     frame('gallery','.rgRoleTabs',src,res,'.rgCardGrid','[data-detailjump="0|1"]','[data-detailjump="0|2"]')
     tap('[data-detailjump="0|1"]')
     frame('father','.rgRoleTabs','.rgCardGrid','[data-detailjump="0|2"]')
