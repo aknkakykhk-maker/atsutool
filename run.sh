@@ -24,10 +24,12 @@ m=$1; case $m in
  ask:*) f="out/$(echo $m | tr :/ __).txt"; IFS=, read w e <<< "${m#ask:}"; (cd app && python3 -u tests/ask.py --width $w --engine $e --screens ../out) 2>&1 | tail -25 | tee $f;;
  one:*) f="out/$(echo $m | tr :/, ___).txt"; (cd app && timeout 600 python3 -u tests/$(echo ${m#one:} | tr "," " ")) 2>&1 | tail -60 | tee $f;;
  dataab) python3 -u dataab.py 2>&1 | tee out/dataab.txt;;
- gimg) (cd app && timeout 780 python3 -u tests/score_images.py --out ../out/gi) 2>&1 | tail -60 | cut -c1-400 | tee out/gimg.txt; mv out/gi/guide out/guide 2>/dev/null; find out/guide -name '*.webp' | while read f; do mv $f out/$(echo ${f#out/guide/} | tr / _); done; rm -rf out/gi out/guide;;
+ gimg*) O=${m#gimg}; O=${O#:}; (cd app && timeout 780 python3 -u tests/score_images.py --out ../out/gi ${O:+--only $O}) 2>&1 | tail -60 | cut -c1-400 | tee out/gimg.txt; mv out/gi/guide out/guide 2>/dev/null; find out/guide -name '*.webp' | while read f; do mv $f out/$(echo ${f#out/guide/} | tr / _); done; rm -rf out/gi out/guide;;
  roll:*) # 前の値に戻した版で、main の検査をそのまま動かす
    python3 app/tools/aisho.py 2026-12-27; cp -r base/tests app/rolltests; f="out/$(echo $m | tr :/, ___).txt"; rm -rf app/tests; mv app/rolltests app/tests; python3 oldform.py app/tests; IFS=, read i k <<< "${m#roll:}"; python3 -u alltests.py app:$i:$k 2>&1 | tee $f;;
  rollnew:*) python3 app/tools/aisho.py 2026-12-27; f="out/$(echo $m | tr :/, ___).txt"; IFS=, read i k <<< "${m#rollnew:}"; python3 -u alltests.py app:$i:$k 2>&1 | tee $f;;
+ mrg:*) # 比較の画面のPR(#45)と重ねた版で、その枝の検査を動かす
+   (cd app && git apply --binary ../merged.patch && python3 tools/aisho.py); f="out/$(echo $m | tr :/, ___).txt"; case ${m#mrg:} in *.py*) (cd app && timeout 600 python3 -u tests/$(echo ${m#mrg:} | tr "," " ")) 2>&1 | tail -30 | tee $f;; *) IFS=, read i k <<< "${m#mrg:}"; python3 -u alltests.py app:$i:$k 2>&1 | tee $f;; esac;;
  cmpbefore) python3 -u cmpbefore.py 2>&1 | tee out/cmpbefore.txt;;
  bone:*) f="out/base_$(echo $m | tr :/, ___).txt"; (cd base && timeout 600 python3 -u tests/$(echo ${m#bone:} | tr "," " ")) 2>&1 | tail -12 | tee $f;;
  askcmp) python3 -u askcmp.py 2>&1 | tee out/askcmp.txt;;
