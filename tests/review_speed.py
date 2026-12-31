@@ -4,6 +4,7 @@ Run python tests/review_speed.py ../v11f. Values are elapsed browser time in
 milliseconds, not assertions. Each trial uses a fresh browser context.
 """
 import argparse
+import json
 from pathlib import Path
 import shutil
 from statistics import median
@@ -53,7 +54,10 @@ def trial(browser, root, url):
         fc.value.set_files(files)
         p.locator('[data-intake]').wait_for(timeout=120000)
         read = now() - start
-        assert ('秘伝数 39' if root == ROOT else '39枚') in p.locator('[data-intake]').inner_text()
+        # V12q と V12r も「秘伝数」表示。V11f と比較する時は従来の表示を確かめる。
+        version = json.loads((root / 'version.json').read_text())['version']
+        modern = root == ROOT or version in ('v12-20261229q', 'v12-20261229r')
+        assert ('秘伝数 39' if modern else '39枚') in p.locator('[data-intake]').inner_text()
         assert not errors, errors
         return [round(n) for n in (load, plan, album, read)]
     finally:

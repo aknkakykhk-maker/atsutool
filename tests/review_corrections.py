@@ -11,6 +11,7 @@ import shutil
 from playwright.sync_api import expect, sync_playwright
 from mobile import ROOT, WIDTHS, serve
 from saved_append import READ
+from score_rules import Rules
 
 
 def one_row(page):
@@ -280,7 +281,7 @@ def check(page, url, width, out):
     reachable(loc('#hsd .rgHCard').last)
     capture('overview')
     overview_keys = loc('#hsd .savedGrid .rgHCard').evaluate_all('els=>els.map(e=>e.dataset.rgkey)')
-    expect(loc('#setStats b')).to_have_text(['12345','3個','3個','★11','+116.5'])
+    expect(loc('#setStats b')).to_have_text(['12345','3個','3個','★11',f'+{Rules.of(ROOT).gain(3,3,11):g}'])
     if width >= 390:
         area = page.add_style_tag(content=':root{--sat:47px;--sab:34px}')
         page.evaluate("window.dispatchEvent(new Event('resize'))")

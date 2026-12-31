@@ -3,9 +3,9 @@ import argparse
 import shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from compatibility import ROOT, URL, local_page
+from compatibility import ROOT, URL, local_page, source_data
 from lineage_density import VIEWS
-from lineage_rank import pick_face
+from lineage_rank import Scores, four, pick_face
 
 
 def check(browser, url, out):
@@ -25,7 +25,9 @@ def check(browser, url, out):
     pick_face(page,'#kinChild','カワズモー')
     loc('[data-kin-slot=g1][data-kin-name=ガリ]').tap()
     loc('[data-kin-slot=p1][data-kin-name=ゴーレム]').tap()
-    expect(loc('#kinSum strong')).to_have_text('455')
+    scores = Scores(source_data((ROOT/'index.html').read_text()), {})
+    total = f"{scores.pairs('カワズモー', p1='ゴーレム', **four('ガリ'))[0]:g}"
+    expect(loc('#kinSum strong')).to_have_text(total)
 
     def settle():
         page.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
@@ -83,7 +85,7 @@ def check(browser, url, out):
             page.screenshot(path=out/f'{engine}-icons.png')
         assert min(after)>max(before) and len(set(after))==1,(engine,w,t,before,after)
         assert ranks()==original
-        expect(loc('#kinSum strong')).to_have_text('455')
+        expect(loc('#kinSum strong')).to_have_text(total)
         print(engine,w,h,t,before[0],after[0],flush=True)
         switch.tap()
     switch.tap()

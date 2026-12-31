@@ -9,6 +9,7 @@ import shutil
 
 from playwright.sync_api import sync_playwright
 from compatibility import ROOT, URL, local_page
+from score_rules import matching
 
 SNAPSHOTS = """() => {
  const {M,S,render}=testAffinity;
@@ -116,10 +117,10 @@ if __name__ == '__main__':
     parser.add_argument('--after', type=Path, default=ROOT)
     parser.add_argument('--chromium', default=shutil.which('chromium'))
     args = parser.parse_args()
-    with sync_playwright() as pw:
+    with matching(args.after.resolve(), args.reference) as after, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=args.chromium)
         expected = collect(browser, args.reference.resolve())
-        actual = collect(browser, args.after.resolve())
+        actual = collect(browser, after)
         verify_lazy_rows(browser, args.after.resolve())
         browser.close()
     assert expected.keys() == actual.keys()

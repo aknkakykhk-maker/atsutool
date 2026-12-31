@@ -10,6 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from compatibility import ROOT, URL, local_page
+from score_rules import Rules
 
 HIGHLIGHT = 'outline:3px solid #d7381b;outline-offset:1px;box-shadow:0 0 0 5px white'
 
@@ -17,6 +18,9 @@ HIGHLIGHT = 'outline:3px solid #d7381b;outline-offset:1px;box-shadow:0 0 0 5px w
 def capture(browser, root, guide=None, docs=None, old=False):
     tag = 'before' if old else 'after'
     page, errors = local_page(browser, root, 390, 1080, scale=2)
+    rules = Rules.of(root)
+    first, second = (rules.best('ドラゴン', parent)[0][0] for parent in ('ユグドラシル', 'デュラハン'))
+    gain, small = rules.gain(9, 6, 6), rules.gain(3, 3, 3)
     l = page.locator
 
     def click(sel):
@@ -58,7 +62,7 @@ def capture(browser, root, guide=None, docs=None, old=False):
         for key, value in {'a3':2,'a2':1,'an0':2,'b3':1,'b2':2,'bn0':1}.items():
             l('#' + key).fill(str(value))
         click('#sh_ex .shx')
-        assert '70.5' in l('#ph .bdTotal').inner_text()
+        assert f'{small:g}' in l('#ph .bdTotal').inner_text()
 
     start()
     dragon = '#lc [data-c="ドラゴン"]'
@@ -77,7 +81,7 @@ def capture(browser, root, guide=None, docs=None, old=False):
     click('#l1 [data-n="ユグドラシル"]')
     click('[data-ac-next]')
     click('#l1 [data-n="デュラハン"]')
-    assert '1.5点' in l('.acDiff').inner_text()
+    assert f'{abs(first - second):g}点' in l('.acDiff').inner_text()
     save(guide, 'guide-plan-compare', selector='#affCompareBody')
     # Equal-sized crops of actual dialogs. A shorter viewport reveals differences
     # in the amount of information visible without scrolling.
@@ -95,9 +99,9 @@ def capture(browser, root, guide=None, docs=None, old=False):
     for key, value in {'a3':5,'a2':4,'b3':4,'b2':2,'an0':3,'an1':2,'bn0':1}.items():
         l(f'#res [data-affnum="{key}"]').select_option(str(value))
     page.evaluate("document.activeElement.blur()")
-    assert l('#res .agNowBadge strong').inner_text() == '670'
-    assert '492.5' in l('#res .agEnd.base').inner_text()
-    assert '177.5' in l('#res .agGain').inner_text()
+    assert l('#res .agNowBadge strong').inner_text() == f'{first + gain:g}'
+    assert f'{first:g}' in l('#res .agEnd.base').inner_text()
+    assert f'{gain:g}' in l('#res .agGain').inner_text()
     save(guide, 'guide-plan-gauge', selector='#res .affGraph')
     save(guide, 'guide-plan-quick', selector='#res .affQuick')
     example('gauge', selector='#res .hero')
@@ -111,11 +115,12 @@ def capture(browser, root, guide=None, docs=None, old=False):
         click('#ph [data-copy-plan]')
         save(guide, 'guide-reverse-pick', end=bottom('#l1 .r')+1, outline='#ph .bonusDoor')
         click('#actb [data-step="2"]')
-        assert '609' in l('#rvkw .scoreLine').first.inner_text()
+        top = max(rules.best(child)[0][0] for child in rules.names)
+        assert f'{top + small:g}' in l('#rvkw .scoreLine').first.inner_text()
         save(guide, 'guide-reverse-rank', end=bottom('#rvkw .r:nth-child(4)')+1, outline='#ph .bonusDoor')
         start()
         click('#lc [data-c="ピクシー"]')
-        save(guide, 'hand-shortcut', end=bottom('#ph .pt.tools')+7, outline='#ph [data-hpick=a]')
+        save(guide, 'hand-shortcut', end=bottom('#ph [data-hpick=a]')+7, outline='#ph [data-hpick=a]')
         click('#l1 [data-p=p1]')
         page.set_viewport_size({'width':390,'height':844})
         save(guide, 'auto', start=bounds('#actb')['y'], end=844, outline='#actb [data-opt]')

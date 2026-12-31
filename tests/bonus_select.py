@@ -11,6 +11,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 from compatibility import ROOT, URL, local_page, source_data
+from score_rules import Rules
 
 SIZES = {320: 568, 390: 844, 430: 932}
 VALUES = {'a3': 1, 'a2': 2, 'an0': 1, 'an1': 2, 'an2': 3,
@@ -57,11 +58,12 @@ INSTALL = """id => {
 }"""
 
 
-def exercise(browser, root, width, compare, baseline, stars):
+def exercise(browser, root, width, compare, baseline, rules):
     page, errors = local_page(browser, root, width, SIZES[width], scale=2)
     host = 'affCompareBody' if compare else 'res'
     label = ('before' if baseline else 'after', width, host)
-    base = [492.5, 491] if compare else [492.5]
+    base = ([rules.best('ドラゴン', parent)[0][0] for parent in ('ユグドラシル', 'デュラハン')] if compare else
+            [rules.best('ドラゴン')[0][0]])
 
     def tap(css):
         page.locator(css).first.tap()
@@ -103,9 +105,8 @@ def exercise(browser, root, width, compare, baseline, stars):
                 page.keyboard.press(action)
             row = page.evaluate('key => bonusCheck.read(key)', key)
             expected[key] = target
-            common = (expected['a3'] + expected['b3']) * 12.5 + (expected['a2'] + expected['b2']) * 5
-            count = sum(v for k, v in expected.items() if 'n' in k)
-            gain = common + ([0] + stars)[count]
+            gain = rules.gain(expected['a3'] + expected['b3'], expected['a2'] + expected['b2'],
+                              sum(v for k, v in expected.items() if 'n' in k))
             detail = (label, key, action, row, errors)
             assert not errors and row['changes'] == [key], detail
             assert row['values'] == [[k, v, v, v] for k, v in expected.items()], detail
@@ -147,8 +148,9 @@ if __name__ == '__main__':
         for root, baseline in [(args.baseline, True), (args.root, False)]:
             if root is None:
                 continue
-            _, _, stars = source_data((root / 'index.html').read_text())
+            source_data((root / 'index.html').read_text())
+            rules = Rules.of(root)
             for width in ([args.width] if args.width else SIZES):
                 for compare in (False, True):
-                    exercise(browser, root.resolve(), width, compare, baseline, stars)
+                    exercise(browser, root.resolve(), width, compare, baseline, rules)
         browser.close()

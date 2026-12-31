@@ -6,6 +6,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 from mobile import ROOT, WIDTHS, serve
+from score_rules import Rules
 
 
 def exercise(browser, url, width, out=None):
@@ -33,6 +34,8 @@ def exercise(browser, url, width, out=None):
             out.mkdir(parents=True, exist_ok=True)
             p.screenshot(path=out/f'{engine}-{width}-{label}.png')
 
+    rules = Rules.of(ROOT)
+    (best, family), (second, other) = rules.best('ドラゴン')[:2]
     p.goto(url+'#plan')
     tap('#lc [data-c=ドラゴン]')
     before = state()
@@ -40,9 +43,8 @@ def exercise(browser, url, width, out=None):
     rows = loc('#comboDialog [data-combo-pick]')
     expect(rows).to_have_count(10)
     expect(loc('#comboCount')).to_have_value('10')
-    expect(rows.first.locator('.comboScore strong')).to_have_text('492.5◎')
-    expect(rows.first.locator('.comboMember b')).to_have_text(
-        ['ユグドラシル', 'ガリ', 'ガリ', 'キジン', 'ジョーカー', 'ジョーカー'])
+    expect(rows.first.locator('.comboScore strong')).to_have_text(f'{best:g}{rules.mark("j2", best)}')
+    expect(rows.first.locator('.comboMember b')).to_have_text(list(family))
     capture('list')
     tap('[data-combo-close]')
     assert state() == before
@@ -79,17 +81,17 @@ def exercise(browser, url, width, out=None):
     selected = rows.nth(1).locator('.comboMember b').all_text_contents()
     rows.nth(1).locator('.comboMember img').last.tap()
     result = loc('#res .agNowBadge strong')
-    expect(result).to_have_text('491')
-    assert state()['p1'] == 'デュラハン'
+    expect(result).to_have_text(f'{second:g}')
     chosen = state()
+    assert {chosen['p1'], chosen['p2']} == {other[0], other[3]}
     assert selected == [chosen[k] for k in ('p1','g1','g2','p2','g3','g4')]
     capture('chosen')
     tap('[data-result-back]')
     rows.first.tap()
-    expect(result).to_have_text('492.5')
+    expect(result).to_have_text(f'{best:g}')
     tap("#res .aqAll summary")
     loc('#res [data-affnum=a3]').select_option('1')
-    expect(result).to_have_text('505')
+    expect(result).to_have_text(f'{best + rules.three:g}')
     # A V12h plan had no per-tab snapshots. Keep the plan on migration.
     p.evaluate('''()=>{
         const data=JSON.parse(localStorage.lmf_aisho_v1);
@@ -97,7 +99,7 @@ def exercise(browser, url, width, out=None):
         localStorage.lmf_aisho_v1=JSON.stringify(data)
     }''')
     p.reload()
-    expect(result).to_have_text('505')
+    expect(result).to_have_text(f'{best + rules.three:g}')
     tab('rev')
     assert not any(state()['lk'].values()) and not float(state()['a3'])
     capture('empty')
@@ -132,7 +134,7 @@ def exercise(browser, url, width, out=None):
     expect(result).to_have_text(value)
     tap('#affResultUndo button')
     tab('plan')
-    expect(result).to_have_text('505')
+    expect(result).to_have_text(f'{best + rules.three:g}')
     tab('rev')
     assert state()['lk'] == locks and state()['p1'] == 'ハム'
     tab('ref')

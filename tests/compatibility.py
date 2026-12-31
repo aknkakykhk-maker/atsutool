@@ -4,8 +4,7 @@ Run with Python Playwright. The test exposes scoped functions only in the
 intercepted, in-memory document. No hooks or test state are added to the app.
 """
 import argparse
-import hashlib
-import json
+from collections import namedtuple
 import math
 import re
 import shutil
@@ -13,35 +12,31 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
+from score_rules import RANKS, Rules
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "http://localhost/index.html"
-# JSON literals from 1919529. Any source-table edit requires independent review.
-ORIGINAL = {
-    "D": "e828b1600a33f951b424464b4f65c22d76809126c2c89bfb82459d6fb9728452",
-    "ZR": "1c93307d8d0574b326a3c12066731b8f9b1617478174d8098e1af7f91288ebd7",
-    "NB": "7a82501377fff5d6ac4d216e5b19ebdf1212b2490e68c63fee93433c796aded2",
-}
-RANKS = ['×', '△', '○', '◎', '☆', '王冠']
-BOUNDARIES = {'j1': [111, 161, 211, 261, 311],
-              'j2': [258, 375, 491, 612, 660.5], 'jp': [38, 55, 71, 87]}
+
+
+class Source(namedtuple('Source', 'names table stars')):
+    """The table and noble values. `rules` holds the other fixed values of the same version."""
 
 
 def source_data(html):
-    values = {}
-    for name, expected in ORIGINAL.items():
-        data = re.search(r'const ' + name + r'=(.*?);', html, re.S)[1]
-        assert hashlib.sha256(data.encode()).hexdigest() == expected, name
-        values[name] = json.loads(data)
-    names, table = values['D']['m'], values['D']['t']
+    """Read the values after Rules has compared them with reviewed digests."""
+    rules = Rules(html)
+    names, table = rules.names, rules.table
     assert len(set(names)) == len(table) == 34 and names[-1] == 'ザン'
     assert all(len(row) == 34 for row in table) and table[-1][-1] == 20
-    assert set(values['ZR']) == set(names[:-1])
-    for i, name in enumerate(names[:-1]):
-        ranges = values['ZR'][name]
-        for j, value in enumerate((table[-1][i], table[i][-1])):
-            assert value == math.floor(sum(ranges[j])) / 2, (name, j, value)
-    return names, table, values['NB']
+    assert all(value * 2 % 1 == 0 for row in table for value in row)
+    if rules.zan:
+        assert set(rules.zan) == set(names[:-1])
+        for i, name in enumerate(names[:-1]):
+            for j, value in enumerate((table[-1][i], table[i][-1])):
+                assert value == math.floor(sum(rules.zan[name][j])) / 2, (name, j, value)
+    data = Source(names, table, rules.stars)
+    data.rules = rules
+    return data
 
 
 def local_page(browser, root, width=390, height=844, scale=1, instrument=False):
@@ -74,8 +69,18 @@ def local_page(browser, root, width=390, height=844, scale=1, instrument=False):
     return page, errors
 
 
+def wait_for_update_check(page):
+    """WebKit で次の検査画面を開く前に、更新確認の通信と画面への反映を待つ。"""
+    if page.context.browser.browser_type.name == 'webkit':
+        # Playwright で応答を取得した時点では、ブラウザーはまだ受信中のことがある。
+        page.wait_for_function("""performance.getEntriesByType('resource').some(
+            r => r.name.includes('/version.json?check=') && r.responseEnd > 0)""")
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))")
+
+
 def calculations(browser, root):
     names, table, stars = source_data((root / 'index.html').read_text())
+    rules = Rules.of(root)
     page, errors = local_page(browser, root, instrument=True)
     page.goto(URL + '#plan')
     assert not errors, errors
@@ -101,7 +106,7 @@ def calculations(browser, root):
             assert got['table'][i][j] == [value, value, value, value + 32], (c, p)
             g, h = (i + 2 * j) % 34, (3 * i + j) % 34
             x, y = min(table[i][g], table[j][g]), min(table[i][h], table[j][h])
-            assert got['sides'][i][j] == [value, x, y, 96, value + x + y + 96 + 22.5], (c, p)
+            assert got['sides'][i][j] == [value, x, y, 96, value + x + y + 96 + rules.gain(1, 2)], (c, p)
 
     # Confirm the public table renders every direction, including the intentionally
     # hidden diagonals. A dash in the table must not change a diagonal calculation.
@@ -117,9 +122,9 @@ def calculations(browser, root):
             assert text == '−'
         else:
             assert float(text) == table[i][j], (a, b, text)
-    print("PASS 34×34 directed pairs, 1156 public cells, 1156 parent/grandparent sides, Zan ranges, 0–36 stars")
+    print("PASS 34×34 directed pairs, 1156 public cells, 1156 parent/grandparent sides, Zan values, 0–36 stars")
     # Include tiny user corrections that would otherwise show the next rank.
-    checks = [(fn, limit + gap, RANKS[n + (gap >= 0)]) for fn, thresholds in BOUNDARIES.items()
+    checks = [(fn, limit + gap, RANKS[n + (gap >= 0)]) for fn, thresholds in rules.marks.items()
               for n, limit in enumerate(thresholds)
               for gap in (-.5, -.04, -.001, -.00001, 0, .00001, .04, .5)]
     result = page.evaluate("""cases => cases.map(([fn,x])=>{
@@ -147,7 +152,10 @@ def calculations(browser, root):
     }""")
     # 3 × (20 + 32) = 156 per side. Parent-to-parent = 52.
     assert page.locator('#res .agNowBadge strong').inner_text() == '364'
-    for correction, expected in [(-45.04, '110.96'), (54.96, '210.96'), (155, '311')]:
+    low, _, middle, _, crown = rules.marks['j1']
+    for correction, expected in [(low - .04 - 156, f'{low - .04:g}'), (middle - .04 - 156, f'{middle - .04:g}'),
+                                 (crown - 156, f'{crown:g}')]:
+        correction = round(correction, 2)
         page.evaluate("""x=>{document.querySelector('#x1').value=x;testAffinity.render()}""", correction)
         assert page.locator('#rcalc .ct').first.locator('.sum .v').inner_text().split()[0] == expected
         assert page.locator('#rjudge tr').first.locator('.v').inner_text().split()[0] == expected
@@ -168,11 +176,13 @@ def calculations(browser, root):
     page.close()
 
 
-def gauge(page, width):
+def gauge(page, width, rules):
     # The six segments are proportional to the score intervals on [200,700].
     # Measure the actual CSS geometry and check collisions at the narrow widths.
-    cases = [0, 200, 231.5, 257.96, 258, 300, 374.96, 375, 490.96, 491,
-             611.99999, 612, 660.46, 660.5, 670, 700, 709, 900]
+    edges = rules.marks['j2']
+    cases = [0, 200, 231.5, 300, 670, 700, 709, 900, edges[3] - .00001, *edges,
+             *(round(edge - .04, 2) for edge in edges if edge != edges[3])]
+    gain = rules.gain(9, 6, 6)
     results = page.evaluate("""values=>{
       const {affinityGraph}=testAffinity;
       const host=document.querySelector('#res .hero');
@@ -207,17 +217,17 @@ def gauge(page, width):
     for score, data in zip(cases, results):
         def axis(x):
             return data['track'] * max(0, min(1, (x - 200) / 500))
-        rank = sum(score >= threshold for threshold in BOUNDARIES['j2'])
+        rank = sum(score >= threshold for threshold in edges)
         start = data['ticks'][:-1]
-        assert data['ticks'] == [200, 258, 375, 491, 612, 660.5, 700]
+        assert data['ticks'] == [200, *edges, 700]
         assert not data['collision'] and data['labelIn'], (width, score, data)
         assert data['rank'] == data['on'] == rank, data
         assert abs(data['now'] - axis(score)) < .6, data
-        assert abs(data['base'] - axis(score - 177.5)) < .6, data
-        assert data['same'] == ('1' if axis(score) == axis(score - 177.5) else '0')
-        assert data['outside'] == (score > 700 or score - 177.5 < 200)
+        assert abs(data['base'] - axis(score - gain)) < .6, data
+        assert data['same'] == ('1' if axis(score) == axis(score - gain) else '0')
+        assert data['outside'] == (score > 700 or score - gain < 200)
         assert all(abs(data['at'][i] - axis(value)) < .6 for i, value in enumerate(start)), data
-        assert data['gain'] == ['＋112.5', '＋30', '＋35']
+        assert data['gain'] == [f'＋{x:g}' for x in (rules.gain(three=9), rules.gain(two=6), rules.gain(stars=6))]
         assert data['thick'] >= 3 and data['noMotion']
         if rank == 5:
             assert 'drop-shadow' in data['glow']
@@ -226,6 +236,10 @@ def gauge(page, width):
 
 def picker(browser, root, width, height):
     page, errors = local_page(browser, root, width, height, instrument=True)
+    rules = Rules.of(root)
+    (left, one), (right, two) = (rules.best('ドラゴン', parent)[0] for parent in ('ユグドラシル', 'デュラハン'))
+    best = rules.best('ドラゴン')[0][0]
+    boost = rules.gain(9, 6, 6)
     l = page.locator
     def click(selector):
         l(selector).first.click()
@@ -265,29 +279,29 @@ def picker(browser, root, width, height):
     assert not l('#pick [data-aff-find]').input_value()
     assert l('#l1 [data-aff-choice="A"]').count() == 1
     click('#l1 [data-n="デュラハン"]')
-    assert '1.5点' in read('.acDiff')
+    assert f'{abs(left - right):g}点' in read('.acDiff')
     assert state()['lk'] == before['lk']
-    assert l('.acFamily .acChanged').count() == 3
+    assert l('.acFamily .acChanged').count() == sum(a != b for a, b in zip(one, two))
     check_layout()
     click('[data-ac-use="0"]')
-    assert read('#res .agNowBadge strong') == '492.5'
+    assert read('#res .agNowBadge strong') == f'{left:g}'
     assert l('#res .affGraph').get_attribute('data-samepin') == '1'
     click('#affResultUndo button')
     assert not state()['lk']
     click('[data-opt]')
     click('[data-combo-pick="0"]')
-    assert read('#res .agNowBadge strong') == '492.5'
+    assert read('#res .agNowBadge strong') == f'{best:g}'
     click('#res .aqAll summary')
     for key, value in {'a3':5, 'a2':4, 'b3':4, 'b2':2, 'an0':3, 'an1':2, 'bn0':1}.items():
         l(f'#res [data-affnum="{key}"]').select_option(str(value))
-    assert read('#res .agNowBadge strong') == '670'
-    assert read('#res .agEnd.base b').startswith('492.5')
-    assert read('#res .agGain b') == '＋177.5'
+    assert read('#res .agNowBadge strong') == f'{best + boost:g}'
+    assert read('#res .agEnd.base b').startswith(f'{best:g}')
+    assert read('#res .agGain b') == f'＋{boost:g}'
     assert not l('#affResultUndo').is_visible()
     check_layout()
-    gauge(page, width)
+    gauge(page, width, rules)
     click('#res [data-sheet=ex]')
-    assert read('#exAffinityLive .agNowBadge strong') == '670'
+    assert read('#exAffinityLive .agNowBadge strong') == f'{best + boost:g}'
     click('#sh_ex .shx')
     click('#hd [data-step="2"]')
     click('[data-unlock]')
@@ -332,9 +346,9 @@ def picker(browser, root, width, height):
     click('#actb [data-step="2"]')
     ranked = l('#rvkw [data-rvc]')
     assert ranked.count() == 34
-    best = re.match(r'[\d.]+', read('#rvkw .scoreLine'))[0]
+    first = re.match(r'[\d.]+', read('#rvkw .scoreLine'))[0]
     ranked.first.click()
-    assert read('#res .agNowBadge strong') == best
+    assert read('#res .agNowBadge strong') == first
     check_layout()
     for separate in (True,False):
         # Only the right side is set before the user requests shared grandparents.

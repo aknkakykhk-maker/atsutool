@@ -5,7 +5,7 @@ import shutil
 
 from playwright.sync_api import sync_playwright, expect
 from compatibility import ROOT, URL, local_page, source_data
-from lineage_rank import Scores, FAMILY, MIXED, CORRECTIONS, AUTO, pick_face
+from lineage_rank import Scores, FAMILY, MIXED, corrections, AUTO, pick_face
 
 
 def check(browser, url, out):
@@ -146,11 +146,11 @@ def check(browser, url, out):
 
     # Automatic tournament counts, subs, corrections and a separate reverse search.
     prefs=dict(v3=1,kinVersion=1,view='ref',rt='family',calcArea='ref',kin=dict(c='ドラゴン'),
-               calcPages=dict(rev=dict(a2='7')),directCounts=dict(a={'3':'2','2':'4'}),**AUTO,**MIXED,**CORRECTIONS)
+               calcPages=dict(rev=dict(a2='7')),directCounts=dict(a={'3':'2','2':'4'}),**AUTO,**MIXED,**corrections(data))
     page.evaluate('v=>localStorage.lmf_aisho_v1=JSON.stringify(v)',prefs)
     visit(True)
     f=family()
-    opts={**AUTO,**MIXED,**CORRECTIONS}
+    opts={**AUTO,**MIXED,**corrections(data)}
     result(f,opts)
     change('nb','an2')
     opts['an2']=1

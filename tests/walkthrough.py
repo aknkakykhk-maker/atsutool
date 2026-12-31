@@ -2,6 +2,8 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 import argparse,shutil,json
+from compatibility import source_data
+from lineage_rank import FAMILY,Scores,four
 from mobile import ROOT,serve,sample
 
 parser=argparse.ArgumentParser(description=__doc__)
@@ -12,6 +14,31 @@ steps=here/'steps'
 out.mkdir(exist_ok=True,parents=True)
 steps.mkdir(exist_ok=True,parents=True)
 geometry={}
+data=source_data((ROOT/'index.html').read_text())
+plain=Scores(data,{})
+VERSION=data.rules.version
+# この手順の操作前と操作後。保存値から作る検算とは別に、答えも固定する。
+EXPECTED = {
+    '2026-12-27': (437.5, 122, 559.5, 564.5, 5),
+    '2026-12-31': (440.5, 109, 549.5, 553.5, 4),
+}
+
+
+def gauge(after=False):
+    """The gauge text for the saved family, worked out without the page's calculation."""
+    now=page.evaluate('JSON.parse(localStorage.lmf_aisho_v1)')
+    cfg={k:int(now.get(k) or 0) for k in ('a3','a2','b3','b2','an0','an1','an2','bn0','bn1','bn2')}
+    total=Scores(data,dict(cfg,sub=now['sub'],subMode=now['subMode'])).family({k:now[k] for k in FAMILY})[3]
+    gain=data.rules.gain(cfg['a3']+cfg['b3'],cfg['a2']+cfg['b2'],sum(v for k,v in cfg.items() if 'n' in k))
+    shown=lambda v:f"{v:g}{data.rules.mark('j2',v).replace('王冠','👑')}"
+    base, bonus, first, second, delta = EXPECTED[VERSION]
+    assert total == (second if after else first) and gain == bonus + (delta if after else 0)
+    assert total - gain == base
+    expected = f'元の相性 {shown(total-gain)}、共通秘伝とノーブルで ＋{gain:g}、今の相性 {shown(total)}'
+    expect(el('#res .affGraph')).to_have_attribute('aria-label',expected)
+    return cfg, float(el('#res .agNowBadge strong').inner_text())
+
+
 def el(sel):
     return page.locator(sel).first if isinstance(sel,str) else sel
 def tap(sel):
@@ -115,7 +142,7 @@ def demo():
     src='.rgModeTabs [data-rgmode="0|source"]'
     res='.rgModeTabs [data-rgmode="0|result"]'
     position('.rvGallery',145)
-    assert el('.dqRead').inner_text().startswith('秘伝数 39'),el('.dqRead').inner_text()
+    assert el('.dqRead').inner_text().startswith('3体合計 39'),el('.dqRead').inner_text()
     frame('gallery','.rgRoleTabs',src,res,'.rgCardGrid','[data-detailjump="0|1"]','[data-detailjump="0|2"]')
     tap('[data-detailjump="0|1"]')
     frame('father','.rgRoleTabs','.rgCardGrid','[data-detailjump="0|2"]')
@@ -175,6 +202,14 @@ def demo():
     assert u['m'][2]['nb']==5 and u['pw']=='12345'
     frame('stored','#hl [data-hopen]','#recentRead','[data-read-close]')
     tap('[data-read-close]')
+    tap('#hl [data-hopen]')
+    expect(el('#setStats')).to_contain_text('+'+str(EXPECTED[VERSION][1]))
+    tap('#setStats [data-fix-power]')
+    el('#powerPicture').wait_for()
+    el('#powerPicture').evaluate('img=>img.decode()')
+    frame('power-reference','#powerPicture')
+    tap('[data-close-power]')
+    page.reload()
     load_extra()
     frame('inventory','#hfb','#hq','#ivToggle','#groupToggle')
     tap('#groupToggle')
@@ -229,7 +264,7 @@ def demo():
     expect(page.locator('#res .affGraph')).to_be_visible()
     el('#res .affGraph').evaluate("e=>e.scrollIntoView({block:'center'})")
     frame('result','#res .affGraph',delay=720)
-    expect(el('#res .affGraph')).to_have_attribute('aria-label','元の相性 437.5○、共通秘伝とノーブルで ＋122、今の相性 559.5◎')
+    before_counts, before_total = gauge()
     page.evaluate('scrollTo(0,0)')
     frame('resultTop','#res .affGraph','#res [data-part=iii]','#res [data-part=ii]','#res [data-part=nb]')
     # 共通Ⅱを押すと、ゲージを見ながら変えられる窓が開く。
@@ -241,7 +276,9 @@ def demo():
     tap('[data-be-ok]')
     page.evaluate('scrollTo(0,0)')
     frame('plus','#res .affGraph','#nav [data-tab=hold]', '#nav [data-tab=ref]',delay=740)
-    expect(el('#res .affGraph')).to_have_attribute('aria-label','元の相性 437.5○、共通秘伝とノーブルで ＋127、今の相性 564.5◎')
+    after_counts, after_total = gauge(after=True)
+    assert after_counts == dict(before_counts, b2=before_counts['b2']+1)
+    assert after_total - before_total == EXPECTED[VERSION][-1]
     position('#res .zeroBar',430)
     frame('resetBonus','#res .zeroBar','#res [data-calc-reset=bonus]','#res [data-calc-reset=common]','#res [data-calc-reset=noble]')
     tap('#res [data-calc-reset=bonus]')
@@ -261,11 +298,12 @@ def demo():
     second='[data-kin-slot=p1][data-kin-name=デュラハン]'
     first='[data-kin-slot=p1][data-kin-name=ユグドラシル]'
     frame('kinBefore','#kinGrid',second)
-    expect(el('#kinSum')).to_contain_text('482.5')
+    kin=lambda **grand:f"{plain.pairs('ドラゴン',**grand)[0]:g}"
+    expect(el('#kinSum')).to_contain_text(kin(**four('ガリ')))
     tap(second)
     frame('kinSecond','#kinGrid',first)
     tap(first)
-    expect(el('#kinSum')).to_contain_text('482.5')
+    expect(el('#kinSum')).to_contain_text(f"{plain.pairs('ドラゴン',p1='ユグドラシル',**four('ガリ'))[0]:g}")
     frame('kinGari','#kinGrid','.kinp1 .kinTitle','.kinp2 .kinTitle','[data-kin-detail]')
     tap('[data-kin-detail]')
     frame('kinDetail','#kinMore','[data-kin-sync]')
@@ -280,7 +318,7 @@ def demo():
     tap('#speciesGrid [data-kind=ジョーカー]')
     frame('kinAlt','#kinMore','.kinAlternates','[data-kin-detail]')
     tap('[data-kin-detail]')
-    assert el('#kinSum').inner_text().find('492.5')!=-1
+    assert el('#kinSum').inner_text().find(f"{plain.pairs('ドラゴン',p1='ユグドラシル',g1='ガリ',g2='ガリ',g3='ジョーカー',g4='ジョーカー')[0]:g}")!=-1
     frame('kinDone','#kinHint','#kinGrid','#kinSum','[data-kin-apply]','#nav [data-tab=hold]')
     tap('#nav [data-tab=hold]')
     frame('transferTab','[data-hv=reg]')

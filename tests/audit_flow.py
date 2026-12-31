@@ -10,6 +10,7 @@ from threading import Thread
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright, expect
+from score_rules import Rules
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZES = {320: 568, 390: 844, 430: 932}
@@ -90,12 +91,21 @@ def register(page):
     return row
 
 
-def score(page):
+def example(root):
+    """ピクシー with the registered set on the left and the best free choice on the right."""
+    rules, left = Rules.of(root), tuple(species for _, species in PLAYERS)
+    base = max(rules.total('ピクシー', (*left, p, rules.grand('ピクシー', p), rules.grand('ピクシー', p)))
+               for p in rules.names)
+    return rules, base, lambda points: f"{points:g}{rules.mark('j2', points)}"
+
+
+def score(page, root):
     graph = page.locator('#res .affGraph')
     expect(graph).to_be_visible()
     label = graph.get_attribute('aria-label')
-    # 433 + 共通Ⅲ 12.5 + 共通Ⅱ 5 + ★3 18
-    assert '433○' in label and '468.5○' in label, label
+    # One 共通Ⅲ, one 共通Ⅱ and ★3 are added.
+    rules, base, shown = example(root)
+    assert shown(base) in label and shown(base + rules.gain(1, 1, 3)) in label, label
     plan = json.loads(value(page, 'lmf_aisho_v1'))
     assert [plan[k] for k in ('p1', 'g1', 'g2')] == [x[1] for x in PLAYERS]
     assert [int(plan[k]) for k in ('a3', 'a2', 'an')] == [1, 1, 3]
@@ -126,7 +136,7 @@ def journey(page, url, out, old):
     page.locator('#actb [data-opt]').tap()
     if page.locator('#comboDialog[open]').count():
         page.locator('[data-combo-pick="0"]').tap()
-    score(page)
+    score(page, Local.folder)
     capture(page, out, 'before' if old else 'current')
     assert json.loads(value(page)) == [row]
 
@@ -141,7 +151,7 @@ def migrate(page, url, out, before):
     assert json.loads(code)['units'] == json.loads(raw)
     Local.folder = ROOT
     page.goto(url + '?upgrade=1#plan')
-    score(page)
+    score(page, ROOT)
     assert value(page) == raw
     page.goto(url + '?upgrade=2#restore')
     page.locator('#htext').fill(code)
@@ -379,7 +389,8 @@ def review(page, url, out):
     page.locator('[data-combo-pick="0"]').tap()
     expect(page.locator('#res .affGraph')).to_be_visible()
     label = page.locator('#res .affGraph').get_attribute('aria-label')
-    assert label.count('433○') == 2, label
+    _, base, shown = example(ROOT)
+    assert label.count(shown(base)) == 2, label
 
 
 def power_image(page, url):
