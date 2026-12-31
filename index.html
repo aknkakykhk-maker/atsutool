@@ -2665,6 +2665,8 @@ html[data-kin] #top .calcHeading:has(#kinMini){position:static;margin:0;gap:4px;
 #hvl .hbar:not([hidden]) #hcnt{display:flex;justify-content:space-between;align-items:center}
 #hvl .hbar #hcnt button{min-height:44px}
 #hsdb{height:auto;min-height:45px;flex:1;font-size:15px;margin:0}
+#sh_hsort .orderBar .hsd i{flex:none}
+@media(max-width:350px){#sh_hsort .orderBar .hsd{font-size:14px;gap:3px;white-space:nowrap}}
 #sh_hsort .orderBar{display:flex;align-items:center;gap:10px;margin:0 0 11px}
 #sh_hsort .orderBar b{flex:1;overflow-wrap:anywhere;font-size:15px}
 #hfs #hscope button{min-height:44px}
@@ -3155,7 +3157,7 @@ body:has(#hvr:not([hidden]) #hrev:not([hidden]) .rvf) #toast{bottom:calc(var(--n
 @media(max-width:350px){
  #ph .handDoor{font-size:13px;padding-inline:7px 9px}
  #home .hpRow .hpHero{padding-inline:8px;gap:8px}#home .hpHero .hpCamera{width:36px;height:36px}#home .hpHero .hpNext{display:none}
- #home .hpHero .hct b{font-size:16px;letter-spacing:-.03em}#home .hpHero .hct span{font-size:12px;letter-spacing:-.02em}
+ #home .hpHero .hct b{font-size:16px;letter-spacing:-.03em}#home .hpHero .hct span{font-size:12px;letter-spacing:-.02em;text-wrap:balance}
 }
 
 /* 上の帯と、下から出る窓の頭を低くして、中身の見える広さを増やす。 */

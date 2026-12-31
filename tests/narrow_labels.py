@@ -1,6 +1,6 @@
 """狭い画面で、字と数字が重ならない・縦に割れないかを見る。
 
-共通秘伝とノーブルの行、候補一覧の長い名前、早引き表の小さい家系図、手持ちの見出し。
+共通秘伝とノーブルの行、候補一覧の長い名前、早引き表の小さい家系図、手持ちの見出しと並べ替え。
 python tests/narrow_labels.py [--out 空のフォルダー]
 """
 import argparse
@@ -100,6 +100,17 @@ def check(browser, url, width, out):
     }""")
     if gap < 4:
         bad.append((tag, '手持ちの見出し', gap))
+    # 並べ替えの向き。矢印と前後の字の間が詰まらない。
+    loc('#hsob').tap()
+    loc('#hsdb').wait_for()
+    shot('sort')
+    gaps = loc('#hsdb').evaluate('''e=>{
+        const box=n=>{const r=document.createRange();r.selectNode(n);return r.getBoundingClientRect()};
+        const [a,b,c]=[...e.childNodes].map(box),edge=e.getBoundingClientRect();
+        return [b.left-a.right,c.left-b.right,a.left-edge.left,edge.right-c.right]
+    }''')
+    if min(gaps) < 0:
+        bad.append((tag, '並べ替えの向き', gaps))
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), tag
     assert not errors, errors
     p.close()
