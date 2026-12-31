@@ -13,7 +13,8 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from guide_cache import Switch, V
+from guide_cache import Switch, V, photo
+from score_rules import Rules
 from mobile import ROOT, WIDTHS, sample
 
 
@@ -54,7 +55,8 @@ def verify(browser, before, url, width, out):
         loc('#home .hpLearn').tap()
         expect(loc('#topic')).to_have_attribute('data-page', 'shot')
         assert '?' + urlsplit(page.url).query == V, (page.url, page.evaluate('location.href'), Switch.requests[:14])
-        keys = ['start', 'shot', 'detail', 'fix', 'extra', 'look']
+        # v12 の画像は登録の6項目以外にもある。相性・早引き表などの画面も実際に開く。
+        keys = ['start', 'shot', 'detail', 'fix', 'extra', 'look', 'conditions', 'update', 'match', 'plan', 'table']
         steps = page.evaluate('keys=>keys.map(k=>[k,topics[k].steps.length])', keys)
         visits = 0
         for key, count in steps:
@@ -75,9 +77,26 @@ def verify(browser, before, url, width, out):
                     page.screenshot(path=out/f'{engine}-{width}-{key}-{step}.png', animations='disabled')
         requests = [r for r in Switch.requests if r.startswith('/guide/') and r.endswith(('.webp'+V, '.png'+V))]
         assert '/guide/v9/start.webp' + V in requests
-        expected = {f'/guide/v12/{p.name}{V}' for p in (ROOT/'guide/v12').glob('*.webp')}
+        # 旧ガイドだけで使う10枚も残す。現行の全画像は上の操作で取得した履歴と照合する。
+        archived = {'held-candidates', 'held-home-filter', 'held-home-pairs', 'held-home-reverse',
+                    'held-home-secrets', 'held-pairs', 'held-reverse', 'kin-icons', 'kin-lock', 'kin-right'}
+        version = Rules.of(ROOT).version
+        names = {p.stem for p in (ROOT / 'guide/v12').glob('*.webp')}
+        assert len(names) >= 48 and archived <= names
+        expected = {photo(key, version) for key in names - archived}
         assert not expected.difference(requests), expected.difference(requests)
+        for name in names:
+            path = Path('guide/v12') / f'{name}.webp'
+            if (before / path).is_file():
+                assert (before / path).read_bytes() == (ROOT / path).read_bytes(), path
+        # 現行ガイドから外れた旧URLでも画像を読み込めるか、旧版のクエリで確かめる。
+        legacy = {f'/guide/v12/{key}.webp' for key in names if f'/guide/v12/{key}.webp{V}' not in expected}
         assert not [r for r in Switch.requests if prev in r], Switch.requests
+        await_images = '''async paths => Promise.all(paths.map(async src => {
+            const img = new Image(); img.src = src; await img.decode(); return img.naturalWidth;
+        }))'''
+        assert all(page.evaluate(await_images, [path + prev for path in sorted(legacy)]))
+        assert all(path + prev in Switch.requests for path in legacy)
         back = loc('#guideTabs [data-tab=hold]')
         expect(back).to_have_attribute('href', './' + V + '#list')
         back.tap()

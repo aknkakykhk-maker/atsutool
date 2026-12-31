@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 import re
 
+import aisho
+from replace_files import replace_files
+
 root = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('version', help='新しい版の識別子')
@@ -19,6 +22,11 @@ old = re.search(r'guide\.html\?v=([\w.-]+)', files['index.html'])[1]
 stamp = re.search(r"const APP_UPDATED='([^']+)'", files['index.html'])[1]
 if args.version == old or updated <= stamp:
     parser.error('新しい版と、前回より後の更新日時が必要です')
+try:
+    active = aisho.active(root)  # 本体とガイドの相性データが、同じ版の元の値どおりか
+    aisho.check_images(active, root)
+except AssertionError as error:
+    parser.error(str(error))
 release = dict(version=args.version, updated=updated, message=args.message.strip())
 # 過去の版・日時はそのまま履歴に残し、リンクと本体の版だけを置き換える。
 prefix, body = files['index.html'].split('\nconst RELEASE_LOG=', 1)
@@ -38,6 +46,5 @@ for p in paths:
 files['index.html'] = (prefix.replace(old, args.version) + '\nconst RELEASE_LOG=' + encoded + ';\n' +
                        suffix.replace(old, args.version).replace(f"const APP_UPDATED='{stamp}'", f"const APP_UPDATED='{updated}'"))
 files['version.json'] = json.dumps(release, ensure_ascii=False, indent=2) + '\n'
-for p, content in files.items():
-    (root/p).write_text(content, encoding='utf-8')
+replace_files(root, files)
 print(updated, args.version)

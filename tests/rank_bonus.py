@@ -5,10 +5,16 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright, expect
 from compatibility import ROOT, URL, local_page, source_data
+from score_rules import Rules
 
 
 def exercise(browser, root, width, height, output):
     page, errors = local_page(browser, root, width, height)
+    rules = Rules.of(root)
+    best = rules.best('ドラゴン')[0][0]
+    first, second = (rules.best('ドラゴン', parent)[0][0] for parent in ('ユグドラシル', 'デュラハン'))
+    three, boost = rules.three, rules.gain(9, 6, 6)
+    parents, children = rules.ranked('ドラゴン'), rules.ranked('ドラゴン', parent=True)
     loc = page.locator
 
     def tap(css):
@@ -53,8 +59,8 @@ def exercise(browser, root, width, height, output):
     start('plan')
     tap('#lc [data-c=ドラゴン]')
     tap('#ph .bonusDoor')
-    assert preview() == '492.5'
-    assert loc('#exRunning b').inner_text() == '492.5 → 492.5'
+    assert preview() == f'{best:g}'
+    assert loc('#exRunning b').inner_text() == f'{best:g} → {best:g}'
     check('preview')
     tap('#sh_ex .shx')
     tap('#pick [data-aff-mode]')
@@ -63,29 +69,29 @@ def exercise(browser, root, width, height, output):
     # Adjusting in the original form retains the first choice.
     tap('#ph .bonusDoor')
     tap('#sh_ex [data-st=a3][data-d="1"]')
-    assert loc('#exRunning b').inner_text() == '492.5 → 505'
+    assert loc('#exRunning b').inner_text() == f'{best:g} → {best + three:g}'
     tap('#sh_ex .shx')
     tap('#l1 [data-n=デュラハン]')
-    assert totals() == ['505', '503.5']
+    assert totals() == [f'{first + three:g}', f'{second + three:g}']
     check('compare')
     before = state()['lk']
     adjust({'a3': 5, 'a2': 4, 'b3': 4, 'b2': 2, 'an0': 3, 'an1': 2, 'bn0': 1})
     assert state()['lk'] == before
-    assert loc('.acPreviews .agPart b').all_text_contents() == ['＋112.5', '＋30', '＋35']
+    assert loc('.acPreviews .agPart b').all_text_contents() == [f'＋{x:g}' for x in (rules.gain(three=9), rules.gain(two=6), rules.gain(stars=6))]
     assert loc('.acPreview').count() == 2
-    for row, expected in zip(loc('.acPreview').all(), [('492.5', '670'), ('491', '668.5')]):
+    for row, expected in zip(loc('.acPreview').all(), [(f'{x:g}', f'{x + boost:g}') for x in (first, second)]):
         labels = row.locator('.acNumbers b').all_text_contents()
         assert len(labels) == len(expected) and all(x.startswith(y) for x, y in zip(labels, expected)), (labels, expected)
     check('adjust')
     tap('#acDone')
-    assert totals() == ['670', '668.5']
+    assert totals() == [f'{first + boost:g}', f'{second + boost:g}']
     check('adjusted')
     tap('[data-ac-use="1"]')
     assert state()['p1'] == 'デュラハン'
-    assert loc('#res .agNowBadge strong').inner_text() == '668.5'
+    assert loc('#res .agNowBadge strong').inner_text() == f'{second + boost:g}'
     tap('#affResultUndo button')
     assert state()['lk'] == before
-    assert loc('#ph .bdTotal').inner_text().startswith('相性 ＋177.5')
+    assert loc('#ph .bdTotal').inner_text().startswith(f'相性 ＋{boost:g}')
 
     start('rev')
     tap('#l1 [data-n=ハム]')
@@ -99,7 +105,7 @@ def exercise(browser, root, width, height, output):
     tap('#sh_ex [data-st=bn1][data-d="1"]')
     score = preview()
     assert loc('#exRunning b').inner_text().endswith('→ ' + score)
-    assert float(score) > baseline + 12.5
+    assert float(score) > baseline + three
     check('reverse')
     tap('#sh_ex .shx')
     tap('#actb [data-step="2"]')
@@ -112,7 +118,7 @@ def exercise(browser, root, width, height, output):
     original = totals()
     adjust({'b2': 1})
     tap('#acDone')
-    assert totals() == [f'{float(x)+5:g}' for x in original]
+    assert totals() == [f'{float(x)+rules.two:g}' for x in original]
     tap('[data-ac-use="0"]')
     assert state()['p1'] == 'ハム' and state()['g1'] == state()['g2'] == 'ガリ'
 
@@ -143,18 +149,18 @@ def exercise(browser, root, width, height, output):
     assert marker.evaluate('e=>e.getBoundingClientRect().bottom <= document.getElementById("actb").getBoundingClientRect().top')
     check('rank-a')
     loc(left).nth(1).tap()
-    assert loc('.acRank').all_inner_texts() == ['1位・相性 40', '2位・相性 39']
+    assert loc('.acRank').all_inner_texts() == [f'{i}位・相性 {v:g}' for i, (v, _) in enumerate(parents[:2], 1)]
     original=totals()
     check('rank-ab')
     adjust({'a3':1})
     tap('#acDone')
-    assert totals() == [f'{float(x)+12.5:g}' for x in original]
+    assert totals() == [f'{float(x)+three:g}' for x in original]
     tap('[data-ac-next]')
     assert loc(left+'[data-choice]').count()==2
     tap('#actb [data-ref-open]')
     tap('[data-ac-use="1"]')
-    assert state()['c']=='ドラゴン' and state()['g3']==state()['g4']=='ジョーカー'
-    assert loc('#res .agNowBadge strong').inner_text() == f'{float(original[1])+12.5:g}'
+    assert state()['c']=='ドラゴン' and state()['g3']==state()['g4']==parents[1][1]
+    assert loc('#res .agNowBadge strong').inner_text() == f'{float(original[1])+three:g}'
 
     start()
     tap('#home [data-easy-rank]')
@@ -166,15 +172,15 @@ def exercise(browser, root, width, height, output):
     loc('#refSlot').select_option('p2')
     tap(right)
     tap('#actb [data-qopen]')
-    assert loc('#qTop [data-qslot] span:last-child').all_text_contents() == ['ゴーレム', '選ぶ', 'ドラゴン']
+    assert loc('#qTop [data-qslot] span:last-child').all_text_contents() == [children[0][1], '選ぶ', 'ドラゴン']
     tap('#sh_quick .shx')
     loc('#refSlot').select_option('g3')
     tap(right)
     tap('#qOpen')
-    assert loc('#qTop [data-qslot] span:last-child').all_text_contents() == ['ゴーレム', '選ぶ', '選ぶ']
+    assert loc('#qTop [data-qslot] span:last-child').all_text_contents() == [children[0][1], '選ぶ', '選ぶ']
     tap('#sh_quick .shx')
     tap('#actb [data-pin=g3]')
-    assert state()['c']=='ゴーレム' and state()['lk']['g3'] and state()['g3']=='ドラゴン'
+    assert state()['c']==children[0][1] and state()['lk']['g3'] and state()['g3']=='ドラゴン'
     check('pinned')
 
     if width == 390:
@@ -185,7 +191,7 @@ def exercise(browser, root, width, height, output):
         tap('#hsA')
         for i in range(3):
             tap(f'#hdg [data-hd="ウィナーズ杯"][data-i="{i}"]')
-        assert preview() == '505'
+        assert preview() == f'{best + three:g}'
         tap('#sh_ex .shx')
         tap('#pick [data-aff-mode]')
         tap('#l1 [data-n=ユグドラシル]')
@@ -199,7 +205,7 @@ def exercise(browser, root, width, height, output):
         assert loc(auto).is_disabled() and loc(auto).input_value() == '1'
         assert state()['hd']['a']['ウィナーズ杯'] == [1, 1, 1]
         tap('#acDone')
-        assert totals() == ['505']
+        assert totals() == [f'{first + three:g}']
         assert not errors, errors
         print('PASS tournament counts and manual override')
 

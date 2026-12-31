@@ -32,6 +32,12 @@ def check(browser, url, out):
         assert req.value.ok and req.value.json()['version']
     def select(k,name):
         tap(f'[data-kin-slot={k}][data-kin-name={name}]')
+    def best(pins):
+        # The other side follows the pinned grandparents until it is given its own.
+        grand={k:pins.get(k) or pins['g'+str(int(k[1])-2)] for k in ('g1','g2','g3','g4')}
+        total,pairs=score.pairs(loc('#kinChild').get_attribute('value'),p1=pins.get('p1'),p2=pins.get('p2'),**grand)
+        assert len(pairs)==1,(pins,pairs)
+        return total,pairs[0][1]
     def expect_family(pins,points=None):
         rows=loc('.kinMiniFace').evaluate_all('es=>es.map(e=>[e.dataset.mini,e.dataset.name,e.dataset.fixed])')
         expect(loc('#kinMini')).to_be_visible()
@@ -66,32 +72,37 @@ def check(browser, url, out):
     select('g2','キュービ')
     select('p1','ヘンガー')
     pins=dict(g1='ザン',g2='キュービ',p1='ヘンガー')
-    assert expect_family(pins,444)['p2']=='ネンドロ'
+    first,partner=best(pins)
+    assert expect_family(pins,first)['p2']==partner
     capture('before')
     select('g2','ジョーカー')
     pins['g2']='ジョーカー'
-    assert expect_family(pins,438)['p2']=='ユグドラシル'
+    second,other=best(pins)
+    assert second!=first and other!=partner
+    assert expect_family(pins,second)['p2']==other
     for k in ('g2','g4','p2'):
         expect(loc(f'[data-mini={k}]')).to_have_attribute('data-changed','true')
     expect(loc('[data-mini=p1]')).to_have_attribute('data-changed','false')
     expect(loc('[data-mini=g2]')).to_have_attribute('data-picked','true')
     capture('after')
-    select('p2','ネンドロ')
-    pins['p2']='ネンドロ'
-    expect_family(pins,433)
+    select('p2',partner)
+    pins['p2']=partner
+    kept=best(pins)[0]
+    assert kept<second
+    expect_family(pins,kept)
     select('g2','キュービ')
     pins['g2']='キュービ'
-    expect_family(pins,444)
+    expect_family(pins,first)
     select('g2','ジョーカー')
     pins['g2']='ジョーカー'
-    expect_family(pins,433)
+    expect_family(pins,kept)
     capture('both')
-    select('p2','ネンドロ')
+    select('p2',partner)
     del pins['p2']
-    expect_family(pins,438)
+    expect_family(pins,second)
     # Pin even the automatic selection, then switch the two grandparent lanes.
-    select('p2','ユグドラシル')
-    pins['p2']='ユグドラシル'
+    select('p2',other)
+    pins['p2']=other
     tap('[data-kin-page]')
     select('g4','ニャー')
     pins['g4']='ニャー'
@@ -138,7 +149,7 @@ def check(browser, url, out):
         del pins[k]
         expect_family(pins)
     assert state()['kin']['p1']==state()['kin']['p2']==''
-    print('PASS',engine,'444 → 438 / 433, six pins, reload, apply/undo, reset, replace and release in all six slots',flush=True)
+    print('PASS',engine,f'{first:g} → {second:g} / {kept:g}, six pins, reload, apply/undo, reset, replace and release in all six slots',flush=True)
 
     # With filters and bonuses, enumerate every allowed family on a small roster.
     names=['ピクシー','ヘンガー','ニャー','ザン','グジラ']

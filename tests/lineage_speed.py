@@ -3,7 +3,7 @@
 Measured from DOM click to a synchronous read of the visible layout. The
 numbers do not include the device touch interval, network requests or paint.
 """
-import argparse, csv, shutil, statistics
+import argparse, csv, json, shutil, statistics
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from compatibility import ROOT, URL, local_page
@@ -11,6 +11,9 @@ from compatibility import ROOT, URL, local_page
 def run(browser,root,width,height,old):
     page,errors=local_page(browser,root,width,height,scale=2)
     page.goto(URL+'#home')
+    # V12q と V12r は比較元でも家系の4列が開く。枠を替える操作も両方で計測する。
+    if old and (root / 'version.json').is_file():
+        old = json.loads((root / 'version.json').read_text())['version'] not in ('v12-20261229q', 'v12-20261229r')
     result=page.evaluate("""async old=>{
       await document.fonts.ready;
       const tap=(sel,check)=>{
