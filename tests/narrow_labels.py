@@ -50,16 +50,18 @@ def check(browser, url, width, out):
 
     bad = []
     for i, counts in enumerate(COUNTS):
-        p.goto(url + f'?clear={i}#rev')
-        p.evaluate("""c=>{localStorage.clear();localStorage.lmf_aisho_v1=JSON.stringify(
-            {...c,p1:'モッチー',lk:{p1:true},countMode:{a:'input',b:'input'}})}""", counts)
         for tab in ('rev', 'plan'):
+            p.goto(url + f'?clear={i}-{tab}#home')
+            p.evaluate("""([c,first])=>{localStorage.clear();localStorage.lmf_aisho_v1=JSON.stringify(
+                {...c,...first,countMode:{a:'input',b:'input'}})}""",
+                       [counts, {'c': 'ドラゴン', 'step': 2} if tab == 'plan' else {'p1': 'モッチー', 'lk': {'p1': True}}])
             # 印だけを変えると画面が読み直されず、前の画面を測ってしまう。
             p.goto(url + f'?run={i}-{tab}#{tab}')
-            loc('#hd [data-step="2"]' if tab == 'rev' else '#lc [data-c=ドラゴン]').tap()
+            loc('#hd [data-step="2"]').first.tap()
             row = loc('#ph .bonusDoor').first
             row.wait_for()
-            assert (loc('#hd h1').inner_text().startswith('親から逆引き')) == (tab == 'rev'), (tag, tab)
+            assert ('親から逆引き' in loc('#hd').inner_text()) == (tab == 'rev'), (tag, tab)
+            assert row.locator('.bdDetail span').count(), (tag, tab, i, row.inner_text())
             shot(f'bonus-{tab}-{i}')
             bad += [(tag, tab, i, x) for x in row.evaluate(ROW)]
 
