@@ -1,7 +1,6 @@
 """Check an earlier release in a real Chromium HTTP cache. See the allowed hashes below."""
 import argparse
 import hashlib
-import json
 import re
 import shutil
 from pathlib import Path
@@ -10,10 +9,22 @@ from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from compatibility import source_data
 from lineage_rank import Scores
+from score_rules import literal
 from mobile import WIDTHS, ROOT, Static, sample
 
 V = '?v=v12-20261231t'
 MOVIE = 'guide/v9/steps.mp4'
+EXAMPLES = {'2026-12-27': 625, '2026-12-31': 603.5}
+
+
+def photo(key, version):
+    # ガイドの実装とは別に、画像を移した範囲を固定する。
+    if version == '2026-12-31' and key in {
+            'overview', 'info', 'member', 'changed', 'individual', 'shared', 'power-reference',
+            'pair-list', 'pair-result', 'combo-family', 'combo-fixed', 'tree-right', 'tree-icons',
+            'kin-pins', 'kin-result', 'kin-kept'}:
+        return '/guide/v13/' + key + '.webp' + V
+    return '/guide/v12/' + key + '.webp' + V
 
 
 class Switch(Static):
@@ -51,6 +62,10 @@ class Switch(Static):
 
 
 def verify(browser, old, url, width):
+    html = (ROOT / 'index.html').read_text()
+    data = source_data(html)
+    version = data.rules.version
+    expected = EXAMPLES[version]
     p = browser.new_page(viewport=dict(width=width,height=WIDTHS[width]),locale='ja-JP',is_mobile=True,has_touch=True)
     p.set_default_timeout(5000)
     errors = []
@@ -264,24 +279,26 @@ def verify(browser, old, url, width):
     p.locator('.topics [href="#mechanism"]').tap()
     p.locator('#guideJump summary').tap()
     p.locator('#jumpRows a').last.tap()
+    expect(p.locator('#familyDiagram svg').first).to_have_attribute(
+        'aria-label', re.compile(r'＝' + re.escape(f'{expected:g}') + '、判定☆。'))
     p.locator('#next').tap()
     expect(p.locator('#endExample')).to_be_visible()
-    html=(ROOT/'index.html').read_text()
-    example=json.loads(re.search(r'^window\.AtsuExample=(.*);$',html,re.M)[1])
-    counts=dict(a3=example['common'],b3=example['common'],sub=example['sub'])
-    points=Scores(source_data(html),counts).family(example['main'])[3]
-    expect(p.locator('#res .agNowBadge strong')).to_have_text(f'{points:g}')
+    example = literal(html, 'AISHO_EXAMPLE')
+    counts = dict(a3=example['common'], b3=example['common'], sub=example['sub'])
+    assert Scores(data, counts).family(example['main'])[3] == expected
+    expect(p.locator('#res .agNowBadge strong')).to_have_text(f'{expected:g}')
     p.locator('#endExample').tap()
     expect(p.locator('#endExample')).to_be_hidden()
     expect(p.locator('#res .agNowBadge strong')).to_be_visible()
     expect(p.locator('#res .agNowBadge strong')).to_have_text(score)
     assert p.evaluate("JSON.parse(localStorage.lmf_aisho_v1).c")=='ハム'
-    assert '/index.html'+V in Switch.requests
+    assert '/index.html'+V not in Switch.requests  # 図のために本体を再取得しない
     assert '/guide/v9/start.webp'+V in Switch.requests
     for key in ('read', 'saved', 'cards', 'overview', 'compare', 'info', 'proof', 'differences', 'member', 'edit', 'trio', 'species', 'ask',
-                'auto', 'changed', 'find', 'identity', 'individual', 'name', 'partial', 'power', 'shared', 'source'):
-        assert '/guide/v12/' + key + '.webp' + V in Switch.requests, key
-    assert '/guide/v9/kinDragon.webp'+V in Switch.requests
+                'auto', 'power-reference', 'changed', 'find', 'identity', 'individual', 'name', 'partial', 'power', 'shared', 'source'):
+        assert photo(key, version) in Switch.requests, key
+    directory = 'v13' if version == '2026-12-31' else 'v9'
+    assert f'/guide/{directory}/kinDragon.webp'+V in Switch.requests
     assert not errors,errors
     assert raw==p.evaluate("localStorage.lmf_hiden_v1")
     print(width,len(steps),'topics',total,'steps, warm cache OK',flush=True)
@@ -293,6 +310,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '0775d2d36496757180d00e7e52f903d7fca0a8d7df914ea56e19a2ae4b87d8b3',  # 5c8d3df
         '75a23d69f190702b61238b2eea4bbb19f31434e9e51776300301d432adac316d',  # b43c044
         'b2aed877e81068b18be3fd31dd9f9c0994fb287416088708828cfbbd3b7edd5a',  # c7a100b
         'aeb24f0386319b18538de1946d008e50cecccfa1a393328b3d35d2259a676353',  # 66770e7

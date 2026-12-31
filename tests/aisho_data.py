@@ -15,7 +15,8 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 
-from compatibility import ROOT, URL, local_page
+from compatibility import ROOT, URL, local_page, source_data
+from lineage_rank import Scores
 from score_rules import RULES, SLOTS, Rules, digest
 
 sys.dont_write_bytecode = True
@@ -44,7 +45,7 @@ def files(tmp):
         aisho.use(version, roots[version])
         assert aisho.active(roots[version]) == version == Rules.of(roots[version]).version
         html, guide = ((roots[version] / name).read_text() for name in ('index.html', 'guide.html'))
-        # 区切りの外は、どの版でも同じ。値を直に書いた所が残っていれば、ここで気づける。
+        # 切り替えが区切り外のコードや説明を変更しないことを確認する。
         for name, text in (('index.html', html), ('guide.html', guide)):
             assert aisho.split(text)[::2] == aisho.split(before[name].decode())[::2], name
         aisho.use(now, roots[version])
@@ -69,10 +70,22 @@ def files(tmp):
     return roots
 
 
+def visit(page, url):
+    # WebKit は更新確認の途中で画面を開き直すと、通信の中断をページエラーとして報告する。
+    # 次へ進む前に実際の応答まで確認する。ほかのページエラーも引き続きすべて検査する。
+    if page.context.browser.browser_type.name == 'webkit':
+        page.bring_to_front()
+        with page.expect_response('**/version.json?check=*', timeout=10000) as reply:
+            page.goto(url)
+        assert reply.value.ok and reply.value.json()['version']
+    else:
+        page.goto(url)
+
+
 def read(page, prefs):
     """保存した選択を開いて、点・記号・内訳・説明の文を読む。"""
     page.evaluate('v=>localStorage.lmf_aisho_v1=JSON.stringify(v)', prefs)
-    page.goto(URL + '?at=' + str(random.random()) + '#plan')
+    visit(page, URL + '?at=' + str(random.random()) + '#plan')
     page.locator('#res .affGraph').wait_for(state='attached')
     return page.evaluate("""()=>{
       testAffinity.S.od.calc=testAffinity.S.od.judge=true;testAffinity.render();
@@ -95,25 +108,30 @@ def screens(browser, roots, baseline):
     """どの版も画面の点が別計算と同じ。古い版は、分ける前の画面とも同じ。"""
     for version, root in roots.items():
         rules, rng = Rules.of(root), random.Random(20261231)
+        data = source_data((root / 'index.html').read_text())
         page, errors = local_page(browser, root, instrument=True)
-        page.goto(URL + '#plan')
+        visit(page, URL + '#plan')
         cells = page.evaluate('testAffinity.M.map(a=>testAffinity.M.map(b=>testAffinity.w0(a,b)))')
         assert cells == rules.table, version
         old = None
         if baseline and version == '2026-12-27':
             old, old_errors = local_page(browser, baseline, instrument=True)
-            old.goto(URL + '#plan')
+            visit(old, URL + '#plan')
             assert cells == old.evaluate('testAffinity.M.map(a=>testAffinity.M.map(b=>testAffinity.w0(a,b)))')
         for _ in range(12):
             prefs = family(rng, rules.names)
             got = read(page, prefs)
+            # サブ・補正も含め全12組を元の入力だけで別計算。表示は小数1桁、判定は丸める前。
+            total = Scores(data, prefs).family(prefs)[3]
+            gain = rules.gain(prefs['a3'] + prefs['b3'], prefs['a2'] + prefs['b2'],
+                              sum(prefs[k] for k in NUMBERS[4:10]))
             if prefs['subMode'] == 'レア等' and not prefs['x1'] and not prefs['xt']:
-                base = rules.total(prefs['c'], [prefs[k] for k in SLOTS])
-                gain = rules.gain(prefs['a3'] + prefs['b3'], prefs['a2'] + prefs['b2'],
-                                  sum(prefs[k] for k in NUMBERS[4:10]))
-                for points in (base, base + gain):
-                    mark = rules.mark('j2', points).replace('王冠', '👑')
-                    assert f'{points:g}{mark}' in got['gauge'], (version, prefs, got['gauge'], points)
+                assert total - gain == rules.total(prefs['c'], [prefs[k] for k in SLOTS])
+            def shown(value):
+                mark = rules.mark('j2', value).replace('王冠', '👑')
+                return f'{round(value, 1):g}{mark}'
+            expected = f'元の相性 {shown(total - gain)}、共通秘伝とノーブルで ＋{gain:g}、今の相性 {shown(total)}'
+            assert got['gauge'] == expected, (version, prefs, got['gauge'], expected)
             if old:
                 assert got == read(old, prefs), prefs
         texts = {}
@@ -153,11 +171,11 @@ def edited(browser, roots):
                  m=[dict(n=n, nb=1, t=['ウィナーズ杯']) for n in ('さくら', '花', '月')])]
     for i, version in enumerate([versions[0], versions[-1], versions[0]]):
         current['root'] = roots[version]
-        page.goto(URL + f'?turn={i}#plan')
+        visit(page, URL + f'?turn={i}#plan')
         if not i:
             page.evaluate("([a,b])=>{localStorage.clear();localStorage.lmf_aisho_v1=JSON.stringify(a);localStorage.lmf_hiden_v1=JSON.stringify(b)}",
                           [prefs, held])
-            page.goto(URL + '?seeded=1#plan')
+            visit(page, URL + '?seeded=1#plan')
         page.locator('#nav [data-tab=ref]').tap()
         page.locator('#hd [data-rt=all]').tap()
         shown = page.locator('#mx td[data-pa="デュラハン"][data-pb="キジン"]')
@@ -169,7 +187,7 @@ def edited(browser, roots):
     # 今の版で「戻す」を押す。
     now = aisho.active()
     page, more = local_page(browser, roots[now], instrument=True)
-    page.goto(URL + '#plan')
+    visit(page, URL + '#plan')
     page.evaluate("v=>{const {S,render}=testAffinity;Object.assign(S,v);S.view='plan';S.step=2;S.ed='p1';render()}", prefs)
     page.evaluate("k=>document.querySelector(`#edp [data-ovr=\"${k}\"]`).click()", cell)
     after = page.evaluate("JSON.parse(localStorage.lmf_aisho_v1).ov")

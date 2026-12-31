@@ -14,6 +14,8 @@ from pathlib import Path
 import re
 import sys
 
+from replace_files import replace_files
+
 ROOT = Path(__file__).resolve().parents[1]
 START = '// ===== 相性データ ここから =====\n'
 END = '// ===== 相性データ ここまで ====='
@@ -74,7 +76,7 @@ def dumps(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
 
 
-def blocks(data):
+def blocks(data, root=ROOT, *, images=None):
     """本体とガイドに入れる中身。1行ずつ読めるよう、名前と値だけで書く。"""
     names, edges, notes = data['血統'], data['境目_以上'], data['注意書き']
     marks = {'side': list(edges['片親'].values()), 'total': list(edges['両親'].values()),
@@ -88,15 +90,23 @@ def blocks(data):
     example = {**EXAMPLE, 'three': base['three'], 'two': base['two'], 'rare': 32,
                'marks': [[0, '×']] + [[v, m] for v, m in zip(marks['total'], ['△', '○', '◎', '☆', '👑'])]}
     table = data['相性値_子から親']
+    matrix = {'m': names, 't': [[table[c][p] for p in names] for c in names]}
+    # 図に必要な顔画像も本体の定義から取る。ガイドを開いた後の再取得は不要。
+    html = (Path(root) / 'index.html').read_text(encoding='utf-8')
+    icons = json.loads(re.search(r'^const IC=(.*);$', html, re.M)[1])
+    if images is None:
+        images = json.loads((Path(root) / 'data/guide-images.json').read_text(encoding='utf-8'))
     head = (f'// 手で直さない。元は data/aisho/{data["版"]}.json（{data["名前"]}）。\n'
             f'// 切り替えは python3 tools/aisho.py 版の名前。くわしくは docs/aisho-data.md\n')
-    app = (head + 'window.AtsuExample=' + dumps(example) + ';\n' + 'const AISHO=' + dumps(values) + ';\n' +
+    app = (head + 'const AISHO_EXAMPLE=' + dumps(example) + ';\n' + 'const AISHO=' + dumps(values) + ';\n' +
            '// 行が子、列が親。\n' +
-           'const D=' + dumps({'m': names, 't': [[table[c][p] for p in names] for c in names]}) + ';\n' +
+           'const D=' + dumps(matrix) + ';\n' +
            'const NB=' + dumps(data['ノーブル☆の合計ごとの加点_0から36'][1:]) + ';\n')
     guide = head + 'const AISHO=' + dumps({**base, 'side': marks['side'], 'total': marks['total'],
                                           'noble': data['ノーブル☆の合計ごとの加点_0から36'],
                                           'note': notes['ガイドの判定']}) + ';\n'
+    guide += 'const diagramData=' + dumps({'D': matrix, 'ex': example, 'icons': icons}) + ';\n'
+    guide += 'const scoreImages=' + dumps(images.get(data['版'], {})) + ';\n'
     return {'index.html': app, 'guide.html': guide}
 
 
@@ -112,18 +122,31 @@ def active(root=ROOT):
     root = Path(root)
     bodies = {name: split((root / name).read_text(encoding='utf-8'))[1] for name in ('index.html', 'guide.html')}
     version = re.search(r'const AISHO=\{"id":"([^"]+)"', bodies['index.html'])[1]
-    for name, body in blocks(load(version, root)).items():
+    for name, body in blocks(load(version, root), root).items():
         assert bodies[name] == body, f'{name} の相性データが {version} と違う。python3 tools/aisho.py {version} で入れ直す'
     return version
 
 
+def check_images(version, root=ROOT):
+    """新しい値で撮る前や、画像が一部しかない状態では版を上げない。"""
+    root = Path(root)
+    table = json.loads((root / 'data/guide-images.json').read_text(encoding='utf-8'))
+    assert version in table, f'{version} のガイドの画像が未登録です'
+    keys = set(table['2026-12-31'])
+    images = table[version]
+    assert len(keys) >= 49 and (version == '2026-12-27' and not images or set(images) == keys), \
+        f'{version} のガイドの画像がそろっていません'
+    for key in sorted(keys):
+        path = root / 'guide' / (images.get(key, key) + '.webp')
+        assert path.is_file(), f'ガイドの画像がありません: {path}'
+
+
 def use(version, root=ROOT):
     root, new = Path(root), {}
-    for name, body in blocks(load(version, root)).items():
+    for name, body in blocks(load(version, root), root).items():
         head, _, tail = split((root / name).read_text(encoding='utf-8'))
         new[name] = head + START + body + END + tail
-    for name, text in new.items():  # 両方が作れてから、まとめて書く。
-        (root / name).write_text(text, encoding='utf-8')
+    replace_files(root, new)
 
 
 def write(data, root=ROOT):

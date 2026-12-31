@@ -16,14 +16,29 @@ steps.mkdir(exist_ok=True,parents=True)
 geometry={}
 data=source_data((ROOT/'index.html').read_text())
 plain=Scores(data,{})
-def gauge():
+VERSION=data.rules.version
+# この手順の操作前と操作後。保存値から作る検算とは別に、答えも固定する。
+EXPECTED = {
+    '2026-12-27': (437.5, 122, 559.5, 564.5, 5),
+    '2026-12-31': (440.5, 109, 549.5, 553.5, 4),
+}
+
+
+def gauge(after=False):
     """The gauge text for the saved family, worked out without the page's calculation."""
     now=page.evaluate('JSON.parse(localStorage.lmf_aisho_v1)')
     cfg={k:int(now.get(k) or 0) for k in ('a3','a2','b3','b2','an0','an1','an2','bn0','bn1','bn2')}
     total=Scores(data,dict(cfg,sub=now['sub'],subMode=now['subMode'])).family({k:now[k] for k in FAMILY})[3]
     gain=data.rules.gain(cfg['a3']+cfg['b3'],cfg['a2']+cfg['b2'],sum(v for k,v in cfg.items() if 'n' in k))
     shown=lambda v:f"{v:g}{data.rules.mark('j2',v).replace('王冠','👑')}"
-    return f'元の相性 {shown(total-gain)}、共通秘伝とノーブルで ＋{gain:g}、今の相性 {shown(total)}'
+    base, bonus, first, second, delta = EXPECTED[VERSION]
+    assert total == (second if after else first) and gain == bonus + (delta if after else 0)
+    assert total - gain == base
+    expected = f'元の相性 {shown(total-gain)}、共通秘伝とノーブルで ＋{gain:g}、今の相性 {shown(total)}'
+    expect(el('#res .affGraph')).to_have_attribute('aria-label',expected)
+    return cfg, float(el('#res .agNowBadge strong').inner_text())
+
+
 def el(sel):
     return page.locator(sel).first if isinstance(sel,str) else sel
 def tap(sel):
@@ -187,6 +202,14 @@ def demo():
     assert u['m'][2]['nb']==5 and u['pw']=='12345'
     frame('stored','#hl [data-hopen]','#recentRead','[data-read-close]')
     tap('[data-read-close]')
+    tap('#hl [data-hopen]')
+    expect(el('#setStats')).to_contain_text('+'+str(EXPECTED[VERSION][1]))
+    tap('#setStats [data-fix-power]')
+    el('#powerPicture').wait_for()
+    el('#powerPicture').evaluate('img=>img.decode()')
+    frame('power-reference','#powerPicture')
+    tap('[data-close-power]')
+    page.reload()
     load_extra()
     frame('inventory','#hfb','#hq','#ivToggle','#groupToggle')
     tap('#groupToggle')
@@ -241,7 +264,7 @@ def demo():
     expect(page.locator('#res .affGraph')).to_be_visible()
     el('#res .affGraph').evaluate("e=>e.scrollIntoView({block:'center'})")
     frame('result','#res .affGraph',delay=720)
-    expect(el('#res .affGraph')).to_have_attribute('aria-label',gauge())
+    before_counts, before_total = gauge()
     page.evaluate('scrollTo(0,0)')
     frame('resultTop','#res .affGraph','#res [data-part=iii]','#res [data-part=ii]','#res [data-part=nb]')
     # 共通Ⅱを押すと、ゲージを見ながら変えられる窓が開く。
@@ -253,7 +276,9 @@ def demo():
     tap('[data-be-ok]')
     page.evaluate('scrollTo(0,0)')
     frame('plus','#res .affGraph','#nav [data-tab=hold]', '#nav [data-tab=ref]',delay=740)
-    expect(el('#res .affGraph')).to_have_attribute('aria-label',gauge())
+    after_counts, after_total = gauge(after=True)
+    assert after_counts == dict(before_counts, b2=before_counts['b2']+1)
+    assert after_total - before_total == EXPECTED[VERSION][-1]
     position('#res .zeroBar',430)
     frame('resetBonus','#res .zeroBar','#res [data-calc-reset=bonus]','#res [data-calc-reset=common]','#res [data-calc-reset=noble]')
     tap('#res [data-calc-reset=bonus]')

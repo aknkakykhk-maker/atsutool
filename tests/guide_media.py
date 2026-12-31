@@ -15,6 +15,7 @@ NOTES = GUIDE.split('<details class="filmNotes">', 1)[1].split('<div class="film
 
 
 def main():
+    assert '収録した時の点' in GUIDE.split('<video id="film"')[0].split('id="filmTitle"')[-1]
     href = re.search(r'id="filmFile" href="([^"]+)"', GUIDE)[1]
     movie = ROOT / urlsplit(href).path
     data = json.loads(subprocess.check_output([
@@ -52,6 +53,8 @@ def main():
     assert min(b-a for a, b in zip(times, times[1:] + [duration])) >= 3
     assert ARTICLE.count("| [") >= len(cues)
     for start, seconds, label, action, caption in cues:
+        if int(start) in (151, 158, 167, 200, 213):
+            assert '収録した時の点' in caption
         assert start == seconds and label == clock(int(start))
         assert f"guide.html?{urlsplit(href).query}#watch/{start}) | {action} | {caption} |" in ARTICLE
     assert all(int(t) in times for t in re.findall(r'#watch/(\d+)', ARTICLE))

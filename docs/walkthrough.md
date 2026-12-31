@@ -4,7 +4,7 @@
 
 新規の1セットで親の総合力だけが未確定なら、3体の一覧で親の「総合力候補」か「要確認」を押します。顔と数字が合っていれば「この親に入れる」を押します。顔を押すと元画像と秘伝を見比べられます。
 
-親の総合力が未入力のときは、[「写真を見て入力」](../guide/v12/power-missing.webp)を押します。登録後でも一覧の「未入力」か、セットを開いた一番上の「総合力」から[写真と数字を並べて入力](../guide/v12/power-reference.webp)できます。
+親の総合力が未入力のときは、[「写真を見て入力」](../guide/v12/power-missing.webp)を押します。登録後でも一覧の「未入力」か、セットを開いた一番上の「総合力」から[写真と数字を並べて入力](../guide/v13/power-reference.webp)できます。
 
 時刻のリンクを押すと、その手順で動画が止まります。再生画面の章や「字幕から探す」を押すと、そこから再生します。音楽と効果音だけで、音声なしでも手順を追えます。
 
@@ -91,11 +91,11 @@
 | [2:20](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/140) | 育てる子の選択 | 育てる子はエーデルロート。 |
 | [2:24](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/144) | 手持ちの相性順位 | 手持ちの親を相性順に並べるよ。 |
 | [2:28](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/148) | 1位の親の詳細 | 1位はさくら。内訳を見よう。 |
-| [2:31](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/151) | 共通とノーブルで上がる相性 | 両親の合算は559.5。「使う」を押そう。 |
+| [2:31](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/151) | 共通とノーブルで上がる相性 | 【収録した時の点】両親の合算は559.5。「使う」を押そう。 |
 | [2:35](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/155) | 残りを最適化 | 空いた枠の候補を選ぼう。 |
-| [2:38](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/158) | ゲージの現在地 | 元の相性は437.5。今の相性は559.5で◎！ |
+| [2:38](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/158) | ゲージの現在地 | 【収録した時の点】元の相性は437.5。今の相性は559.5で◎！ |
 | [2:43](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/163) | 共通Ⅱを追加 | 親②に共通Ⅱを1個足したら？ |
-| [2:47](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/167) | 変える前と後の比較 | 559.5 → 564.5　相性＋5！ |
+| [2:47](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/167) | 変える前と後の比較 | 【収録した時の点】559.5 → 564.5　相性＋5！ |
 | [2:51](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/171) | 共通とノーブルを0に戻す | 共通だけでも消せるよ。今回は両方を0に。 |
 | [2:55](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/175) | 枠を外す場所 | 枠も外したいときは右上のリセットへ。 |
 
@@ -109,10 +109,10 @@
 | [3:08](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/188) | 左の2列は子との相性順 | 「祖父＝祖母」で両方をガリに。 |
 | [3:12](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/192) | 親①を替えて比較 | 親①は片親の点。2位を押してみよう。 |
 | [3:16](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/196) | 逆親の順位を確認 | 親②の点が変化！親①を1位に戻そう。 |
-| [3:20](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/200) | 親②の合算順 | 合算は482.5だね。「詳細」を開こう。 |
+| [3:20](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/200) | 親②の合算順 | 【収録した時の点】合算は482.5だね。「詳細」を開こう。 |
 | [3:24](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/204) | 親②側の祖父母の指定 | 親②側だけ変えるよ。「親①と同じ」を外そう。 |
 | [3:28](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/208) | 違う祖父母で再計算 | 祖父も祖母もジョーカーを選ぼう。 |
-| [3:33](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/213) | 家系の合算を比較 | 482.5から492.5へ。10点伸びたね！ |
+| [3:33](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/213) | 家系の合算を比較 | 【収録した時の点】482.5から492.5へ。10点伸びたね！ |
 
 ## [3:37　控えを保存](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20261231t#watch/217)
 

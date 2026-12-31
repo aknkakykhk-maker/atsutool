@@ -1,11 +1,13 @@
 """点数が写るガイドの画像を、本体に入っている相性データで撮り直す。
 
-python tests/score_images.py --out 空のフォルダー [--apply]
+python tests/score_images.py --out 空のフォルダー [--apply v14]
 
---apply を付けると guide/ の画像を置き換える。使うのは検査と同じ架空のデータだけ。
+--apply の行き先には未使用の名前を指定する。公開済みの画像は残す。使うのは検査と同じ架空のデータだけ。
 撮る操作は既存の検査をそのまま動かすので、画面が正しい事も一緒に確かめられる。
 """
 import argparse
+import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -15,6 +17,10 @@ from PIL import Image
 from playwright.sync_api import expect, sync_playwright
 
 from compatibility import ROOT, URL, local_page
+
+sys.path.insert(0, str(ROOT / 'tools'))
+import aisho
+from replace_files import replace_files
 
 # 検査, 引数, 画面の倍率, {撮れた画像: ガイドの画像}
 JOBS = [
@@ -39,9 +45,11 @@ JOBS = [
         'chromium-390-' + name: 'v12/' + name for name in (
             'changed', 'individual', 'info', 'member', 'overview', 'shared')}),
     # 動画の操作を、今の画面でもう一度たどる。動画そのものは作り直さない。
-    ('walkthrough.py', ['--out', '{out}'], 2, {'frames/' + name: 'v9/' + name for name in (
+    ('walkthrough.py', ['--out', '{out}'], 2, {
+        'frames/power-reference': 'v12/power-reference',
+        **{'frames/' + name: 'v9/' + name for name in (
         'child', 'door', 'groups', 'inventory', 'found', 'ranked', 'amount', 'fill', 'result', 'bonus',
-        'resetBonus', 'resetPlan', 'kinChildPick', 'kinDragon', 'kinGari')}),
+        'resetBonus', 'resetPlan', 'kinChildPick', 'kinDragon', 'kinGari')}}),
 ]
 # 画面の倍率だけを変えて、検査をそのまま動かす。
 RUN = '''
@@ -103,13 +111,44 @@ def extra(pw, out):
             **{name: 'v8/' + name for name in ('table', 'pair', 'q-pick', 'q-swap', 'rank-threshold')}}
 
 
+def install(root, version, folder, targets):
+    """全画像がそろってから新しい場所に置き、参照先とガイドを同時に切り替える。"""
+    table = 'data/guide-images.json'
+    images = json.loads((ROOT / table).read_text(encoding='utf-8'))
+    mapping = {key: f'{folder}/{Path(key).name}' for key in sorted(targets)}
+    if set(mapping) != set(images['2026-12-31']) or len(set(mapping.values())) != len(mapping):
+        raise ValueError('撮影する画像の一覧を確認してください')
+    assert version == aisho.active()
+    images[version] = mapping
+    head, _, tail = aisho.split((ROOT / 'guide.html').read_text(encoding='utf-8'))
+    body = aisho.blocks(aisho.load(version), images=images)['guide.html']
+    dest = ROOT / 'guide' / folder
+    dest.mkdir(exist_ok=False)
+    try:
+        for source, target in mapping.items():
+            shutil.copyfile(root / 'guide' / f'{source}.webp', ROOT / 'guide' / f'{target}.webp')
+        replace_files(ROOT, {table: json.dumps(images, ensure_ascii=False, indent=2) + '\n',
+                             'guide.html': head + aisho.START + body + aisho.END + tail})
+    except BaseException:
+        shutil.rmtree(dest)
+        raise
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--apply', metavar='v14', help='guide/ の新しいフォルダー名')
     parser.add_argument('--only', help='この字を含む検査だけ')
     args = parser.parse_args()
     root, failed = args.out.resolve(), []
+    if root.is_relative_to((ROOT / 'guide').resolve()) or (root.exists() and any(root.iterdir())):
+        parser.error('上書きを防ぐため、guide/ の外の空のフォルダーを指定してください')
+    if args.apply:
+        if not re.fullmatch(r'v[1-9][0-9]*', args.apply) or (ROOT / 'guide' / args.apply).exists():
+            parser.error('上書きを防ぐため、未使用のフォルダー名を指定してください')
+        if args.only:
+            parser.error('一部だけ撮るときは --apply を使えません')
+        version = aisho.active()
     made = {}
     for script, options, scale, images in JOBS:
         if args.only and args.only not in script:
@@ -138,6 +177,7 @@ if __name__ == '__main__':
         new = root / 'guide' / f'{target}.webp'
         new.parent.mkdir(parents=True, exist_ok=True)
         art.save(new, 'WEBP', quality=80, method=6)
-        if args.apply:
-            shutil.copy(new, old)
-    raise SystemExit(f'撮れなかった物: {failed}' if failed else 0)
+    if failed or not made:
+        raise SystemExit(f'撮れなかった物: {failed or args.only}')
+    if args.apply:
+        install(root, version, args.apply, made.values())
