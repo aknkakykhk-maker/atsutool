@@ -180,3 +180,7 @@ detail_holdout.py --root . --baseline ../base --fail-on-regression
 lineage_speed.py ../base --out ../out/ls
 aisho_data.py --baseline ../base --engine chromium
 aisho_data.py --baseline ../base --engine webkit
+aisho_switch.py
+guide_update.py ../base --engine chromium
+guide_update.py ../base --engine webkit
+guide_cache.py ../base
