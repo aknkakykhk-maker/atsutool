@@ -54,13 +54,12 @@ def check(browser, url, width, out):
         p.evaluate("""c=>{localStorage.clear();localStorage.lmf_aisho_v1=JSON.stringify(
             {...c,p1:'モッチー',lk:{p1:true},countMode:{a:'input',b:'input'}})}""", counts)
         for tab in ('rev', 'plan'):
-            p.goto(url + f'?run={i}#{tab}')
-            if tab == 'rev':
-                loc('#hd [data-step="2"]').tap()
+            # 印だけを変えると画面が読み直されず、前の画面を測ってしまう。
+            p.goto(url + f'?run={i}-{tab}#{tab}')
+            loc('#hd [data-step="2"]' if tab == 'rev' else '#lc [data-c=ドラゴン]').tap()
             row = loc('#ph .bonusDoor').first
-            if tab == 'plan' and not row.count():
-                loc('#lc [data-c=ドラゴン]').tap()
             row.wait_for()
+            assert (loc('#hd h1').inner_text().startswith('親から逆引き')) == (tab == 'rev'), (tag, tab)
             shot(f'bonus-{tab}-{i}')
             bad += [(tag, tab, i, x) for x in row.evaluate(ROW)]
 

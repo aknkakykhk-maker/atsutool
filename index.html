@@ -5941,7 +5941,7 @@ function home(o){const c=S.calcArea==='plan'?S.c:S.calcPages.plan?.c,any=SK.some
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('組み合わせを探す','育てたい子に合う親・祖父母',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
-  <button class="hc easyIntent k-rev" data-tab="rev"><span class="easyIcon easyPair">${ico('ケンタウロス','pc')}${ico('ニャー','pc')}</span>${tx('親から逆引き','使いたい親に合う子を探す')}<span class="easyArrow" aria-hidden="true">›</span></button>
+  <button class="hc easyIntent k-rev" data-tab="rev"><span class="easyIcon easyPair">${ico('ケンタウロス','pc')}${ico('ニャー','pc')}</span>${tx('親から逆引き','親と相性がいい子を探す')}<span class="easyArrow" aria-hidden="true">›</span></button>
   <button class="hc easyIntent k-ref" data-tab="ref" data-easy-rank><span class="easyIcon"><svg class="kinHome" width="48" height="44" viewBox="0 0 48 44" aria-hidden="true">
     <rect x="1" y="2" width="46" height="40" rx="8" fill="#fffae8" stroke="#6b763e" stroke-width="1.6"/>
     <path d="M6 18h36M6 28h36" stroke="#d9d6b0" stroke-width="1.5"/>
@@ -15084,7 +15084,7 @@ function showHeldDetail(row,child=row.c){
  detail.innerHTML='<div class="pairSheet">'+heldTop(child,total)+'<p>子のサブ　'+esc(sub)+'</p>'+heldNames(row,true)+
   affinityGraph(total,'pairDetail',false,{common,noble:row.noble})+
   '<p>親同士 '+rankScore(row.pp)+'　共通秘伝 ＋'+rankScore(common)+'　ノーブル ★'+(a.C.nb+b.C.nb)+' ＋'+rankScore(row.noble)+'</p></div>'+
-  '<h3>この2セットに合う子</h3>'+scores.map(({c,total},i)=>'<button class="pairChildLine" data-pair-child="'+esc(c)+'" aria-pressed="'+(c===child)+'">'+(i+1)+'位 '+ico(c,'pi')+esc(c)+'<b>'+rankScore(total)+'</b>'+affMark(j2(total))+'</button>').join('');
+  '<h3>この2セットと相性がいい子</h3>'+scores.map(({c,total},i)=>'<button class="pairChildLine" data-pair-child="'+esc(c)+'" aria-pressed="'+(c===child)+'">'+(i+1)+'位 '+ico(c,'pi')+esc(c)+'<b>'+rankScore(total)+'</b>'+affMark(j2(total))+'</button>').join('');
  detail.scrollTop=0
 }
 // 順位表を描き直さずに、タップした側の3体を確認する。
