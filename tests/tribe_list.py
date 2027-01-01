@@ -1,0 +1,223 @@
+"""モン類を選ぶと、その全員に幅広く相性が取れる親と祖父母の候補が並ぶ画面を見る。
+
+点は画面の計算を使わず、score_rules の表から数え直して比べる。
+python tests/tribe_list.py [--engine webkit] [--width 390] [--out 空のフォルダー]
+"""
+import argparse
+import re
+import shutil
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+from mobile import ROOT, sample, serve
+from score_rules import RANKS, Rules
+
+SIZES = {320: 568, 360: 740, 375: 667, 390: 844, 430: 932}
+KINDS = {'魔族': 6, '幻霊': 6, '獣族': 6, '無機': 5, '怪物': 6, '創造': 5}
+ORDERS = {'both': lambda s: min(s)*len(s)+sum(s), 'low': min, 'mean': sum}
+
+
+def members(html):
+    """図鑑の行から、モン類ごとの血統。"""
+    found = {}
+    for main, kind in re.findall(r'^ \["\d+","[^"]*","([^"]+)","[^"]*","([^"]+)",', html, re.M):
+        found.setdefault(main, set()).add(kind)
+    assert all(len(v) == 1 for v in found.values()), found
+    return {kind: [n for n, v in found.items() if kind in v] for kind in KINDS}
+
+
+def answers(rules, kids, key):
+    """親の組ごとに一番よい祖父母を入れて、高い順。祖父と祖母は同じ血統、サブはレア。"""
+    halves = {}
+    for p in rules.names:
+        kept = []
+        for v, g in sorted((([rules.side(c, p, g, g) for c in kids], g) for g in rules.names), key=lambda x: -sum(x[0])):
+            if not any(all(a >= b for a, b in zip(u, v)) for u, _ in kept):
+                kept.append((v, g))
+        halves[p] = kept
+    rows = []
+    for i, p in enumerate(rules.names):
+        for q in rules.names[i:]:
+            pair = max(rules.w(p, q), rules.w(q, p)) + 32
+            rows.append(max((key(s), min(s), sum(s)) for a, _ in halves[p] for b, _ in halves[q]
+                            for s in [[x+y+pair for x, y in zip(a, b)]]))
+    return sorted(rows, reverse=True)
+
+
+def check(browser, url, width, out, rules, kinds):
+    engine = browser.browser_type.name
+    p = browser.new_page(viewport=dict(width=width, height=SIZES[width]), is_mobile=True, has_touch=True,
+                         reduced_motion='reduce', locale='ja-JP', device_scale_factor=2)
+    p.set_default_timeout(8000)
+    errors, tag, loc = [], f'{engine}-{width}', p.locator
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    state = lambda: p.evaluate('JSON.parse(localStorage.lmf_aisho_v1||"null")')
+
+    def shot(name, **o):
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), (tag, name)
+        if out:
+            out.mkdir(parents=True, exist_ok=True)
+            p.screenshot(path=out/f'{tag}-{name}.png', **o)
+
+    # 1) 登録が無い人のホーム。足したボタンの字が1行で、ほかのボタンと同じ並び。
+    p.goto(url)
+    door = loc('#home [data-tribe-open]')
+    expect(door).to_be_visible()
+    shot('home-empty')
+    assert door.evaluate("""e=>{
+      const lines=x=>{const r=document.createRange();r.selectNodeContents(x);return new Set([...r.getClientRects()].map(b=>Math.round(b.top))).size};
+      const box=e.getBoundingClientRect();
+      return [...e.querySelectorAll('.hct b,.hct span')].every(x=>lines(x)===1&&x.scrollWidth<=x.clientWidth+1)&&box.left>=0&&box.right<=innerWidth
+    }"""), tag
+    p.evaluate('v=>localStorage.lmf_hiden_v1=JSON.stringify(v)', sample(29))
+    p.goto(url+'?home=1')
+    expect(loc('#home .hcnt')).to_have_text('29セット')
+    shot('home')
+    shot('home-full', full_page=True)
+
+    # 2) 候補。最初から10件並び、モン類を替えるとその類の子になる。
+    door.tap()
+    rows, kid = loc('.tribeRow'), loc('.tribeRow').first.locator('.tribeKids button')
+    expect(rows).to_have_count(10)
+    shot('list')
+    for kind, size in KINDS.items():
+        loc(f'[data-tribe={kind}]').tap()
+        expect(loc('#tribeKinds [aria-pressed=true]')).to_have_text(kind)
+        expect(kid).to_have_count(size)
+        expect(loc('#tribeHint')).to_contain_text(f'{kind}の{size}種')
+        fits = loc('#tribeDialog').evaluate("""d=>{
+          const bad=[],box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+          const rows=d.querySelector('#tribeRows');
+          if(rows.scrollWidth>rows.clientWidth+1)bad.push('横にはみ出す');
+          for(const b of d.querySelectorAll('.comboMember b,.comboMember small,.tribeStats small,.tribeStats strong,.tribeKids b,#tribeKinds button,.tribeStats>b')){
+            const t=box(b),host=b.closest('.comboSide,.tribeKids button,.tribeStats>span,#tribeKinds button,.tribeStats').getBoundingClientRect();
+            if(t.left<host.left-.5||t.right>host.right+.5)bad.push('枠から出る '+b.textContent+' '+(t.right-host.right).toFixed(1));
+            if(b.tagName==='B'&&b.getClientRects().length>1)bad.push('割れる '+b.textContent)
+          }
+          for(const b of d.querySelectorAll('.tribeKids button')){
+            const r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),m=b.querySelector('.affMark').getBoundingClientRect(),n=box(b.querySelector('b'));
+            if(r.height<44||r.width<40)bad.push('押す所が小さい '+r.width+'x'+r.height);
+            if(n.top<i.bottom-2)bad.push('点が顔に重なる '+b.textContent);
+            if(m.right>r.right+.5||m.top<r.top-.5)bad.push('記号がはみ出す')
+          }
+          return bad
+        }""")
+        assert not fits, (tag, kind, fits[:6])
+        if width == 390:
+            shot('kind-'+str(list(KINDS).index(kind)))
+
+    # ホームから開いた時も、端末の「戻る」と「閉じる」でホームに残る。
+    p.go_back()
+    expect(loc('#tribeDialog')).not_to_be_visible()
+    expect(door).to_be_visible()
+    door.tap()
+    loc('[data-tribe-close]').tap()
+    expect(loc('#tribeDialog')).not_to_be_visible()
+    p.wait_for_function('history.state.level===0')
+    expect(door).to_be_visible()
+    door.tap()
+    expect(rows).to_have_count(10)
+    expect(loc('#tribeKinds [aria-pressed=true]')).to_have_text('創造')
+
+    if width == 390:
+        # 3) 点と並びを、表から数え直した答えと比べる。
+        loc('#tribeCount').select_option('30')
+        for kind, kids in kinds.items():
+            loc(f'[data-tribe={kind}]').tap()
+            for order, key in ORDERS.items():
+                loc('#tribeSort').select_option(order)
+                expect(rows).to_have_count(30)
+                seen = rows.evaluate_all("""rs=>rs.map(r=>({
+                  names:[...r.querySelectorAll('.comboMember b')].map(b=>b.textContent),
+                  kids:[...r.querySelectorAll('.tribeKids button')].map(b=>[b.getAttribute('aria-label').split(' '),b.querySelector('b').textContent,b.className]),
+                  stats:[...r.querySelectorAll('.tribeStats strong')].map(b=>b.textContent)}))""")
+                want = answers(rules, kids, key)[:30]
+                for row, answer in zip(seen, want):
+                    p1, g, p2, h = row['names']
+                    scores = {label[0]: float(label[1]) for label, _, _ in row['kids']}
+                    assert set(scores) == set(kids), (kind, scores)
+                    values = list(scores.values())
+                    for (name, _, mark, *_), text, style in row['kids']:
+                        assert scores[name] == rules.total(name, (p1, g, g, p2, h, h)), (kind, order, name, row)
+                        assert mark == rules.mark('j2', scores[name]).replace('王冠', '👑') and f'{scores[name]:g}' == text
+                        assert (style == 'low') == (scores[name] == min(values))
+                    assert (key(values), min(values), sum(values)) == answer, (kind, order, row, answer)
+                    assert row['stats'][0].startswith(f'{min(values):g}') and row['stats'][1] == f'{round(sum(values)/len(values)*10+1e-9)/10:g}'
+                    rank = RANKS.index(rules.mark('j2', min(values)))
+                    assert row['stats'][2] == f"あと{rules.marks['j2'][rank]-min(values):g}", row
+                assert len({frozenset((r['names'][0], r['names'][2])) for r in seen}) == 30
+
+    # 4) 子を押すと結果が開き、候補にも前の選択にも戻れる。手持ちは変わらない。
+    held = p.evaluate('localStorage.lmf_hiden_v1')
+    loc('[data-tribe-close]').tap()
+    p.wait_for_function('history.state.level===0')
+    p.goto(url+'?plan=1#plan')
+    loc('#lc [data-c=ドラゴン]').tap()
+    loc('#l1 [data-n=ハム]').tap()
+    p.evaluate("""()=>{const s=JSON.parse(localStorage.lmf_aisho_v1);s.sub={c:'same'};s.subMode='same';localStorage.lmf_aisho_v1=JSON.stringify(s)}""")
+    p.reload()
+    before = state()
+    loc('#nav [data-tab=home]').tap()
+    door.tap()
+    loc('[data-tribe=獣族]').tap()
+    loc('#tribeSort').select_option('low')
+    third = rows.nth(2)
+    third.scroll_into_view_if_needed()
+    chosen = third.locator('.comboMember b').all_text_contents()
+    button = third.locator('.tribeKids button').nth(3)
+    name, score, mark = button.get_attribute('aria-label').split(' ')[:3]
+    at = loc('#tribeRows').evaluate('e=>e.scrollTop')
+    button.tap()
+    expect(loc('#tribeDialog')).not_to_be_visible()
+    expect(loc('#res .agNowBadge strong')).to_have_text(score)
+    now = state()
+    assert now['c'] == name and [now[k] for k in ('p1', 'g1', 'g2', 'p2', 'g3', 'g4')] == [chosen[0], chosen[1], chosen[1], chosen[2], chosen[3], chosen[3]]
+    assert float(score) == rules.total(name, tuple(now[k] for k in ('p1', 'g1', 'g2', 'p2', 'g3', 'g4')))
+    shot('result')
+    loc('[data-result-back]').tap()
+    expect(loc('#tribeKinds [aria-pressed=true]')).to_have_text('獣族')
+    expect(loc('#tribeSort')).to_have_value('low')
+    assert abs(loc('#tribeRows').evaluate('e=>e.scrollTop')-at) < 2, tag
+    # 端末の「戻る」では、候補だけが閉じる。
+    p.go_back()
+    expect(loc('#tribeDialog')).not_to_be_visible()
+    expect(loc('#res .agNowBadge strong')).to_have_text(score)
+    loc('#affResultUndo button').tap() if loc('#affResultUndo button').is_visible() else None
+    after = state()
+    if after['c'] != name:
+        for k in ('c', 'p1', 'lk', 'sub', 'subMode', 'step'):
+            assert after[k] == before[k], (tag, k, after[k], before[k])
+    assert p.evaluate('localStorage.lmf_hiden_v1') == held
+    # 5) 除いた血統は、親にも祖父母にも出ない。
+    p.evaluate("""()=>{const s=JSON.parse(localStorage.lmf_aisho_v1);s.ex=['キジン','ジョーカー','ハム'];s.exs='all';localStorage.lmf_aisho_v1=JSON.stringify(s)}""")
+    p.reload()
+    loc('#nav [data-tab=home]').tap()
+    door.tap()
+    expect(loc('#tribeHint')).to_contain_text('絞り込み中の血統だけで')
+    assert not {'キジン', 'ジョーカー', 'ハム'} & set(loc('.tribeRow .comboMember b').all_text_contents())
+    assert not errors, errors
+    p.close()
+    print(tag, 'OK', flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--engine', choices=['chromium', 'webkit'])
+    parser.add_argument('--width', type=int, choices=SIZES)
+    parser.add_argument('--out', type=Path)
+    args = parser.parse_args()
+    html = (ROOT/'index.html').read_text(encoding='utf-8')
+    rules, kinds = Rules(html), members(html)
+    assert {k: len(v) for k, v in kinds.items()} == KINDS and sorted(sum(kinds.values(), [])) == sorted(rules.names)
+    server, url = serve(ROOT)
+    try:
+        with sync_playwright() as pw:
+            for engine in [args.engine] if args.engine else ['chromium', 'webkit']:
+                browser = pw[engine].launch(executable_path=shutil.which(engine) if engine == 'chromium' else None)
+                for width in [args.width] if args.width else SIZES:
+                    check(browser, url, width, args.out, rules, kinds)
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()

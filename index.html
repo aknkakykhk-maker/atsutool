@@ -4134,6 +4134,64 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 .comboScore{grid-column:3;grid-row:2;align-self:start;display:grid;justify-items:center;gap:2px;color:#5a3719;font-size:11px}
 .comboScore strong{font-size:clamp(17px,4.8vw,21px);display:flex;align-items:center;gap:3px;color:#3b200d}
 .comboScore .affMark{margin:0;min-width:19px;width:19px;height:19px}
+#tribeDialog{width:min(500px,calc(100vw - 12px));max-width:none;padding:0;margin:auto;height:calc(100dvh - var(--sat) - var(--sab) - 20px);border:1px solid #70401e;border-radius:17px;background:#f9edcf;color:#39210f;box-shadow:0 6px 28px #2f160c73;overflow:hidden}
+#tribeDialog[open]{display:flex;flex-direction:column}
+#tribeDialog::backdrop{background:#21100899}
+#tribeDialog header{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:5px 9px;background:linear-gradient(#fff8db,#ffdc7c);border-bottom:1px solid #be8735}
+#tribeTitle{font-size:clamp(15px,4.4vw,18px);outline:none}
+#tribeDialog .gb{font-size:14px;padding:4px 11px;min-height:40px;flex:none}
+#tribeKinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;padding:8px 8px 0}
+#tribeKinds button{min-height:44px;padding:0;font-size:15px;font-weight:750;white-space:nowrap;border:1px solid #b78f56;border-radius:10px;background:#fffaf0;color:#543211}
+#tribeKinds button[aria-pressed=true]{background:#4b2e7c;border-color:#33195f;color:#fff}
+#tribeHint{font-size:12px;line-height:1.45;margin:6px 10px;color:#674726}
+#tribeRows{flex:1;min-height:0;padding:0 5px 10px;overflow:auto;overscroll-behavior:contain}
+.tribeRow{background:#fffdf6;border:1px solid #d5b480;border-radius:11px;padding:5px;box-shadow:0 2px 1px #7f42152b}
+.tribeRow+.tribeRow{margin-top:7px}
+.tribeStats{display:grid;grid-template-columns:auto 1.15fr .9fr 1.1fr;align-items:end;gap:6px;padding:0 3px 4px}
+.tribeStats>b{align-self:center;background:#efe5d2;color:#745329;border-radius:6px;font-size:13px;padding:3px 6px;white-space:nowrap}
+.tribeRow:first-child .tribeStats>b{background:#ffda73;color:#643a05}
+.tribeStats span{min-width:0}
+.tribeStats small{display:block;font-size:11px;line-height:1.3;color:#674726;white-space:nowrap}
+.tribeStats strong{display:flex;align-items:center;gap:3px;font-size:16px;line-height:1.25;white-space:nowrap;color:#3b200d}
+.tribeStats .affMark{margin:0;min-width:18px;width:18px;height:18px}
+.tribeSides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.tribeSides .comboSide{grid-row:auto}
+.tribeSides .comboMember{font-size:clamp(12px,3.6vw,15px)}
+.tribeSides .comboMember small{width:3em}
+.tribeSides .comboMember>span{white-space:nowrap}
+.tribeKids{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;margin-top:4px}
+.tribeKids button{position:relative;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;padding:3px 0;border:1px solid #e0cda5;border-radius:8px;background:#fdf6e2;color:#3b200d}
+.tribeKids button:active,.tribeKids button:focus-visible{background:#fff1bd;outline:2px solid #b37d26;outline-offset:-2px}
+.tribeKids button.low{border-color:#a8542c;background:#ffeadb}
+.tribeKids .pi{width:32px;height:32px;border-radius:50%}
+.tribeKids b{font-size:clamp(12px,3.5vw,14px);line-height:1.2;letter-spacing:-.03em}
+.tribeKids .affMark{position:absolute;top:1px;right:1px;margin:0;min-width:16px;width:16px;height:16px}
+.k-tribe{--c1:#efe4ff;--c2:#c9b1f0;--ce:#6c4ea6;--ct:#37205f;--g:#5a3a94;--sel:#efe6ff}
+#home .tribeIcon{display:grid;grid-template-columns:1fr 1fr;gap:2px;place-items:center}
+#home .tribeIcon .pc{width:21px;height:21px;border-width:1px}
+/* 入口が4つになっても、手持ちまで動かさずに見えるように、背の低い画面だけ詰める。 */
+@media(max-height:880px){
+ #home .easyIntent,#home .hc.easyIntent.k-plan{min-height:50px;padding-block:3px}
+ #home .hpRow .hpHero,#home .hpRow .hpLearn{min-height:57px;padding-block:5px}
+ #home .easyPurpose{margin:8px 0 3px}#home .easyChoices{gap:6px}
+ #home .hcg .p3x{margin-top:4px}
+}
+@media(max-height:640px){
+ #vhome{padding-top:6px}
+ #home .easyIntent,#home .hc.easyIntent.k-plan{min-height:44px;padding-block:1px}
+ #home .hpRow .hpHero,#home .hpRow .hpLearn{min-height:50px;padding-block:3px}
+ #home .hpHero .hct b,#home .hpHero .hct span{line-height:1.25}
+ #home .easyPurpose{margin:5px 0 2px}#home .easyChoices{gap:4px}
+ #home .easyIcon{height:36px}#home .easyIcon .pc{width:34px;height:34px}#home .easyPair .pc{width:25px;height:25px}
+ #home .hcg .hc{padding-top:2px}
+}
+/* 一番小さい画面では、登録ボタンの説明を1行に収めて、手持ち秘伝を下の帯から離す。 */
+@media(max-width:350px) and (max-height:640px){
+ #home .hpRow .hpHero,#home .hpRow .hpLearn{min-height:46px}#home .hpRow .hpHero{gap:7px;padding-inline:7px}
+ #home .hpRow .hpLearn{width:54px;gap:1px;padding-block:1px;line-height:1.3}#home .hpLearn i{width:20px;height:20px;font-size:13px}
+ #home .hpHero .hpCamera{width:32px;height:32px}#home .hpHero .hct span{font-feature-settings:"palt"}
+}
+@media(max-height:640px){#home .tribeIcon{gap:1px}#home .tribeIcon .pc{width:17px;height:17px}}
 #hd .resultBack{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 5px;color:#fff7db;font-size:16px;font-weight:bold}
 #hd .resultBack span{font-size:24px}
 #hd [data-kin-back] small{font-size:12px;padding:3px 6px;background:#ffebac;border-radius:5px;color:#5c320c}
@@ -4177,7 +4235,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 <aside id="exampleBar" class="pad" hidden><div class="wrap"><span><b>計算例</b>保存されません</span><button class="gb" id="endExample">元の組み合わせに戻す</button></div></aside>
 <div id="saveError" role="alert" hidden><span></span><textarea hidden readonly aria-label="登録済みの控え"></textarea><button class="gb" data-safe-copy hidden>登録済みの控えをコピー</button> <button class="gb" data-safe-raw hidden>元の保存内容を表示</button> <button class="gb" data-safe-close>閉じる</button></div>
 <header class="top pad t-home" id="top"><div class="wrap">
-<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><span class="hdTools"><a class="gdc" data-guide href="guide.html?v=v12-20261231v">ガイド</a><button id="updateCheck" type="button" aria-haspopup="dialog" aria-controls="updateInfo">更新確認</button></span></div></div>
+<div id="hd"><div class="hdh0"><img src="data:image/jpeg;base64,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" alt=""><div><h1 class="big1">あつ～る</h1><p>相性計算と、秘伝の管理</p><small class="appVersion" data-app-version></small></div><span class="hdTools"><a class="gdc" data-guide href="guide.html?v=v12-20270101w">ガイド</a><button id="updateCheck" type="button" aria-haspopup="dialog" aria-controls="updateInfo">更新確認</button></span></div></div>
 <div id="plan" hidden></div>
 </div></header>
 
@@ -4263,9 +4321,9 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
    <button class="gb hand" data-hadd="1">画像なしで手入力する</button>
    <div class="shootChoices">
     <h3>どこを撮る？</h3>
-    <a data-guide href="guide.html?v=v12-20261231v#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
-    <a data-guide href="guide.html?v=v12-20261231v#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
-    <a class="helpReview" data-guide href="guide.html?v=v12-20261231v#detail/5">読み取りが違っていたら</a>
+    <a data-guide href="guide.html?v=v12-20270101w#shot"><b>秘伝一覧</b><span>総合力も読むなら、選択画面も一緒に。</span></a>
+    <a data-guide href="guide.html?v=v12-20270101w#detail"><b>モンスター詳細 → 伝授</b><span>名前と総合力、いちばん下の秘伝まで。</span></a>
+    <a class="helpReview" data-guide href="guide.html?v=v12-20270101w#detail/5">読み取りが違っていたら</a>
    </div>
    <small class="hpPrivacy">画像はこの端末の中だけで読み取ります。</small>
    </section>
@@ -4376,7 +4434,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
  </section>
  <section data-rs="how" hidden>
   <h2>計算のしかた</h2>
-  <a class="gdl" data-guide href="guide.html?v=v12-20261231v#mechanism">相性の仕組みを図で見る</a>
+  <a class="gdl" data-guide href="guide.html?v=v12-20270101w#mechanism">相性の仕組みを図で見る</a>
   <ol class="how3">
    <li><b>片親</b><em>子×親<br>＋ MIN(子×祖父, 親×祖父)<br>＋ MIN(子×祖母, 親×祖母)</em>メイン同士とサブ同士で別々に計算し、最後に足します。表は「行 → 列」の向きで引き、MINは低い方を使います。サブのどちらかがレア（ノーブル・ロードを含む）なら、その組の値は32です。さらに共通秘伝・ノーブル・補正を足します。</li>
    <li><b>親①×親②</b>親①から親②へのメインとサブの合計です。</li>
@@ -4448,6 +4506,18 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
  </div>
  <p id="comboHint" role="status"></p>
  <div id="comboRows"></div>
+</dialog>
+<dialog id="tribeDialog" aria-labelledby="tribeTitle">
+ <header><strong id="tribeTitle" tabindex="-1" autofocus>モン類で探す</strong><button type="button" class="gb" data-tribe-close>閉じる</button></header>
+ <div id="tribeKinds" role="group" aria-label="モン類"></div>
+ <div class="comboOrder">
+  <label>並べ替え<select id="tribeSort">
+   <option value="both">おすすめ順</option><option value="low">低い子が高い順</option><option value="mean">平均が高い順</option>
+  </select></label>
+  <label>表示件数<select id="tribeCount"><option value="5">5件</option><option value="10" selected>10件</option><option value="20">20件</option><option value="30">30件</option></select></label>
+ </div>
+ <p id="tribeHint" role="status"></p>
+ <div id="tribeRows"></div>
 </dialog>
 <dialog id="savedCompare" aria-labelledby="scTitle">
  <header><strong id="scTitle">元画像と秘伝</strong><button class="gb" data-sczoom aria-pressed="false">拡大</button><button class="gb" data-scclose>閉じる</button></header>
@@ -4557,8 +4627,8 @@ const ix=n=>M.indexOf(n),w0=(a,b)=>(a===RARE||b===RARE)?32:T[ix(a)][ix(b)],w=(a,
 const $=id=>document.getElementById(id);
 // 版付きのガイドURLを正本にして、キャッシュされた本体にも正しい版を表示する。
 const APP_VERSION=new URL(document.querySelector('#hd a[data-guide]').href).searchParams.get('v')||'';
-const RELEASE_LOG=[{"version":"v12-20261231v","updated":"2026/12/31 18:28","message":"狭い画面で、共通秘伝とノーブルの数字が重なる所や、候補一覧の長い名前が2行に割れる所などを直しました。相性の計算と手持ちは変わりません。"},{"version":"v12-20261231u","updated":"2026/12/31 18:15","message":"手持ちの「比較」で、残っている写真を読み直して足りない秘伝と★を入れられます。同じ画面で追加・訂正もできます。12/27の夕方より前に登録したセットは、一度読み直すのがおすすめです。相性値は12/31に新しい値へ替えたので、点やマークが前と変わることがあります。✎で直した値は残ります。"},{"version":"v12-20261231t","updated":"2026/12/31 14:43","message":"相性値・共通秘伝・ノーブル★・マークの境目を実機の検証結果に更新しました（調査：ソラシド）。同じ組み合わせでも点やマークが変わることがあります。固定していない枠や候補の順位は自動で替わることがあります。固定した枠と✎で直した値は残ります。✎の値を新しい値にするには「戻す」を押してください。"},{"version":"v12-20261229r","updated":"2026/12/29 13:47","message":"「全部おまかせ」「残りを最適化」の候補一覧に、親・祖父・祖母の6体を同じ大きさの顔アイコンと名前で表示します。左が親①側、右が親②側です。祖父と祖母が同じ場合も両方の枠に表示します。"},{"version":"v12-20261229q","updated":"2026/12/29 13:34","message":"早引き表の「詳細条件」で共通Ⅲ・Ⅱとノーブル★を入力し、「結果へ」を押します。結果で直した数も「早引き表に戻る」で残り、モンスターを選び直しても再入力は不要です。"},{"version":"v12-20261229p","updated":"2026/12/29 13:12","message":"ホームの「更新確認」から、今使っている版と過去の更新内容を読めます。「更新する」で新しい版を開いたときは、更新情報が一度だけ自動で表示されます。"},{"version":"v12-20261229o","updated":"2026/12/29 12:55","message":"早引き表の右上に家系図を常に表示します。表の候補を押すと固定、同じ列の別の候補で入れ替え、固定中の候補をもう一度押すと解除します。固定スイッチは不要になりました。"},{"version":"v12-20261229n","updated":"2026/12/29 12:26","message":"早引き表の「タップ固定」をオンにすると、好きな順に親・祖父母を固定できます。右上の家系図に鍵が付き、残りは合算が一番高くなる組に変わります。同じ行をもう一度押すと解除できます。"},{"version":"v12-20261229m","updated":"2026/12/29 12:10","message":"早引き表の「家系順」で「アイコン」を押すと、顔と点数を1行にして多くの候補を見渡せます。「名前」で戻せます。選んだ表示は次回も使えます。"},{"version":"v12-20261229l","updated":"2026/12/29 11:59","message":"早引き表を横にスライドして親②の祖父母を変更できます。手持ちの組み合わせは両タブに「条件指定」を追加。ノラモンと全6種のノーブルを検索でき、親と祖父母の秘伝を1画面で確認できます。"},{"version":"v12-20261229k","updated":"2026/12/29 11:24","message":"ホームから手持ちの組み合わせへ。顔で選択し、親を押して秘伝を確認。逆引きは親ごとに絞り込めます。総合力が未入力のときは、写真を見ながら入力できます。"},{"version":"v12-20261229j","updated":"2026/12/29 10:35","message":"手持ち2セットの相性順位と逆引きを追加。祖母だけでも固定して候補を選べます。祖父母の反対側への反映、早引き表のリセット、共通秘伝・ノーブル★の表記、元画像と秘伝の比較を改善しました。"},{"version":"v12-20261229i","updated":"2026/12/29 09:48","message":"「全部おまかせ」で候補を10件表示。並べ替えと件数を選べます。組み合わせ・逆引き・早引きの選択を分け、相性から子の順位へ戻れるようにしました。"},{"version":"v12-20261229h","updated":"2026/12/29 09:32","message":"スクショ登録で、同じモンスターの秘伝が重なって写っていたら、全体が見える写真に自動でまとめます。元画像は残ります。"},{"version":"v12-20261229g","updated":"2026/12/29 08:42","message":"ホームから更新できるようになりました。手持ちの秘伝は3体分と総合力・共通・ノーブルをまとめて表示します。"}];
-const APP_UPDATED='2026/12/31 18:28'; // 日本時間、公開用の更新日時
+const RELEASE_LOG=[{"version":"v12-20270101w","updated":"2027/01/01 20:58","message":"ホームに「モン類で探す」を足しました。魔族や獣族などを選ぶと、その類の子みんなに幅広く相性が取れる、親と祖父母の候補が並びます。相性の計算と手持ちは変わりません。"},{"version":"v12-20261231v","updated":"2026/12/31 18:28","message":"狭い画面で、共通秘伝とノーブルの数字が重なる所や、候補一覧の長い名前が2行に割れる所などを直しました。相性の計算と手持ちは変わりません。"},{"version":"v12-20261231u","updated":"2026/12/31 18:15","message":"手持ちの「比較」で、残っている写真を読み直して足りない秘伝と★を入れられます。同じ画面で追加・訂正もできます。12/27の夕方より前に登録したセットは、一度読み直すのがおすすめです。相性値は12/31に新しい値へ替えたので、点やマークが前と変わることがあります。✎で直した値は残ります。"},{"version":"v12-20261231t","updated":"2026/12/31 14:43","message":"相性値・共通秘伝・ノーブル★・マークの境目を実機の検証結果に更新しました（調査：ソラシド）。同じ組み合わせでも点やマークが変わることがあります。固定していない枠や候補の順位は自動で替わることがあります。固定した枠と✎で直した値は残ります。✎の値を新しい値にするには「戻す」を押してください。"},{"version":"v12-20261229r","updated":"2026/12/29 13:47","message":"「全部おまかせ」「残りを最適化」の候補一覧に、親・祖父・祖母の6体を同じ大きさの顔アイコンと名前で表示します。左が親①側、右が親②側です。祖父と祖母が同じ場合も両方の枠に表示します。"},{"version":"v12-20261229q","updated":"2026/12/29 13:34","message":"早引き表の「詳細条件」で共通Ⅲ・Ⅱとノーブル★を入力し、「結果へ」を押します。結果で直した数も「早引き表に戻る」で残り、モンスターを選び直しても再入力は不要です。"},{"version":"v12-20261229p","updated":"2026/12/29 13:12","message":"ホームの「更新確認」から、今使っている版と過去の更新内容を読めます。「更新する」で新しい版を開いたときは、更新情報が一度だけ自動で表示されます。"},{"version":"v12-20261229o","updated":"2026/12/29 12:55","message":"早引き表の右上に家系図を常に表示します。表の候補を押すと固定、同じ列の別の候補で入れ替え、固定中の候補をもう一度押すと解除します。固定スイッチは不要になりました。"},{"version":"v12-20261229n","updated":"2026/12/29 12:26","message":"早引き表の「タップ固定」をオンにすると、好きな順に親・祖父母を固定できます。右上の家系図に鍵が付き、残りは合算が一番高くなる組に変わります。同じ行をもう一度押すと解除できます。"},{"version":"v12-20261229m","updated":"2026/12/29 12:10","message":"早引き表の「家系順」で「アイコン」を押すと、顔と点数を1行にして多くの候補を見渡せます。「名前」で戻せます。選んだ表示は次回も使えます。"},{"version":"v12-20261229l","updated":"2026/12/29 11:59","message":"早引き表を横にスライドして親②の祖父母を変更できます。手持ちの組み合わせは両タブに「条件指定」を追加。ノラモンと全6種のノーブルを検索でき、親と祖父母の秘伝を1画面で確認できます。"},{"version":"v12-20261229k","updated":"2026/12/29 11:24","message":"ホームから手持ちの組み合わせへ。顔で選択し、親を押して秘伝を確認。逆引きは親ごとに絞り込めます。総合力が未入力のときは、写真を見ながら入力できます。"},{"version":"v12-20261229j","updated":"2026/12/29 10:35","message":"手持ち2セットの相性順位と逆引きを追加。祖母だけでも固定して候補を選べます。祖父母の反対側への反映、早引き表のリセット、共通秘伝・ノーブル★の表記、元画像と秘伝の比較を改善しました。"},{"version":"v12-20261229i","updated":"2026/12/29 09:48","message":"「全部おまかせ」で候補を10件表示。並べ替えと件数を選べます。組み合わせ・逆引き・早引きの選択を分け、相性から子の順位へ戻れるようにしました。"},{"version":"v12-20261229h","updated":"2026/12/29 09:32","message":"スクショ登録で、同じモンスターの秘伝が重なって写っていたら、全体が見える写真に自動でまとめます。元画像は残ります。"},{"version":"v12-20261229g","updated":"2026/12/29 08:42","message":"ホームから更新できるようになりました。手持ちの秘伝は3体分と総合力・共通・ノーブルをまとめて表示します。"}];
+const APP_UPDATED='2027/01/01 20:58'; // 日本時間、公開用の更新日時
 document.querySelectorAll('[data-app-version]').forEach(e=>{e.textContent='更新 '+APP_UPDATED;e.title=APP_VERSION});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const f=x=>Math.round(x*10)/10;
@@ -5668,6 +5738,7 @@ function resultHeading(text){
 }
 function returnToOrigin(){
  if(S.calcArea==='rev')backToRank();
+ else if(S.comboReturn?.tribe)showTribes(S.comboReturn);
  else if(S.comboReturn)showCombos(S.comboReturn);
  else if(kinResult(S)){S.rt='family';openTab('ref')}
 }
@@ -5756,6 +5827,92 @@ function showCombos(origin={}){
   rows.replaceChildren();dialog.onclick=dialog.onclose=$('comboSort').onchange=$('comboCount').onchange=null
  };
  list();dialog.showModal();rows.scrollTop=origin.scroll||0
+}
+// モン類の全員に幅広く相性が取れる親と祖父母を探す。
+// 点は「元の相性」。サブは全部レア、祖父と祖母は同じ血統にそろえる（別にしても、1位の一番低い子は2点までしか上がらない）。
+const tribeKinds=()=>monsterKinds.map(kind=>{
+ const names=new Set(bookRows.filter(r=>r[4]===kind).map(r=>r[2]));
+ return {kind,kids:M.filter(n=>names.has(n))}
+});
+const tribeOrders={
+ both:{note:'一番低い子と平均の、両方が高い順',key:r=>r.low*r.scores.length+r.sum},
+ low:{note:'一番低い子の点が高い順',key:r=>r.low},
+ mean:{note:'平均が高い順',key:r=>r.sum}
+};
+function tribeCombos(kids,order){
+ const W=scoreTable(),P=pool(),Gs=G(),key=tribeOrders[order].key,rare=7*W[RARE][RARE];
+ const better=(a,b)=>key(a)-key(b)||a.low-b.low||a.sum-b.sum;
+ // 親ごとに、どの子でもほかの祖父母に負ける組を先に外す。
+ const sides=P.map(p=>{
+  const kept=[];
+  for(const [g,v] of Gs.map(g=>[g,kids.map(c=>W[c][p]+2*Math.min(W[c][g],W[p][g]))]).sort((a,b)=>b[1].reduce((x,y)=>x+y)-a[1].reduce((x,y)=>x+y)))
+   if(!kept.some(([,u])=>u.every((x,i)=>x>=v[i])))kept.push([g,v]);
+  return kept
+ });
+ const rows=[];
+ for(let i=0;i<P.length;i++)for(let j=i;j<P.length;j++){
+  // 親同士の点は①と②を入れ替えると変わるので、高い方の並びにする。
+  const [x,y]=W[P[i]][P[j]]<W[P[j]][P[i]]?[j,i]:[i,j],base=W[P[x]][P[y]]+rare;let best=null;
+  for(const [g,a] of sides[x])for(const [h,b] of sides[y]){
+   const scores=a.map((v,k)=>v+b[k]+base),row={p1:P[x],g1:g,g2:g,p2:P[y],g3:h,g4:h,scores,low:Math.min(...scores),sum:scores.reduce((m,n)=>m+n)};
+   if(!best||better(row,best)>0)best=row
+  }
+  if(best)rows.push(best)
+ }
+ return rows.sort((a,b)=>better(b,a))
+}
+let tribeNow='';
+function showTribes(origin={}){
+ const dialog=$('tribeDialog'),list=$('tribeRows'),kinds=tribeKinds();
+ let rows=[],kids=[];
+ tribeNow=kinds.some(k=>k.kind===origin.tribe)?origin.tribe:tribeNow||kinds[0].kind;
+ $('tribeSort').value=Object.hasOwn(tribeOrders,origin.sort)?origin.sort:'both';
+ $('tribeCount').value=['5','10','20','30'].includes(origin.count)?origin.count:'10';
+ function paint(){
+  const order=$('tribeSort').value;
+  kids=kinds.find(k=>k.kind===tribeNow).kids;
+  $('tribeKinds').innerHTML=kinds.map(({kind})=>'<button type="button" data-tribe="'+kind+'" aria-pressed="'+(kind===tribeNow)+'">'+kind+'</button>').join('');
+  rows=tribeCombos(kids,order).slice(0,+$('tribeCount').value);
+  $('tribeHint').innerHTML=rows.length?'<b>'+esc(tribeNow)+'の'+kids.length+'種</b>　'+tribeOrders[order].note+'。子の顔を押すと結果が開きます。'+(S.ex.length||S.ownOn?'<br>絞り込み中の血統だけで探しています。':''):'条件に合う候補がありません。絞り込みを見直してください。';
+  const side=(n,p,g)=>'<span class="comboSide"><span class="comboMember">'+ico(p,'pi')+'<span><small>親'+n+'</small> <b>'+esc(p)+'</b></span></span>'+
+   '<span class="comboMember">'+ico(g,'pi')+'<span><small>祖父母</small> <b>'+esc(g)+'</b></span></span></span>';
+  list.innerHTML=rows.map((r,i)=>{
+   const next=TH2.find(x=>r.low<x[0]);
+   return '<section class="tribeRow" aria-label="'+(i+1)+'位">'+
+    '<div class="tribeStats"><b>'+(i+1)+'位</b>'+
+     '<span><small>一番低い子</small><strong>'+rankScore(r.low)+affMark(j2(r.low))+'</strong></span>'+
+     '<span><small>平均</small><strong>'+rankScore(f(r.sum/kids.length))+'</strong></span>'+
+     '<span><small>'+(next?'全員'+markText(next[1])+'まで':'全員')+'</small><strong>'+(next?'あと'+scoreGap(next[0]-r.low):affMark(j2(r.low)))+'</strong></span></div>'+
+    '<div class="tribeSides">'+side('①',r.p1,r.g1)+side('②',r.p2,r.g3)+'</div>'+
+    '<div class="tribeKids" style="--n:'+kids.length+'">'+kids.map((c,k)=>'<button type="button" data-tribe-pick="'+i+'|'+k+'"'+(r.scores[k]===r.low?' class="low"':'')+' aria-label="'+esc(c)+' '+rankScore(r.scores[k])+' '+markText(j2(r.scores[k]))+' 結果を見る">'+
+      ico(c,'pi')+'<b>'+rankScore(r.scores[k])+'</b>'+affMark(j2(r.scores[k]))+'</button>').join('')+'</div></section>'
+  }).join('');
+  list.scrollTop=0
+ }
+ $('tribeSort').onchange=$('tribeCount').onchange=paint;
+ dialog.onclick=e=>{
+  e.stopPropagation();
+  if(e.target.closest('[data-tribe-close]')){dialog.close();return}
+  const kind=e.target.closest('[data-tribe]');
+  if(kind){tribeNow=kind.dataset.tribe;paint();$('tribeKinds').querySelector('[aria-pressed=true]').focus({preventScroll:true});return}
+  const pick=e.target.closest('[data-tribe-pick]');if(!pick)return;
+  const [i,k]=pick.dataset.tribePick.split('|').map(Number),chosen=rows[i],child=kids[k];if(!chosen)return;
+  const back={child,tribe:tribeNow,sort:$('tribeSort').value,count:$('tribeCount').value,scroll:list.scrollTop};
+  dialog.close();
+  if(tabNow()!=='plan')openTab('plan',1);
+  // 「元に戻す」は、組み合わせで前に選んでいた内容へ。秘伝の数と★は残す。
+  const before=JSON.parse(snapS());delete before.S.comboReturn;
+  exitCompare();delete S.bookChild;
+  Object.assign(S,{c:child,lastC:child,rev:false,ed:'',exp:{},sub:{},subMode:RARE,unit:{a:'',b:''},comboReturn:back});
+  applyChoice(chosen,JSON.stringify(before),child+'と、選んだ親と祖父母を入れました')
+ };
+ dialog.onclose=()=>{
+  if(dialog.open)return;
+  list.replaceChildren();dialog.onclick=dialog.onclose=$('tribeSort').onchange=$('tribeCount').onchange=null;
+  syncNavigation()
+ };
+ paint();dialog.showModal();list.scrollTop=origin.scroll||0;
+ syncNavigation() // ホームから開いた時も、端末の「戻る」で窓だけを閉じる
 }
 function applyChoice(b,before,msg){
  if(!b)return;
@@ -5937,10 +6094,11 @@ function home(o){const c=S.calcArea==='plan'?S.c:S.calcPages.plan?.c,any=SK.some
  ${N?`<button class="hcs2" data-go="boss"><span class="p4x">${LDK.map(([,x])=>`<i style="background:${x}"></i>`).join('')}</span><span class="hct"><b>ボス・ロード・ノラモン</b><span>この${N}セットの中から</span></span></button>`:
  '<button class="hcs2" data-direct-manual><span class="hct"><b>画像なしで手入力する</b></span></button>'}</div>`;
  $('home').innerHTML=`${!demo&&manualRead()?'<button class="resume" data-direct-manual><b>手入力の続きから</b><span>このタブの下書きを開く</span></button>':''}${RV&&!RV.busy?`<button class="resume" data-go="reg"><b>読み取ったスクショの確認が途中です</b><span>タップで続きから</span></button>`:RV?'<button class="resume" data-go="reg"><b>スクショを読み取っています</b><span>タップで進み具合を見る</span></button>':''}
- ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20261231v#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
+ ${RV?'':'<div class="hpRow">'+reg+'<a class="hpLearn" data-guide href="guide.html?v=v12-20270101w#shot" aria-label="スクショの撮り方を見る"><i aria-hidden="true">?</i>撮り方</a></div>'}
  <div class="easyPurpose"><b>相性を調べたい</b><span>登録しなくても使えます</span></div>
  <div class="easyChoices">
   <button class="hc easyIntent k-plan" data-tab="plan"><span class="easyIcon">${ico(A,'pc')}</span>${tx('組み合わせを探す','育てたい子に合う親・祖父母',cont)}<span class="easyArrow" aria-hidden="true">›</span></button>
+  <button type="button" class="hc easyIntent k-tribe" data-tribe-open aria-haspopup="dialog"><span class="easyIcon tribeIcon">${['ピクシー','モッチー','ライガー','ゴーレム'].map(n=>ico(n,'pc')).join('')}</span>${tx('モン類で探す','1つのモン類に幅広い組み合わせ')}<span class="easyArrow" aria-hidden="true">›</span></button>
   <button class="hc easyIntent k-rev" data-tab="rev"><span class="easyIcon easyPair">${ico('ケンタウロス','pc')}${ico('ニャー','pc')}</span>${tx('親から逆引き','親と相性がいい子を探す')}<span class="easyArrow" aria-hidden="true">›</span></button>
   <button class="hc easyIntent k-ref" data-tab="ref" data-easy-rank><span class="easyIcon"><svg class="kinHome" width="48" height="44" viewBox="0 0 48 44" aria-hidden="true">
     <rect x="1" y="2" width="46" height="40" rx="8" fill="#fffae8" stroke="#6b763e" stroke-width="1.6"/>
@@ -5961,7 +6119,7 @@ function home(o){const c=S.calcArea==='plan'?S.c:S.calcPages.plan?.c,any=SK.some
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 let navReady=false,navMoving=false;
 function navPosition(){
- return {atsutool:1,level:S.view==='home'?0:SHT||PAIR||trioReceipt?2:1,tab:tabNow(),
+ return {atsutool:1,level:S.view==='home'?+$('tribeDialog').open:SHT||PAIR||trioReceipt?2:1,tab:tabNow(),
   sub:S.view==='hold'?S.hv:S.view==='ref'?S.rt:S.step};
 }
 function syncNavigation(){
@@ -5998,6 +6156,10 @@ window.addEventListener('popstate',event=>{
  }
  if($('hgrDialog')?.open){
   hGroupBack();syncNavigation();return
+ }
+ if($('tribeDialog').open||$('comboDialog').open){
+  ($('tribeDialog').open?$('tribeDialog'):$('comboDialog')).close();
+  syncNavigation();return
  }
  // 比較の画面だけを閉じる。保存していない直しがあれば、先に確かめる。
  if($('savedCompare').open){scClose();syncNavigation();return}
@@ -21436,6 +21598,7 @@ document.addEventListener('click',async e=>{
   shell(LASTO);syncNavigation();return}
  // 手持ち秘伝
  if(q('[data-pairs-open]')){openHeldPairs();return}
+ if(q('[data-tribe-open]')){showTribes();return}
  if(el=q('[data-inv-side]')){
   if(demo||!['a','b'].includes(el.dataset.invSide))return;
   inventoryFromList=true;inventoryByScore=true;inventoryAscending=false;
@@ -22035,8 +22198,8 @@ render();
 // ===== 公開用だけの足し物：使い方ガイドの入口、ガイドから目的の画面を開く所、ホーム画面のアイコンから開いた時の動き =====
 function isApp(){return navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)} // アイコンから、アプリのように開いている
 function gd2(){ // 入口のガイドの下。アイコンから開いている時は、追加の案内は出さない
- if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261231v#app">ホーム画面に追加して、アプリのように使う</a>';
- return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20261231v#move">Safariで登録した秘伝を、こちらに移す</a>':''}
+ if(!isApp())return'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20270101w#app">ホーム画面に追加して、アプリのように使う</a>';
+ return navigator.standalone===true&&!HL.length?'<a class="gdl gdl2" data-guide href="guide.html?v=v12-20270101w#move">Safariで登録した秘伝を、こちらに移す</a>':''}
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-guide]');if(!a||!RV||!RV.busy)return; // 読み取りの途中は、止めない
  if(isApp()){e.preventDefault();flash('読み取りが終わってから開いてください')}else a.target='_blank'},true);
 {const h=location.hash.slice(1);if(h){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
