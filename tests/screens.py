@@ -128,7 +128,7 @@ def main():
         # ホーム。入口が全部、下のタブに隠れずに最初の画面へ入る。
         visit('home', rows)
         shot('home')
-        targets = ['#home .hpHero', '#home .hpLearn', '#home .k-plan', '#home .k-rev', '#home .k-ref', '#home [data-pairs-open]', '#home [data-go=list]']
+        targets = ['#home .hpHero', '#home .hpLearn', '#home .k-plan', '#home .k-tribe', '#home .k-rev', '#home .k-ref', '#home [data-pairs-open]', '#home [data-go=list]']
         if width != 320:
             targets.append('#home .hcs2')
         for css in targets:

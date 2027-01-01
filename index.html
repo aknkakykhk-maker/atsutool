@@ -4169,7 +4169,22 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 .k-tribe{--c1:#efe4ff;--c2:#c9b1f0;--ce:#6c4ea6;--ct:#37205f;--g:#5a3a94;--sel:#efe6ff}
 #home .tribeIcon{display:grid;grid-template-columns:1fr 1fr;gap:2px;place-items:center}
 #home .tribeIcon .pc{width:21px;height:21px;border-width:1px}
-@media(max-width:350px){#home .tribeIcon{gap:1px}#home .tribeIcon .pc{width:18px;height:18px}}
+/* 入口が4つになっても、手持ちまで動かさずに見えるように、背の低い画面だけ詰める。 */
+@media(max-height:880px){
+ #home .easyIntent,#home .hc.easyIntent.k-plan{min-height:52px;padding-block:4px}
+ #home .hpRow .hpHero,#home .hpRow .hpLearn{min-height:58px;padding-block:5px}
+ #home .easyPurpose{margin:9px 0 4px}#home .easyChoices{gap:6px}
+}
+@media(max-height:640px){
+ #vhome{padding-top:6px}
+ #home .easyIntent,#home .hc.easyIntent.k-plan{min-height:44px;padding-block:1px}
+ #home .hpRow .hpHero,#home .hpRow .hpLearn{min-height:50px;padding-block:3px}
+ #home .hpHero .hct b,#home .hpHero .hct span{line-height:1.25}
+ #home .easyPurpose{margin:5px 0 2px}#home .easyChoices{gap:5px}
+ #home .easyIcon{height:36px}#home .easyIcon .pc{width:34px;height:34px}#home .easyPair .pc{width:25px;height:25px}
+ #home .hcg .hc{padding-top:3px}
+}
+@media(max-height:640px){#home .tribeIcon{gap:1px}#home .tribeIcon .pc{width:17px;height:17px}}
 #hd .resultBack{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 5px;color:#fff7db;font-size:16px;font-weight:bold}
 #hd .resultBack span{font-size:24px}
 #hd [data-kin-back] small{font-size:12px;padding:3px 6px;background:#ffebac;border-radius:5px;color:#5c320c}
@@ -5886,9 +5901,11 @@ function showTribes(origin={}){
  };
  dialog.onclose=()=>{
   if(dialog.open)return;
-  list.replaceChildren();dialog.onclick=dialog.onclose=$('tribeSort').onchange=$('tribeCount').onchange=null
+  list.replaceChildren();dialog.onclick=dialog.onclose=$('tribeSort').onchange=$('tribeCount').onchange=null;
+  syncNavigation()
  };
- paint();dialog.showModal();list.scrollTop=origin.scroll||0
+ paint();dialog.showModal();list.scrollTop=origin.scroll||0;
+ syncNavigation() // ホームから開いた時も、端末の「戻る」で窓だけを閉じる
 }
 function applyChoice(b,before,msg){
  if(!b)return;
@@ -6095,7 +6112,7 @@ function home(o){const c=S.calcArea==='plan'?S.c:S.calcPages.plan?.c,any=SK.some
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 let navReady=false,navMoving=false;
 function navPosition(){
- return {atsutool:1,level:S.view==='home'?0:SHT||PAIR||trioReceipt?2:1,tab:tabNow(),
+ return {atsutool:1,level:S.view==='home'?+$('tribeDialog').open:SHT||PAIR||trioReceipt?2:1,tab:tabNow(),
   sub:S.view==='hold'?S.hv:S.view==='ref'?S.rt:S.step};
 }
 function syncNavigation(){

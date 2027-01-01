@@ -107,6 +107,19 @@ def check(browser, url, width, out, rules, kinds):
         if width == 390:
             shot('kind-'+str(list(KINDS).index(kind)))
 
+    # ホームから開いた時も、端末の「戻る」と「閉じる」でホームに残る。
+    p.go_back()
+    expect(loc('#tribeDialog')).not_to_be_visible()
+    expect(door).to_be_visible()
+    door.tap()
+    loc('[data-tribe-close]').tap()
+    expect(loc('#tribeDialog')).not_to_be_visible()
+    p.wait_for_function('history.state.level===0')
+    expect(door).to_be_visible()
+    door.tap()
+    expect(rows).to_have_count(10)
+    expect(loc('#tribeKinds [aria-pressed=true]')).to_have_text('創造')
+
     if width == 390:
         # 3) 点と並びを、表から数え直した答えと比べる。
         loc('#tribeCount').select_option('30')

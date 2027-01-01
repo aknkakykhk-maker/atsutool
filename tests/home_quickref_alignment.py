@@ -1,4 +1,4 @@
-"""The three home affinity cards share the same icon slot and text column."""
+"""The four home affinity cards share the same icon slot and text column."""
 import argparse
 from pathlib import Path
 import shutil
@@ -13,7 +13,7 @@ METRICS = """() => {
     const icon=card.firstElementChild,text=card.querySelector('.hct'),
           title=text.querySelector('b'),desc=text.querySelector('span'),
           arrow=card.querySelector('.easyArrow'),art=icon.querySelector('svg')||icon;
-    return {type:card.dataset.tab,card:rect(card),icon:rect(icon),art:rect(art),
+    return {type:card.dataset.tab||('tribeOpen' in card.dataset?'tribe':''),card:rect(card),icon:rect(icon),art:rect(art),
             title:rect(title),desc:rect(desc),text:rect(text),arrow:rect(arrow),
             textOverflow:[title,desc,text].some(e=>e.scrollWidth>e.clientWidth+1)};
   });
@@ -27,7 +27,7 @@ def stable(page):
 def geometry(page,tag,out=None):
     stable(page)
     rows=page.evaluate(METRICS)
-    assert [r['type'] for r in rows]==['plan','rev','ref'], (tag,rows)
+    assert [r['type'] for r in rows]==['plan','tribe','rev','ref'], (tag,rows)
     for field, positions in [('icon x',[m['icon']['x'] for m in rows]),('icon width',[m['icon']['w'] for m in rows]),
         ('icon height',[m['icon']['h'] for m in rows]),('title x',[m['title']['x'] for m in rows]),
         ('description x',[m['desc']['x'] for m in rows]),('arrow x',[m['arrow']['x'] for m in rows])]:
