@@ -15,7 +15,7 @@ with sync_playwright() as pw:
                 if n:
                     p.evaluate('v=>localStorage.lmf_hiden_v1=JSON.stringify(v)',sample(n));p.goto(url+'?a=1')
                 p.locator('#home .easyChoices').wait_for()
-                print(name,w,h,n,p.evaluate("""()=>{const y=s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().bottom):null};return {選ぶ:y('#home .easyChoices'),手持ち:y('#home .hcg'),全体:document.documentElement.scrollHeight,ナビ:Math.round(document.querySelector('#nav').getBoundingClientRect().top)}}"""))
+                print(name,w,h,n,p.evaluate("""()=>{const y=s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().bottom):null};return {選ぶ:y('#home .easyChoices'),一覧:y('#home [data-go=list]'),ボス:y('#home .hcs2'),手持ち:y('#home .hcg'),全体:document.documentElement.scrollHeight,ナビ:Math.round(document.querySelector('#nav').getBoundingClientRect().top)}}"""))
                 p.screenshot(path=out/f'home-{name}-{w}x{h}-{n}.png');p.close()
         s.shutdown()
     b.close()
