@@ -27,6 +27,7 @@ m=$1; case $m in
  disturb:*) f="out/$(echo $m | tr :/ __).txt"; IFS=, read w e <<< "${m#disturb:}"; (cd app && python3 -u tests/disturb.py --site ../$w --engine $e --report) 2>&1 | tee $f;;
  prints) python3 -u prints.py > out/prints.txt 2>&1; grep -vc "^Q" out/prints.txt; grep -v "^Q" out/prints.txt | tail -15;;
  ask:*) f="out/$(echo $m | tr :/ __).txt"; IFS=, read w e <<< "${m#ask:}"; (cd app && python3 -u tests/ask.py --width $w --engine $e --screens ../out) 2>&1 | tail -25 | tee $f;;
+ rep:*) f="out/$(echo $m | tr :/, ___).txt"; fc-match sans-serif | tee $f; (timeout 60 fc-list | grep -ci noto) | tee -a $f; for d in app cur app cur app cur app cur; do (cd $d && timeout 100 python3 -u tests/$(echo ${m#rep:} | tr "," " ")) 2>&1 | tail -1 | cut -c1-260 | sed "s/^/$d /" | tee -a $f; done;;
  one:*) f="out/$(echo $m | tr :/, ___).txt"; (cd app && timeout 600 python3 -u tests/$(echo ${m#one:} | tr "," " ")) 2>&1 | tail -60 | tee $f;;
  dataab) python3 -u dataab.py 2>&1 | tee out/dataab.txt;;
  gimg*) O=${m#gimg}; O=${O#:}; (cd app && timeout 780 python3 -u tests/score_images.py --out ../out/gi ${O:+--only $O}) 2>&1 | tail -60 | cut -c1-400 | tee out/gimg.txt; mv out/gi/guide out/guide 2>/dev/null; find out/guide -name '*.webp' | while read f; do mv $f out/$(echo ${f#out/guide/} | tr / _); done; rm -rf out/gi out/guide;;

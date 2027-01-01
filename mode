@@ -1,1 +1,1 @@
-one:title_ocr.py,--special one:guide_media.py one:screens.py,--width,430 one:legacy_bounds.py one:ask.py,--width,320,--engine,webkit one:detail_holdout.py,--root,.,--baseline,../base,--fail-on-regression one:detail_header.py,--engine,webkit one:techniques.py one:home_pictures.py,--engine,webkit one:home_pictures.py,--engine,chromium one:home_quickref_alignment.py one:home_quickref_alignment.py,--engine,webkit
+rep:screens.py,--width,430 rep:screens.py,--width,390
