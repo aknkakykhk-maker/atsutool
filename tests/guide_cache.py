@@ -12,7 +12,7 @@ from lineage_rank import Scores
 from score_rules import literal
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v12-20270101w'
+V = '?v=v12-20270101x'
 MOVIE = 'guide/v9/steps.mp4'
 EXAMPLES = {'2026-12-27': 625, '2026-12-31': 603.5}
 
@@ -21,8 +21,8 @@ def photo(key, version):
     # ガイドの実装とは別に、画像を移した範囲を固定する。
     if key in {'compare', 'reread', 'reread-result', 'hand-add'}:
         return '/guide/v14/' + key + '.webp' + V
-    if key == 'tribe':
-        return '/guide/v15/tribe' + ('-20261231' if version == '2026-12-31' else '') + '.webp' + V
+    if key in {'tribe', 'tribe-one'}:
+        return '/guide/v16/' + key + ('-20261231' if version == '2026-12-31' else '') + '.webp' + V
     if version == '2026-12-31' and key in {
             'overview', 'info', 'member', 'changed', 'individual', 'shared', 'power-reference',
             'pair-list', 'pair-result', 'combo-family', 'combo-fixed', 'tree-right', 'tree-icons',

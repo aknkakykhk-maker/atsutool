@@ -209,7 +209,8 @@ def check(browser, url, width, out, rules, kinds):
             expect(loc('.comboRow')).to_have_count(30)
             assert [t.rstrip('×△○◎☆👑') for t in loc('.comboScore strong').all_text_contents()] == best[who], who
             loc('[data-combo-close]').tap()
-        loc('#nav [data-tab=home]').tap()
+        p.evaluate('localStorage.removeItem("lmf_aisho_v1")')
+        p.goto(url+'?same=end')
         door.tap()
 
     # 4) 子を押すと結果が開き、候補にも前の選択にも戻れる。手持ちは変わらない。
