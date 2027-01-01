@@ -4,6 +4,7 @@
 python tests/tribe_free.py [--engine webkit] [--width 390] [--out 空のフォルダー]
 """
 import argparse
+import re
 import shutil
 from pathlib import Path
 
@@ -18,16 +19,17 @@ CHOOSE = """d=>{
   const bad=[],all=d.querySelector('#tribeAll'),box=d.getBoundingClientRect(),inside=e=>{const r=e.getBoundingClientRect();return r.left>=box.left-.5&&r.right<=box.right+.5&&r.bottom<=box.bottom+.5};
   const words=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
   if(all.scrollWidth>all.clientWidth+1)bad.push('横にはみ出す');
-  if(!all.classList.contains('mate')&&all.scrollHeight>all.clientHeight+1)bad.push('34体が1画面に入らない '+all.scrollHeight+'>'+all.clientHeight);
+  const grid=d.querySelector('#tribeGrid').getBoundingClientRect(),room=all.getBoundingClientRect();
+  if(grid.height>room.height+.5)bad.push('34体が1画面に入らない '+grid.height+'>'+room.height);
   for(const b of d.querySelectorAll('#tribeKinds button,#tribeChoose button')){
-    const r=b.getBoundingClientRect(),t=words(b);
+    const r=b.getBoundingClientRect(),t=words(b.querySelector('b')||b);
     if(r.width<40||r.height<40)bad.push('小さい '+(b.ariaLabel||b.textContent)+' '+r.width.toFixed(1)+'x'+r.height.toFixed(1));
     if(t.left<r.left-.5||t.right>r.right+.5)bad.push('枠から出る '+b.textContent);
-    if(!b.closest('#tribeAll.mate')&&!inside(b))bad.push('窓から出る '+b.textContent);
+    if(!b.closest('#tribeMates')&&!inside(b))bad.push('窓から出る '+b.textContent);
     const i=b.querySelector('i')?.getBoundingClientRect(),m=b.querySelector('.affMark')?.getBoundingClientRect();
     if(i&&m&&i.right>m.left+.5)bad.push('印が重なる '+b.ariaLabel)
   }
-  for(const p of d.querySelectorAll('#tribeChoose p>*')){const r=p.getBoundingClientRect();if(!inside(p)||p.getClientRects().length>1)bad.push('字が割れる '+p.textContent)}
+  for(const p of d.querySelectorAll('#tribeChoose p>*')){const r=p.getBoundingClientRect();if(!p.closest('#tribeMates')&&!inside(p)||p.offsetHeight>parseFloat(getComputedStyle(p).lineHeight||24)*1.6||p.getClientRects().length>1)bad.push('字が割れる '+p.textContent)}
   return bad
 }"""
 
@@ -94,7 +96,7 @@ def check(browser, url, width, out, rules, kinds):
     expect(loc('#tribeTitle')).to_have_text('好きな子で探す')
     assert sorted(loc('[data-tribe-take]').evaluate_all('b=>b.map(x=>x.dataset.tribeTake)')) == sorted(names)
     expect(loc('[data-tribe-go]')).to_be_disabled()
-    expect(loc('[data-tribe-by=mate]')).to_be_disabled()
+    expect(loc('#tribeMates')).not_to_be_visible()
     expect(rows.first).not_to_be_visible()
     fits(CHOOSE, '選ぶ前')
     shot('choose-0')
@@ -115,27 +117,28 @@ def check(browser, url, width, out, rules, kinds):
     loc('[data-tribe-clear]').tap()
     assert picked() == [] and state()['tribeFree'] == []
 
-    # 2) 相性がいい順。数字は、足した時の「おすすめ順」1位の、一番低い子の点。
+    # 2) 選んだ子と一緒に高くなる子。数字は、足した時の「おすすめ順」1位の、一番低い子の点。
+    def mates():
+        expect(loc('#tribeMates')).not_to_have_class(re.compile('busy'))
+        return [(x[0], float(x[1]), x[2]) for x in loc('[data-tribe-mate]').evaluate_all('b=>b.map(x=>x.getAttribute("aria-label").split(" "))')]
+
     for group in (['ハム'], ['ドラゴン', 'モノリス'], ['ナーガ', 'デュラハン', 'ハム']) if width == 390 else (['ハム'],):
         choose(group)
-        loc('[data-tribe-by=mate]').tap()
-        faces = loc('#tribeAll button').evaluate_all('b=>b.map(x=>[x.getAttribute("aria-label").split(" "),x.getAttribute("aria-pressed")])')
-        assert [f[0][0] for f in faces[:len(group)]] == group and {f[1] for f in faces[:len(group)]} == {'true'}
-        shown = [(f[0][0], float(f[0][1]), f[0][2]) for f in faces[len(group):]]
-        assert len(shown) == 34-len(group) and [s[1] for s in shown] == sorted((s[1] for s in shown), reverse=True)
+        shown = mates()
+        assert len(shown) == 34-len(group) and not {s[0] for s in shown} & set(group)
+        assert [s[1] for s in shown] == sorted((s[1] for s in shown), reverse=True)
         if width == 390:
             for name, low, symbol in shown:
-                kids = [*group, name]
-                assert answers(rules, kids, ORDERS['both'])[0][1] == low and mark(low) == symbol, (group, name, low)
-        fits(CHOOSE, '相性がいい順')
+                assert answers(rules, [*group, name], ORDERS['both'])[0][1] == low and mark(low) == symbol, (group, name, low)
+        fits(CHOOSE, '一緒に高くなる子')
         shot(f'mate-{len(group)}')
-        # 押すと選んだ子に入り、前に並ぶ。もう一度押すと外れる。
-        loc('#tribeAll button').nth(len(group)).tap()
-        assert loc('#tribeAll button').nth(len(group)).get_attribute('data-tribe-take') == shown[0][0]
+        # 押すと選んだ子に入り、上の顔に印が付く。上の顔をもう一度押すと外れる。
+        loc('[data-tribe-mate]').first.tap()
         expect(loc('[data-tribe-go]')).to_have_text(f'{len(group)+1}体で探す')
-        loc('#tribeAll button').nth(len(group)).tap()
-        expect(loc('[data-tribe-go]')).to_have_text(f'{len(group)}体で探す')
-        loc('[data-tribe-by=kind]').tap()
+        assert picked() == sorted([*group, shown[0][0]])
+        assert shown[0][0] not in {s[0] for s in mates()}
+        loc(f'[data-tribe-take={shown[0][0]}]').tap()
+        assert picked() == sorted(group) and mates() == shown
 
     # 3) 候補。選んだ子の数を変えても崩れず、点と並びは数え直した答えと同じ。
     mixed = ['ハム', 'ドラゴン', 'ユグドラシル', 'デュラハン', 'ゴースト', 'ゴーレム', 'スエゾー', 'モッチー', 'ケンタウロス', 'ヒノトリ', 'メタルナー', 'アローヘッド', 'ニャー']

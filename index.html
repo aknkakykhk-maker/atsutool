@@ -4150,21 +4150,17 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 #tribeChoose p{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 3px 4px;font-size:15px;color:#4b2e7c}
 #tribeChosen{font-size:13px;font-weight:700}
 #tribeChoose #tribeChooseHint{font-size:12px;line-height:1.45;margin:4px 3px;color:#674726}
-.tribeBy{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.tribeBy button{min-height:40px;padding:0;font-size:14px;font-weight:700;border:1px solid #b9a2dd;border-radius:9px;background:#fffdf8;color:#37205f}
-.tribeBy button[aria-pressed=true]{background:#dccbfa;border-color:#4b2e7c}
 #tribeAll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:6px}
-#tribeAll>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-#tribeAll>div+div{margin-top:3px}
-#tribeAll.mate{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-content:start}
-#tribeAll button{position:relative;min-width:0;min-height:44px;padding:0;display:grid;place-items:center;border:1px solid #d8bd8c;border-radius:9px;background:#fffdf8;color:#37205f}
-#tribeAll .pi{width:36px;height:36px;border-radius:50%}
-#tribeAll [data-tribe-whole]{font-size:14px;font-weight:750;border-color:#b78f56;background:#fbeecb;color:#543211}
-#tribeAll button[aria-pressed=true]{background:#4b2e7c;border-color:#33195f;color:#fff}
-#tribeAll.mate button{min-height:58px;align-content:center}
-#tribeAll.mate .pi{width:32px;height:32px}
-#tribeAll b{font-size:clamp(12px,3.5vw,14px);line-height:1.2;letter-spacing:-.03em}
-#tribeAll .affMark{position:absolute;top:1px;right:1px;margin:0;min-width:16px;width:16px;height:16px}
+#tribeGrid>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+#tribeGrid>div+div{margin-top:3px}
+#tribeGrid button{position:relative;min-width:0;min-height:44px;padding:0;display:grid;place-items:center;border:1px solid #d8bd8c;border-radius:9px;background:#fffdf8;color:#37205f}
+#tribeGrid .pi{width:36px;height:36px;border-radius:50%}
+#tribeGrid [data-tribe-whole]{font-size:14px;font-weight:750;border-color:#b78f56;background:#fbeecb;color:#543211}
+#tribeGrid button[aria-pressed=true]{background:#4b2e7c;border-color:#33195f;color:#fff}
+#tribeMates{margin-top:8px}
+#tribeMates.busy{opacity:.45;pointer-events:none}
+#tribeChoose #tribeMates p{margin:0 3px 3px;font-size:12px;color:#1f5a3c}
+#tribeMates p b{font-size:14px}
 .tribeGo{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:0 -8px;padding:7px 10px;border-top:1px solid #d5b480;background:#f3e0b4}
 #tribeDialog .tribeGo .gb{min-height:46px;font-size:15px}
 #tribeDialog [data-tribe-go]:enabled{font-size:17px;background:linear-gradient(#ffd795,#f7a94a);border-color:#a8601a;color:#4a2205}
@@ -4182,10 +4178,11 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 #tribePick .pi{width:36px;height:36px;border-radius:50%}
 /* 優先の番号。選ぶ顔と、候補の中の同じ子の顔に付ける。 */
 #tribeDialog i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#4b2e7c;color:#fff;font:800 11px/1 sans-serif;flex:none}
-:is(#tribePick,#tribeAll,.tribeKids) i{position:absolute;top:1px;left:1px;width:17px;height:17px;font-size:12px;border:1px solid #fff}
-:is(#tribePick,#tribeAll) i{background:#ffd863;color:#37205f}
+:is(#tribePick,#tribeGrid,.tribeKids) i{position:absolute;top:1px;left:1px;width:17px;height:17px;font-size:12px;border:1px solid #fff}
+:is(#tribePick,#tribeGrid) i{background:#ffd863;color:#37205f}
 #tribeDialog .tribeStats i{width:14px;height:14px;margin-right:2px;vertical-align:top}
-@media(max-width:350px){#tribeRows .tribeStats.solo{grid-template-columns:auto 1.25fr 1.25fr .85fr;gap:4px}.tribeWho{margin-inline:3px;padding-inline:2px}#tribePick{gap:2px}#tribeKinds{padding-inline:3px;gap:2px}.choosing #tribeChoose{padding-inline:3px}#tribeAll>div{gap:2px}.tribeGo{margin-inline:-3px}}
+@media(max-width:350px){#tribeRows .tribeStats.solo{grid-template-columns:auto 1.25fr 1.25fr .85fr;gap:4px}.tribeWho{margin-inline:3px;padding-inline:2px}#tribePick{gap:2px}#tribeKinds{padding-inline:3px;gap:2px}.choosing #tribeChoose{padding-inline:3px}#tribeGrid>div{gap:2px}.tribeGo{margin-inline:-3px}}
+@media(max-height:600px){#tribeKinds{padding-top:5px}.choosing #tribeChoose{padding-top:3px}#tribeChoose p{margin-bottom:0}#tribeChoose #tribeChooseHint{margin-block:0 3px}.tribeGo{padding-block:5px}#tribeDialog .tribeGo .gb{min-height:42px}}
 #tribeSortOne{margin:0;min-width:0;font-size:12px;font-weight:bold;color:#644329}
 #tribeSortOne span{display:flex;align-items:center;min-height:44px;margin-top:2px;padding:0 2px;font-size:clamp(14px,4.1vw,16px);font-weight:750;white-space:nowrap;color:#4b2e7c}
 #tribeHint{text-wrap:balance;font-size:12px;line-height:1.45;margin:6px 10px;color:#674726}
@@ -4573,9 +4570,8 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
  <div id="tribeKinds" role="group" aria-label="モン類"></div>
  <div id="tribeChoose">
   <p><b>探したい子を選ぶ</b><span id="tribeChosen" role="status"></span></p>
-  <div class="tribeBy" role="group" aria-label="並べ方"><button type="button" data-tribe-by="kind">モン類ごと</button><button type="button" data-tribe-by="mate">相性がいい順</button></div>
   <p id="tribeChooseHint"></p>
-  <div id="tribeAll"></div>
+  <div id="tribeAll"><div id="tribeGrid"></div><div id="tribeMates" hidden><p><b>一緒に高くなる子</b><span>足した時の、一番低い子の点</span></p><div class="tribeKids mates"></div></div></div>
   <div class="tribeGo"><button type="button" class="gb" data-tribe-clear>全部外す</button><button type="button" class="gb" data-tribe-go></button></div>
  </div>
  <div class="tribeWho"><p>だれで探す<b id="tribeWho" role="status"></b></p><div id="tribePick" role="group" aria-label="だれの相性で探す"></div></div>
@@ -5965,7 +5961,7 @@ function tribeMates(kids){
  return all.slice(n).map((c,k)=>({c,low:lows[n+k],key:top[n+k]})).filter(r=>r.key>-Infinity).sort((a,b)=>b.low-a.low||b.key-a.key)
 }
 const TRIBE_FREE='自由';
-let tribeNow='',tribePicks=[],tribeChoosing=false,tribeBy='kind';
+let tribeNow='',tribePicks=[],tribeChoosing=false;
 function showTribes(origin={}){
  const dialog=$('tribeDialog'),list=$('tribeRows'),kinds=tribeKinds(),WIDE=12;
  let rows=[],kids=[],added='';const spread=new Set();
@@ -5979,19 +5975,28 @@ function showTribes(origin={}){
  $('tribeCount').value=['5','10','20','30'].includes(origin.count)?origin.count:'10';
  const point=v=>rankScore(v)+affMark(j2(v));
  const label=(c,v)=>esc(c)+' '+rankScore(v)+' '+markText(j2(v));
- // 34体から選ぶ所。「モン類ごと」は1類1行、「相性がいい順」は選んだ子を前に置き、残りを足した時の点の高い順。
+ // 34体から選ぶ所。1類1行で、顔の場所は動かさない。下に、選んだ子と一緒に高くなる子を、いい順に出す。
+ let mateWait=0;
  function paintChoose(){
-  const picked=chosen(),n=picked.length,ranked=n&&n<M.length&&tribeBy==='mate'?tribeMates(picked):[],mate=ranked.length>0;
+  const picked=chosen(),n=picked.length,mates=$('tribeMates');
   $('tribeChosen').textContent=n?n+'体を選択中':'何体でも選べます';
-  for(const b of dialog.querySelectorAll('[data-tribe-by]')){b.setAttribute('aria-pressed',String((b.dataset.tribeBy==='mate')===mate));b.disabled=b.dataset.tribeBy==='mate'&&(!n||n===M.length)}
-  $('tribeChooseHint').textContent=mate?'数字は、その子を足した時の一番低い子の点。':n?picked.slice(0,5).join('・')+(n>5?' ほか'+(n-5)+'体':''):'左の「魔族」などで、その類をまとめて選べます。';
-  const face=(c,v)=>'<button type="button" data-tribe-take="'+esc(c)+'" aria-pressed="'+picked.includes(c)+'" aria-label="'+(v==null?esc(c):label(c,v))+'">'+ico(c,'pi')+(v==null?'':'<b>'+rankScore(v)+'</b>'+affMark(j2(v)))+(picked.includes(c)?'<i aria-hidden="true">✓</i>':'')+'</button>';
-  $('tribeAll').className=mate?'mate':'';
-  $('tribeAll').innerHTML=mate?picked.map(c=>face(c)).join('')+ranked.map(r=>face(r.c,r.low)).join(''):
-   kinds.map(({kind,kids})=>{const every=kids.every(c=>picked.includes(c));return '<div><button type="button" data-tribe-whole="'+kind+'" aria-pressed="'+every+'" aria-label="'+kind+'を全部'+(every?'外す':'選ぶ')+'">'+kind+'</button>'+kids.map(c=>face(c)).join('')+'</div>'}).join('');
+  $('tribeChooseHint').textContent=n?picked.slice(0,5).join('・')+(n>5?' ほか'+(n-5)+'体':''):'左の「魔族」などで、その類をまとめて選べます。';
+  $('tribeGrid').innerHTML=kinds.map(({kind,kids})=>{
+   const every=kids.every(c=>picked.includes(c));
+   return '<div><button type="button" data-tribe-whole="'+kind+'" aria-pressed="'+every+'" aria-label="'+kind+'を全部'+(every?'外す':'選ぶ')+'">'+kind+'</button>'+
+    kids.map(c=>'<button type="button" data-tribe-take="'+esc(c)+'" aria-pressed="'+picked.includes(c)+'" aria-label="'+esc(c)+'">'+ico(c,'pi')+(picked.includes(c)?'<i aria-hidden="true">✓</i>':'')+'</button>').join('')+'</div>'
+  }).join('');
   dialog.querySelector('[data-tribe-clear]').disabled=!n;
-  const go=dialog.querySelector('[data-tribe-go]');go.disabled=!n;go.textContent=n?n+'体で探す':'顔を押して選ぶ'
+  const go=dialog.querySelector('[data-tribe-go]');go.disabled=!n;go.textContent=n?n+'体で探す':'顔を押して選ぶ';
+  // 続けて押す間は待ち、止まってから1回だけ計算する。
+  clearTimeout(mateWait);mates.hidden=!n||n===M.length;mates.classList.add('busy');
+  if(!mates.hidden)mateWait=setTimeout(()=>{
+   const ranked=tribeMates(picked);
+   mates.lastElementChild.innerHTML=ranked.map(r=>mate(r.c,r.low,'data-tribe-mate')).join('');
+   mates.hidden=!ranked.length;mates.classList.remove('busy')
+  },150)
  }
+ const mate=(c,v,name)=>'<button type="button" '+name+'="'+esc(c)+'" aria-label="'+label(c,v)+' 足す">'+ico(c,'pi')+'<i aria-hidden="true">＋</i><b>'+rankScore(v)+'</b>'+affMark(j2(v))+'</button>';
  function paint(){
   const order=$('tribeSort').value;
   $('tribeTitle').textContent=free()?'好きな子で探す':'モン類で探す';
@@ -6042,7 +6047,7 @@ function showTribes(origin={}){
     const base=W[r.p1][r.p2]+7*W[RARE][RARE],others=M.filter(c=>!kids.includes(c)).map(c=>({c,v:tribeSide(W,c,r.p1,r.g1)+tribeSide(W,c,r.p2,r.g3)+base})).sort((a,b)=>b.v-a.v);
     const high=others.filter(o=>RK[j2(o.v)]>=RK['◎']).length,shown=spread.has('m'+i)||others.length<7?others:others.slice(0,5);
     mates='<p class="tribeMore"><b>同じ組み合わせで'+(high?'、ほかに'+affMark('◎')+'以上が'+high+'体':'高い、ほかの子')+'</b><span>押すと足す</span></p>'+
-     '<div class="tribeKids mates">'+shown.map(o=>'<button type="button" data-tribe-add="'+esc(o.c)+'" aria-label="'+label(o.c,o.v)+' 足す">'+ico(o.c,'pi')+'<i aria-hidden="true">＋</i><b>'+rankScore(o.v)+'</b>'+affMark(j2(o.v))+'</button>').join('')+(others.length<7?'':more('m'+i,others.length-5))+'</div>'
+     '<div class="tribeKids mates">'+shown.map(o=>mate(o.c,o.v,'data-tribe-add')).join('')+(others.length<7?'':more('m'+i,others.length-5))+'</div>'
    }
    return '<section class="tribeRow" aria-label="'+(i+1)+'位">'+
     '<div class="tribeStats'+(solo?' solo':'')+'"><b>'+(i+1)+'位</b>'+
@@ -6063,15 +6068,14 @@ function showTribes(origin={}){
    tribeChoosing=kind.dataset.tribe===TRIBE_FREE&&free();
    tribeNow=kind.dataset.tribe;tribePicks=[];added='';paint();focus('#tribeKinds [aria-pressed=true]');return
   }
-  const by=on('[data-tribe-by]'),take=on('[data-tribe-take]'),whole=on('[data-tribe-whole]');
-  if(by){tribeBy=by.dataset.tribeBy;paintChoose();$('tribeAll').scrollTop=0;return}
+  const take=on('[data-tribe-take]')?.dataset.tribeTake||on('[data-tribe-mate]')?.dataset.tribeMate,whole=on('[data-tribe-whole]');
   if(take||whole){
-   const now=chosen(),names=take?[take.dataset.tribeTake]:kinds.find(k=>k.kind===whole.dataset.tribeWhole).kids;
+   const now=chosen(),names=take?[take]:kinds.find(k=>k.kind===whole.dataset.tribeWhole).kids;
    tribeChoosing=true;
    choose(names.every(c=>now.includes(c))?now.filter(c=>!names.includes(c)):[...now,...names.filter(c=>!now.includes(c))]);
    paintChoose();focus(take?'[data-tribe-take="'+names[0]+'"]':'[data-tribe-whole="'+whole.dataset.tribeWhole+'"]');return
   }
-  if(on('[data-tribe-clear]')){choose([]);tribeBy='kind';paintChoose();return}
+  if(on('[data-tribe-clear]')){choose([]);tribeChoosing=true;paintChoose();return}
   if(on('[data-tribe-go]')){tribeChoosing=false;paint();focus('#tribeTitle');return}
   if(on('[data-tribe-again]')){tribeChoosing=true;paint();focus('#tribeTitle');return}
   const add=on('[data-tribe-add]');
@@ -6100,7 +6104,7 @@ function showTribes(origin={}){
  };
  dialog.onclose=()=>{
   if(dialog.open)return;
-  list.replaceChildren();$('tribeAll').replaceChildren();dialog.onclick=dialog.onclose=$('tribeSort').onchange=$('tribeCount').onchange=null;
+  clearTimeout(mateWait);list.replaceChildren();$('tribeGrid').replaceChildren();dialog.onclick=dialog.onclose=$('tribeSort').onchange=$('tribeCount').onchange=null;
   syncNavigation()
  };
  paint();dialog.showModal();list.scrollTop=origin.scroll||0;
