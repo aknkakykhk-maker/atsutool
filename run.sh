@@ -5,7 +5,7 @@ mkdir -p out
 sleep 2
 grep -m1 'model name' /proc/cpuinfo
 m=$1; case $m in
- tribeold) python3 app/tools/aisho.py 2026-12-27; (cd app && python3 -u tests/tribe_list.py --engine webkit --width 390 --out ../out/old) 2>&1 | tail -30 | tee out/tribeold.txt;;
+ tribeold) python3 app/tools/aisho.py 2026-12-27; (cd app && python3 -u tests/tribe_list.py --engine webkit --width 390 --out ../out/old; python3 -u tests/tribe_free.py --engine webkit --width 390 --out ../out/old) 2>&1 | tail -30 | tee out/tribeold.txt;;
  gstep) python3 -u gstep.py 2>&1 | tee out/gstep.txt;;
  homes) python3 -u homes.py 2>&1 | tee out/homes.txt;;
  shot) python3 -u shot.py 2>&1 | tee out/log.txt;;
