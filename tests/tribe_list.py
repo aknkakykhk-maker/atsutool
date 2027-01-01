@@ -1,7 +1,7 @@
 """モン類を選ぶと、その全員に幅広く相性が取れる親と祖父母の候補が並ぶ画面を見る。
 
 点は画面の計算を使わず、score_rules の表から数え直して比べる。
-python tests/tribe_list.py [--engine webkit] [--out 空のフォルダー]
+python tests/tribe_list.py [--engine webkit] [--width 390] [--out 空のフォルダー]
 """
 import argparse
 import re
@@ -190,6 +190,7 @@ def check(browser, url, width, out, rules, kinds):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--engine', choices=['chromium', 'webkit'])
+    parser.add_argument('--width', type=int, choices=SIZES)
     parser.add_argument('--out', type=Path)
     args = parser.parse_args()
     html = (ROOT/'index.html').read_text(encoding='utf-8')
@@ -200,7 +201,7 @@ if __name__ == '__main__':
         with sync_playwright() as pw:
             for engine in [args.engine] if args.engine else ['chromium', 'webkit']:
                 browser = pw[engine].launch(executable_path=shutil.which(engine) if engine == 'chromium' else None)
-                for width in SIZES:
+                for width in [args.width] if args.width else SIZES:
                     check(browser, url, width, args.out, rules, kinds)
                 browser.close()
     finally:

@@ -21,6 +21,8 @@ def photo(key, version):
     # ガイドの実装とは別に、画像を移した範囲を固定する。
     if key in {'compare', 'reread', 'reread-result', 'hand-add'}:
         return '/guide/v14/' + key + '.webp' + V
+    if key == 'tribe':
+        return '/guide/v15/tribe' + ('-20261231' if version == '2026-12-31' else '') + '.webp' + V
     if version == '2026-12-31' and key in {
             'overview', 'info', 'member', 'changed', 'individual', 'shared', 'power-reference',
             'pair-list', 'pair-result', 'combo-family', 'combo-fixed', 'tree-right', 'tree-icons',
@@ -312,6 +314,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '5a9c281ac01676df7345e4c9b91f9f9dc9fbc6d74371395f8750bc176970570e',  # ed8f0c4
         'fc32137dd772c28c395d75920f2f05dc9084f47d36d6ee719f514917a311fd56',  # d125a79
         '9ef951696632948e1606d9bdf0ef2dcb110d28fa66a4df0eec2d21eae88fed2f',  # a688c68
         '0775d2d36496757180d00e7e52f903d7fca0a8d7df914ea56e19a2ae4b87d8b3',  # 5c8d3df
