@@ -1,1 +1,1 @@
-one:detail_holdout.py,--root,.,--baseline,../base,--fail-on-regression one:guide_cache.py,../cur one:guide_media.py one:guide_tabs.py,--width,390 one:guide_intake.py,--engine,webkit one:guide_update.py,../base,--engine,webkit
+one:tribe_free.py,--engine,webkit,--width,390,--out,../out/free one:tribe_free.py,--engine,webkit,--width,320,--out,../out/free one:tribe_free.py,--engine,webkit,--width,430 one:tribe_free.py,--engine,chromium,--width,360
