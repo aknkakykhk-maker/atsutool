@@ -151,6 +151,7 @@ def check(browser, url, width, out, rules, kinds):
     # 4) 子を押すと結果が開き、候補にも前の選択にも戻れる。手持ちは変わらない。
     held = p.evaluate('localStorage.lmf_hiden_v1')
     loc('[data-tribe-close]').tap()
+    p.wait_for_function('history.state.level===0')
     p.goto(url+'?plan=1#plan')
     loc('#lc [data-c=ドラゴン]').tap()
     loc('#l1 [data-n=ハム]').tap()
