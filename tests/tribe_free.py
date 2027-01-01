@@ -104,6 +104,7 @@ def check(browser, url, width, out, rules, kinds):
     for k in ('ハム', 'ドラゴン', 'ユグドラシル'):
         loc(f'[data-tribe-take={k}]').tap()
     expect(loc('#tribeChooseHint')).to_have_text('ハム・ドラゴン・ユグドラシル')
+    expect(loc('#tribeMates')).not_to_have_class(re.compile('busy'))
     fits(CHOOSE, '3体')
     shot('choose-3')
     loc('[data-tribe-take=ドラゴン]').tap()

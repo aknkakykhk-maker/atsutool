@@ -33,6 +33,8 @@ LOOK = """d=>{
     if(no&&(no.left<r.left||no.top<r.top||no.width<15))bad.push('優先の番号が見えない '+b.getAttribute('aria-label'));
     if(i.left<r.left||i.right>r.right||i.top<r.top||i.bottom>r.bottom)bad.push('選ぶ顔がはみ出す '+b.textContent)
   }
+  for(const b of rows.querySelectorAll('.few>button')){const c=[...b.children].filter(e=>!e.matches('.affMark,i')).map(e=>e.getBoundingClientRect());if(c.some((r,i)=>i&&r.left<c[i-1].right))bad.push('字が重なる '+b.textContent)}
+  for(const b of d.querySelectorAll('.again')){const r=b.getBoundingClientRect(),h=b.parentNode.getBoundingClientRect();if(r.bottom>h.bottom+.5||r.right>h.right+.5)bad.push('選び直すが隠れる')}
   for(const b of d.querySelectorAll('#tribeKinds button'))if(b.offsetWidth<40||b.offsetHeight<44)bad.push('モン類が小さい '+b.offsetWidth);
   for(const b of rows.querySelectorAll('.tribeKids button:not(.more)')){
     const r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),m=b.querySelector('.affMark').getBoundingClientRect(),n=box(b.querySelector('b'));
