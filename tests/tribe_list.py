@@ -17,6 +17,34 @@ SIZES = {320: 568, 360: 740, 375: 667, 390: 844, 430: 932}
 KINDS = {'魔族': 6, '幻霊': 6, '獣族': 6, '無機': 5, '怪物': 6, '創造': 5}
 ORDERS = {'both': lambda s: min(s)*len(s)+sum(s), 'low': min, 'mean': sum}
 
+LOOK = """d=>{
+  const bad=[],box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
+  const rows=d.querySelector('#tribeRows');
+  if(rows.scrollWidth>rows.clientWidth+1)bad.push('横にはみ出す');
+  for(const b of d.querySelectorAll('.comboMember b,.comboMember small,.tribeStats small,.tribeStats strong,.tribeKids b,#tribeKinds button,.tribeStats>b,#tribeWho,#tribeSortOne span,#tribePick small,#tribePick .again span,.tribeMore b,.tribeMore>span,.few span:not(.affMark),.more')){
+    const t=box(b),host=b.closest('.comboSide,.tribeKids button,.tribeStats>span,#tribeKinds button,.tribeStats,.tribeWho,#tribeSortOne,#tribePick button,.tribeMore').getBoundingClientRect();
+    if(t.left<host.left-.5||t.right>host.right+.5)bad.push('枠から出る '+b.textContent+' '+(t.right-host.right).toFixed(1));
+    if(b.tagName==='B'&&b.getClientRects().length>1)bad.push('割れる '+b.textContent)
+  }
+  for(const b of d.querySelectorAll('#tribePick button')){
+    const r=b.getBoundingClientRect(),i=(b.querySelector('img')?.getBoundingClientRect())||box(b);
+    if(r.height<44||r.width<40)bad.push('選ぶ所が小さい '+r.width+'x'+r.height);
+    const no=b.querySelector('i')?.getBoundingClientRect();
+    if(no&&(no.left<r.left||no.top<r.top||no.width<15))bad.push('優先の番号が見えない '+b.getAttribute('aria-label'));
+    if(i.left<r.left||i.right>r.right||i.top<r.top||i.bottom>r.bottom)bad.push('選ぶ顔がはみ出す '+b.textContent)
+  }
+  for(const b of d.querySelectorAll('#tribeKinds button'))if(b.offsetWidth<40||b.offsetHeight<44)bad.push('モン類が小さい '+b.offsetWidth);
+  for(const b of d.querySelectorAll('.tribeKids button:not(.more)')){
+    const r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),m=b.querySelector('.affMark').getBoundingClientRect(),n=box(b.querySelector('b'));
+    if(r.height<44||r.width<40)bad.push('押す所が小さい '+r.width+'x'+r.height);
+    if(!b.closest('.few')&&n.top<i.bottom-2)bad.push('点が顔に重なる '+b.textContent);
+    if(m.right>r.right+.5||m.top<r.top-.5)bad.push('記号がはみ出す');
+    const no=b.querySelector('i')?.getBoundingClientRect();
+    if(no&&(no.right>m.left+.5||!b.closest('.few')&&no.bottom>n.top+.5))bad.push('優先の番号が重なる '+b.textContent)
+  }
+  return bad
+}"""
+
 
 def members(html):
     """図鑑の行から、モン類ごとの血統。"""
@@ -60,33 +88,7 @@ def check(browser, url, width, out, rules, kinds):
             out.mkdir(parents=True, exist_ok=True)
             p.screenshot(path=out/f'{tag}-{name}.png', **o)
 
-    def look():
-        return loc('#tribeDialog').evaluate("""d=>{
-      const bad=[],box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
-      const rows=d.querySelector('#tribeRows');
-      if(rows.scrollWidth>rows.clientWidth+1)bad.push('横にはみ出す');
-      for(const b of d.querySelectorAll('.comboMember b,.comboMember small,.tribeStats small,.tribeStats strong,.tribeKids b,#tribeKinds button,.tribeStats>b,#tribeWho,#tribeSortOne span,#tribePick small')){
-        const t=box(b),host=b.closest('.comboSide,.tribeKids button,.tribeStats>span,#tribeKinds button,.tribeStats,.tribeWho,#tribeSortOne,#tribePick button').getBoundingClientRect();
-        if(t.left<host.left-.5||t.right>host.right+.5)bad.push('枠から出る '+b.textContent+' '+(t.right-host.right).toFixed(1));
-        if(b.tagName==='B'&&b.getClientRects().length>1)bad.push('割れる '+b.textContent)
-      }
-      for(const b of d.querySelectorAll('#tribePick button')){
-        const r=b.getBoundingClientRect(),i=(b.querySelector('img')?.getBoundingClientRect())||box(b);
-        if(r.height<44||r.width<40)bad.push('選ぶ所が小さい '+r.width+'x'+r.height);
-        const no=b.querySelector('i')?.getBoundingClientRect();
-        if(no&&(no.left<r.left||no.top<r.top||no.width<15))bad.push('優先の番号が見えない '+b.getAttribute('aria-label'));
-        if(i.left<r.left||i.right>r.right||i.top<r.top||i.bottom>r.bottom)bad.push('選ぶ顔がはみ出す '+b.textContent)
-      }
-      for(const b of d.querySelectorAll('.tribeKids button')){
-        const r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),m=b.querySelector('.affMark').getBoundingClientRect(),n=box(b.querySelector('b'));
-        if(r.height<44||r.width<40)bad.push('押す所が小さい '+r.width+'x'+r.height);
-        if(n.top<i.bottom-2)bad.push('点が顔に重なる '+b.textContent);
-        if(m.right>r.right+.5||m.top<r.top-.5)bad.push('記号がはみ出す');
-        const no=b.querySelector('i')?.getBoundingClientRect();
-        if(no&&(no.right>m.left+.5||no.bottom>n.top+.5))bad.push('優先の番号が重なる '+b.textContent)
-      }
-      return bad
-    }""")
+    look = lambda: loc('#tribeDialog').evaluate(LOOK)
 
     # 1) 登録が無い人のホーム。足したボタンの字が1行で、ほかのボタンと同じ並び。
     p.goto(url)
