@@ -1,1 +1,1 @@
-gstep homes one:touch_controls.py one:touch_controls.py,--engine,chromium
+homes one:touch_controls.py one:touch_controls.py,--engine,webkit one:screens.py,--width,320 one:screens.py,--width,320,--engine,webkit one:home_quickref_alignment.py one:home_quickref_alignment.py,--engine,webkit one:tribe_list.py,--engine,chromium,--out,../out/t tribeold one:score_images.py,--only,tribe,--out,../out/si
