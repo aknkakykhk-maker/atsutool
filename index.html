@@ -4158,7 +4158,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 .tribeRow{background:#fffdf6;border:1px solid #d5b480;border-radius:11px;padding:5px;box-shadow:0 2px 1px #7f42152b}
 .tribeRow+.tribeRow{margin-top:7px}
 .tribeStats{display:grid;grid-template-columns:auto 1.15fr .9fr 1.1fr;align-items:end;gap:6px;padding:0 3px 4px}
-.tribeStats.one{grid-template-columns:auto 1.2fr 1.1fr 1fr}
+.tribeStats.solo{grid-template-columns:auto 1.2fr 1.1fr 1fr}
 .tribeStats>b{align-self:center;background:#efe5d2;color:#745329;border-radius:6px;font-size:13px;padding:3px 6px;white-space:nowrap}
 .tribeRow:first-child .tribeStats>b{background:#ffda73;color:#643a05}
 .tribeStats span{min-width:0}
@@ -5903,7 +5903,7 @@ function showTribes(origin={}){
    const v=one<0?r.low:r.scores[one],next=TH2.find(x=>v<x[0]),all=one<0?'全員':'';
    const mean='<span><small>'+(one<0?'':'全員の')+'平均</small><strong>'+rankScore(f(r.sum/kids.length))+'</strong></span>';
    return '<section class="tribeRow" aria-label="'+(i+1)+'位">'+
-    '<div class="tribeStats'+(one<0?'':' one')+'"><b>'+(i+1)+'位</b>'+
+    '<div class="tribeStats'+(one<0?'':' solo')+'"><b>'+(i+1)+'位</b>'+
      '<span><small>'+(one<0?'一番低い子':esc(tribeKid))+'</small><strong>'+rankScore(v)+affMark(j2(v))+'</strong></span>'+(one<0?mean:'')+
      '<span><small>'+(next?all+markText(next[1])+'まで':all||'マーク')+'</small><strong>'+(next?'あと'+scoreGap(next[0]-v):affMark(j2(v)))+'</strong></span>'+(one<0?'':mean)+'</div>'+
     '<div class="tribeSides">'+side('①',r.p1,r.g1)+side('②',r.p2,r.g3)+'</div>'+
