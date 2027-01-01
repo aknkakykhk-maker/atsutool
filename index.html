@@ -4212,7 +4212,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 .tribeKids .affMark{position:absolute;top:1px;right:1px;margin:0;min-width:16px;width:16px;height:16px}
 /* 1体か2体の時は、顔と名前と点を横に並べる。 */
 .tribeKids.few button{flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:2px 20px 2px 4px}
-.tribeKids.few span:not(.affMark){font-size:clamp(12px,3.5vw,14px);white-space:nowrap}
+.tribeKids.few>button>span:not(.affMark){font-size:clamp(12px,3.5vw,14px);white-space:nowrap}
 .tribeKids.few b{font-size:16px}
 .tribeKids .more{justify-content:center;font-size:12px;font-weight:700;line-height:1.3;border-style:dashed;border-color:#b78f56;background:#fffdf6;color:#674726}
 /* 同じ親と祖父母で、ほかに高くなる子。押すと選んだ子に足す。 */
@@ -4220,9 +4220,10 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 .tribeMore b{display:flex;align-items:center;white-space:nowrap}
 .tribeMore .affMark{margin:0 2px;min-width:16px;width:16px;height:16px}
 .tribeMore>span{white-space:nowrap}
+@media(max-width:350px){.tribeMore{gap:2px;margin-inline:1px;letter-spacing:-.03em}}
 .tribeKids.mates{margin-top:2px}
 .tribeKids.mates button:not(.more){border-color:#8dbd9c;background:#eaf6ea}
-.tribeKids.mates i{background:#2c7a50}
+#tribeDialog .mates i{background:#2c7a50}
 .tribeAdded{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#1f5a3c}
 .k-tribe{--c1:#efe4ff;--c2:#c9b1f0;--ce:#6c4ea6;--ct:#37205f;--g:#5a3a94;--sel:#efe6ff}
 #home .tribeIcon{display:grid;grid-template-columns:1fr 1fr;gap:2px;place-items:center}

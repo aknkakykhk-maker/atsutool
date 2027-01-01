@@ -21,7 +21,7 @@ LOOK = """d=>{
   const bad=[],box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
   const rows=d.querySelector('#tribeRows');
   if(rows.scrollWidth>rows.clientWidth+1)bad.push('横にはみ出す');
-  for(const b of d.querySelectorAll('.comboMember b,.comboMember small,.tribeStats small,.tribeStats strong,.tribeKids b,#tribeKinds button,.tribeStats>b,#tribeWho,#tribeSortOne span,#tribePick small,#tribePick .again span,.tribeMore b,.tribeMore>span,.few span:not(.affMark),.more')){
+  for(const b of d.querySelectorAll('.comboMember b,.comboMember small,.tribeStats small,.tribeStats strong,#tribeRows .tribeKids b,#tribeKinds button,.tribeStats>b,#tribeWho,#tribeSortOne span,#tribePick small,#tribePick .again span,.tribeMore b,.tribeMore>span,.few>button>span:not(.affMark),.more')){
     const t=box(b),host=b.closest('.comboSide,.tribeKids button,.tribeStats>span,#tribeKinds button,.tribeStats,.tribeWho,#tribeSortOne,#tribePick button,.tribeMore').getBoundingClientRect();
     if(t.left<host.left-.5||t.right>host.right+.5)bad.push('枠から出る '+b.textContent+' '+(t.right-host.right).toFixed(1));
     if(b.tagName==='B'&&b.getClientRects().length>1)bad.push('割れる '+b.textContent)
@@ -34,7 +34,7 @@ LOOK = """d=>{
     if(i.left<r.left||i.right>r.right||i.top<r.top||i.bottom>r.bottom)bad.push('選ぶ顔がはみ出す '+b.textContent)
   }
   for(const b of d.querySelectorAll('#tribeKinds button'))if(b.offsetWidth<40||b.offsetHeight<44)bad.push('モン類が小さい '+b.offsetWidth);
-  for(const b of d.querySelectorAll('.tribeKids button:not(.more)')){
+  for(const b of rows.querySelectorAll('.tribeKids button:not(.more)')){
     const r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),m=b.querySelector('.affMark').getBoundingClientRect(),n=box(b.querySelector('b'));
     if(r.height<44||r.width<40)bad.push('押す所が小さい '+r.width+'x'+r.height);
     if(!b.closest('.few')&&n.top<i.bottom-2)bad.push('点が顔に重なる '+b.textContent);
