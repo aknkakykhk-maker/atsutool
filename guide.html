@@ -1355,7 +1355,8 @@ function render(){
   find('#guideJump').open=false;find('#guideJump').hidden=count<2;find('#jumpLabel').textContent='（'+count+'項目）';
   const rows=find('#jumpRows');rows.textContent='';
   t.steps.forEach(([name],i)=>{const a=document.createElement('a');a.href='#'+key+'/'+(i+1);const b=document.createElement('b');b.textContent=i+1;const txt=document.createElement('span');txt.textContent=name;if(i+1===step)a.setAttribute('aria-current','step');a.append(b,txt);rows.append(a)});
-  find('.progress').innerHTML='<i class="done"></i>'.repeat(step)+'<i></i>'.repeat(count-step);
+  // 手順が多い時は、点が細くて見えなくなるので、1本の棒にする。
+  find('.progress').innerHTML=count>14?'<i class="done" style="flex:'+step+'"></i>'+(step<count?'<i style="flex:'+(count-step)+'"></i>':''):'<i class="done"></i>'.repeat(step)+'<i></i>'.repeat(count-step);
   find('#title').textContent=title;
   find('#title').dataset.num=step;
   if(mechanism){
