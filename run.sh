@@ -5,6 +5,7 @@ mkdir -p out
 sleep 2
 grep -m1 'model name' /proc/cpuinfo
 m=$1; case $m in
+ homes) python3 -u homes.py 2>&1 | tee out/homes.txt;;
  shot) python3 -u shot.py 2>&1 | tee out/log.txt;;
  t:*) python3 -u alltests.py ${m#t:} 2>&1 | tee "out/$(echo $m | tr :/ __).txt";;
  tour:*) python3 -u tour.py $(echo ${m#tour:} | tr "," " ") 2>&1 | tee "out/$(echo $m | tr :/ __).txt";;

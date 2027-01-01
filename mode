@@ -1,1 +1,1 @@
-one:narrow_labels.py,--engine,webkit,--out,../out/n one:narrow_labels.py,--engine,chromium,--out,../out/n one:narrow_labels.py,--root,../cur,--engine,webkit,--out,../out/b one:narrow_labels.py,--root,../cur,--engine,chromium,--out,../out/b one:ask.py,--width,320 one:ask.py,--width,320,--engine,chromium
+homes one:tribe_list.py,--engine,webkit,--out,../out/t one:tribe_list.py,--engine,chromium,--out,../out/t
