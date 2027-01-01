@@ -1,1 +1,1 @@
-homes one:home_pictures.py,--engine,webkit,--out,../out/hp one:home_pictures.py,--engine,chromium one:home_quickref_alignment.py,--engine,webkit one:home_quickref_alignment.py,--engine,chromium
+homez homes one:home_pictures.py,--engine,webkit one:home_pictures.py,--engine,chromium
