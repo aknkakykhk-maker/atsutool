@@ -5896,7 +5896,7 @@ function showTribes(origin={}){
   $('tribeSort').closest('label').hidden=one>=0;$('tribeSortOne').hidden=one<0;
   $('tribeSortOne').lastElementChild.textContent=tribeKid+'の点が高い順';
   rows=tribeCombos(kids,order,one).slice(0,+$('tribeCount').value);
-  $('tribeHint').innerHTML=rows.length?(one<0?tribeOrders[order].note:'<b>'+esc(tribeKid)+'</b>の相性が高い順')+'。下の顔で結果を見る。'+(S.ex.length||S.ownOn?'<br>絞り込み中の血統だけで探しています。':''):'条件に合う候補がありません。絞り込みを見直してください。';
+  $('tribeHint').innerHTML=rows.length?(one<0?tribeOrders[order].note+'。下の顔で結果を見る。':'下の顔を押すと、その子の結果が開きます。')+(S.ex.length||S.ownOn?'<br>絞り込み中の血統だけで探しています。':''):'条件に合う候補がありません。絞り込みを見直してください。';
   const side=(n,p,g)=>'<span class="comboSide"><span class="comboMember">'+ico(p,'pi')+'<span><small>親'+n+'</small> <b>'+esc(p)+'</b></span></span>'+
    '<span class="comboMember">'+ico(g,'pi')+'<span><small>祖父母</small> <b>'+esc(g)+'</b></span></span></span>';
   list.innerHTML=rows.map((r,i)=>{

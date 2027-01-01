@@ -145,7 +145,7 @@ def check(browser, url, width, out, rules, kinds):
     expect(rows).to_have_count(10)
     expect(loc('#tribeKinds [aria-pressed=true]')).to_have_text('創造')
 
-    best, at_face = {}, lambda row, who: [label[0] for label, _ in row['kids']].index(who)
+    best = {}
     if width == 390:
         # 3) 点と並びを、表から数え直した答えと比べる。
         loc('#tribeCount').select_option('30')
@@ -194,10 +194,10 @@ def check(browser, url, width, out, rules, kinds):
                     rank = RANKS.index(rules.mark('j2', scores[who]))
                     assert row['stats'][0].startswith(f'{scores[who]:g}') and row['stats'][1] == f"あと{rules.marks['j2'][rank]-scores[who]:g}"
                     assert row['stats'][2] == f'{round(sum(values)/len(values)*10+1e-9)/10:g}'
-                best[who] = float(seen[0]['kids'][at_face(seen[0], who)][0][1])
+                best[who] = [dict((label[0], label[1]) for label, _ in row['kids'])[who] for row in seen]
         assert len(best) == 34
 
-        # 「全部おまかせ」で同じ子を選んだ時と、1位の点が同じ。
+        # 「全部おまかせ」で同じ子を選んだ時と、1位から30位までの点が同じ。
         loc('[data-tribe-close]').tap()
         p.wait_for_function('history.state.level===0')
         for i, who in enumerate(max(kids, key=len) for kids in kinds.values()):
@@ -205,7 +205,10 @@ def check(browser, url, width, out, rules, kinds):
             p.goto(url+f'?same={i}#plan')
             loc(f'#lc [data-c={who}]').tap()
             loc('[data-opt=all]').first.tap()
-            expect(loc('#res .agNowBadge strong')).to_have_text(f'{best[who]:g}')
+            loc('#comboCount').select_option('30')
+            expect(loc('.comboRow')).to_have_count(30)
+            assert [t.rstrip('×△○◎☆👑') for t in loc('.comboScore strong').all_text_contents()] == best[who], who
+            loc('[data-combo-close]').tap()
         loc('#nav [data-tab=home]').tap()
         door.tap()
 
