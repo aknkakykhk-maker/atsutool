@@ -314,6 +314,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '287cdaa5f18a90dbf6bdecc78835bdb59b5361fad22e8b13f6626cae894a7714',  # f79d075
         '5a9c281ac01676df7345e4c9b91f9f9dc9fbc6d74371395f8750bc176970570e',  # ed8f0c4
         'fc32137dd772c28c395d75920f2f05dc9084f47d36d6ee719f514917a311fd56',  # d125a79
         '9ef951696632948e1606d9bdf0ef2dcb110d28fa66a4df0eec2d21eae88fed2f',  # a688c68
