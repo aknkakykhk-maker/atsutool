@@ -4,6 +4,8 @@ LINEモンスターファームで育てたい子に合う親・祖父母を探�
 
 [公開中の本体](https://aknkakykhk-maker.github.io/atsutool/?v=v12-20270102z) ・ [公開中の使い方ガイド](https://aknkakykhk-maker.github.io/atsutool/guide.html?v=v12-20270102z)
 
+[ホームの入口の絵を、使い方が分かる絵にする（V12z）](docs/review-v12z.md)
+
 [好きな子を選んで、一番いい組み合わせを探す（V12y）](docs/review-v12y.md)
 
 [モン類の中で、優先する子を選んで探す（V12x）](docs/review-v12x.md)
