@@ -125,7 +125,6 @@ def check(browser, url, width, out, rules, kinds):
         assert loc('#tribePick button').evaluate_all('b=>b.map(x=>x.getAttribute("aria-label")||x.textContent)') == ['全員', *names()]
         assert sorted(names()) == sorted(kinds[kind])
         by_name = sorted(kinds[kind], key=len, reverse=True)
-        longest = by_name[0]
         for picks in ([], by_name[:1], by_name[:2], by_name[:3], by_name):
             for who in picks[len(picks)-1:] if len(picks) < 4 else picks[3:]:
                 loc(f'#tribePick [data-tribe-kid={who}]').tap()
