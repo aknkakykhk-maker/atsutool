@@ -34,7 +34,9 @@ JOBS = [
     ('combo_list.py', ['--width', '390', '--engine', 'chromium', '--out', '{out}'], 2, {
         'chromium-390-list': 'v12/combo-family'}),
     ('tribe_list.py', ['--engine', 'webkit', '--width', '390', '--out', '{out}'], 2, {
-        'webkit-390-list': 'v16/tribe', 'webkit-390-two': 'v16/tribe-pick'}),
+        'webkit-390-list': 'v17/tribe', 'webkit-390-two': 'v17/tribe-pick'}),
+    ('tribe_free.py', ['--engine', 'webkit', '--width', '390', '--out', '{out}'], 2, {
+        'webkit-390-choose-3': 'v17/tribe-choose', 'webkit-390-list-3': 'v17/tribe-free'}),
     ('held_pairs.py', ['--width', '390', '--out', '{out}'], 2, {'chromium-390-candidates': 'v12/combo-fixed'}),
     ('held_home.py', ['--width', '390', '--out', '{out}'], 2, {
         'chromium-390-child': 'v12/pair-list', 'chromium-390-reverse': 'v12/pair-result'}),

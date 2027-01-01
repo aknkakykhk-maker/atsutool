@@ -50,7 +50,9 @@
     "v9/resetBonus": "v13/resetBonus",
     "v9/resetPlan": "v13/resetPlan",
     "v9/result": "v13/result",
-    "v16/tribe": "v16/tribe-20261231",
-    "v16/tribe-pick": "v16/tribe-pick-20261231"
+    "v17/tribe": "v17/tribe-20261231",
+    "v17/tribe-pick": "v17/tribe-pick-20261231",
+    "v17/tribe-choose": "v17/tribe-choose-20261231",
+    "v17/tribe-free": "v17/tribe-free-20261231"
   }
 }

@@ -12,7 +12,7 @@ from lineage_rank import Scores
 from score_rules import literal
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v12-20270101x'
+V = '?v=v12-20270101y'
 MOVIE = 'guide/v9/steps.mp4'
 EXAMPLES = {'2026-12-27': 625, '2026-12-31': 603.5}
 
@@ -21,8 +21,8 @@ def photo(key, version):
     # ガイドの実装とは別に、画像を移した範囲を固定する。
     if key in {'compare', 'reread', 'reread-result', 'hand-add'}:
         return '/guide/v14/' + key + '.webp' + V
-    if key in {'tribe', 'tribe-pick'}:
-        return '/guide/v16/' + key + ('-20261231' if version == '2026-12-31' else '') + '.webp' + V
+    if key in {'tribe', 'tribe-pick', 'tribe-choose', 'tribe-free'}:
+        return '/guide/v17/' + key + ('-20261231' if version == '2026-12-31' else '') + '.webp' + V
     if version == '2026-12-31' and key in {
             'overview', 'info', 'member', 'changed', 'individual', 'shared', 'power-reference',
             'pair-list', 'pair-result', 'combo-family', 'combo-fixed', 'tree-right', 'tree-icons',
@@ -314,6 +314,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '02282bdbab8b08bc6bac61aec6276e43156cb90c63a983c442dc2e3c5d17be39',  # 4dbc0bd
         '287cdaa5f18a90dbf6bdecc78835bdb59b5361fad22e8b13f6626cae894a7714',  # f79d075
         '5a9c281ac01676df7345e4c9b91f9f9dc9fbc6d74371395f8750bc176970570e',  # ed8f0c4
         'fc32137dd772c28c395d75920f2f05dc9084f47d36d6ee719f514917a311fd56',  # d125a79
