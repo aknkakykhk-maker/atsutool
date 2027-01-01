@@ -128,7 +128,7 @@ def check(browser, url, width, out, rules, kinds):
                     for (name, _, mark, *_), text, style in row['kids']:
                         assert scores[name] == rules.total(name, (p1, g, g, p2, h, h)), (kind, order, name, row)
                         assert mark == rules.mark('j2', scores[name]).replace('王冠', '👑') and f'{scores[name]:g}' == text
-                        assert style != 'low' or scores[name] == min(values)
+                        assert (style == 'low') == (scores[name] == min(values))
                     assert (key(values), min(values), sum(values)) == answer, (kind, order, row, answer)
                     assert row['stats'][0].startswith(f'{min(values):g}') and row['stats'][1] == f'{round(sum(values)/len(values)*10+1e-9)/10:g}'
                     rank = RANKS.index(rules.mark('j2', min(values)))
