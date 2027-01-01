@@ -21,7 +21,7 @@ def photo(key, version):
     # ガイドの実装とは別に、画像を移した範囲を固定する。
     if key in {'compare', 'reread', 'reread-result', 'hand-add'}:
         return '/guide/v14/' + key + '.webp' + V
-    if key in {'tribe', 'tribe-one'}:
+    if key in {'tribe', 'tribe-pick'}:
         return '/guide/v16/' + key + ('-20261231' if version == '2026-12-31' else '') + '.webp' + V
     if version == '2026-12-31' and key in {
             'overview', 'info', 'member', 'changed', 'individual', 'shared', 'power-reference',
