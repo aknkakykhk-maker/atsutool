@@ -3,6 +3,8 @@
 python tests/home_pictures.py [--engine webkit] [--width 390] [--out 空のフォルダー]
 """
 import argparse
+import json
+import re
 import shutil
 from pathlib import Path
 
@@ -15,9 +17,9 @@ DOORS = ['[data-tab=plan]', '[data-tribe-open]', '[data-tab=rev]', '[data-tab=re
 # 絵ごとの、顔と「？」の数。？はこれから探す物
 FACES = [(1, 2), (3, 2), (2, 1), (0, 0), (2, 0)]
 
-LOOK = """async doors=>{
+ICONS = json.loads(re.search(r'^const IC=(\{.*\});$', (ROOT/'index.html').read_text(encoding='utf-8'), re.M)[1])
+LOOK = """async ([doors,unknown])=>{
   const bad=[],out=[],root=document.querySelector('#home');
-  const ask=document.createElement('span');ask.innerHTML=ico('レア等');const unknown=ask.firstChild.getAttribute('src');
   for(const q of doors){
     const d=root.querySelector('.easyIntent'+q),b=d.getBoundingClientRect(),svg=d.querySelector('.easyIcon svg'),p=svg.getBoundingClientRect(),name=d.querySelector('b').textContent;
     const scale=Math.min(p.width/56,p.height/48),pics=[...svg.querySelectorAll('image')];
@@ -66,7 +68,7 @@ def main():
                 page.goto(url + '?pictures=1')
                 page.locator('#home .easyChoices').wait_for()
                 page.evaluate('document.fonts.ready')
-                seen = page.evaluate(LOOK, DOORS)
+                seen = page.evaluate(LOOK, [DOORS, ICONS['レア等']])
                 assert not seen['bad'], (width, height, seen['bad'])
                 assert [(d['faces'], d['asks']) for d in seen['out']] == FACES, seen['out']
                 assert len({tuple(d['size']) for d in seen['out']}) == len({d['left'] for d in seen['out']}) == 1, seen['out']
@@ -74,13 +76,13 @@ def main():
                     page.screenshot(path=out/f'home-{args.engine}-{width}x{height}.png')
                 # 組み合わせの絵の一番上は、前に選んだ子の顔になる。
                 first = '#home .k-plan .easyIcon image >> nth=0'
-                assert page.locator(first).get_attribute('href') == page.evaluate("IC['ウンディーネ']")
+                assert page.locator(first).get_attribute('href') == ICONS['ウンディーネ']
                 page.evaluate("()=>localStorage.setItem('lmf_aisho_v1',JSON.stringify({c:'ハム',p1:'ライガー',lk:{p1:true}}))")
                 page.wait_for_function("performance.getEntriesByType('resource').some(r=>r.name.includes('/version.json?check='))")
                 page.goto(url + '?pictures=2#home')
                 expect(page.locator('#home .k-plan em')).to_be_visible()
-                assert page.locator(first).get_attribute('href') == page.evaluate("IC['ハム']")
-                assert not page.evaluate(LOOK, DOORS)['bad']
+                assert page.locator(first).get_attribute('href') == ICONS['ハム']
+                assert not page.evaluate(LOOK, [DOORS, ICONS['レア等']])['bad']
                 assert not errors, errors
                 print(args.engine, width, height, seen['out'][0]['size'], 'ok', flush=True)
                 context.close()

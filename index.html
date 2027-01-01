@@ -4220,7 +4220,7 @@ button.pairTop:active,.pairUnit:active{box-shadow:inset 0 0 0 2px #965902}
 .tribeAdded{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#1f5a3c}
 .k-tribe{--c1:#efe4ff;--c2:#c9b1f0;--ce:#6c4ea6;--ct:#37205f;--g:#5a3a94;--sel:#efe6ff}
 /* 入口の絵（homePic）。線は札の字の色、枠は札のふちの色。太さは5つとも同じ。 */
-#home .easyIcon{flex:none;width:51px;height:44px}#home .easyIcon svg{display:block;width:100%;height:100%}
+#home .easyIcon{flex:none;width:51px;height:44px}#home .easyIcon svg{display:block;width:100%;height:100%;stroke:none}
 .hpEdge{fill:#78552f}.hpRim{fill:#fff6df}
 .hpLine{fill:none;stroke:var(--ct);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .hpPaper{fill:#fffae8;stroke:var(--ce);stroke-width:2}
@@ -6286,7 +6286,7 @@ function result(o){const {c,SH}=o;
 // 顔の大きさと場所は 56×48 の枠の中で決め、画面の大きさでは枠ごと縮める。
 const homePic=(k,child)=>{
  let id=0;
- const face=(n,x,y,r,z=1)=>{const c=`hp-${k}-${++id}`,s=2.32*r*z;return`<clipPath id="${c}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle class="hpEdge" cx="${x}" cy="${y}" r="${r+1.7}"/><circle class="hpRim" cx="${x}" cy="${y}" r="${r+1}"/><image href="${IC[n]}" x="${x-s/2}" y="${y-s*.46}" width="${s}" height="${s}" clip-path="url(#${c})"/>`};
+ const face=(n,x,y,r,z=1)=>{const c=`hp-${k}-${++id}`,s=2.32*r*z;return`<clipPath id="${c}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle class="hpEdge" cx="${x}" cy="${y}" r="${r+1.9}"/><circle class="hpRim" cx="${x}" cy="${y}" r="${r+1}"/><image href="${IC[n]}" x="${x-s/2}" y="${y-s*.46}" width="${s}" height="${s}" clip-path="url(#${c})"/>`};
  const ask=(x,y,r)=>face('レア等',x,y,r,1.12),line=d=>`<path class="hpLine" d="${d}"/>`;
  const set=(n,x,tilt,side,dots)=>`<g class="hpSet ${side}" transform="rotate(${tilt} ${x+12} 39)"><rect x="${x}" y="4" width="24" height="35" rx="4.5"/>${face(n,x+12,15.7,8.9)}${dots.map(d=>`<circle cx="${x+d}" cy="32.3" r="2.8"/>`).join('')}</g>`;
  const draw={
