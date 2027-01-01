@@ -1,1 +1,1 @@
-one:guide_cache.py,../cur one:guide_media.py one:guide_tabs.py,--width,390 one:guide_intake.py,--engine,webkit one:guide_update.py,../base,--engine,webkit
+homes one:tribe_list.py,--engine,webkit,--out,../out/t one:tribe_list.py,--engine,chromium,--out,../out/t
