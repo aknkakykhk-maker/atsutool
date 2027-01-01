@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     b=pw.webkit.launch();s,url=serve(pathlib.Path('app').resolve())
     for w,h in ((390,844),(320,568)):
         p=b.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,locale='ja-JP',device_scale_factor=2)
-        p.goto(url+'guide.html#plan/17');p.wait_for_load_state('networkidle');p.wait_for_timeout(400)
+        p.goto(url+'guide.html#plan/18');p.wait_for_load_state('networkidle');p.wait_for_timeout(400)
         print(w,p.evaluate("[...document.querySelectorAll('article h2,article h3')].map(e=>e.textContent)"),p.evaluate("[...document.images].filter(i=>!i.naturalWidth).map(i=>i.src)"))
         p.screenshot(path=f'out/gstep-{w}.png');p.screenshot(path=f'out/gstep-full-{w}.png',full_page=True);p.close()
     b.close()
