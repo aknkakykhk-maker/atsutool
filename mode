@@ -1,1 +1,1 @@
-gstep homes t:app:0:16 t:app:1:16 t:app:2:16 t:app:3:16 t:app:4:16 t:app:5:16 t:app:6:16 t:app:7:16 t:app:8:16 t:app:9:16 t:app:10:16 t:app:11:16 t:app:12:16 t:app:13:16 t:app:14:16 t:app:15:16 one:tribe_list.py,--engine,webkit,--out,../out/t one:tribe_list.py,--engine,chromium tribeold one:score_images.py,--only,tribe,--out,../out/si
+one:detail_holdout.py,--root,.,--baseline,../base,--fail-on-regression one:guide_cache.py,../cur one:guide_media.py one:guide_tabs.py,--width,390 one:guide_intake.py,--engine,webkit one:guide_update.py,../base,--engine,webkit
