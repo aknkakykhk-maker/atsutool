@@ -1,4 +1,4 @@
-"""モン類を選ぶと、その全員か、選んだ1体と相性がいい親と祖父母の候補が並ぶ画面を見る。
+"""モン類を選ぶと、その全員か、選んだ子（押した順に優先）と相性がいい親と祖父母の候補が並ぶ画面を見る。
 
 点は画面の計算を使わず、score_rules の表から数え直して比べる。
 python tests/tribe_list.py [--engine webkit] [--width 390] [--out 空のフォルダー]
@@ -65,21 +65,25 @@ def check(browser, url, width, out, rules, kinds):
       const bad=[],box=e=>{const r=document.createRange();r.selectNodeContents(e);return r.getBoundingClientRect()};
       const rows=d.querySelector('#tribeRows');
       if(rows.scrollWidth>rows.clientWidth+1)bad.push('横にはみ出す');
-      for(const b of d.querySelectorAll('.comboMember b,.comboMember small,.tribeStats small,.tribeStats strong,.tribeKids b,#tribeKinds button,.tribeStats>b,#tribeWho,#tribeSortOne span')){
-        const t=box(b),host=b.closest('.comboSide,.tribeKids button,.tribeStats>span,#tribeKinds button,.tribeStats,.tribeWho,#tribeSortOne').getBoundingClientRect();
+      for(const b of d.querySelectorAll('.comboMember b,.comboMember small,.tribeStats small,.tribeStats strong,.tribeKids b,#tribeKinds button,.tribeStats>b,#tribeWho,#tribeSortOne span,#tribePick small')){
+        const t=box(b),host=b.closest('.comboSide,.tribeKids button,.tribeStats>span,#tribeKinds button,.tribeStats,.tribeWho,#tribeSortOne,#tribePick button').getBoundingClientRect();
         if(t.left<host.left-.5||t.right>host.right+.5)bad.push('枠から出る '+b.textContent+' '+(t.right-host.right).toFixed(1));
         if(b.tagName==='B'&&b.getClientRects().length>1)bad.push('割れる '+b.textContent)
       }
       for(const b of d.querySelectorAll('#tribePick button')){
         const r=b.getBoundingClientRect(),i=(b.querySelector('img')?.getBoundingClientRect())||box(b);
         if(r.height<44||r.width<40)bad.push('選ぶ所が小さい '+r.width+'x'+r.height);
+        const no=b.querySelector('i')?.getBoundingClientRect();
+        if(no&&(no.left<r.left||no.top<r.top||no.width<15))bad.push('優先の番号が見えない '+b.getAttribute('aria-label'));
         if(i.left<r.left||i.right>r.right||i.top<r.top||i.bottom>r.bottom)bad.push('選ぶ顔がはみ出す '+b.textContent)
       }
       for(const b of d.querySelectorAll('.tribeKids button')){
         const r=b.getBoundingClientRect(),i=b.querySelector('img').getBoundingClientRect(),m=b.querySelector('.affMark').getBoundingClientRect(),n=box(b.querySelector('b'));
         if(r.height<44||r.width<40)bad.push('押す所が小さい '+r.width+'x'+r.height);
         if(n.top<i.bottom-2)bad.push('点が顔に重なる '+b.textContent);
-        if(m.right>r.right+.5||m.top<r.top-.5)bad.push('記号がはみ出す')
+        if(m.right>r.right+.5||m.top<r.top-.5)bad.push('記号がはみ出す');
+        const no=b.querySelector('i')?.getBoundingClientRect();
+        if(no&&(no.right>m.left+.5||no.bottom>n.top+.5))bad.push('優先の番号が重なる '+b.textContent)
       }
       return bad
     }""")
@@ -105,6 +109,11 @@ def check(browser, url, width, out, rules, kinds):
     rows, kid = loc('.tribeRow'), loc('.tribeRow').first.locator('.tribeKids button')
     expect(rows).to_have_count(10)
     shot('list')
+    numbers = lambda: loc('#tribePick').evaluate("""e=>{
+      const at=(q,name)=>Object.fromEntries([...document.querySelectorAll(q)].filter(b=>b.querySelector('i')).map(b=>[name(b),b.querySelector('i').textContent]));
+      const top=at('#tribePick button',b=>b.dataset.tribeKid),low=at('.tribeRow:first-child .tribeKids button',b=>b.getAttribute('aria-label').split(' ')[0]);
+      if(JSON.stringify(Object.entries(top).sort())!==JSON.stringify(Object.entries(low).sort()))throw Error('上の番号と候補の番号が違う');
+      return top}""")
     names = lambda: [b.split(' ')[0] for b in kid.evaluate_all('b=>b.map(x=>x.getAttribute("aria-label"))')]
     for kind, size in KINDS.items():
         loc(f'[data-tribe={kind}]').tap()
@@ -112,22 +121,28 @@ def check(browser, url, width, out, rules, kinds):
         expect(kid).to_have_count(size)
         # その類の全員と、1体ずつの顔。選ぶと、候補のその子に枠が付く。
         expect(loc('#tribePick button')).to_have_count(size+1)
-        expect(loc('#tribeWho')).to_have_text(kind+'の全員')
+        expect(loc('#tribeWho')).to_have_text('押した順に優先1・2・3')
         assert loc('#tribePick button').evaluate_all('b=>b.map(x=>x.getAttribute("aria-label")||x.textContent)') == ['全員', *names()]
         assert sorted(names()) == sorted(kinds[kind])
-        longest = max(kinds[kind], key=len)
-        for who in ('', longest):
-            if who:
-                loc(f'[data-tribe-kid={who}]').tap()
-                expect(loc('#tribeWho')).to_have_text(who)
+        by_name = sorted(kinds[kind], key=len, reverse=True)
+        longest = by_name[0]
+        for picks in ([], by_name[:1], by_name[:2], by_name[:3], by_name):
+            for who in picks[len(picks)-1:] if len(picks) < 4 else picks[3:]:
+                loc(f'#tribePick [data-tribe-kid={who}]').tap()
+            if picks:
                 expect(loc('#tribeSortOne')).to_be_visible()
-                expect(loc('.tribeRow').first.locator('.one')).to_have_attribute('aria-label', re.compile(who))
+                expect(loc('.tribeRow').first.locator('.tribeKids .one')).to_have_count(len(picks))
+                assert numbers() == {who: str(n) for n, who in enumerate(picks, 1)}
                 assert loc('.tribeKids .low').count() == 0
             fits = look()
-            assert not fits, (tag, kind, who, fits[:6])
-        if width == 390:
-            shot('one-'+str(list(KINDS).index(kind)))
-        loc('[data-tribe-kid=""]').tap()
+            assert not fits, (tag, kind, picks, fits[:6])
+            if width == 390 and len(picks) == 1:
+                shot('one-'+str(list(KINDS).index(kind)))
+        # もう一度押すと外れて、後ろの番号が詰まる。「全員」で全部外れる。
+        loc(f'#tribePick [data-tribe-kid={by_name[0]}]').tap()
+        assert numbers() == {who: str(n) for n, who in enumerate(by_name[1:], 1)}
+        loc('#tribePick [data-tribe-kid=""]').tap()
+        assert numbers() == {}
         expect(loc('#tribeSort')).to_be_visible()
         if width == 390:
             shot('kind-'+str(list(KINDS).index(kind)))
@@ -176,8 +191,9 @@ def check(browser, url, width, out, rules, kinds):
 
             # 1体を選ぶと、その子の点が高い順。同じ点なら、全員の平均が高い方が上。
             for who in kids:
-                loc(f'[data-tribe-kid={who}]').tap()
-                expect(loc('#tribeWho')).to_have_text(who)
+                loc('#tribePick [data-tribe-kid=""]').tap()
+                loc(f'#tribePick [data-tribe-kid={who}]').tap()
+                expect(loc('#tribeWho')).to_contain_text(who)
                 expect(rows).to_have_count(30)
                 seen = rows.evaluate_all("""rs=>rs.map(r=>({
                   names:[...r.querySelectorAll('.comboMember b')].map(b=>b.textContent),
@@ -194,6 +210,18 @@ def check(browser, url, width, out, rules, kinds):
                     rank = RANKS.index(rules.mark('j2', scores[who]))
                     assert row['stats'][0].startswith(f'{scores[who]:g}') and row['stats'][1] == f"あと{rules.marks['j2'][rank]-scores[who]:g}"
                     assert row['stats'][2] == f'{round(sum(values)/len(values)*10+1e-9)/10:g}'
+                # 2体目、3体目を足すと、優先1を一番重く、次からは半分ずつにした順。
+                if at < 2:
+                    order = [who, *[k for k in kids if k != who][::-1]][:3]
+                    for size in (2, 3):
+                        loc(f'#tribePick [data-tribe-kid={order[size-1]}]').tap()
+                        expect(loc('.tribeRow').first.locator('.tribeKids .one')).to_have_count(size)
+                        place = [kids.index(k) for k in order[:size]]
+                        want = answers(rules, kids, lambda s: sum(s[k]*2**(size-1-n) for n, k in enumerate(place)), lambda s: (sum(s), min(s)))
+                        labels = rows.evaluate_all("rs=>rs.map(r=>[...r.querySelectorAll('.tribeKids button')].map(b=>b.getAttribute('aria-label').split(' ')))")
+                        for row, answer in zip(labels, want):
+                            points = [float(dict((x[0], x[1]) for x in row)[k]) for k in kids]
+                            assert (sum(points[k]*2**(size-1-n) for n, k in enumerate(place)), sum(points), min(points)) == answer, (order[:size], row, answer)
                 best[who] = [dict((label[0], label[1]) for label, _ in row['kids'])[who] for row in seen]
         assert len(best) == 34
 
@@ -245,18 +273,24 @@ def check(browser, url, width, out, rules, kinds):
     expect(loc('#tribeSort')).to_have_value('low')
     assert abs(loc('#tribeRows').evaluate('e=>e.scrollTop')-at) < 2, tag
     # 1体を選んで結果を開いても、戻ると選んだまま。上の顔は選ぶだけで、結果は開かない。
-    loc('[data-tribe-kid=ハム]').tap()
+    loc('#tribePick [data-tribe-kid=ハム]').tap()
     expect(loc('#tribeDialog')).to_be_visible()
     shot('one')
-    top = rows.first.locator('.one')
+    loc('#tribePick [data-tribe-kid=ケンタウロス]').tap()
+    expect(loc('#tribeWho')).to_have_text('ハム ＞ ケンタウロス')
+    shot('two')
+    loc('#tribePick [data-tribe-kid=キュービ]').tap()
+    shot('three')
+    loc('#tribePick [data-tribe-kid=キュービ]').tap()
+    top = rows.first.locator('.tribeKids .one').nth(1)
     points = top.get_attribute('aria-label').split(' ')[1]
     top.tap()
     expect(loc('#res .agNowBadge strong')).to_have_text(points)
     assert state()['c'] == 'ハム'
     loc('[data-result-back]').tap()
-    expect(loc('#tribeWho')).to_have_text('ハム')
-    expect(loc('#tribeSortOne')).to_have_text('並べ替えハムの点が高い順')
-    loc('[data-tribe-kid=""]').tap()
+    expect(loc('#tribeWho')).to_have_text('ハム ＞ ケンタウロス')
+    expect(loc('#tribeSortOne')).to_have_text('並べ替え優先の高い子を重くした順')
+    loc('#tribePick [data-tribe-kid=""]').tap()
     expect(loc('#tribeSort')).to_have_value('low')
     loc('[data-tribe-close]').tap()
     loc('#affResultUndo button').tap()
