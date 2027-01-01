@@ -33,7 +33,8 @@ JOBS = [
         'effect-detail': 'v7/guide-effect-detail', 'effect-result': 'v7/guide-effect-result'}),
     ('combo_list.py', ['--width', '390', '--engine', 'chromium', '--out', '{out}'], 2, {
         'chromium-390-list': 'v12/combo-family'}),
-    ('tribe_list.py', ['--engine', 'webkit', '--width', '390', '--out', '{out}'], 2, {'webkit-390-list': 'v15/tribe'}),
+    ('tribe_list.py', ['--engine', 'webkit', '--width', '390', '--out', '{out}'], 2, {
+        'webkit-390-list': 'v16/tribe', 'webkit-390-two': 'v16/tribe-pick'}),
     ('held_pairs.py', ['--width', '390', '--out', '{out}'], 2, {'chromium-390-candidates': 'v12/combo-fixed'}),
     ('held_home.py', ['--width', '390', '--out', '{out}'], 2, {
         'chromium-390-child': 'v12/pair-list', 'chromium-390-reverse': 'v12/pair-result'}),
