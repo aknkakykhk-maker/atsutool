@@ -214,3 +214,13 @@ tribe_list.py --engine webkit --width 360
 tribe_list.py --engine webkit --width 375
 tribe_list.py --engine webkit --width 390
 tribe_list.py --engine webkit --width 430
+home_pictures.py --engine chromium --width 320
+home_pictures.py --engine chromium --width 360
+home_pictures.py --engine chromium --width 375
+home_pictures.py --engine chromium --width 390
+home_pictures.py --engine chromium --width 430
+home_pictures.py --engine webkit --width 320
+home_pictures.py --engine webkit --width 360
+home_pictures.py --engine webkit --width 375
+home_pictures.py --engine webkit --width 390
+home_pictures.py --engine webkit --width 430
