@@ -3925,6 +3925,21 @@ body:has(#updateInfo[open]){overflow:hidden}
 #releaseLog p{margin:6px 0 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 #releaseLog article:first-child p{font-size:15px}
 #releaseLog h4{font-size:15px;color:#704619;margin:17px 3px 0}
+/* イン数（管理する人の端末だけ） */
+.hdh0>img{touch-action:manipulation;-webkit-user-select:none;user-select:none}.hdh0>img[role=button]{cursor:pointer}.hdh0>img[role=button]:focus-visible{outline:3px solid #ffd265;outline-offset:3px}
+#inInfo{margin:auto;padding:0;width:min(94vw,430px);max-width:none;border:2px solid #744319;border-radius:19px;background:#fbf0d7;color:#422810;overflow:hidden;box-shadow:0 12px 42px #2810005c}
+#inInfo::backdrop{background:#231506a6}
+#inInfo header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 15px;background:linear-gradient(#fff9dc,#ffd265);border-bottom:1px solid #bb852f}
+#inInfo h2{margin:0;padding:0;font-size:19px;font-weight:900;color:#45250e}#inInfo h2:before{display:none}
+#inInfo header small{font-size:12px;font-weight:700;color:#67411b}
+#inBody{padding:13px 12px 4px}#inBody p{margin:0 2px 10px;font-size:14px;line-height:1.55}
+.inNums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.inNums div{display:flex;flex-direction:column;align-items:center;padding:9px 3px 8px;background:#fffdf5;border:1px solid #b99864;border-radius:12px;box-shadow:0 2px 0 #e4cca3}
+.inNums dt{font-size:14px;font-weight:800;color:#67411b}.inNums dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.inNums .n{font-size:30px;font-weight:900;line-height:1.25;color:#17674d;letter-spacing:-.02em}.inNums .n.m{font-size:23px}.inNums .n.s{font-size:18px;line-height:2}.inNums .n small{font-size:13px;font-weight:700;margin-left:1px}
+.inNums .p{font-size:13px;color:#67411b}
+#inBody .inCode{margin:2px 0 12px;padding:10px 4px;text-align:center;font-size:34px;font-weight:900;letter-spacing:.08em;line-height:1.2;font-variant-numeric:tabular-nums;background:#fffdf5;border:1px solid #b99864;border-radius:12px;-webkit-user-select:all;user-select:all}
+#inInfo form{display:flex;padding:10px 12px 13px;background:#f4e2b9;border-top:1px solid #c9a870}#inInfo form button{flex:1;min-height:44px;font-size:15px}
 @media(max-width:355px){
  #hd .hdTools .gdc,#updateCheck{padding-inline:6px;font-size:13px}
  #hd .hdh0{gap:7px}
@@ -22566,8 +22581,62 @@ function startUpdateChecks(){
  setInterval(()=>refresh(),10*60*1000);
  resume()
 }
+// ===== イン数。開いた回数だけを数える。名前、手持ち、スクショ、端末の番号は送らない =====
+// 送るのは「開いた」と、この端末で今日初めてか（d）、初めてか（n）の印だけ。通信できなくても何も出さず、次に開いた時に数える。
+// 数字を返すかどうかは、ためる側が端末ごとに決める。この画面で隠しているだけではない。くわしくは docs/open-count.md
+function startOpenCount(){
+ const API='https://zrzevudkbgtxlbvmuziy.supabase.co/functions/v1/atsutool-count',KEY='atsu_count_v1',GAP=30*60*1000; // 30分以内の開き直しは、同じ1回
+ if(location.origin!=='https://aknkakykhk-maker.github.io')return; // 手元や検査では数えない
+ const icon=homeHeading.querySelector('img'),day=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10); // 日本時間の日付
+ const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'?v:{}}catch{return null}};
+ const save=v=>{try{localStorage.setItem(KEY,JSON.stringify({...read(),...v}))}catch{}};
+ const send=(m,ms=8000)=>fetch(API,{method:'POST',body:JSON.stringify(m),credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',keepalive:true,signal:globalThis.AbortSignal?.timeout?.(ms)});
+ let here=false,busy=false,timer;
+ async function count(){
+  const v=read();
+  if(!v||v.ok||busy||document.hidden)return; // 見る端末の分は数えない
+  if(v.day&&Math.abs(Date.now()-v.at)<GAP){here=true;save({at:Date.now()});return}
+  busy=true;
+  const d=day();
+  try{if((await send({t:'open',d:+(v.day!==d),n:+!v.day})).ok){here=true;save({at:Date.now(),day:d})}}catch{}
+  busy=false
+ }
+ const leave=()=>{clearTimeout(timer);if(here)save({at:Date.now()});here=false}; // 30分は、離れてから数える
+ const back=()=>{clearTimeout(timer);if(!document.hidden)timer=setTimeout(count,1500)};
+ document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
+ window.addEventListener('pagehide',leave);window.addEventListener('pageshow',back);back();
+
+ // 見る画面。認めた端末はアイコンを1回、まだの端末は続けて5回押すと開く。
+ const mark=()=>{const v=read();if(v?.k){icon.setAttribute('role','button');icon.tabIndex=0;icon.alt='イン数を見る'}};
+ const key=()=>{let k=read()?.k;if(!k){k=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');save({k})}return k};
+ const num=n=>{const t=Number(n).toLocaleString('ja-JP');return`<dd class="n${t.length>7?' s':t.length>4?' m':''}">${t}<small>回</small></dd>`};
+ const cell=(name,[n,p])=>`<div><dt>${name}</dt>${num(n)}<dd class="p">${Number(p).toLocaleString('ja-JP')}人</dd></div>`;
+ async function open(){
+  let box=$('inInfo');
+  if(!box){
+   document.body.insertAdjacentHTML('beforeend','<dialog id="inInfo" aria-labelledby="inTitle"><header><h2 id="inTitle">イン数</h2><small>管理する人だけの画面</small></header><div id="inBody" aria-live="polite"></div><form method="dialog"><button class="gb">閉じる</button></form></dialog>');
+   box=$('inInfo')
+  }
+  if(box.open)return;
+  const body=$('inBody');body.innerHTML='<p>読み込んでいます…</p>';box.showModal();
+  let r=null;
+  try{
+   const k=key(),ask=async t=>{const q=await send({t,k});if(!q.ok)throw Error();return q.json()};
+   r=await ask('view');if(r.state==='none')r=await ask('ask')
+  }catch{r=null}
+  save({ok:r?r.state==='ok':!!read()?.ok});mark();
+  body.innerHTML=r?.state==='ok'?
+   `<dl class="inNums">${cell('今日',r.today)}${cell('昨日',r.yesterday)}${cell('合計',r.total)}</dl><p>${r.since?esc(r.since.replaceAll('-','/'))+'から数えています。':'まだ0回です。'}30分以内の開き直しは数えません。人は端末の数です。この端末の分は、認めた後は数えません。</p>`:
+   r?.state==='wait'?`<p>この端末の番号です。管理する人が認めると、ここに数字が出ます。</p><p class="inCode">${esc(r.code.replace(/(...)/,'$1 '))}</p><p>番号は24時間で変わります。</p>`:
+   r?'<p>今は番号を出せません。あとでもう一度開いてください。</p>':'<p>つながりませんでした。通信を確認して、もう一度開いてください。</p>'
+ }
+ let taps=[];
+ icon.addEventListener('click',()=>{const t=Date.now();taps=[...taps.filter(x=>t-x<4000),t];if(read()?.k||taps.length>4){taps=[];open()}});
+ icon.addEventListener('keydown',e=>{if(read()?.k&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open()}});
+ mark()
+}
 if(!demo){
- navReady=true;syncNavigation();startUpdateChecks()
+ navReady=true;syncNavigation();startUpdateChecks();startOpenCount()
 }
 }
 </script>
