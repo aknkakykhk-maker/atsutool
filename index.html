@@ -3936,7 +3936,7 @@ body:has(#updateInfo[open]){overflow:hidden}
 .inNums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .inNums div{display:flex;flex-direction:column;align-items:center;padding:9px 3px 8px;background:#fffdf5;border:1px solid #b99864;border-radius:12px;box-shadow:0 2px 0 #e4cca3}
 .inNums dt{font-size:14px;font-weight:800;color:#67411b}.inNums dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.inNums .n{font-size:30px;font-weight:900;line-height:1.25;color:#17674d;letter-spacing:-.02em}.inNums .n.m{font-size:23px}.inNums .n.s{font-size:18px;line-height:2}.inNums .n small{font-size:13px;font-weight:700;margin-left:1px}
+.inNums .n{font-size:30px;font-weight:900;line-height:1.25;color:#17674d;letter-spacing:-.02em}.inNums .n.m{font-size:23px;line-height:1.63}.inNums .n.s{font-size:16px;line-height:2.34;letter-spacing:-.03em}
 .inNums .p{font-size:13px;color:#67411b}
 #inBody .inCode{margin:2px 0 12px;padding:10px 4px;text-align:center;font-size:34px;font-weight:900;letter-spacing:.08em;line-height:1.2;font-variant-numeric:tabular-nums;background:#fffdf5;border:1px solid #b99864;border-radius:12px;-webkit-user-select:all;user-select:all}
 #inInfo form{display:flex;padding:10px 12px 13px;background:#f4e2b9;border-top:1px solid #c9a870}#inInfo form button{flex:1;min-height:44px;font-size:15px}
@@ -22609,7 +22609,7 @@ function startOpenCount(){
  // 見る画面。認めた端末はアイコンを1回、まだの端末は続けて5回押すと開く。
  const mark=()=>{const v=read();if(v?.k){icon.setAttribute('role','button');icon.tabIndex=0;icon.alt='イン数を見る'}};
  const key=()=>{let k=read()?.k;if(!k){k=[...crypto.getRandomValues(new Uint8Array(32))].map(b=>b.toString(16).padStart(2,'0')).join('');save({k})}return k};
- const num=n=>{const t=Number(n).toLocaleString('ja-JP');return`<dd class="n${t.length>7?' s':t.length>4?' m':''}">${t}<small>回</small></dd>`};
+ const num=n=>{const t=Number(n).toLocaleString('ja-JP');return`<dd class="n${t.length>6?' s':t.length>4?' m':''}">${t}</dd>`};
  const cell=(name,[n,p])=>`<div><dt>${name}</dt>${num(n)}<dd class="p">${Number(p).toLocaleString('ja-JP')}人</dd></div>`;
  async function open(){
   let box=$('inInfo');

@@ -192,7 +192,7 @@ def main():
         page.locator('#inInfo button').tap()
         box.reply = dict(state='ok', day=today, since='2027-01-03', today=[12, 8], yesterday=[30, 21], total=[512, 140])
         icon.tap()
-        expect(page.locator('.inNums .n')).to_have_text(['12回', '30回', '512回'])
+        expect(page.locator('.inNums .n')).to_have_text(['12', '30', '512'])
         expect(page.locator('.inNums .p')).to_have_text(['8人', '21人', '140人'])
         expect(page.locator('#inBody')).to_contain_text('2027/01/03から数えています')
         if out:
@@ -204,7 +204,7 @@ def main():
         visit(page)
         assert box.take_all() == []
         page.locator('#hd [role=button]').tap()
-        expect(page.locator('.inNums .n').first).to_have_text('12回')
+        expect(page.locator('.inNums .n').first).to_have_text('12')
         page.locator('#inInfo button').tap()
         # やめさせた端末には、番号だけが出る
         box.reply = lambda m: {'state': 'none'} if m['t'] == 'view' else {'state': 'wait', 'code': '999001'}
