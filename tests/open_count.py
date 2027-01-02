@@ -159,6 +159,8 @@ def main():
             assert box.take_all() == [{'t': 'open', 'd': 0, 'n': 0}]
             page.locator('#nav [data-tab=plan]').tap()
             expect(page.locator('#vplan')).to_be_visible()
+            page.locator('#nav [data-tab=home]').tap()
+            ready(page)
             box.down, box.status = False, 204
             visit(page)
             assert box.take_all() == [{'t': 'open', 'd': 0, 'n': 0}]
