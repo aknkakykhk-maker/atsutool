@@ -12,7 +12,7 @@ from lineage_rank import Scores
 from score_rules import literal
 from mobile import WIDTHS, ROOT, Static, sample
 
-V = '?v=v12-20270102z'
+V = '?v=v13-20270103a'
 MOVIE = 'guide/v9/steps.mp4'
 EXAMPLES = {'2026-12-27': 625, '2026-12-31': 603.5}
 
@@ -314,6 +314,7 @@ if __name__ == '__main__':
     arg.add_argument('before',type=Path)
     args=arg.parse_args()
     assert hashlib.sha256((args.before/'index.html').read_bytes()).hexdigest() in {
+        '85d02001311bd68dc487b915d5e74045e502483943c00eac5752470546efba1d',  # a2228ae
         '7a9d4f0057a9ef7b22261e4f1549a3c7854cd2247d332568e7cf9ae364b51313',  # 83bfd5e
         '02282bdbab8b08bc6bac61aec6276e43156cb90c63a983c442dc2e3c5d17be39',  # 4dbc0bd
         '287cdaa5f18a90dbf6bdecc78835bdb59b5361fad22e8b13f6626cae894a7714',  # f79d075
