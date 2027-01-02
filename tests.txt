@@ -224,3 +224,5 @@ home_pictures.py --engine webkit --width 360
 home_pictures.py --engine webkit --width 375
 home_pictures.py --engine webkit --width 390
 home_pictures.py --engine webkit --width 430
+open_count.py
+open_count.py --engine webkit

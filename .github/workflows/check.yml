@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {ref: 5c8d3df4cf08aef228b95f72cb1e78438f326918, path: base}
       - uses: actions/checkout@v4
-        with: {ref: 83bfd5ed3867ded63726719f6e1fa4a7aa8d9065, path: cur}
+        with: {ref: a2228aefddaaf57eae5df170cd53a6af2364292d, path: cur}
       - uses: actions/checkout@v4
         with: {ref: '${{ env.REF }}', path: app}
       - uses: actions/checkout@v4
