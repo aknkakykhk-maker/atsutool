@@ -169,6 +169,13 @@ def main():
 
         # 見る画面。4回では開かない。番号を認めるまで、数字は出ない
         icon = page.locator('#hd .hdh0>img')
+
+        def five():
+            page.wait_for_timeout(4100)  # 前に押した分と続けて数えない
+            for _ in range(5):
+                assert page.locator('#inInfo[open]').count() == 0
+                icon.tap()
+
         assert icon.get_attribute('role') is None and icon.get_attribute('alt') == ''
         for _ in range(4):
             icon.tap()
@@ -182,16 +189,17 @@ def main():
         if out:
             page.screenshot(path=out/'wait.png')
         page.locator('#inInfo button').tap()
+        assert icon.get_attribute('role') is None
         box.down = True
-        icon.tap()
+        five()
         expect(page.locator('#inBody')).to_contain_text('つながりませんでした')
         page.locator('#inInfo button').tap()
         box.down, box.reply = False, {'state': 'full'}
-        icon.tap()
+        five()
         expect(page.locator('#inBody')).to_contain_text('今は番号を出せません')
         page.locator('#inInfo button').tap()
         box.reply = dict(state='ok', day=today, since='2027-01-03', today=[12, 8], yesterday=[30, 21], total=[512, 140])
-        icon.tap()
+        five()
         expect(page.locator('.inNums .n')).to_have_text(['12', '30', '512'])
         expect(page.locator('.inNums .p')).to_have_text(['8人', '21人', '140人'])
         expect(page.locator('#inBody')).to_contain_text('2027/01/03から数えています')
@@ -210,7 +218,7 @@ def main():
         box.reply = lambda m: {'state': 'none'} if m['t'] == 'view' else {'state': 'wait', 'code': '999001'}
         page.locator('#hd [role=button]').tap()
         expect(page.locator('#inInfo .inCode')).to_have_text('999 001')
-        assert page.locator('.inNums').count() == 0 and not state(page)['ok']
+        assert page.locator('.inNums').count() == 0 and not state(page)['ok'] and icon.get_attribute('role') is None
         assert not errors, errors
         context.close()
         print(args.engine, '数え方と見る画面 ok')
@@ -227,11 +235,12 @@ def main():
         for width, height in ((320, 568), (360, 640), (390, 664), (430, 932)):
             context, page, box, errors = fresh(width, height)
             visit(page, 0)
-            change(page, k='ab' * 32)
+            change(page, k='ab' * 32, ok=True)
             for name, reply in (('wait', {'state': 'wait', 'code': '888888'}),
                                 ('small', dict(state='ok', since=None, today=[0, 0], yesterday=[0, 0], total=[0, 0])),
                                 ('large', dict(state='ok', since='2027-01-03', today=[1234, 987], yesterday=[88888, 12345], total=[1234567, 234567]))):
                 box.reply = reply
+                change(page, ok=True)
                 page.locator('#hd .hdh0>img').tap()
                 page.locator('#inInfo .inCode, #inInfo .inNums').wait_for()
                 bad = page.evaluate(FITS)
